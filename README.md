@@ -16,6 +16,14 @@ Ein Frucht-Merge-Puzzle für den Browser, optimiert für das iPhone. Lass Früch
 
 Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Physik, Web-Audio-Sounds. Rekord, Münzen und Power-ups werden im `localStorage` des Browsers gespeichert.
 
+## Audio
+
+Ansager und Soundeffekte liegen als MP3 im Ordner `audio/` (erstellt mit ElevenLabs) und werden über Web Audio abgespielt. Fehlt eine Datei, spielt das Spiel automatisch den eingebauten Synth-Klang.
+
+- `start_*`, `ende_*`, `rekord_*`, `combo_2` … `combo_7`, `frucht_*`, `geplatzt`, `letzter_zug`, `rausgefallen`, `extraleben`: Ansagen
+- `sfx_*`: Soundeffekte
+- Musik: `audio/musik_menue.mp3` und `audio/musik_spiel.mp3` ablegen und in `index.html` `HAS_MUSIC = true` setzen
+
 ## GitHub Pages einrichten
 
 Settings → Pages → *Build and deployment* → Source: **Deploy from a branch**, Branch: **main**, Ordner **/ (root)** → Save. Nach ein bis zwei Minuten ist das Spiel unter der Adresse oben erreichbar.

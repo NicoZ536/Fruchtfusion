@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-1">
+<meta name="app-version" content="2026.12.07-2">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -442,48 +442,135 @@ const Store = {
 const KEY_BEST = 'fruchtfusion.best', KEY_MUTE = 'fruchtfusion.muted', KEY_COINS = 'fruchtfusion.coins', KEY_INV = 'fruchtfusion.inventory';
 
 /* =====================================================================
-   3. AUDIO (Web Audio, komplett synthetisiert) UND HAPTIK
+   3. AUDIO (Samples aus audio/, synthetischer Ersatz) UND HAPTIK
+   Samples werden schon beim Laden geholt und nach dem ersten Tippen dekodiert.
+   Fehlt eine Datei (lokal geöffnet, Netzfehler), spielt der Synth-Klang.
+   Signalweg: sfxBus/voiceBus/musicBus -> master -> Kompressor -> Ausgang
    ===================================================================== */
+const AUDIO_DIR = 'audio/';
+const FRUIT_KEYS = ['', 'erdbeere', 'traube', 'orange', 'apfel', 'birne', 'pfirsich', 'ananas', 'melone', 'wassermelone'];
+const AUDIO_FILES = [
+  'sfx_drop', 'sfx_aufprall', 'sfx_fusion_klein', 'sfx_fusion_mittel', 'sfx_fusion_gross', 'sfx_wassermelone', 'sfx_platzen',
+  'sfx_warnung', 'sfx_letzter_zug', 'sfx_gameover', 'sfx_fruchtplopp', 'sfx_rekord', 'sfx_extraleben_popup', 'sfx_extraleben_explosion',
+  'sfx_klick', 'sfx_muenze', 'sfx_kaufen', 'sfx_fehler', 'sfx_tauschen', 'sfx_schuetteln', 'sfx_hammer', 'sfx_aufwerten',
+  'start_1', 'start_2', 'start_3', 'ende_1', 'ende_2', 'rekord_1', 'rekord_2',
+  'combo_2', 'combo_3', 'combo_4', 'combo_5', 'combo_6', 'combo_7',
+  'geplatzt', 'letzter_zug', 'rausgefallen', 'extraleben'
+].concat(FRUIT_KEYS.slice(1).map(k => 'frucht_' + k));
+const MASTER_VOL = 0.8, DUCK_SFX = 0.55, DUCK_MUSIC = 0.35;
 const Sound = {
-  ctx: null, master: null, muted: Store.get(KEY_MUTE, '0') === '1',
+  ctx: null, master: null, sfxBus: null, voiceBus: null, musicBus: null,
+  muted: Store.get(KEY_MUTE, '0') === '1',
+  raw: {}, buf: {}, decoding: {}, lastPlay: {},
+  /* Dateien früh holen (ohne AudioContext möglich) */
+  prefetch() {
+    if (!window.fetch || location.protocol === 'file:') return;
+    AUDIO_FILES.forEach(name => {
+      fetch(AUDIO_DIR + name + '.mp3')
+        .then(r => (r.ok ? r.arrayBuffer() : null))
+        .then(ab => { if (ab) { this.raw[name] = ab; this.decode(name); } })
+        .catch(() => { /* Ersatzklang bleibt aktiv */ });
+    });
+  },
+  decode(name) {
+    const c = this.ctx, ab = this.raw[name];
+    if (!c || !ab || this.buf[name] || this.decoding[name]) return;
+    this.decoding[name] = true; delete this.raw[name];
+    const ok = b => { this.buf[name] = b; this.decoding[name] = false; };
+    const fail = () => { this.decoding[name] = false; };
+    try {
+      const p = c.decodeAudioData(ab, ok, fail);   // Callback-Form: funktioniert auch in älterem Safari
+      if (p && p.catch) p.catch(fail);
+    } catch (e) { fail(); }
+  },
   unlock() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       try { this.ctx = new AC(); } catch (e) { return; }
-      const comp = this.ctx.createDynamicsCompressor();
+      const c = this.ctx, comp = c.createDynamicsCompressor();
       comp.threshold.value = -14; comp.ratio.value = 4;
-      this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.75;
-      this.master.connect(comp); comp.connect(this.ctx.destination);
+      this.master = c.createGain();
+      this.master.gain.value = this.muted ? 0 : MASTER_VOL;
+      this.master.connect(comp); comp.connect(c.destination);
+      this.sfxBus = c.createGain(); this.sfxBus.connect(this.master);
+      this.voiceBus = c.createGain(); this.voiceBus.gain.value = 1.15; this.voiceBus.connect(this.master);
+      this.musicBus = c.createGain(); this.musicBus.connect(this.master);
+      Object.keys(this.raw).forEach(n => this.decode(n));
+      Music.attach();
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume().catch(() => {});
+    Music.kick();
   },
   setMuted(m) {
     this.muted = m; Store.set(KEY_MUTE, m ? '1' : '0');
-    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.75, this.ctx.currentTime, 0.03);
+    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : MASTER_VOL, this.ctx.currentTime, 0.03);
+    if (m) Voice.clear();
+    Music.applyMute();
   },
-  /* Einzelton mit Hüllkurve und optionalem Pitch-Slide */
+  ready() { const c = this.ctx; return !!c && !this.muted && c.state === 'running'; },
+  /* Sample abspielen. Rückgabe: Quelle, true (stumm/gedrosselt) oder false (nicht geladen -> Synth) */
+  sample(name, vol, rate, bus, minGap) {
+    const c = this.ctx, b = this.buf[name];
+    if (!c || !b) return false;
+    if (!this.ready()) return true;
+    if (minGap) {
+      if (c.currentTime - (this.lastPlay[name] || -9) < minGap) return true;
+      this.lastPlay[name] = c.currentTime;
+    }
+    const s = c.createBufferSource(), g = c.createGain();
+    s.buffer = b; s.playbackRate.value = rate || 1;
+    g.gain.value = vol;
+    s.connect(g); g.connect(bus || this.sfxBus);
+    s.start();
+    return s;
+  },
+  /* Musik und Effekte leiser, solange der Ansager spricht */
+  duck(on) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.sfxBus.gain.setTargetAtTime(on ? DUCK_SFX : 1, t, on ? 0.04 : 0.25);
+    this.musicBus.gain.setTargetAtTime(on ? DUCK_MUSIC : 1, t, on ? 0.06 : 0.35);
+  },
+  /* Einzelton mit Hüllkurve und optionalem Pitch-Slide (Ersatzklang) */
   tone(freq, dur, type, vol, when, slideTo) {
-    const c = this.ctx; if (!c || this.muted || c.state !== 'running') return;
-    const t = c.currentTime + (when || 0);
+    if (!this.ready()) return;
+    const c = this.ctx, t = c.currentTime + (when || 0);
     const o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t);
     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur * 0.85);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(this.master);
+    o.connect(g); g.connect(this.sfxBus);
     o.start(t); o.stop(t + dur + 0.03);
   },
+  vary(a) { return 1 - a + Math.random() * a * 2; },
   burst() {
+    if (this.sample('sfx_platzen', 0.95)) return;
     this.tone(90, 0.7, 'sine', 0.55, 0, 30);
     this.tone(340, 0.32, 'sawtooth', 0.12, 0, 55);
     this.tone(1400, 0.14, 'triangle', 0.1, 0, 220);
     [880, 1109, 1319, 1760].forEach((f, i) => this.tone(f, 0.4, 'triangle', 0.1, 0.14 + i * 0.07));
   },
-  drop() { this.tone(540, 0.13, 'sine', 0.32, 0, 230); this.tone(1250, 0.05, 'triangle', 0.06, 0, 800); },
+  reviveBlast() {
+    if (this.sample('sfx_extraleben_explosion', 0.95)) return;
+    this.burst();
+  },
+  drop() {
+    if (this.sample('sfx_drop', 0.6, this.vary(0.06), null, 0.04)) return;
+    this.tone(540, 0.13, 'sine', 0.32, 0, 230); this.tone(1250, 0.05, 'triangle', 0.06, 0, 800);
+  },
+  /* Aufprall einer geworfenen Frucht: Lautstärke nach Wucht, Tonhöhe nach Größe */
+  thud(tier, force) {
+    const v = Math.min(0.75, 0.2 + (force - 220) / 900);
+    this.sample('sfx_aufprall', v, (1.2 - tier * 0.05) * this.vary(0.04), null, 0.05);
+  },
   merge(tier, combo) {
+    const name = tier <= 3 ? 'sfx_fusion_klein' : tier <= 6 ? 'sfx_fusion_mittel' : 'sfx_fusion_gross';
+    const base = [1.2, 1.14, 1.07, 1.0, 1.1, 1.03, 0.96, 1.06, 1.0, 0.94][tier];
+    const rate = base * (1 + Math.min(combo - 1, 6) * 0.04);
+    if (this.sample(name, 0.55 + tier * 0.04, rate)) return;
     const steps = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
     const semi = steps[tier] + Math.min(combo - 1, 8) * 2;
     const f = 262 * 2 ** (semi / 12);
@@ -493,27 +580,174 @@ const Sound = {
     if (combo > 1) this.tone(f * 2, 0.2, 'sine', 0.06, 0.09);
     if (tier >= 6) this.tone(95, 0.5, 'sine', 0.38, 0, 42);
   },
+  upgrade(tier) {
+    if (this.sample('sfx_aufwerten', 0.8)) return;
+    this.merge(tier, 1);
+  },
   finale() {
+    if (this.sample('sfx_wassermelone', 0.9)) return;
     [523, 659, 784, 1047, 1319].forEach((f, i) => { this.tone(f, 0.55, 'triangle', 0.17, i * 0.075); this.tone(f * 2, 0.3, 'sine', 0.05, i * 0.075 + 0.02); });
     this.tone(70, 1.0, 'sine', 0.5, 0, 32);
   },
-  warn(u) { this.tone(196, 0.1, 'sine', 0.08 + 0.12 * u, 0, 180); },
-  pop(i) { this.tone(620 + (i % 12) * 30, 0.08, 'sine', 0.13, 0, 280); },
-  gameOver() { [523, 466, 392, 311, 262].forEach((f, i) => this.tone(f, i === 4 ? 0.8 : 0.22, 'triangle', 0.22, i * 0.16)); },
-  record() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, 0.3, 'square', 0.05, i * 0.09)); this.tone(1568, 0.6, 'sine', 0.08, 0.5); },
-  click() { this.tone(880, 0.05, 'sine', 0.1, 0, 620); },
+  warn(u) {
+    if (this.sample('sfx_warnung', 0.3 + 0.45 * u, 1 + 0.15 * u)) return;
+    this.tone(196, 0.1, 'sine', 0.08 + 0.12 * u, 0, 180);
+  },
+  lastMove() {
+    if (this.sample('sfx_letzter_zug', 0.75)) return;
+    this.warn(0.15);
+  },
+  revivePopup() {
+    if (this.sample('sfx_extraleben_popup', 0.85)) return;
+    this.warn(1);
+  },
+  pop(i) {
+    if (this.sample('sfx_fruchtplopp', 0.5, 0.88 + (i % 12) * 0.03, null, 0.025)) return;
+    this.tone(620 + (i % 12) * 30, 0.08, 'sine', 0.13, 0, 280);
+  },
+  gameOver() {
+    if (this.sample('sfx_gameover', 0.8)) return;
+    [523, 466, 392, 311, 262].forEach((f, i) => this.tone(f, i === 4 ? 0.8 : 0.22, 'triangle', 0.22, i * 0.16));
+  },
+  record() {
+    if (this.sample('sfx_rekord', 0.85)) return;
+    [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, 0.3, 'square', 0.05, i * 0.09)); this.tone(1568, 0.6, 'sine', 0.08, 0.5);
+  },
+  click() {
+    if (this.sample('sfx_klick', 0.45, 1, null, 0.03)) return;
+    this.tone(880, 0.05, 'sine', 0.1, 0, 620);
+  },
   coin() {
     const c = this.ctx; if (!c) return;
     if (c.currentTime - this.lastCoin < 0.04) return;
     this.lastCoin = c.currentTime;
+    if (this.sample('sfx_muenze', 0.4, this.vary(0.07))) return;
     this.tone(1568, 0.09, 'sine', 0.08); this.tone(2093, 0.15, 'sine', 0.06, 0.045);
   },
   lastCoin: 0,
-  buy() { [784, 988, 1319, 1568].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.13, i * 0.06)); },
-  error() { this.tone(220, 0.15, 'square', 0.05, 0, 170); this.tone(180, 0.2, 'square', 0.05, 0.1, 140); },
-  rumble() { for (let i = 0; i < 6; i++) this.tone(70 + Math.random() * 40, 0.2, 'sawtooth', 0.06, i * 0.05, 50); this.tone(380, 0.4, 'sine', 0.1, 0, 1200); },
-  smash() { this.tone(170, 0.25, 'square', 0.1, 0, 60); this.tone(950, 0.12, 'triangle', 0.12, 0, 300); this.tone(60, 0.45, 'sine', 0.35, 0, 32); },
-  swap() { this.tone(520, 0.12, 'sine', 0.14, 0, 950); this.tone(950, 0.14, 'sine', 0.1, 0.08, 520); }
+  buy() {
+    if (this.sample('sfx_kaufen', 0.75)) return;
+    [784, 988, 1319, 1568].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.13, i * 0.06));
+  },
+  error() {
+    if (this.sample('sfx_fehler', 0.6, 1, null, 0.08)) return;
+    this.tone(220, 0.15, 'square', 0.05, 0, 170); this.tone(180, 0.2, 'square', 0.05, 0.1, 140);
+  },
+  rumble() {
+    if (this.sample('sfx_schuetteln', 0.85)) return;
+    for (let i = 0; i < 6; i++) this.tone(70 + Math.random() * 40, 0.2, 'sawtooth', 0.06, i * 0.05, 50); this.tone(380, 0.4, 'sine', 0.1, 0, 1200);
+  },
+  smash() {
+    if (this.sample('sfx_hammer', 0.85)) return;
+    this.tone(170, 0.25, 'square', 0.1, 0, 60); this.tone(950, 0.12, 'triangle', 0.12, 0, 300); this.tone(60, 0.45, 'sine', 0.35, 0, 32);
+  },
+  swap() {
+    if (this.sample('sfx_tauschen', 0.7)) return;
+    this.tone(520, 0.12, 'sine', 0.14, 0, 950); this.tone(950, 0.14, 'sine', 0.1, 0.08, 520);
+  }
+};
+
+/* Ansager: immer nur eine Ansage gleichzeitig, Warteschlange nach Priorität.
+   Veraltete Ansagen verfallen (ttl), eine neue Combo-Ansage ersetzt eine wartende. */
+const Voice = {
+  cur: null, queue: [],
+  now() { return performance.now() / 1000; },
+  say(name, pri, ttl) {
+    if (!Sound.ready()) return;
+    if (!Sound.buf[name]) {
+      // direkt nach dem ersten Tippen wird noch dekodiert: kurz warten statt die Ansage zu verlieren
+      if ((Sound.decoding[name] || Sound.raw[name]) && ttl > 0.3) setTimeout(() => this.say(name, pri, ttl - 0.15), 150);
+      return;
+    }
+    const grp = name.split('_')[0];
+    if (grp === 'combo') this.queue = this.queue.filter(q => q.grp !== 'combo');
+    this.queue.push({ name, pri, grp, exp: this.now() + ttl });
+    this.queue.sort((a, b) => b.pri - a.pri);
+    if (this.queue.length > 4) this.queue.length = 4;
+    if (!this.cur) this.next();
+  },
+  pick(prefix, n) { return prefix + '_' + (1 + ((Math.random() * n) | 0)); },
+  next() {
+    const t = this.now();
+    while (this.queue.length) {
+      const q = this.queue.shift();
+      if (q.exp < t) continue;
+      const s = Sound.sample(q.name, 1, 1, Sound.voiceBus);
+      if (!s || s === true) continue;
+      this.cur = s; Sound.duck(true);
+      s.onended = () => { if (this.cur !== s) return; this.cur = null; this.next(); };
+      return;
+    }
+    this.cur = null; Sound.duck(false);
+  },
+  clear() {
+    this.queue.length = 0;
+    const s = this.cur; this.cur = null;
+    if (s) { try { s.onended = null; s.stop(); } catch (e) { /* schon beendet */ } }
+    Sound.duck(false);
+  }
+};
+
+/* Hintergrundmusik (Suno-Dateien). Lange Stücke laufen als <audio>-Element, damit sie nicht
+   komplett dekodiert im Speicher liegen. Menü- und Spielmusik werden überblendet. */
+const MUSIC_TRACKS = { menu: 'musik_menue', game: 'musik_spiel' };
+const HAS_MUSIC = false;        // auf true setzen, sobald audio/musik_*.mp3 vorliegen
+const MUSIC_VOL = 0.5, MUSIC_FADE = 0.9;
+const Music = {
+  tr: {}, on: false,
+  init() {
+    if (!HAS_MUSIC || location.protocol === 'file:') return;
+    Object.keys(MUSIC_TRACKS).forEach(k => {
+      const el = new Audio();
+      el.src = AUDIO_DIR + MUSIC_TRACKS[k] + '.mp3';
+      el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
+      const t = { el, gain: null, v: 0, ok: true };
+      el.addEventListener('error', () => { t.ok = false; });
+      this.tr[k] = t;
+    });
+    this.on = true;
+  },
+  /* Nach dem ersten Tippen an den AudioContext hängen (Lautstärke über GainNode, auch auf iOS) */
+  attach() {
+    const c = Sound.ctx; if (!this.on || !c) return;
+    Object.keys(this.tr).forEach(k => {
+      const t = this.tr[k];
+      try {
+        const src = c.createMediaElementSource(t.el);
+        t.gain = c.createGain(); t.gain.gain.value = 0;
+        src.connect(t.gain); t.gain.connect(Sound.musicBus);
+      } catch (e) { t.gain = null; }
+    });
+    this.applyMute();
+  },
+  applyMute() { Object.keys(this.tr).forEach(k => { this.tr[k].el.muted = Sound.muted; }); },
+  kick() { this.update(0); },
+  target() {
+    if (state === 'playing' || state === 'paused' || state === 'revive' || state === 'ending') return 'game';
+    return 'menu';
+  },
+  update(dt) {
+    if (!this.on || !Sound.ctx || document.hidden) return;
+    const want = this.target();
+    const level = state === 'paused' ? 0.35 : state === 'revive' ? 0.55 : 1;
+    const rate = state === 'playing' && overMax > 0 ? 1.06 : 1;
+    Object.keys(this.tr).forEach(k => {
+      const t = this.tr[k]; if (!t.ok) return;
+      const goal = k === want ? level : 0;
+      const step = dt / MUSIC_FADE;
+      t.v = t.v < goal ? Math.min(goal, t.v + step) : Math.max(goal, t.v - step);
+      const out = t.v * MUSIC_VOL;
+      if (t.gain) t.gain.gain.value = out; else t.el.volume = Math.min(1, out);
+      if (t.el.playbackRate !== rate) t.el.playbackRate = rate;
+      if (t.v > 0 && t.el.paused && !Sound.muted) {
+        const p = t.el.play(); if (p && p.catch) p.catch(() => {});
+      } else if (t.v <= 0 && !t.el.paused) {
+        t.el.pause();
+        if (k === 'game') t.el.currentTime = 0;    // neue Runde beginnt von vorn
+      }
+    });
+  },
+  suspend() { Object.keys(this.tr).forEach(k => { if (!this.tr[k].el.paused) this.tr[k].el.pause(); }); }
 };
 const haptic = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* nicht verfügbar */ } };
 
@@ -940,6 +1174,7 @@ function spawnBody(tier, x, y, vx, vy, popIn) {
   b.pop = popIn ? 0 : 1; b.r = popIn ? R * 0.5 : R; b.vs = 1;
   b.sq = 0; b.sqv = 0; b.sqa = 0; b.merging = false; b.landed = false; b.over = 0; b.doom = -1;
   b.blink = 1 + Math.random() * 4; b.surprise = 0;
+  b.thud = !!popIn;   // geworfene Früchte machen beim ersten Aufprall ein Geräusch
   bodies.push(b);
   return b;
 }
@@ -1065,6 +1300,7 @@ function collide(A, B, dt) {
     jn = -(1 + REST) * vn / sum;
     A.vx -= nx * jn * imA; A.vy -= ny * jn * imA; B.vx += nx * jn * imB; B.vy += ny * jn * imB;
     if (-vn > IMPACT_MIN) { const ang = Math.atan2(ny, nx); squash(A, -vn * 0.8, ang); squash(B, -vn, ang); }
+    if (!A.thud || !B.thud) firstImpact(A.thud ? B : A, -vn);
   }
   const tx = -ny, ty = nx;
   const vt = (B.vx - A.vx) * tx + (B.vy - A.vy) * ty - B.w * B.r - A.w * A.r;
@@ -1075,6 +1311,11 @@ function collide(A, B, dt) {
   A.vx -= tx * jt * imA; A.vy -= ty * jt * imA; B.vx += tx * jt * imB; B.vy += ty * jt * imB;
   A.w -= jt * A.r * A.invI; B.w -= jt * B.r * B.invI;
 }
+/* Erster Aufprall einer geworfenen Frucht: einmalig ein Geräusch, wenn er kräftig genug ist */
+function firstImpact(b, force) {
+  b.thud = true;
+  if (force > 220) Sound.thud(b.tier, force);
+}
 /* Kontakt mit statischer Wand (Normale zeigt ins Gefäß) */
 function wallContact(b, nx, ny, pen, dt) {
   b.x += nx * pen; b.y += ny * pen; b.landed = true; b.touch = true;
@@ -1084,6 +1325,7 @@ function wallContact(b, nx, ny, pen, dt) {
     jn = -(1 + WALL_REST) * vn / b.invM;
     b.vx += nx * jn * b.invM; b.vy += ny * jn * b.invM;
     if (-vn > IMPACT_MIN) squash(b, -vn, Math.atan2(ny, nx));
+    if (!b.thud) firstImpact(b, -vn);
   }
   const tx = -ny, ty = nx;
   const vt = b.vx * tx + b.vy * ty - b.w * b.r;
@@ -1230,7 +1472,7 @@ function step(dt) {
   // Letzter Zug: erst nach dem nächsten Wurf beginnt der Countdown
   if (above && calmT <= 0) {
     lineClearT = 0;
-    if (grace === 0) { grace = 1; graceT = 0; Sound.warn(0.15); haptic([20, 40, 20]); }
+    if (grace === 0) { grace = 1; graceT = 0; Sound.lastMove(); Voice.say('letzter_zug', 4, 1.5); haptic([20, 40, 20]); }
   } else if (grace !== 0) {
     lineClearT += dt;
     if (lineClearT > 0.5) grace = 0;
@@ -1246,6 +1488,13 @@ function step(dt) {
   if (fellOut || maxOver >= OVER_LIMIT) gameOverReached(!!fellOut);
 }
 
+/* Ansage, wenn eine Fruchtstufe in dieser Runde zum ersten Mal durch Fusion entsteht */
+const announced = new Uint8Array(10);
+function announceFruit(t) {
+  if (t < 1 || announced[t]) return;
+  announced[t] = 1;
+  Voice.say('frucht_' + FRUIT_KEYS[t], 2, 2.2);
+}
 /* Merge abschließen: Punkte, Combo, neue Frucht, Effekte */
 function finishMerge(m) {
   const a = m.a, b = m.b, t = a.tier;
@@ -1260,7 +1509,7 @@ function finishMerge(m) {
     const nb = spawnBody(nt, x, y, m.vx * 0.35, m.vy * 0.35 - 40, true);
     if (nb) { nb.landed = true; nb.surprise = 0.7; }
     pts = POINTS[nt] * cmb;
-    noteTier(nt);
+    noteTier(nt); announceFruit(nt);
     fxMerge(x, y, nt, cmb);
     Sound.merge(nt, cmb);
     haptic(nt >= 6 ? 28 : 12);
@@ -1273,7 +1522,7 @@ function finishMerge(m) {
   score += pts;
   spawnPopup(x, y - RADII[nt] * 0.2, '+' + pts, nt, cmb);
   bumpScore();
-  if (cmb >= 2) showCombo(cmb);
+  if (cmb >= 2) { showCombo(cmb); Voice.say('combo_' + Math.min(cmb, 7), 4, 1.0); }
   // Münzen: Fusionen erst ab Apfel, Combo-Bonus dagegen bei jeder Stufe, Extra für Wassermelonen
   let cc = (nt >= 4 ? nt - 3 : 0) + (cmb - 1);
   if (t === 8) cc += 10; else if (t === 9) cc += 25;
@@ -1331,7 +1580,7 @@ function fxMelonFinale(x, y) {
   banner.on = true; banner.t = 0; banner.text = 'Geplatzt!';
   slowT = Math.max(slowT, 0.5);
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 22);
-  Sound.burst(); haptic([60, 30, 90, 30, 120]);
+  Sound.burst(); Voice.say('geplatzt', 5, 3); haptic([60, 30, 90, 30, 120]);
 }
 function confetti(x, y, n, spread) {
   for (let i = 0; i < n; i++) {
@@ -1734,7 +1983,7 @@ function clearBoard() {
 }
 function reset() {
   clearBoard();
-  score = 0; shownScore = 0; setHudScore(0); bestAtStart = best; roundCoins = 0; maxTier = 0; tierMade.fill(0);
+  score = 0; shownScore = 0; setHudScore(0); bestAtStart = best; roundCoins = 0; maxTier = 0; tierMade.fill(0); announced.fill(0);
   current = Math.random() < 0.5 ? 0 : 1; next = randomTier();
   heldVisible = true; held.appear = 0; held.x = aimX = W / 2;
   countUp.on = false; goRecord.classList.remove('show');
@@ -1747,12 +1996,13 @@ function startGame() {
   hideScreen(scrStart); hideScreen(scrPause); hideScreen(scrOver); hideScreen(scrShop); hideScreen(scrRevive);
   reset(); hideToast();
   state = 'playing';
+  Voice.clear(); Voice.say(Voice.pick('start', 3), 3, 3);
   hudEl.classList.remove('off'); barEl.classList.remove('off');
 }
 function goToMenu() {
   if (score > best) { best = score; Store.set(KEY_BEST, best); }
   hideScreen(scrPause); hideScreen(scrOver); hideScreen(scrShop);
-  clearBoard(); hideToast();
+  clearBoard(); hideToast(); Voice.clear();
   state = 'menu'; score = 0; shownScore = 0;
   hudEl.classList.add('off'); barEl.classList.add('off');
   updateMenu(); showScreen(scrStart);
@@ -1789,6 +2039,8 @@ function beginEnding() {
   for (let i = 0; i < bodies.length; i++) { endOrder.push(bodies[i]); bodies[i].surprise = 9; bodies[i].px = bodies[i].x; bodies[i].py = bodies[i].y; bodies[i].pa = bodies[i].a; }
   endOrder.sort((a, b) => a.y - b.y);
   Sound.gameOver(); haptic([80, 50, 140]);
+  Voice.queue.length = 0;   // keine veralteten Ansagen mehr nach Spielende
+  if (!(score > bestAtStart && score > 0)) Voice.say(Voice.pick('ende', 2), 5, 4);   // bei Rekord spricht celebrateRecord
   if (!REDUCED) shakeAmp = 10;
 }
 function updateEnding(dt) {
@@ -1826,7 +2078,7 @@ function showGameOver() {
 }
 function celebrateRecord() {
   goRecord.classList.add('show');
-  Sound.record(); haptic([20, 30, 20, 30, 60]);
+  Sound.record(); Voice.say(Voice.pick('rekord', 2), 6, 4); haptic([20, 30, 20, 30, 60]);
   confetti(W / 2, WARN_Y + 140, 130, 2.6);
 }
 
@@ -1900,7 +2152,7 @@ function buy(id, btn) {
 const scrRevive = $('scrRevive'), revTimer = $('revTimer'), revArc = $('revArc'), revSec = $('revSec'), btnRevive = $('btnRevive');
 function gameOverReached(fell) {
   if (state !== 'playing') return;
-  if (fell) { banner.on = true; banner.t = 0; banner.text = 'Rausgefallen!'; }
+  if (fell) { banner.on = true; banner.t = 0; banner.text = 'Rausgefallen!'; Voice.say('rausgefallen', 5, 2.5); }
   if (revives < REVIVE_PRICES.length) openRevive(); else beginEnding();
 }
 function openRevive() {
@@ -1914,7 +2166,7 @@ function openRevive() {
   btnRevive.setAttribute('aria-label', 'Extra-Leben für ' + price + ' Münzen kaufen');
   updateReviveUi();
   showScreen(scrRevive);
-  Sound.warn(1); haptic([60, 40, 60]);
+  Sound.revivePopup(); haptic([60, 40, 60]);
 }
 function updateReviveUi() {
   const t = Math.max(0, reviveT), sec = Math.ceil(t);
@@ -1942,7 +2194,7 @@ function doRevive() {
   revives++;
   hideScreen(scrRevive); hideToast();
   state = 'playing'; acc = 0;
-  Sound.buy(); haptic([30, 30, 60]);
+  Sound.buy(); Voice.say('extraleben', 4, 2); haptic([30, 30, 60]);
   blastBottom();
 }
 /* Früchte am Boden explodieren, ebenso alle, die sie berühren; herausgefallene verschwinden */
@@ -1972,7 +2224,7 @@ function blastBottom() {
   if (banner.on && banner.text === 'Rausgefallen!') banner.on = false;
   spawnRing(0, W / 2, H, 40, 460, 0.6, '#ff9ab8', 7);
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 16);
-  Sound.burst();
+  Sound.reviveBlast();
 }
 let blastN = 0;
 function explodeBody(b) {
@@ -2086,7 +2338,7 @@ function upgradeBody(b) {
   setTier(b, nt);
   b.pop = 0; b.r = b.R * 0.5; b.surprise = 0.8; b.over = 0;
   noteTier(nt);
-  fxMerge(b.x, b.y, nt, 1); Sound.merge(nt, 1); haptic(20);
+  fxMerge(b.x, b.y, nt, 1); Sound.upgrade(nt); announceFruit(nt); haptic(20);
   if (nt === 9) fxFinale(b.x, b.y, 'Wassermelone!');
 }
 
@@ -2143,7 +2395,16 @@ $('btnHome1').addEventListener('click', goToMenu);
 $('btnHome2').addEventListener('click', goToMenu);
 pwBtns.forEach(b => b.addEventListener('click', () => usePower(b.dataset.id, b)));
 shopList.addEventListener('click', e => { const b = e.target.closest('.buy'); if (b) buy(b.dataset.id, b); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (state === 'menu') checkForUpdate(); last = 0; });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    pause(); Music.suspend();
+    if (Sound.ctx && Sound.ctx.state === 'running') Sound.ctx.suspend().catch(() => {});
+  } else {
+    if (Sound.ctx && Sound.ctx.state === 'suspended') Sound.ctx.resume().catch(() => {});
+    if (state === 'menu') checkForUpdate();
+  }
+  last = 0;
+});
 window.addEventListener('resize', layout);
 if (document.fonts && document.fonts.load) document.fonts.load('700 40px Fredoka').then(() => { logoKey = ''; buildLogo(); }, () => {});
 if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
@@ -2158,6 +2419,7 @@ function frame(now) {
   let dt = (now - last) / 1000; last = now;
   if (dt > 0.1) dt = 0.1; else if (dt < 0) dt = 0;
   clock += dt;
+  Music.update(dt);
   let fxDt = dt, alpha = 1;
   if (state === 'playing') {
     if (!targetMode) {   // während der Fruchtauswahl steht die Physik still
@@ -2190,6 +2452,7 @@ updateSoundUi();
 updateMenu(); updateBar(); setBarCoins();
 elBest.textContent = fmt(best);
 layout();
+Sound.prefetch(); Music.init();
 requestAnimationFrame(frame);
 }
 </script>
