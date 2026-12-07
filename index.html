@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-11">
+<meta name="app-version" content="2026.12.07-12">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1750,8 +1750,9 @@ function step(dt) {
    Läuft über die Spielzeit (step), steht also in der Pause still. */
 const announced = new Uint8Array(10);
 const chainSay = { combo: 0, tier: 0 };
+const ALWAYS_SAY_TIER = FRUIT_KEYS.indexOf('birne');   // ab Birne jedes Mal ansagen, kleinere nur beim ersten Mal je Runde
 function announceFruit(t) {
-  if (t < 1 || announced[t]) return;
+  if (t < 1 || (announced[t] && t < ALWAYS_SAY_TIER)) return;
   announced[t] = 1;
   chainSay.tier = Math.max(chainSay.tier, t);
   if (comboTimer <= 0) flushChainSay();   // ohne laufende Kette (z. B. Aufwerten) sofort ansagen
