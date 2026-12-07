@@ -17,7 +17,7 @@ Ein Frucht-Merge-Puzzle für den Browser, optimiert für das iPhone. Lass Früch
 Im Hauptmenü unter **Täglich · Challenge** gibt es jeden Tag ein anderes Minispiel (110 Modi, z. B. Mondschwerkraft, Wind, Pendel, Spiegelverkehrt, nur 25 Früchte, „Erschaffe so schnell wie möglich eine Ananas“).
 
 - Der Tag wechselt um Mitternacht deutscher Zeit. Die Reihenfolge ist zufällig, aber jeder Modus kommt genau einmal dran, bevor sich einer wiederholt; danach wird neu gemischt (nie zweimal derselbe Modus hintereinander).
-- Alle spielen denselben Modus mit derselben Fruchtfolge, beliebig oft – der beste Versuch zählt. Ohne Power-ups und Extra-Leben, Münzen gibt es in der Challenge nur als Tagesbelohnung.
+- Alle spielen denselben Modus mit derselben Fruchtfolge, höchstens 3 Versuche pro Tag (jeder begonnene Versuch zählt, auch ein Neustart) – der beste zählt. Die Power-ups aus dem Shop sind in der Challenge ausgeblendet und gesperrt (Modus-Effekte wie das Beben bleiben), Extra-Leben gibt es nicht, Münzen nur als Tagesbelohnung. Der Versuchszähler liegt im `localStorage` des Geräts.
 - Eigene Tages-Rangliste. Nach Tagesende (ab 00:20 Uhr endgültig) bekommen Platz 1/2/3 **500/250/125 Münzen**; bei nur zwei Teilnehmern 250/125, bei nur einem 125.
 - Tabs: **Heute**, **Gestern** (Top 3 des Vortags; beim ersten Öffnen eines neuen Tages automatisch) und **Siege** (wie oft wer schon Tagessieger war).
 - Daten: `daily/<tag>/<uid> = { n: Name, s: Wert, t: Serverzeit }` (Tag = Tage seit 1970 in deutscher Zeit; bei Zeit-Modi ist `s` = 10.000.000 − Millisekunden, höher ist also immer besser).
@@ -31,7 +31,7 @@ Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Phys
 
 Ansager und Soundeffekte liegen als MP3 im Ordner `audio/` (erstellt mit ElevenLabs) und werden über Web Audio abgespielt. Fehlt eine Datei, spielt das Spiel automatisch den eingebauten Synth-Klang.
 
-- Ansagen: je Ansage-Gruppe 10 Varianten als `<gruppe>_1.mp3` … `<gruppe>_10.mp3`. Gruppen: `start`, `ende`, `rekord`, `combo2` … `combo7`, `frucht_<frucht>`, `geplatzt`, `letzter_zug`, `rausgefallen`, `extraleben` (nach dem Kauf) und `extraleben_popup` (wenn das Extra-Leben-Fenster erscheint), `highscore` (eigener Rekord während der Runde übertroffen) und `platz1` … `platz5` (die Runde bringt dich in der Bestenliste unter die Top 5). Das Spiel wählt zufällig, nie zweimal direkt hintereinander dieselbe; pro Gruppe sind nur 2 Varianten dekodiert im Speicher.
+- Ansagen: je Ansage-Gruppe 10 Varianten als `<gruppe>_1.mp3` … `<gruppe>_10.mp3`. Gruppen: `start`, `ende`, `rekord`, `combo2` … `combo7`, `frucht_<frucht>`, `geplatzt`, `letzter_zug`, `rausgefallen`, `extraleben` (nach dem Kauf) und `extraleben_popup` (wenn das Extra-Leben-Fenster erscheint), `highscore` (eigener Rekord während der Runde übertroffen) und `platz1` … `platz5` (die Runde bringt dich in der Bestenliste unter die Top 5); für die Tages-Challenge `daily_start`, `daily_letzter_versuch` (3. Versuch), `daily_zehn` (noch 10 Sekunden), `daily_zeit`, `daily_fertig` (alle Früchte verbraucht), `daily_geschafft`, `daily_nicht_geschafft`, `daily_tagesbest`, `daily_beben` (vor einem Beben), `daily_belohnung` und `daily_neu` (erster Besuch des Tages). Das Spiel wählt zufällig, nie zweimal direkt hintereinander dieselbe; pro Gruppe sind nur 2 Varianten dekodiert im Speicher.
 - `sfx_*`: Soundeffekte
 - Musik (Suno): `audio/musik_menue.mp3` („Bouncy Menu Bounce“) und `audio/musik_spiel.mp3` („Puzzle Party“), abschaltbar über `HAS_MUSIC` in `index.html`
 

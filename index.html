@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-15">
+<meta name="app-version" content="2026.12.07-16">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -338,6 +338,11 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .dTimer{display:flex;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:2px dashed rgba(27,15,74,.16);font-size:13.5px;font-weight:700;color:#7a6aa8}
 .dTimer svg{width:17px;height:17px;flex:none;color:#7d45ea}
 .dTimer b{color:var(--ink);font-variant-numeric:tabular-nums}
+.dTries{display:flex;align-items:center;gap:3px;margin-left:auto;padding:1px 8px 1px 6px;border-radius:999px;background:rgba(125,69,234,.12);flex:none}
+.dTries svg{width:15px;height:15px}
+.dTries.none{background:rgba(234,88,12,.14)}.dTries.none svg,.dTries.none b{color:#c2410c}
+.ribbon.long{font-size:clamp(18px,6vw,26px);padding:10px 16px 12px}
+.cb.gone{display:none}
 .tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:14px 0 4px;padding:4px;border-radius:16px;background:rgba(20,8,70,.38);box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
 .tab{appearance:none;position:relative;height:36px;border:2.5px solid transparent;border-radius:12px;background:transparent;color:#d9ccff;font:700 15px/1 var(--font);
   text-shadow:0 1.5px 0 var(--ink);cursor:pointer;touch-action:manipulation;transition:background .15s}
@@ -575,7 +580,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="ribbon c-blue">Pause</div>
     <p class="psub">Dein Spiel wartet auf dich.</p>
     <button class="cb c-green" id="btnResume"><svg><use href="#ic-play"/></svg><span>Weiter</span></button>
-    <button class="cb c-orange" id="btnRestart"><svg><use href="#ic-restart"/></svg><span>Neu starten</span></button>
+    <button class="cb c-orange" id="btnRestart"><svg><use href="#ic-restart"/></svg><span id="restartLbl">Neu starten</span></button>
     <button class="cb c-blue" id="btnHome1"><svg><use href="#ic-home"/></svg><span>Hauptmenü</span></button>
     <button class="cb small c-purple snd" id="btnSound2" aria-haspopup="dialog"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg><span>Musik &amp; Ton</span></button>
   </div>
@@ -598,7 +603,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     </div>
     <p class="dNote" id="goDNote"></p>
     <div class="coinGain"><svg class="ci"><use href="#coin"/></svg><b id="goCoins">+0</b><span>Münzen</span></div>
-    <button class="cb c-green" id="btnAgain"><svg><use href="#ic-restart"/></svg><span>Nochmal</span></button>
+    <button class="cb c-green" id="btnAgain"><svg><use href="#ic-restart"/></svg><span id="againLbl">Nochmal</span></button>
     <button class="cb c-blue" id="btnHome2"><svg><use id="home2Ic" href="#ic-home"/></svg><span id="home2Lbl">Hauptmenü</span></button>
   </div>
 </section>
@@ -652,7 +657,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <h2 class="dTitle" id="dTitle">…</h2>
       <p class="dGoal" id="dGoal"></p>
       <ul class="dRules" id="dRules"></ul>
-      <div class="dTimer"><svg aria-hidden="true"><use href="#ic-clock"/></svg><span>Neue Challenge in <b id="dLeft">–</b></span></div>
+      <div class="dTimer"><svg aria-hidden="true"><use href="#ic-clock"/></svg><span>Neue Challenge in <b id="dLeft">–</b></span>
+        <span class="dTries" id="dTriesBox" role="status" aria-label="Versuche heute: 3 von 3 übrig"><svg aria-hidden="true"><use href="#ic-restart"/></svg><b id="dTries">3/3</b></span></div>
     </div>
     <div class="tabs" role="tablist" aria-label="Ranglisten">
       <button class="tab on" data-tab="today" role="tab" aria-selected="true">Heute</button>
@@ -663,7 +669,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="rankList" id="dList" role="list"></div>
     <div class="dBtns">
       <button class="cb small c-blue" id="btnDailyBack" aria-label="Zurück"><svg><use href="#ic-back"/></svg><span>Zurück</span></button>
-      <button class="cb c-green" id="btnDailyPlay"><svg><use href="#ic-play"/></svg><span>Spielen</span></button>
+      <button class="cb c-green" id="btnDailyPlay"><svg><use id="dPlayIc" href="#ic-play"/></svg><span id="dPlayLbl">Spielen</span></button>
     </div>
   </div>
 </section>
@@ -751,7 +757,10 @@ const VOICE_VARIANTS = 10;
 const VOICE_GROUPS = [
   'start', 'ende', 'rekord', 'combo2', 'combo3', 'combo4', 'combo5', 'combo6', 'combo7',
   'geplatzt', 'letzter_zug', 'rausgefallen', 'extraleben', 'extraleben_popup',
-  'highscore', 'platz1', 'platz2', 'platz3', 'platz4', 'platz5'
+  'highscore', 'platz1', 'platz2', 'platz3', 'platz4', 'platz5',
+  // Tages-Challenge
+  'daily_start', 'daily_letzter_versuch', 'daily_zehn', 'daily_zeit', 'daily_fertig', 'daily_geschafft',
+  'daily_nicht_geschafft', 'daily_tagesbest', 'daily_beben', 'daily_belohnung', 'daily_neu'
 ].concat(FRUIT_KEYS.slice(1).map(k => 'frucht_' + k));
 const VOICE_READY = 2;          // dekodierte Varianten je Gruppe auf Vorrat (spart Speicher auf dem iPhone)
 const VOICE_FETCHES = 6;        // gleichzeitige Downloads der Sprachdateien
@@ -2639,7 +2648,7 @@ function startGame() {
   layout();
   reset(); hideToast(); Rank.roundStart();
   state = 'playing';
-  Voice.clear(); Voice.say('start', 3, 3);
+  Voice.clear(); Voice.say(!daily ? 'start' : daily.lastTry ? 'daily_letzter_versuch' : 'daily_start', 3, 3);
   hudEl.classList.remove('off'); barEl.classList.toggle('off', !!daily);   // Challenge: ohne Power-ups
 }
 function goToMenu(quiet) {
@@ -2672,7 +2681,12 @@ function pause() {
   if (state !== 'playing') return;
   cancelTarget(); hideToast();
   closeSndPop();
-  state = 'paused'; aiming = false; updateSoundUi(); showScreen(scrPause);
+  state = 'paused'; aiming = false; updateSoundUi();
+  // Challenge: Neustart kostet einen Versuch; ohne Versuche gibt es keinen
+  const left = daily ? Daily.triesLeft() : 0;
+  $('restartLbl').textContent = !daily ? 'Neu starten' : 'Neuer Versuch (' + left + ' übrig)';
+  $('btnRestart').classList.toggle('gone', !!daily && left === 0);
+  showScreen(scrPause);
 }
 function resume() {
   if (state !== 'paused') return;
@@ -2687,7 +2701,8 @@ function beginEnding() {
   endOrder.sort((a, b) => a.y - b.y);
   Sound.gameOver(); haptic([80, 50, 140]);
   Voice.queue.length = 0;   // keine veralteten Ansagen mehr nach Spielende
-  if (!roundIsRecord()) Voice.say('ende', 5, 4);   // bei Rekord spricht celebrateRecord
+  if (daily) Voice.say(dailyEndVoice(), 5, 4);    // Challenge: Ergebnis-Ansage, Tagesbest danach in celebrateRecord
+  else if (!roundIsRecord()) Voice.say('ende', 5, 4);   // bei Rekord spricht celebrateRecord
   if (!REDUCED) shakeAmp = 10;
 }
 function updateEnding(dt) {
@@ -2710,8 +2725,9 @@ function showGameOver() {
   goRecord.classList.remove('show');
   if (daily) { showDailyOver(); return; }
   scrOver.classList.remove('daily');
-  $('overTitle').textContent = 'Spiel vorbei'; $('goLbl').textContent = 'Punkte'; $('goRecordTxt').textContent = 'Neuer Rekord';
+  $('overTitle').textContent = 'Spiel vorbei'; $('overTitle').classList.remove('long'); $('goLbl').textContent = 'Punkte'; $('goRecordTxt').textContent = 'Neuer Rekord';
   $('home2Lbl').textContent = 'Hauptmenü'; $('home2Ic').setAttribute('href', '#ic-home');
+  $('againLbl').textContent = 'Nochmal'; $('btnAgain').classList.remove('gone');
   countUp.fmt = fmt;
   const isRecord = score > bestAtStart && score > 0;
   saveBest();
@@ -2735,7 +2751,7 @@ function saveBest() {
 }
 function celebrateRecord() {
   goRecord.classList.add('show');
-  Sound.record(); Voice.say('rekord', 6, 4); haptic([20, 30, 20, 30, 60]);
+  Sound.record(); Voice.say(daily ? 'daily_tagesbest' : 'rekord', daily ? 4 : 6, 4); haptic([20, 30, 20, 30, 60]);
   confetti(W / 2, WARN_Y + 140, 130, 2.6);
 }
 
@@ -3066,7 +3082,8 @@ function closeRank() { hideScreen(scrRank); updateMenu(); showScreen(scrStart); 
    13c. TAGES-CHALLENGE
    Jeden Kalendertag (deutsche Zeit) gilt ein anderer Minispiel-Modus. Die Reihenfolge ist zufällig,
    aber jeder Modus kommt genau einmal dran, bevor sich einer wiederholt; danach wird neu gemischt.
-   Alle spielen denselben Modus mit derselben Fruchtfolge, beliebig oft – der beste Versuch zählt.
+   Alle spielen denselben Modus mit derselben Fruchtfolge, höchstens DAILY_TRIES Mal am Tag – der beste Versuch zählt.
+   Power-ups aus dem Shop und Extra-Leben gibt es in der Challenge nicht (Modus-Effekte wie Beben schon).
    Eigene Bestenliste je Tag: /daily/<tag>/<uid> = { n: Name, s: Wert (höher = besser), t: Serverzeit }.
    Nach Tagesende: Platz 1-3 bekommen 500 / 250 / 125 Münzen (bei nur 1 oder 2 Teilnehmern weniger).
    ===================================================================== */
@@ -3079,6 +3096,9 @@ const DAILY_REWARD_DAYS = 14;       // Belohnungen werden höchstens so viele Ta
 const TIME_BASE = 1e7;              // Zeit-Modi: gespeichert wird TIME_BASE - Millisekunden (höher = schneller)
 const KEY_DAILY_MINE = 'fruchtfusion.dailyMine', KEY_DAILY_SENT = 'fruchtfusion.dailySent', KEY_DAILY_PAID = 'fruchtfusion.dailyPaid';
 const KEY_DAILY_HIST = 'fruchtfusion.dailyHist', KEY_DAILY_SEEN = 'fruchtfusion.dailySeen';
+const KEY_DAILY_TRIES = 'fruchtfusion.dailyTries';   // { d: Tag, n: begonnene Versuche }
+const DAILY_TRIES = 3;              // Versuche je Tag (jeder begonnene Versuch zählt, auch abgebrochene)
+const QUAKE_WARN = 1.6;             // Sekunden vor einem Beben kommt die Warn-Ansage
 
 /* ---------- Kalendertag in Deutschland (Sommer-/Winterzeit über Intl) ---------- */
 let berlinFmt = null;
@@ -3251,16 +3271,21 @@ function applyMode(m) {
 }
 function startDaily() {
   const d = dayOf(Date.now()), mode = modeForDay(d);
-  daily = { day: d, mode, goal: mode.goal };
+  Daily.rollover();
+  if (Daily.triesLeft() <= 0) { daily = null; goToMenu(true); openDaily('today'); return; }   // heute keine Versuche mehr
+  const used = Daily.useTry();
+  daily = { day: d, mode, goal: mode.goal, lastTry: used === DAILY_TRIES };
   startGame();
 }
+/* Nochmal / Neu starten: in der Challenge ein neuer Versuch (für den aktuellen Tag) */
+function restartRound() { if (daily) startDaily(); else startGame(); }
 function startClassic() { daily = null; startGame(); }
 /* Zu Rundenbeginn (aus reset): Zufallsfolge des Tages, Zähler, ggf. vorgefülltes Glas */
 function dailyReset() {
   const D = daily, g = D.goal;
   D.rand = mulberry(daySeed(D.day)); D.twin = -1;
   D.t = 0; D.left = g.drops || -1; D.merges = 0; D.maxCombo = 0; D.reachMs = -1;
-  D.hold = 0; D.quakeT = Mx.quake; D.settle = 0; D.windNow = Mx.wind; D.done = false; D.lastSec = 0;
+  D.hold = 0; D.quakeT = Mx.quake; D.settle = 0; D.windNow = Mx.wind; D.done = false; D.lastSec = 0; D.quakes = 0; D.endText = '';
   D.best = Daily.myBest(D.day);
   bestAtStart = g.kind !== 'time' && D.best > 0 ? D.best : 0;
   WARN_Y = WARN_BASE + Mx.line;
@@ -3296,11 +3321,21 @@ function dailyStep(dt) {
   D.windNow = Mx.wind + (Mx.gust ? Mx.gust * Math.sin(D.t * TAU / 7) : 0);
   if (Mx.pend) aimX = W / 2 + Math.sin(D.t * 1.6 * Mx.pend) * W * 0.5;
   if (Mx.auto && heldVisible && held.appear >= 1 && !targetMode) { D.hold += dt; if (D.hold >= Mx.auto) tryDrop(); }
-  if (Mx.quake) { D.quakeT -= dt; if (D.quakeT <= 0) { D.quakeT = Mx.quake; if (bodies.length) shakeJar(); } }
+  if (Mx.quake) {
+    const before = D.quakeT;
+    D.quakeT -= dt;
+    // Vorwarnung kurz vor dem Beben: beim ersten Mal immer, danach nur ab und zu (sonst nervt es)
+    if (before > QUAKE_WARN && D.quakeT <= QUAKE_WARN && bodies.length && (!D.quakes || Math.random() < 0.4)) Voice.say('daily_beben', 3, 1.2);
+    if (D.quakeT <= 0) { D.quakeT = Mx.quake; D.quakes = (D.quakes || 0) + 1; if (bodies.length) shakeJar(); }
+  }
   const g = D.goal;
   if (g.time) {
     const left = Math.ceil(g.time - D.t);
-    if (left !== D.lastSec) { D.lastSec = left; if (left <= 5 && left > 0) { Sound.warn(0.25 + (5 - left) * 0.1); haptic(8); } }
+    if (left !== D.lastSec) {
+      D.lastSec = left;
+      if (left === 10 && g.time >= 20) Voice.say('daily_zehn', 4, 1.5);
+      if (left <= 5 && left > 0) { Sound.warn(0.25 + (5 - left) * 0.1); haptic(8); }
+    }
     if (D.t >= g.time) { endDaily('Zeit um!'); return; }
   }
   if (g.drops && D.left === 0) {
@@ -3311,9 +3346,18 @@ function dailyStep(dt) {
 function endDaily(text) {
   const D = daily;
   if (!D || D.done || state !== 'playing') return;
-  D.done = true;
+  D.done = true; D.endText = text;
   banner.on = true; banner.t = 0; banner.text = text;
   beginEnding();
+}
+/* Ansage zum Rundenende der Challenge */
+function dailyEndVoice() {
+  const D = daily, won = D.goal.kind === 'time';
+  if (D.endText === 'Geschafft!') return 'daily_geschafft';
+  if (won) return 'daily_nicht_geschafft';           // Zeit-Modus: Ziel nicht erreicht (Zeit um, Früchte alle, Glas voll)
+  if (D.endText === 'Zeit um!') return 'daily_zeit';
+  if (D.endText === 'Fertig!') return 'daily_fertig';
+  return 'ende';                                       // Glas übergelaufen
 }
 /* Punkte-Regeln der Modi */
 function dailyPoints(p, nt, cmb) {
@@ -3354,6 +3398,7 @@ function showDailyOver() {
   if (ok) Daily.submit(v);
   scrOver.classList.add('daily');
   $('overTitle').textContent = kind === 'time' ? (ok ? 'Geschafft!' : 'Nicht geschafft') : 'Challenge vorbei';
+  $('overTitle').classList.toggle('long', $('overTitle').textContent.length > 11);
   $('goLbl').textContent = METRIC[kind];
   $('goRecordTxt').textContent = 'Neuer Tagesbestwert';
   $('home2Lbl').textContent = 'Challenge'; $('home2Ic').setAttribute('href', '#ic-cal');
@@ -3366,9 +3411,10 @@ function showDailyOver() {
     of = 'von ' + (others.length + 1);
   }
   $('goDPlace').textContent = place; $('goDOf').textContent = of;
-  $('goDNote').textContent = ok
-    ? 'Nach Mitternacht gibt es Münzen für Platz 1–3. Du kannst so oft spielen, wie du willst.'
-    : 'Ziel nicht erreicht – versuch es gleich nochmal!';
+  const left = Daily.triesLeft(), tries = Daily.triesText(left);
+  $('goDNote').textContent = (ok ? 'Nach Mitternacht gibt es Münzen für Platz 1–3. ' : 'Ziel nicht erreicht. ') + tries;
+  $('againLbl').textContent = 'Nochmal (' + left + ' übrig)';
+  $('btnAgain').classList.toggle('gone', left === 0);
   countUp.fmt = kind === 'time' ? fmtMs : kind === 'combo' ? (x => 'x' + fmt(x)) : fmt;
   countUp.target = ok ? (kind === 'time' ? D.reachMs : v) : 0;
   if (!ok && kind === 'time') { countUp.on = false; goScore.textContent = '–'; }
@@ -3491,6 +3537,32 @@ const Daily = {
     return b;
   },
   playedToday() { return this.myBest(this.day) > 0; },
+  /* Versuche des aktuellen Tages (lokal gespeichert) */
+  triesUsed() {
+    const t = readJson(KEY_DAILY_TRIES);
+    return t && t.d === this.day ? Math.max(0, Math.min(DAILY_TRIES, t.n | 0)) : 0;
+  },
+  triesLeft() { return DAILY_TRIES - this.triesUsed(); },
+  useTry() {
+    const n = this.triesUsed() + 1;
+    Store.set(KEY_DAILY_TRIES, JSON.stringify({ d: this.day, n }));
+    this.updateTile();
+    return n;
+  },
+  triesText(left) {
+    return left > 0 ? 'Noch ' + left + (left === 1 ? ' Versuch' : ' Versuche') + ' heute.' : 'Alle ' + DAILY_TRIES + ' Versuche für heute verbraucht.';
+  },
+  updatePlay() {
+    const left = this.triesLeft(), btn = $('btnDailyPlay');
+    btn.disabled = left === 0;
+    $('dPlayLbl').textContent = left === 0 ? 'Morgen wieder' : 'Spielen';
+    $('dPlayIc').setAttribute('href', left === 0 ? '#ic-clock' : '#ic-play');
+    $('dTries').textContent = left + '/' + DAILY_TRIES;
+    const box = $('dTriesBox');
+    box.setAttribute('aria-label', left === 0 ? 'Keine Versuche mehr heute' : 'Versuche heute: ' + left + ' von ' + DAILY_TRIES + ' übrig');
+    box.title = box.getAttribute('aria-label');
+    box.classList.toggle('none', left === 0);
+  },
   sync() {
     if (!Rank.on || !Rank.name || this.sending) return;
     const mine = readJson(KEY_DAILY_MINE);
@@ -3562,7 +3634,7 @@ const Daily = {
   /* ---------- Anzeige ---------- */
   updateTile() {
     const b = $('dailyBadge');
-    if (b) b.classList.toggle('on', !this.playedToday());
+    if (b) b.classList.toggle('on', !this.playedToday() && this.triesLeft() > 0);
   },
   renderCard() {
     const m = this.mode;
@@ -3571,14 +3643,16 @@ const Daily = {
     $('dTitle').textContent = m.title;
     $('dGoal').textContent = goalText(m.goal);
     const ul = $('dRules'); ul.textContent = '';
-    m.rules.concat(['Ohne Power-ups und Extra-Leben – dein bester Versuch zählt.']).forEach((t, i, a) => {
+    m.rules.concat(['Ohne Power-ups und Extra-Leben, ' + DAILY_TRIES + ' Versuche pro Tag – dein bester zählt.']).forEach((t, i, a) => {
       const li = document.createElement('li'); li.textContent = t;
       if (i === a.length - 1) li.className = 'base';
       ul.appendChild(li);
     });
+    this.updatePlay();
   },
   tickScreen() {
     if (this.rollover()) { this.renderCard(); this.render(); }
+    else this.updatePlay();
     const s = Math.max(0, Math.floor((dayStart(this.day + 1) - Date.now()) / 1000));
     $('dLeft').textContent = String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   },
@@ -3677,6 +3751,7 @@ function openDaily(tab) {
   // Am ersten Besuch eines neuen Tages zuerst die Sieger von gestern zeigen
   Daily.tab = tab || (seen !== Daily.day && (Daily.hist[Daily.day - 1] || []).length ? 'yday' : 'today');
   Store.set(KEY_DAILY_SEEN, Daily.day);
+  if (seen !== Daily.day) Voice.say('daily_neu', 4, 3);   // erster Besuch heute
   Daily.scrollMe = true;
   showScreen(scrDaily);
   Daily.renderCard(); Daily.render();
@@ -3684,7 +3759,10 @@ function openDaily(tab) {
   clearInterval(Daily.timer); Daily.timer = setInterval(() => Daily.tickScreen(), 1000); Daily.tickScreen();
 }
 function closeDaily() { clearInterval(Daily.timer); hideScreen(scrDaily); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
-function playDaily() { clearInterval(Daily.timer); hideScreen(scrDaily); startDaily(); }
+function playDaily() {
+  if (Daily.triesLeft() <= 0) { Sound.error(); Daily.updatePlay(); return; }
+  clearInterval(Daily.timer); hideScreen(scrDaily); startDaily();
+}
 /* Belohnungs-Popup (im Hauptmenü oder auf dem Challenge-Bildschirm) */
 function maybeShowReward() {
   if (!Daily.rewards.length || scrReward.classList.contains('show')) return scrReward.classList.contains('show');
@@ -3703,7 +3781,7 @@ function maybeShowReward() {
   $('rewText').textContent = Daily.rewards.length > 1 ? 'Du warst mehrmals unter den Besten der Tages-Challenge!' : 'Du warst unter den Besten der Tages-Challenge!';
   $('rewCoins').textContent = '+' + fmt(sum);
   showScreen(scrReward);
-  Sound.record(); haptic([20, 30, 20, 30, 60]);
+  Sound.record(); Voice.say('daily_belohnung', 5, 4); haptic([20, 30, 20, 30, 60]);
   return true;
 }
 function collectReward() {
@@ -3917,13 +3995,13 @@ function applyUpdate() {
 function openShop() { hideScreen(scrStart); updateShop(); showScreen(scrShop); }
 function closeShop() { hideScreen(scrShop); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
 function consume(id) { inv[id]--; saveInv(); updateBar(); }
-function setTarget(id) { targetMode = id; pwBtns.forEach(b => b.classList.toggle('active', b.dataset.id === id)); aiming = false; }
+function setTarget(id) { if (daily) return; targetMode = id; pwBtns.forEach(b => b.classList.toggle('active', b.dataset.id === id)); aiming = false; }
 function cancelTarget() {
   if (!targetMode) return;
   targetMode = null; pwBtns.forEach(b => b.classList.remove('active')); hideToast();
 }
 function usePower(id, btn) {
-  if (state !== 'playing') return;
+  if (state !== 'playing' || daily) return;   // Challenge: keine Power-ups aus dem Shop
   if (targetMode) { const same = targetMode === id; cancelTarget(); if (same) return; }
   if (!inv[id]) { Sound.error(); wiggle(btn); showToast('Keine mehr – im Shop erhältlich', 1600); return; }
   if (id === 'swap') {
@@ -4028,8 +4106,8 @@ $('btnDailyBack').addEventListener('click', closeDaily);
 $('btnDailyPlay').addEventListener('click', playDaily);
 $('btnReward').addEventListener('click', collectReward);
 document.querySelectorAll('#scrDaily .tab').forEach(b => b.addEventListener('click', () => { Daily.tab = b.dataset.tab; Daily.scrollMe = true; Daily.render(); }));
-$('btnAgain').addEventListener('click', startGame);
-$('btnRestart').addEventListener('click', startGame);
+$('btnAgain').addEventListener('click', restartRound);
+$('btnRestart').addEventListener('click', restartRound);
 $('btnResume').addEventListener('click', resume);
 $('btnPause').addEventListener('click', () => (state === 'paused' ? resume() : pause()));
 ['btnSound', 'btnSound2', 'btnSound3'].forEach(id => $(id).addEventListener('click', () => openSndPop($(id))));
