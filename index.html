@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-20">
+<meta name="app-version" content="2026.12.07-21">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,6 +124,10 @@ button{font-family:var(--font)}
 .coins{position:relative;display:inline-flex;align-items:center;height:40px;padding:0 14px 0 32px;margin-left:18px;border-radius:999px;background:linear-gradient(180deg,#3a2492,#21125c);
   border:3px solid var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 var(--ink);font-size:21px;font-weight:700;color:#fff;text-shadow:0 2px 0 var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .coins>.ci{position:absolute;left:-18px;top:50%;width:46px;height:46px;margin-top:-23px;filter:drop-shadow(0 3px 0 var(--ink))}
+/* Juwelen: gleiche Pille, grünes Juwel */
+.coins.gems{background:linear-gradient(180deg,#1f6a4a,#0e3a2b)}
+.coins.gems>.ci{left:-16px;width:42px;height:42px;margin-top:-22px}
+.wallet{display:flex;align-items:center;gap:8px;min-width:0}
 
 /* ---------- HUD ---------- */
 #hud{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;
@@ -150,6 +154,7 @@ button{font-family:var(--font)}
   transition:opacity .45s ease,transform .6s cubic-bezier(.2,1.3,.35,1)}
 #bar.off{opacity:0;transform:translateY(28px);pointer-events:none}
 #bar .coins{margin-right:2px}
+#bar .coins.gems{padding-right:12px}
 .pws{display:flex;gap:9px}
 .pw,.pwIcon{--top:#cbc6df;--bot:#857ea6;appearance:none;position:relative;width:58px;height:58px;border-radius:18px;border:3px solid var(--ink);display:grid;place-items:center;color:#fff;
   background:linear-gradient(180deg,var(--top),var(--bot));box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 5px 0 var(--ink),0 10px 16px rgba(0,0,0,.3)}
@@ -163,7 +168,8 @@ button{font-family:var(--font)}
 .pw:active,.pw.pressed{transform:translateY(4px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 1px 0 var(--ink),0 4px 8px rgba(0,0,0,.3)}
 .pw.active{box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 5px 0 var(--ink),0 0 0 4px #fff,0 0 28px 6px rgba(255,255,255,.55);animation:pwPulse .9s ease-in-out infinite}
 @keyframes pwPulse{50%{transform:scale(1.1) rotate(-4deg)}}
-@media (max-width:370px){.pw,.pwIcon{width:50px;height:50px;border-radius:16px}.pw svg{width:26px;height:26px}.pws{gap:7px}#bar{gap:6px}#bar .coins{font-size:18px;padding-right:10px}}
+@media (max-width:370px){.pw,.pwIcon{width:50px;height:50px;border-radius:16px}.pw svg{width:26px;height:26px}.pws{gap:7px}#bar{gap:6px}#bar .coins{font-size:18px;padding-right:10px}
+  .wallet .coins{font-size:18px;padding-right:10px}}
 
 /* ---------- Screens und Popups ---------- */
 .screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
@@ -298,8 +304,37 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 
 /* ---------- Shop ---------- */
 .shopPanel{display:flex;flex-direction:column}
-.shopPanel .coins{align-self:center;margin:0 0 12px 18px;flex:none}
-.shopPanel .psub{font-size:15px;margin-bottom:12px;flex:none}
+.shopPanel .wallet{align-self:center;gap:14px;margin:0 0 4px 18px;flex:none}
+.shopPanel .wallet .coins{margin-left:0}
+.shopPanel .wallet .coins.gems{margin-left:16px}
+.shopPanel .tabs{margin:10px 0 8px}
+.shopPanel .psub{font-size:14.5px;margin-bottom:4px;flex:none}
+.shopList[hidden]{display:none}
+.shopPanel .tab{font-size:14px;padding:0 2px}
+@media (max-height:680px){.shopPanel .psub{display:none}.shopPanel .tabs{margin:8px 0 2px}}
+/* Juwelen-Pakete */
+.pwIcon.gemPack{--top:#7dffb0;--bot:#13a356}
+.pwIcon.gemPack svg{width:36px;height:36px}
+.info .bonus{display:inline-block;white-space:nowrap;margin-top:4px;padding:1px 8px 2px;border-radius:8px;background:#24a33c;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 0 var(--ink)}
+.buy.confirm{--top:#ffd65c;--bot:#ff861c}
+.item[data-pack] .info b{font-size:24px;line-height:1}
+.item[data-pack] .info b .gi{display:none;width:22px;height:22px;margin:0 4px 0 0;vertical-align:-2px;filter:drop-shadow(0 1.5px 0 var(--ink))}
+.item[data-pack] .info b small{display:block;font-size:14px;font-weight:700;color:#3d2c78;margin-top:1px}
+.item[data-pack] .info span:not(.bonus){font-size:13px}
+#gemList .buy{min-width:96px;justify-content:center}
+@media (max-width:370px){.shopPanel .tab{font-size:12.5px}.item[data-pack]{gap:9px;padding:10px}.item[data-pack] .info b{font-size:22px}
+  .item[data-pack]{grid-template-columns:minmax(0,1fr) auto;padding:10px 10px 10px 14px}.item[data-pack] .pwIcon{display:none}.item[data-pack] .info b .gi{display:inline-block}
+  .item[data-pack] .info .bonus{font-size:11.5px;padding:1px 6px 2px}
+  #gemList .buy{min-width:0;padding:0 9px 2px 6px;font-size:16px}#gemList .buy .ci{width:20px;height:20px}}
+/* Cosmetics: Banner bleibt immer oben */
+.soon{flex:none;position:relative;overflow:hidden;padding:16px 16px 17px;border-radius:20px;border:3px solid var(--ink);text-align:center;color:#fff;
+  background:linear-gradient(135deg,#ff7ab0,#a259ff 55%,#4f7bff);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 var(--ink)}
+.soon::before{content:"";position:absolute;inset:-40% -10%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);animation:soonShine 3.2s ease-in-out infinite}
+@keyframes soonShine{0%{transform:translateX(-60%)}60%,100%{transform:translateX(60%)}}
+.soon b{position:relative;display:block;font-size:clamp(19px,6vw,24px);letter-spacing:.03em;text-transform:uppercase;text-shadow:var(--ts-s)}
+.soon span{position:relative;display:block;margin-top:4px;font-size:14px;font-weight:600;color:#fff4ff;text-shadow:0 1.5px 0 rgba(27,15,74,.6)}
+.soon svg{position:relative;width:34px;height:34px;margin:0 auto 6px;display:block;filter:drop-shadow(0 2px 0 var(--ink))}
+@media (prefers-reduced-motion:reduce){.soon::before{animation:none;display:none}}
 .shopList{display:flex;flex-direction:column;gap:14px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;margin:0 -8px;padding:12px 8px 12px;min-height:0;
   -webkit-mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(transparent,#000 10px,#000 calc(100% - 12px),transparent)}
 .item{display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border-radius:20px;text-align:left;color:var(--ink);
@@ -344,7 +379,7 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .ribbon.long{font-size:clamp(18px,6vw,26px);padding:10px 16px 12px}
 .cb.gone{display:none}
 .tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:14px 0 4px;padding:4px;border-radius:16px;background:rgba(20,8,70,.38);box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
-.tab{appearance:none;position:relative;height:36px;border:2.5px solid transparent;border-radius:12px;background:transparent;color:#d9ccff;font:700 15px/1 var(--font);
+.tab{appearance:none;position:relative;height:36px;border:2.5px solid transparent;border-radius:12px;background:transparent;color:#d9ccff;font:700 15px/1 var(--font);white-space:nowrap;
   text-shadow:0 1.5px 0 var(--ink);cursor:pointer;touch-action:manipulation;transition:background .15s}
 .tab.on{background:linear-gradient(180deg,#ffd65c,#ff861c);color:#fff;border-color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 2px 0 var(--ink)}
 .dInfo{flex:none;min-height:18px;margin:4px 2px 0;font-size:13.5px;font-weight:600;color:#e6dcff;line-height:1.3;text-wrap:balance}
@@ -377,7 +412,7 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .nextBox.none::after{content:"–"}
 /* Ergebnis der Challenge */
 .dStats,.dNote{display:none}
-#scrOver.daily .stats.std,#scrOver.daily .coinGain{display:none}
+#scrOver.daily .stats.std,#scrOver.daily .gains{display:none}
 #scrOver.daily .dStats{display:grid}
 #scrOver.daily .dNote{display:block}
 .dNote{margin:-2px 0 16px;font-size:14px;font-weight:600;line-height:1.35;color:#e6dcff;text-wrap:balance}
@@ -390,6 +425,10 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .rewIcon svg{width:52px;height:52px;color:#fff;filter:drop-shadow(0 3px 0 var(--ink))}
 .rewList{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
 .rewList .rRow{grid-template-columns:32px minmax(0,1fr) auto}
+.rewList .rv{display:flex;flex-direction:column;align-items:flex-end;gap:1px;font-size:17px;line-height:1.1}
+.rewList .rv>span{display:flex;align-items:center;gap:3px}
+.rewList .rv svg{width:19px;height:19px}
+#scrReward .gains:has(.gem:not(.none)) .coinGain span{display:none}
 
 /* ---------- Neue Version ---------- */
 #scrUpdate{z-index:20}
@@ -447,10 +486,17 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
   background:rgba(20,8,60,.55);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);font-size:22px;font-weight:700;color:var(--gold);text-shadow:0 2px 0 var(--ink);font-variant-numeric:tabular-nums}
 .coinGain .ci{width:32px;height:32px;filter:drop-shadow(0 2px 0 var(--ink))}
 .coinGain span{color:#e6dcff;font-size:15px}
+.gains{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 auto 20px}
+.gains .coinGain{margin:0}
+.coinGain.gem{color:#7dffb0}
+.coinGain.gem.none{display:none}
+/* Zwei Gewinn-Pillen nebeneinander: auf schmalen Geräten ohne Beschriftung */
+@media (max-width:370px){.gains .coinGain{font-size:20px;padding:5px 14px 5px 8px;gap:6px}.gains .coinGain .ci{width:28px;height:28px}
+  .gains:has(.gem:not(.none)) .coinGain span{display:none}}
 
 /* ---------- Toast ---------- */
-#toast{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top) + 100px);max-width:calc(100vw - 32px);transform:translate(-50%,-14px) scale(.9);opacity:0;pointer-events:none;
-  padding:9px 18px 11px;border-radius:999px;font-size:17px;font-weight:700;text-align:center;color:var(--ink);background:var(--cream);border:3px solid var(--ink);
+#toast{position:fixed;z-index:30;left:50%;top:calc(env(safe-area-inset-top) + 100px);width:max-content;max-width:calc(100vw - 32px);transform:translate(-50%,-14px) scale(.9);opacity:0;pointer-events:none;
+  padding:9px 18px 11px;border-radius:24px;font-size:17px;font-weight:700;text-align:center;color:var(--ink);background:var(--cream);border:3px solid var(--ink);
   box-shadow:0 4px 0 var(--ink),0 14px 30px rgba(0,0,0,.4);transition:opacity .25s ease,transform .45s cubic-bezier(.2,1.6,.4,1)}
 #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 #scrShop.show ~ #toast,#scrRevive.show ~ #toast{top:auto;bottom:calc(env(safe-area-inset-bottom) + 110px)}
@@ -462,12 +508,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".5" stop-color="#ffc53d"/><stop offset="1" stop-color="#e88a00"/></linearGradient>
+    <linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b6ffd0"/><stop offset=".45" stop-color="#3ee07f"/><stop offset="1" stop-color="#0f9a4a"/></linearGradient>
   </defs>
+  <symbol id="gem" viewBox="0 0 24 24"><path d="M6.4 3.6h11.2l4.6 5.6L12 21.6 1.8 9.2z" fill="url(#gg)" stroke="#1b0f4a" stroke-width="1.6" stroke-linejoin="round"/><path d="M1.8 9.2h20.4M6.4 3.6L9 9.2l3 12.4 3-12.4 2.6-5.6M9 9.2L12 3.6l3 5.6" fill="none" stroke="#0b6e35" stroke-opacity=".55" stroke-width=".9" stroke-linejoin="round"/><path d="M6.9 4.6h3.6L8.8 8.3H4.1z" fill="#fff" opacity=".6"/></symbol>
   <symbol id="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.6" fill="url(#cg)" stroke="#1b0f4a" stroke-width="1.6"/><circle cx="12" cy="12" r="7.3" fill="none" stroke="#c97a00" stroke-opacity=".7" stroke-width="1.2"/><path d="M12 7.3l1.4 2.8 3.1.5-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.5z" fill="#fff6cc" stroke="#c97a00" stroke-width=".6" stroke-linejoin="round"/><ellipse cx="8.3" cy="6.7" rx="3" ry="1.4" fill="#fff" opacity=".6" transform="rotate(-32 8.3 6.7)"/></symbol>
   <symbol id="ic-swap" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8.5h13"/><path d="M14.5 5l3.5 3.5-3.5 3.5"/><path d="M19 15.5H6"/><path d="M9.5 12L6 15.5 9.5 19"/></symbol>
   <symbol id="ic-shake" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5h8l-1.2 13a1.5 1.5 0 0 1-1.5 1.4h-2.6a1.5 1.5 0 0 1-1.5-1.4z"/><circle cx="12" cy="15" r="1.7" fill="#fff" stroke="none"/><circle cx="11" cy="11" r="1.3" fill="#fff" stroke="none"/><path d="M4.2 8.5l-1.4 2.5 1.4 2.5"/><path d="M19.8 8.5l1.4 2.5-1.4 2.5"/></symbol>
   <symbol id="ic-hammer" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="10.2" y="8.5" width="3.6" height="14.5" rx="1.8" fill="#fff"/><rect x="10.2" y="17.2" width="3.6" height="5.8" rx="1.8" fill="#ffd23f"/><rect x="5" y="2.4" width="14" height="7.4" rx="2" fill="#fff"/><rect x="5" y="2.4" width="3" height="7.4" rx="1.3" fill="#cfc8ec"/><rect x="16" y="2.4" width="3" height="7.4" rx="1.3" fill="#cfc8ec"/><rect x="9.4" y="9.4" width="5.2" height="2.2" rx=".9" fill="#cfc8ec"/></g></symbol>
-  <symbol id="ic-upgrade" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19.5V8"/><path d="M7 12.5L12 7.5l5 5"/><path d="M5 4.5h14"/><path d="M19.5 15.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#fff" stroke-width="1"/></symbol>
   <symbol id="ic-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 8h13l-1 11.2a1.6 1.6 0 0 1-1.6 1.4H8.1a1.6 1.6 0 0 1-1.6-1.4z" fill="rgba(255,255,255,.25)"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></symbol>
   <symbol id="ic-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5 8 6.5"/><path d="M6.5 9.5V19a1 1 0 0 0 1 1h3v-5h3v5h3a1 1 0 0 0 1-1V9.5"/></symbol>
   <symbol id="ic-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
@@ -517,7 +564,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <section class="screen show" id="scrStart" aria-hidden="false">
   <div class="rays"></div>
   <div class="mTop">
-    <div class="coins" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="menuCoins">0</b></div>
+    <div class="wallet">
+      <div class="coins" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="menuCoins">0</b></div>
+      <div class="coins gems" aria-label="Juwelen"><svg class="ci"><use href="#gem"/></svg><b id="menuGems">0</b></div>
+    </div>
     <button class="rb c-purple snd" id="btnSound3" aria-label="Ton-Einstellungen" aria-haspopup="dialog"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg></button>
   </div>
   <div class="mCenter">
@@ -602,7 +652,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <div class="stat"><span class="lbl">Platz heute</span><b id="goDPlace">–</b><small id="goDOf"></small></div>
     </div>
     <p class="dNote" id="goDNote"></p>
-    <div class="coinGain"><svg class="ci"><use href="#coin"/></svg><b id="goCoins">+0</b><span>Münzen</span></div>
+    <div class="gains">
+      <div class="coinGain" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="goCoins">+0</b><span>Münzen</span></div>
+      <div class="coinGain gem none" id="goGemRow" aria-label="Juwelen"><svg class="ci"><use href="#gem"/></svg><b id="goGems">+0</b><span>Juwelen</span></div>
+    </div>
     <button class="cb c-green" id="btnAgain"><svg><use href="#ic-restart"/></svg><span id="againLbl">Nochmal</span></button>
     <button class="cb c-blue" id="btnHome2"><svg><use id="home2Ic" href="#ic-home"/></svg><span id="home2Lbl">Hauptmenü</span></button>
   </div>
@@ -681,7 +734,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="rewIcon"><svg aria-hidden="true"><use href="#ic-trophy"/></svg></div>
     <p class="psub" id="rewText">Du warst unter den Besten der Tages-Challenge!</p>
     <div class="rewList" id="rewList"></div>
-    <div class="coinGain"><svg class="ci"><use href="#coin"/></svg><b id="rewCoins">+0</b><span>Münzen</span></div>
+    <div class="gains">
+      <div class="coinGain" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="rewCoins">+0</b><span>Münzen</span></div>
+      <div class="coinGain gem" id="rewGemRow" aria-label="Juwelen"><svg class="ci"><use href="#gem"/></svg><b id="rewGems">+0</b><span>Juwelen</span></div>
+    </div>
     <button class="cb c-green" id="btnReward"><svg><use href="#ic-check"/></svg><span>Einsammeln</span></button>
   </div>
 </section>
@@ -690,9 +746,19 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <section class="screen" id="scrShop" aria-hidden="true">
   <div class="panel shopPanel">
     <div class="ribbon c-orange">Shop</div>
-    <div class="coins" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="shopCoins">0</b></div>
-    <p class="psub">Münzen gibt es für große Fusionen und Combos.</p>
-    <div class="shopList" id="shopList"></div>
+    <div class="wallet">
+      <div class="coins" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="shopCoins">0</b></div>
+      <div class="coins gems" aria-label="Juwelen"><svg class="ci"><use href="#gem"/></svg><b id="shopGems">0</b></div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Shop-Bereiche">
+      <button class="tab on" data-shop="power" role="tab" aria-selected="true">Power-ups</button>
+      <button class="tab" data-shop="gems" role="tab" aria-selected="false">Juwelen</button>
+      <button class="tab" data-shop="cosm" role="tab" aria-selected="false">Cosmetics</button>
+    </div>
+    <p class="psub" id="shopSub">Münzen gibt es für große Fusionen und Combos.</p>
+    <div class="shopList" id="shopList" role="tabpanel"></div>
+    <div class="shopList" id="gemList" role="tabpanel" hidden></div>
+    <div class="shopList" id="cosmList" role="tabpanel" hidden></div>
     <button class="cb c-blue" id="btnShopBack"><svg><use href="#ic-back"/></svg><span>Zurück</span></button>
   </div>
 </section>
@@ -700,6 +766,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <!-- Power-up-Leiste -->
 <nav id="bar" class="off" aria-label="Power-ups">
   <div class="coins" id="barCoinPill" aria-label="Münzen"><svg class="ci" id="barCoinIcon"><use href="#coin"/></svg><b id="barCoins">0</b></div>
+  <div class="coins gems" id="barGemPill" aria-label="Juwelen"><svg class="ci" id="barGemIcon"><use href="#gem"/></svg><b id="barGems">0</b></div>
   <div class="pws" id="pws"></div>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -739,6 +806,7 @@ const Store = {
 const KEY_BEST_T = 'fruchtfusion.bestTime', KEY_NAME = 'fruchtfusion.name', KEY_AUTH = 'fruchtfusion.auth', KEY_SENT = 'fruchtfusion.sent', KEY_RANK_CACHE = 'fruchtfusion.rankCache';
 const KEY_NAME_CLAIM = 'fruchtfusion.nameClaim';   // { uid, k }: dieser Name ist auf dem Server für uns reserviert
 const KEY_BEST = 'fruchtfusion.best', KEY_MUTE = 'fruchtfusion.muted', KEY_AUDIO = 'fruchtfusion.audio', KEY_COINS = 'fruchtfusion.coins', KEY_INV = 'fruchtfusion.inventory';
+const KEY_GEMS = 'fruchtfusion.gems';
 
 /* =====================================================================
    3. AUDIO (Samples aus audio/, synthetischer Ersatz) UND HAPTIK
@@ -751,7 +819,7 @@ const FRUIT_KEYS = ['', 'erdbeere', 'traube', 'orange', 'apfel', 'birne', 'pfirs
 const AUDIO_FILES = [
   'sfx_drop', 'sfx_aufprall', 'sfx_fusion_klein', 'sfx_fusion_mittel', 'sfx_fusion_gross', 'sfx_wassermelone', 'sfx_platzen',
   'sfx_warnung', 'sfx_letzter_zug', 'sfx_gameover', 'sfx_fruchtplopp', 'sfx_rekord', 'sfx_extraleben_popup', 'sfx_extraleben_explosion',
-  'sfx_klick', 'sfx_muenze', 'sfx_kaufen', 'sfx_fehler', 'sfx_tauschen', 'sfx_schuetteln', 'sfx_hammer', 'sfx_aufwerten'
+  'sfx_klick', 'sfx_muenze', 'sfx_kaufen', 'sfx_fehler', 'sfx_tauschen', 'sfx_schuetteln', 'sfx_hammer'
 ];
 /* Ansager: jede Ansage-Gruppe hat VOICE_VARIANTS Varianten als <gruppe>_<1..n>.mp3 */
 const VOICE_VARIANTS = 10;
@@ -965,10 +1033,6 @@ const Sound = {
     if (combo > 1) this.tone(f * 2, 0.2, 'sine', 0.06, 0.09);
     if (tier >= 6) this.tone(95, 0.5, 'sine', 0.38, 0, 42);
   },
-  upgrade(tier) {
-    if (this.sample('sfx_aufwerten', 0.8)) return;
-    this.merge(tier, 1);
-  },
   finale() {
     if (this.sample('sfx_wassermelone', 0.9)) return;
     [523, 659, 784, 1047, 1319].forEach((f, i) => { this.tone(f, 0.55, 'triangle', 0.17, i * 0.075); this.tone(f * 2, 0.3, 'sine', 0.05, i * 0.075 + 0.02); });
@@ -1010,6 +1074,13 @@ const Sound = {
     this.tone(1568, 0.09, 'sine', 0.08); this.tone(2093, 0.15, 'sine', 0.06, 0.045);
   },
   lastCoin: 0,
+  gem() {
+    const c = this.ctx; if (!c) return;
+    if (c.currentTime - this.lastCoin < 0.04) return;
+    this.lastCoin = c.currentTime;
+    if (this.sample('sfx_muenze', 0.45, 1.5)) return;
+    this.tone(2093, 0.1, 'sine', 0.08); this.tone(2794, 0.18, 'sine', 0.06, 0.05);
+  },
   buy() {
     if (this.sample('sfx_kaufen', 0.75)) return;
     [784, 988, 1319, 1568].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.13, i * 0.06));
@@ -1546,6 +1617,20 @@ function buildCoinSprite(d) {
   c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(-R * 0.3, -R * 0.45, R * 0.28, R * 0.13, -0.55, 0, TAU); c.fill();
   return { cv: cvs, d };
 }
+function buildGemSprite(d) {
+  const R = 12, cvs = makeCanvas(2 * R * d + 2, 2 * R * d + 2), c = cvs.getContext('2d');
+  c.setTransform(d, 0, 0, d, cvs.width / 2, cvs.height / 2);
+  c.translate(-12, -12);   // gleiche Form wie das SVG-Symbol (24er-Raster)
+  const g = c.createLinearGradient(0, 3, 0, 22);
+  g.addColorStop(0, '#b6ffd0'); g.addColorStop(0.45, '#3ee07f'); g.addColorStop(1, '#0f9a4a');
+  c.beginPath(); c.moveTo(6.4, 3.6); c.lineTo(17.6, 3.6); c.lineTo(22.2, 9.2); c.lineTo(12, 21.6); c.lineTo(1.8, 9.2); c.closePath();
+  c.fillStyle = g; c.fill(); c.lineJoin = 'round'; c.strokeStyle = '#0b5a2c'; c.lineWidth = 1.2; c.stroke();
+  c.strokeStyle = 'rgba(11,110,53,.55)'; c.lineWidth = 0.9; c.beginPath();
+  c.moveTo(1.8, 9.2); c.lineTo(22.2, 9.2); c.moveTo(9, 9.2); c.lineTo(12, 21.6); c.lineTo(15, 9.2);
+  c.moveTo(6.4, 3.6); c.lineTo(9, 9.2); c.lineTo(12, 3.6); c.lineTo(15, 9.2); c.lineTo(17.6, 3.6); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.moveTo(6.9, 4.6); c.lineTo(10.5, 4.6); c.lineTo(8.8, 8.3); c.lineTo(4.1, 8.3); c.closePath(); c.fill();
+  return { cv: cvs, d };
+}
 function rrPath(c, x, y, w, h, r) {
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
   c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
@@ -1731,20 +1816,33 @@ const countUp = { on: false, t: 0, dur: 1.2, target: 0, shown: -1, record: false
 const POWERUPS = [
   { id: 'swap', name: 'Tauschen', desc: 'Tauscht die aktuelle mit der nächsten Frucht.', price: 25, c1: '#45e6d3', c2: '#13809a' },
   { id: 'shake', name: 'Schütteln', desc: 'Rüttelt das Glas kräftig durch.', price: 40, c1: '#b48cff', c2: '#5b2fd0' },
-  { id: 'hammer', name: 'Hammer', desc: 'Zerschlägt eine Frucht deiner Wahl.', price: 60, c1: '#ff8a8a', c2: '#d12f5a' },
-  { id: 'upgrade', name: 'Aufwerten', desc: 'Hebt eine Frucht auf die nächste Stufe.', price: 90, c1: '#ffd36e', c2: '#e07a00' }
+  { id: 'hammer', name: 'Hammer', desc: 'Zerschlägt eine Frucht deiner Wahl.', price: 60, c1: '#ff8a8a', c2: '#d12f5a' }
 ];
+const UPGRADE_REFUND = 90;      // das frühere Power-up „Aufwerten“: gekaufte werden in Münzen erstattet
 let coins = parseInt(Store.get(KEY_COINS, '50'), 10);   // Startguthaben 50
 if (!(coins >= 0)) coins = 0;
 let shownCoins = coins, roundCoins = 0;
-const inv = { swap: 0, shake: 0, hammer: 0, upgrade: 0 };
-try { const o = JSON.parse(Store.get(KEY_INV, '{}')); for (const k in inv) if (Number.isFinite(o[k]) && o[k] > 0) inv[k] = Math.floor(o[k]); } catch (e) { /* ungültig: leer starten */ }
+const inv = { swap: 0, shake: 0, hammer: 0 };
+let upgradeRefund = 0;
+try {
+  const o = JSON.parse(Store.get(KEY_INV, '{}'));
+  for (const k in inv) if (Number.isFinite(o[k]) && o[k] > 0) inv[k] = Math.floor(o[k]);
+  if (Number.isFinite(o.upgrade) && o.upgrade > 0) upgradeRefund = Math.floor(o.upgrade) * UPGRADE_REFUND;
+} catch (e) { /* ungültig: leer starten */ }
+/* Juwelen: seltene zweite Währung (Melonen, Wassermelonen, Tages-Challenge, Tausch gegen Münzen) */
+let gems = parseInt(Store.get(KEY_GEMS, '0'), 10);
+if (!(gems >= 0)) gems = 0;
+let shownGems = gems, roundGems = 0;
+const GEM_PACKS = [{ g: 1, price: 1000 }, { g: 7, price: 5000 }, { g: 18, price: 10000 }, { g: 30, price: 20000 }];
+const COSMETICS = [];           // kommt später; der „Mehr kommt bald“-Banner bleibt trotzdem stehen
 const saveCoins = () => Store.set(KEY_COINS, coins);
+const saveGems = () => Store.set(KEY_GEMS, gems);
 const saveInv = () => Store.set(KEY_INV, JSON.stringify(inv));
-let targetMode = null;          // 'hammer' | 'upgrade' während der Fruchtauswahl
+if (upgradeRefund) { coins += upgradeRefund; saveCoins(); saveInv(); }
+let targetMode = null;          // 'hammer' während der Fruchtauswahl
 const flyCoins = [];
-for (let i = 0; i < 32; i++) flyCoins.push({ on: false, t: 0, dur: 0.7, sx: 0, sy: 0, cx: 0, cy: 0, tx: 0, ty: 0, val: 0 });
-let coinSp = null;
+for (let i = 0; i < 32; i++) flyCoins.push({ on: false, gem: false, t: 0, dur: 0.7, sx: 0, sy: 0, cx: 0, cy: 0, tx: 0, ty: 0, val: 0 });
+let coinSp = null, gemSp = null;
 
 function randomTier() { if (daily) return dailyTier(); let r = Math.random(); for (let i = 0; i < SPAWN_W.length; i++) { r -= SPAWN_W[i]; if (r <= 0) return i; } return 0; }
 
@@ -2008,7 +2106,7 @@ function announceFruit(t) {
   if (t < 1 || (announced[t] && t < ALWAYS_SAY_TIER)) return;
   announced[t] = 1;
   chainSay.tier = Math.max(chainSay.tier, t);
-  if (comboTimer <= 0) flushChainSay();   // ohne laufende Kette (z. B. Aufwerten) sofort ansagen
+  if (comboTimer <= 0) flushChainSay();   // ohne laufende Kette sofort ansagen
 }
 function noteComboSay(c) { chainSay.combo = Math.max(chainSay.combo, c); }
 function flushChainSay() {
@@ -2023,7 +2121,8 @@ function cancelFruitSay() { chainSay.combo = 0; chainSay.tier = 0; }
    werden leicht weggeschubst. Leichte Früchte fliegen weiter als schwere, große Fusionen schubsen stärker.
    circles: [[x, y, r], ...] – die Kreise, von denen aus geschubst wird */
 const RECOIL_BASE = 70, RECOIL_TIER = 14, RECOIL_MAX = 260, RECOIL_REACH = 10, RECOIL_LIFT = 0.45;
-const RECOIL_SAME = 0.3;       // Rückstoß-Anteil für Früchte derselben Art wie die neue
+const RECOIL_SAME = 0.3;
+const GEMS_MELON = 1, GEMS_WATERMELON = 5, GEMS_MELON_BURST = 10;   // Juwelen je Fusion zur Melone / zur Wassermelone / zweier Wassermelonen       // Rückstoß-Anteil für Früchte derselben Art wie die neue
 function recoil(circles, tier, skip) {
   const mN = RADII[tier] ** 1.7, J = RECOIL_BASE + tier * RECOIL_TIER;
   for (let i = 0; i < bodies.length; i++) {
@@ -2081,7 +2180,10 @@ function finishMerge(m) {
   // Münzen: Fusionen erst ab Apfel, Combo-Bonus dagegen bei jeder Stufe, Extra für Wassermelonen
   let cc = (nt >= 4 ? nt - 3 : 0) + (cmb - 1);
   if (t === 8) cc += 10; else if (t === 9) cc += 25;
-  if (!daily) earnCoins(cc, x, y);   // in der Challenge gibt es Münzen nur für die Top 3 des Tages
+  if (!daily) {   // in der Challenge gibt es Münzen und Juwelen nur als Tagesbelohnung
+    earnCoins(cc, x, y);
+    earnGems(t === 7 ? GEMS_MELON : t === 8 ? GEMS_WATERMELON : t === 9 ? GEMS_MELON_BURST : 0, x, y);
+  }
   // Ziel-Frucht der Challenge erreicht: Zeit stoppen
   if (daily && daily.goal.reach && nt >= daily.goal.reach && t < 9 && daily.reachMs < 0) {
     daily.reachMs = Math.round(daily.t * 1000);
@@ -2191,7 +2293,11 @@ function updateFx(dt) {
   for (let i = 0; i < flyCoins.length; i++) {
     const f = flyCoins[i]; if (!f.on) continue;
     f.t += dt;
-    if (f.t >= f.dur) { f.on = false; shownCoins += f.val; setBarCoins(); coinBump(); Sound.coin(); }
+    if (f.t >= f.dur) {
+      f.on = false;
+      if (f.gem) { shownGems += f.val; setBarGems(); gemBump(); Sound.gem(); }
+      else { shownCoins += f.val; setBarCoins(); coinBump(); Sound.coin(); }
+    }
   }
   for (let i = 0; i < AMB.length; i++) { const a = AMB[i]; a.y -= a.sp * a.z * dt; if (a.y < -0.03) { a.y = 1.03; a.x = Math.random(); } }
 }
@@ -2274,7 +2380,7 @@ function renderBodies(c, alpha) {
     if (b.sq > 0.004 || b.sq < -0.004) { c.rotate(b.sqa); c.scale(s * (1 + b.sq), s * (1 - b.sq * 0.75)); c.rotate(-b.sqa); }
     else if (s !== 1) c.scale(s, s);
     drawFruit(c, b.tier, a, b.surprise > 0 || b.over > 0.4 ? 2 : (b.blink < 0 ? 1 : 0));
-    if (targetMode && !b.merging && (targetMode !== 'upgrade' || b.tier < 9)) {
+    if (targetMode && !b.merging) {
       c.globalAlpha = 0.4 + 0.5 * pulse; c.strokeStyle = targetMode === 'hammer' ? '#ff6b84' : '#ffd36e'; c.lineWidth = 3.5;
       c.beginPath(); c.arc(0, 0, b.R + 4 + pulse * 2, 0, TAU); c.stroke(); c.globalAlpha = 1;
     }
@@ -2427,7 +2533,7 @@ function render(alpha) {
     const u = Ease.inOutCubic(Math.min(1, f.t / f.dur)), v = 1 - u;
     const x = v * v * f.sx + 2 * v * u * f.cx + u * u * f.tx, y = v * v * f.sy + 2 * v * u * f.cy + u * u * f.ty;
     const s = 11 * (Math.min(1, f.t / 0.12) * (1 + 0.35 * Math.sin(Math.PI * u)));
-    c.drawImage(coinSp.cv, x - s, y - s, s * 2, s * 2);
+    c.drawImage((f.gem ? gemSp : coinSp).cv, x - s, y - s, s * 2, s * 2);
   }
 }
 
@@ -2449,7 +2555,7 @@ function layout() {
   offX = left + (aw - W * scale) / 2;
   offY = top + (ah - (H + EXT_TOP + EXT_BOT) * scale) / 2 + EXT_TOP * scale;
   const k = scale * dpr;
-  if (!coinSp || coinSp.d !== dpr) coinSp = buildCoinSprite(dpr);
+  if (!coinSp || coinSp.d !== dpr) { coinSp = buildCoinSprite(dpr); gemSp = buildGemSprite(dpr); }
   if (!spriteK || Math.abs(k - spriteK) / k > 0.02) { buildSprites(k); glassKey = ''; drawStaticPreviews(); }
   buildLogo();
   const key = k.toFixed(3) + '|' + H;
@@ -2654,14 +2760,14 @@ function clearBoard() {
   for (let i = 0; i < flyCoins.length; i++) flyCoins[i].on = false;
   combo.on = banner.on = false;
   cancelTarget();
-  shownCoins = coins; setBarCoins();
+  shownCoins = coins; setBarCoins(); shownGems = gems; setBarGems();
   comboCount = 0; comboTimer = 0; warnLevel = 0; overMax = 0; warnBeep = 0;
   grace = 0; graceDelay = 0; lineClearT = 0; graceT = 0; jarSafeT = 0; revives = 0; calmT = 0; aboveT = 0; aboveGap = 0;
   slowT = 0; shakeAmp = 0; acc = 0; cooldown = 0;
 }
 function reset() {
   clearBoard();
-  score = 0; shownScore = 0; setHudScore(0); bestAtStart = best; hsSaid = false; roundCoins = 0; maxTier = 0; tierMade.fill(0); announced.fill(0); cancelFruitSay();
+  score = 0; shownScore = 0; setHudScore(0); bestAtStart = best; hsSaid = false; roundCoins = 0; roundGems = 0; maxTier = 0; tierMade.fill(0); announced.fill(0); cancelFruitSay();
   heldVisible = true; held.appear = 0; held.x = aimX = W / 2;
   countUp.on = false; goRecord.classList.remove('show');
   if (H !== prefH) { H = prefH; layout(); }
@@ -2691,7 +2797,7 @@ function goToMenu(quiet) {
   updateMenu(); showScreen(scrStart);
   if (!quiet) { maybeShowUpdate(); checkForUpdate(); }
 }
-function updateMenu() { $('bestStart').textContent = fmt(best); $('menuCoins').textContent = fmt(coins); }
+function updateMenu() { $('bestStart').textContent = fmt(best); $('menuCoins').textContent = fmt(coins); $('menuGems').textContent = fmt(gems); }
 function tryDrop() {
   if (state !== 'playing' || targetMode || cooldown > 0 || !heldVisible || held.appear < 0.6) return;
   if (daily && (daily.done || daily.left === 0)) return;
@@ -2765,6 +2871,7 @@ function showGameOver() {
   const bonus = Math.floor(score / 100);
   if (bonus > 0) { coins += bonus; roundCoins += bonus; saveCoins(); }
   goScore.textContent = '0'; goCoins.textContent = '+0'; goBest.textContent = fmt(best);
+  $('goGems').textContent = '+' + fmt(roundGems); $('goGemRow').classList.toggle('none', roundGems === 0);
   drawPreview(goFruit, maxTier, 34, 11);
   goFruitName.textContent = FRUITS[maxTier].name;
   goFruitCnt.textContent = 'x' + Math.max(1, tierMade[maxTier]);
@@ -3207,6 +3314,7 @@ const DAILY_EPOCH = 20794;          // 07.12.2026: erster Tag der Rotation (Tage
 const DAILY_GRACE = 15 * 60000;     // Runden kurz vor Mitternacht zählen noch für den alten Tag
 const DAILY_FINAL = 20 * 60000;     // so lange nach Mitternacht gilt ein Tag als endgültig (Belohnung, Siege)
 const DAILY_REWARDS = [500, 250, 125];
+const DAILY_GEM_REWARDS = [4, 2, 1];   // Juwelen für Platz 1-3, bei weniger Teilnehmern wie bei den Münzen verschoben
 const DAILY_REWARD_DAYS = 14;       // Belohnungen werden höchstens so viele Tage rückwirkend ausgezahlt
 const TIME_BASE = 1e7;              // Zeit-Modi: gespeichert wird TIME_BASE - Millisekunden (höher = schneller)
 const KEY_DAILY_MINE = 'fruchtfusion.dailyMine', KEY_DAILY_SENT = 'fruchtfusion.dailySent', KEY_DAILY_PAID = 'fruchtfusion.dailyPaid';
@@ -3552,6 +3660,7 @@ function validList(map, d) {
   return out.sort((a, b) => b.s - a.s || a.t - b.t);
 }
 const rewardFor = (place, n) => DAILY_REWARDS.slice(3 - Math.min(n, 3))[place - 1] || 0;
+const gemRewardFor = (place, n) => DAILY_GEM_REWARDS.slice(3 - Math.min(n, 3))[place - 1] || 0;
 const scrDaily = $('scrDaily'), scrReward = $('scrReward');
 const Daily = {
   day: dayOf(Date.now()), map: {}, list: [], loaded: false, status: 'off',
@@ -3707,7 +3816,7 @@ const Daily = {
       .then(() => { this.sending = false; });
   },
   final(d) { return Date.now() >= dayStart(d + 1) + DAILY_FINAL; },
-  /* Münzen für Platz 1-3 abgeschlossener Tage (je Tag einmal) */
+  /* Münzen und Juwelen für Platz 1-3 abgeschlossener Tage (je Tag einmal) */
   checkRewards() {
     if (!Rank.uid) return;
     const paid = readJson(KEY_DAILY_PAID) || [];
@@ -3718,15 +3827,15 @@ const Daily = {
       const i = L.findIndex(e => e.id === Rank.uid);
       if (i < 0) return;
       paid.push(d); changed = true;
-      const c = rewardFor(i + 1, L.length);
-      if (c > 0) { coins += c; this.rewards.push({ d, place: i + 1, n: L.length, c }); }
+      const c = rewardFor(i + 1, L.length), g = gemRewardFor(i + 1, L.length);
+      if (c > 0 || g > 0) { coins += c; gems += g; this.rewards.push({ d, place: i + 1, n: L.length, c, g }); }
     });
     if (!changed) return;
     paid.sort((a, b) => a - b);
     while (paid.length > 60) paid.shift();
     Store.set(KEY_DAILY_PAID, JSON.stringify(paid));
-    saveCoins(); updateMenu();
-    if (state !== 'playing' && state !== 'paused') { shownCoins = coins; setBarCoins(); }
+    saveCoins(); saveGems(); updateMenu();
+    if (state !== 'playing' && state !== 'paused') { shownCoins = coins; setBarCoins(); shownGems = gems; setBarGems(); }
     maybeShowUpdate();
   },
   /* Siege: Tagessieger aller abgeschlossenen Tage */
@@ -3885,16 +3994,20 @@ function maybeShowReward() {
     (scrDaily.classList.contains('show') || inMainMenu());
   if (!where) return false;
   const box = $('rewList'); box.textContent = '';
-  let sum = 0;
+  let sum = 0, gsum = 0;
   Daily.rewards.forEach((r, i) => {
-    sum += r.c;
+    const g = r.g || 0;   // ältere gespeicherte Belohnungen hatten noch keine Juwelen
+    sum += r.c; gsum += g;
     const m = modeForDay(r.d);
-    const row = Daily.row(r.place - 1, m.title, dayLabel(r.d, false) + ' · Platz ' + r.place + ' von ' + r.n, '+' + fmt(r.c), true, true);
+    const v = document.createElement('span'); v.className = 'rv';
+    v.innerHTML = '<span><b>+' + fmt(r.c) + '</b><svg aria-label="Münzen"><use href="#coin"/></svg></span>' + (g ? '<span><b>+' + g + '</b><svg aria-label="Juwelen"><use href="#gem"/></svg></span>' : '');
+    const row = Daily.row(r.place - 1, m.title, dayLabel(r.d, false) + ' · Platz ' + r.place + ' von ' + r.n, v, true, true);
     row.querySelector('.you').remove();
     box.appendChild(row);
   });
   $('rewText').textContent = Daily.rewards.length > 1 ? 'Du warst mehrmals unter den Besten der Tages-Challenge!' : 'Du warst unter den Besten der Tages-Challenge!';
   $('rewCoins').textContent = '+' + fmt(sum);
+  $('rewGems').textContent = '+' + fmt(gsum); $('rewGemRow').classList.toggle('none', gsum === 0);
   showScreen(scrReward);
   Sound.record(); Voice.say('daily_belohnung', 5, 4); haptic([20, 30, 20, 30, 60]);
   return true;
@@ -3920,6 +4033,30 @@ function showToast(text, ms) {
 }
 function hideToast() { clearTimeout(toastTimer); toastEl.classList.remove('show'); }
 function setBarCoins() { barCoins.textContent = fmt(shownCoins); }
+function setBarGems() { $('barGems').textContent = fmt(shownGems); }
+function gemBump() {
+  const el = $('barGemPill');
+  if (el.animate) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+}
+/* Juwelen gutschreiben (sofort gespeichert) und als fliegende Juwelen zur Anzeige schicken */
+function earnGems(n, wx, wy) {
+  if (n <= 0) return;
+  gems += n; roundGems += n; saveGems();
+  const r = $('barGemIcon').getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2;
+  const sx = offX + wx * scale, sy = offY + wy * scale, k = Math.min(n, 6);
+  let left = n;
+  for (let i = 0; i < k; i++) {
+    const val = i === k - 1 ? left : Math.floor(n / k);
+    left -= val;
+    let f = null;
+    for (let j = 0; j < flyCoins.length; j++) if (!flyCoins[j].on) { f = flyCoins[j]; break; }
+    if (!f) { shownGems += val; setBarGems(); continue; }
+    f.on = true; f.gem = true; f.val = val; f.t = -0.15 - i * 0.09; f.dur = 0.75 + Math.random() * 0.25;
+    f.sx = sx + (Math.random() - 0.5) * 30; f.sy = sy + (Math.random() - 0.5) * 30;
+    f.cx = f.sx + (Math.random() - 0.5) * 140; f.cy = Math.min(f.sy, ty) - 90 - Math.random() * 90;
+    f.tx = tx; f.ty = ty;
+  }
+}
 function coinBump() {
   if (barCoinPill.animate) barCoinPill.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'cubic-bezier(.3,1.6,.5,1)' });
 }
@@ -3936,7 +4073,7 @@ function earnCoins(n, wx, wy) {
     let f = null;
     for (let j = 0; j < flyCoins.length; j++) if (!flyCoins[j].on) { f = flyCoins[j]; break; }
     if (!f) { shownCoins += val; setBarCoins(); continue; }
-    f.on = true; f.val = val; f.t = -i * 0.07; f.dur = 0.6 + Math.random() * 0.25;
+    f.on = true; f.gem = false; f.val = val; f.t = -i * 0.07; f.dur = 0.6 + Math.random() * 0.25;
     f.sx = sx + (Math.random() - 0.5) * 34; f.sy = sy + (Math.random() - 0.5) * 34;
     f.cx = f.sx + (Math.random() - 0.5) * 160; f.cy = Math.min(f.sy, ty) - 70 - Math.random() * 90;
     f.tx = tx; f.ty = ty;
@@ -3944,17 +4081,71 @@ function earnCoins(n, wx, wy) {
 }
 const powerById = {};
 POWERUPS.forEach(p => { powerById[p.id] = p; });
-const pwsEl = $('pws'), shopList = $('shopList');
+const pwsEl = $('pws'), shopList = $('shopList'), gemList = $('gemList'), cosmList = $('cosmList');
 pwsEl.innerHTML = POWERUPS.map(p => '<button class="pw" data-id="' + p.id + '" aria-label="' + p.name + '" style="--top:' + p.c1 + ';--bot:' + p.c2 + '"><svg><use href="#ic-' + p.id + '"/></svg><span class="cnt">0</span></button>').join('');
 shopList.innerHTML = POWERUPS.map(p => '<div class="item" data-id="' + p.id + '"><div class="pwIcon" style="--top:' + p.c1 + ';--bot:' + p.c2 + '"><svg><use href="#ic-' + p.id + '"/></svg><span class="own zero">x0</span></div>' +
   '<div class="info"><b>' + p.name + '</b><span>' + p.desc + '</span></div>' +
   '<button class="buy" data-id="' + p.id + '" aria-label="' + p.name + ' für ' + p.price + ' Münzen kaufen"><svg class="ci"><use href="#coin"/></svg><span>' + p.price + '</span></button></div>').join('');
+gemList.innerHTML = GEM_PACKS.map((k, i) => {
+  const bonus = k.g - k.price / 1000;   // gegenüber dem Einzelpreis von 1.000 Münzen je Juwel
+  return '<div class="item" data-pack="' + i + '"><div class="pwIcon gemPack"><svg><use href="#gem"/></svg></div>' +
+    '<div class="info"><b><svg class="gi" aria-hidden="true"><use href="#gem"/></svg>' + k.g + '<small>' + (k.g === 1 ? 'Juwel' : 'Juwelen') + '</small></b>' + (bonus > 0 ? '<span class="bonus">+' + bonus + ' gratis</span>' : '<span>Einzelkauf</span>') + '</div>' +
+    '<button class="buy" data-pack="' + i + '" aria-label="' + k.g + (k.g === 1 ? ' Juwel' : ' Juwelen') + ' für ' + fmt(k.price) + ' Münzen kaufen"><svg class="ci"><use href="#coin"/></svg><span>' + fmt(k.price) + '</span></button></div>';
+}).join('');
+function renderCosmetics() {
+  cosmList.innerHTML = '<div class="soon" role="note"><svg aria-hidden="true"><use href="#ic-star"/></svg><b>Mehr kommt bald!</b><span>Neue Cosmetics sind schon in Arbeit.</span></div>' +
+    (COSMETICS.length ? '' : '<p class="rankEmpty">Noch keine Cosmetics im Angebot.</p>');
+}
+renderCosmetics();
+const SHOP_SUB = {
+  power: 'Münzen gibt es für große Fusionen und Combos.',
+  gems: 'Juwelen gibt es für Melonen, Wassermelonen und die Tages-Challenge – oder hier gegen Münzen.',
+  cosm: 'Bald kannst du hier dein Spiel verschönern.'
+};
+let shopTab = 'power';
+function setShopTab(tab) {
+  shopTab = tab;
+  document.querySelectorAll('#scrShop .tab').forEach(b => { const on = b.dataset.shop === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  shopList.hidden = tab !== 'power'; gemList.hidden = tab !== 'gems'; cosmList.hidden = tab !== 'cosm';
+  $('shopSub').textContent = SHOP_SUB[tab];
+  resetConfirm();
+}
+/* Juwelen-Kauf: teuer, daher zweimal tippen (erst „Sicher?“) */
+let confirmBtn = null, confirmTimer = 0;
+function resetConfirm() {
+  clearTimeout(confirmTimer);
+  if (!confirmBtn) return;
+  const k = GEM_PACKS[confirmBtn.dataset.pack];
+  confirmBtn.classList.remove('confirm'); confirmBtn.querySelector('span').textContent = fmt(k.price);
+  confirmBtn = null;
+}
+function buyGems(i, btn) {
+  const k = GEM_PACKS[i];
+  if (coins < k.price) { resetConfirm(); Sound.error(); haptic([10, 30, 10]); wiggle(btn); showToast('Nicht genug Münzen', 1400); return; }
+  if (confirmBtn !== btn) {
+    resetConfirm();
+    confirmBtn = btn; btn.classList.add('confirm'); btn.querySelector('span').textContent = 'Sicher?';
+    Sound.click && Sound.click(); haptic(8);
+    confirmTimer = setTimeout(resetConfirm, 2600);
+    return;
+  }
+  resetConfirm();
+  coins -= k.price; gems += k.g;
+  saveCoins(); saveGems(); updateShop(); updateMenu();
+  Sound.buy(); Sound.gem(); haptic(15);
+  const it = btn.closest('.item');
+  if (it.animate) it.querySelector('.pwIcon').animate([{ transform: 'scale(1) rotate(0)' }, { transform: 'scale(1.25) rotate(-10deg)' }, { transform: 'scale(1) rotate(0)' }], { duration: 450, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  const pill = document.querySelector('#scrShop .coins.gems');
+  if (pill.animate) pill.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)' }, { transform: 'scale(1)' }], { duration: 380, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  showToast(k.g + (k.g === 1 ? ' Juwel' : ' Juwelen') + ' gekauft', 1300);
+}
 const pwBtns = Array.from(pwsEl.querySelectorAll('.pw'));
 function updateBar() {
   pwBtns.forEach(b => { const n = inv[b.dataset.id]; b.querySelector('.cnt').textContent = n; b.classList.toggle('empty', n === 0); });
 }
 function updateShop() {
-  $('shopCoins').textContent = fmt(coins);
+  $('shopCoins').textContent = fmt(coins); $('shopGems').textContent = fmt(gems);
+  gemList.querySelectorAll('.buy').forEach(b => b.classList.toggle('poor', coins < GEM_PACKS[b.dataset.pack].price));
   shopList.querySelectorAll('.item').forEach(it => {
     const p = powerById[it.dataset.id];
     const own = it.querySelector('.own'); own.textContent = 'x' + inv[p.id]; own.classList.toggle('zero', inv[p.id] === 0);
@@ -4107,8 +4298,8 @@ function applyUpdate() {
   // Eigene URL je Version umgeht Browser- und CDN-Cache
   location.replace(location.pathname + '?v=' + encodeURIComponent(newVersion) + location.hash);
 }
-function openShop() { hideScreen(scrStart); updateShop(); showScreen(scrShop); }
-function closeShop() { hideScreen(scrShop); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
+function openShop() { hideScreen(scrStart); setShopTab('power'); updateShop(); showScreen(scrShop); }
+function closeShop() { resetConfirm(); hideScreen(scrShop); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
 function consume(id) { inv[id]--; saveInv(); updateBar(); }
 function setTarget(id) { if (daily) return; targetMode = id; pwBtns.forEach(b => b.classList.toggle('active', b.dataset.id === id)); aiming = false; }
 function cancelTarget() {
@@ -4127,11 +4318,10 @@ function usePower(id, btn) {
   } else if (id === 'shake') {
     if (!bodies.length) { Sound.error(); showToast('Das Glas ist noch leer', 1300); return; }
     consume(id); shakeJar();
-  } else {
-    const ok = bodies.some(b => !b.merging && (id !== 'upgrade' || b.tier < 9));
-    if (!ok) { Sound.error(); showToast(bodies.length ? 'Keine passende Frucht' : 'Das Glas ist noch leer', 1300); return; }
+  } else if (id === 'hammer') {
+    if (!bodies.some(b => !b.merging)) { Sound.error(); showToast('Das Glas ist noch leer', 1300); return; }
     setTarget(id);
-    showToast(id === 'hammer' ? 'Tippe auf eine Frucht zum Zerschlagen' : 'Tippe auf eine Frucht zum Aufwerten', 0);
+    showToast('Tippe auf eine Frucht zum Zerschlagen', 0);
   }
 }
 function shakeJar() {
@@ -4146,20 +4336,20 @@ function shakeJar() {
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 14);
   Sound.rumble(); haptic([40, 30, 40, 30, 60]);
 }
-/* Auswahl einer Frucht per Tippen (Hammer / Aufwerten) */
+/* Auswahl einer Frucht per Tippen (Hammer) */
 function applyTarget(cx, cy) {
   const wx = (cx - offX) / scale, wy = (cy - offY) / scale;
   let pick = null, bd = 1e9;
   for (let i = 0; i < bodies.length; i++) {
     const b = bodies[i];
-    if (b.merging || (targetMode === 'upgrade' && b.tier >= 9)) continue;
+    if (b.merging) continue;
     const d = Math.hypot(b.x - wx, b.y - wy) - b.r;
     if (d < 12 && d < bd) { bd = d; pick = b; }
   }
   if (!pick) { cancelTarget(); showToast('Abgebrochen', 900); return; }
   const id = targetMode;
   cancelTarget(); consume(id);
-  if (id === 'hammer') smashBody(pick); else upgradeBody(pick);
+  if (id === 'hammer') smashBody(pick);
 }
 function smashBody(b) {
   const x = b.x, y = b.y, t = b.tier;
@@ -4169,14 +4359,6 @@ function smashBody(b) {
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 7);
   Sound.smash(); haptic([25, 20, 40]);
   freeBody(b);
-}
-function upgradeBody(b) {
-  const nt = b.tier + 1;
-  setTier(b, nt);
-  b.pop = 0; b.r = b.R * 0.5; b.surprise = 0.8; b.over = 0;
-  noteTier(nt);
-  fxMerge(b.x, b.y, nt, 1); Sound.upgrade(nt); announceFruit(nt); haptic(20);
-  if (nt === 9) fxFinale(b.x, b.y, 'Wassermelone!');
 }
 
 /* =====================================================================
@@ -4200,7 +4382,7 @@ window.addEventListener('pointerup', endPointer);
 window.addEventListener('pointercancel', endPointer);
 
 // Kein Scrollen, Zoomen, Kontextmenü
-document.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('.shopList, .rankList, .dCard')) return; e.preventDefault(); }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('.shopList, .rankList, .dCard, .rewList')) return; e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
@@ -4259,6 +4441,8 @@ $('btnHome1').addEventListener('click', () => goToMenu());
 $('btnHome2').addEventListener('click', () => { if (daily) { goToMenu(true); openDaily('today'); } else goToMenu(); });
 pwBtns.forEach(b => b.addEventListener('click', () => usePower(b.dataset.id, b)));
 shopList.addEventListener('click', e => { const b = e.target.closest('.buy'); if (b) buy(b.dataset.id, b); });
+gemList.addEventListener('click', e => { const b = e.target.closest('.buy'); if (b) buyGems(+b.dataset.pack, b); });
+document.querySelectorAll('#scrShop .tab').forEach(b => b.addEventListener('click', () => { if (b.dataset.shop !== shopTab) { setShopTab(b.dataset.shop); haptic(6); } }));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pause(); Music.suspend(); Rank.suspend(); Daily.suspend();
@@ -4322,7 +4506,8 @@ Rank.start();
 Daily.start();
 if (!Rank.name) openNameScreen(false);
 updateSoundUi();
-updateMenu(); updateBar(); setBarCoins();
+updateMenu(); updateBar(); setBarCoins(); setBarGems();
+if (upgradeRefund) setTimeout(() => showToast('Aufwerten entfernt: +' + fmt(upgradeRefund) + ' Münzen', 3200), 600);
 elBest.textContent = fmt(best);
 layout();
 Sound.prefetch(); Music.init();

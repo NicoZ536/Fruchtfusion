@@ -10,22 +10,24 @@ Ein Frucht-Merge-Puzzle für den Browser, optimiert für das iPhone. Lass Früch
 - Zwei gleiche Früchte verschmelzen: Kirsche → Erdbeere → Traube → Orange → Apfel → Birne → Pfirsich → Ananas → Melone → Wassermelone.
 - Zwei Wassermelonen platzen und verschwinden.
 - Ragt eine Frucht über die Linie, bleibt noch ein letzter Zug, danach läuft ein Countdown. Fällt eine Frucht aus dem Glas, ist sofort Schluss.
-- Münzen gibt es für große Fusionen und Combos. Im Shop gibt es Power-ups (Tauschen, Schütteln, Hammer, Aufwerten); bei Game Over lässt sich zweimal ein Extra-Leben kaufen (250 bzw. 500 Münzen).
+- Münzen gibt es für große Fusionen und Combos. Im Shop gibt es Power-ups (Tauschen, Schütteln, Hammer); bei Game Over lässt sich zweimal ein Extra-Leben kaufen (250 bzw. 500 Münzen). Das frühere Power-up „Aufwerten“ wurde entfernt; noch vorhandene werden beim Start mit je 90 Münzen erstattet.
+- **Juwelen** (grün) sind die seltene zweite Währung: 1 Juwel pro Fusion zur Melone, 5 pro Fusion zur Wassermelone, 10, wenn zwei Wassermelonen platzen (nicht in der Tages-Challenge). Im Shop-Tab „Juwelen“ lassen sie sich gegen Münzen tauschen: 1 für 1.000, 7 für 5.000, 18 für 10.000, 30 für 20.000 (Kauf mit Bestätigungstipp).
+- Shop-Tab „Cosmetics“: noch leer, mit dauerhaftem Banner „Mehr kommt bald!“ (`COSMETICS` in `index.html`).
 
 ## Tages-Challenge
 
 Im Hauptmenü unter **Täglich · Challenge** gibt es jeden Tag ein anderes Minispiel (110 Modi, z. B. Mondschwerkraft, Wind, Pendel, Spiegelverkehrt, nur 25 Früchte, „Erschaffe so schnell wie möglich eine Ananas“).
 
 - Der Tag wechselt um Mitternacht deutscher Zeit. Die Reihenfolge ist zufällig, aber jeder Modus kommt genau einmal dran, bevor sich einer wiederholt; danach wird neu gemischt (nie zweimal derselbe Modus hintereinander).
-- Alle spielen denselben Modus mit derselben Fruchtfolge, höchstens 3 Versuche pro Tag (jeder begonnene Versuch zählt, auch ein Neustart) – der beste zählt. Die Power-ups aus dem Shop sind in der Challenge ausgeblendet und gesperrt (Modus-Effekte wie das Beben bleiben), Extra-Leben gibt es nicht, Münzen nur als Tagesbelohnung. Der Versuchszähler liegt im `localStorage` des Geräts.
-- Eigene Tages-Rangliste. Nach Tagesende (ab 00:20 Uhr endgültig) bekommen Platz 1/2/3 **500/250/125 Münzen**; bei nur zwei Teilnehmern 250/125, bei nur einem 125.
+- Alle spielen denselben Modus mit derselben Fruchtfolge, höchstens 3 Versuche pro Tag (jeder begonnene Versuch zählt, auch ein Neustart) – der beste zählt. Die Power-ups aus dem Shop sind in der Challenge ausgeblendet und gesperrt (Modus-Effekte wie das Beben bleiben), Extra-Leben gibt es nicht, Münzen und Juwelen nur als Tagesbelohnung. Der Versuchszähler liegt im `localStorage` des Geräts.
+- Eigene Tages-Rangliste. Nach Tagesende (ab 00:20 Uhr endgültig) bekommen Platz 1/2/3 **500/250/125 Münzen und 4/2/1 Juwelen**; bei nur zwei Teilnehmern 250/125 Münzen und 2/1 Juwelen, bei nur einem 125 Münzen und 1 Juwel.
 - Tabs: **Heute**, **Gestern** (Top 3 des Vortags; beim ersten Öffnen eines neuen Tages automatisch) und **Siege** (wie oft wer schon Tagessieger war).
 - Daten: `daily/<tag>/<uid> = { n: Name, s: Wert, t: Serverzeit }` (Tag = Tage seit 1970 in deutscher Zeit; bei Zeit-Modi ist `s` = 10.000.000 − Millisekunden, höher ist also immer besser).
 - **Wichtig:** Die Regeln in [`database.rules.json`](database.rules.json) enthalten dafür den neuen Bereich `daily`. Einmal in der Firebase-Konsole unter **Realtime Database → Regeln** einfügen und veröffentlichen, sonst werden Tagesergebnisse abgelehnt.
 
 ## Technik
 
-Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Physik, Web-Audio-Sounds. Rekord, Münzen und Power-ups werden im `localStorage` des Browsers gespeichert.
+Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Physik, Web-Audio-Sounds. Rekord, Münzen, Juwelen und Power-ups werden im `localStorage` des Browsers gespeichert.
 
 ## Audio
 
@@ -64,7 +66,7 @@ Einrichtung (einmalig, kostenlos):
 URL und API-Schlüssel sind für Web-Apps öffentlich und kein Geheimnis; geschützt wird die Datenbank durch die Regeln.
 Grenze: Wer sich auskennt, kann mit den Browser-Werkzeugen für sich selbst einen falschen Punktestand eintragen –
 fremde Einträge ändern oder Punktestände senken geht nicht. Tagesergebnisse tragen die Zeit des Servers, nachträgliches
-Eintragen in vergangene Tage wird deshalb ignoriert. Belohnungs-Münzen werden wie alle Münzen lokal gutgeschrieben.
+Eintragen in vergangene Tage wird deshalb ignoriert. Belohnungs-Münzen und -Juwelen werden wie alle Münzen lokal gutgeschrieben.
 
 ## GitHub Pages einrichten
 
