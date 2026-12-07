@@ -12,6 +12,17 @@ Ein Frucht-Merge-Puzzle für den Browser, optimiert für das iPhone. Lass Früch
 - Ragt eine Frucht über die Linie, bleibt noch ein letzter Zug, danach läuft ein Countdown. Fällt eine Frucht aus dem Glas, ist sofort Schluss.
 - Münzen gibt es für große Fusionen und Combos. Im Shop gibt es Power-ups (Tauschen, Schütteln, Hammer, Aufwerten); bei Game Over lässt sich zweimal ein Extra-Leben kaufen (250 bzw. 500 Münzen).
 
+## Tages-Challenge
+
+Im Hauptmenü unter **Täglich · Challenge** gibt es jeden Tag ein anderes Minispiel (110 Modi, z. B. Mondschwerkraft, Wind, Pendel, Spiegelverkehrt, nur 25 Früchte, „Erschaffe so schnell wie möglich eine Ananas“).
+
+- Der Tag wechselt um Mitternacht deutscher Zeit. Die Reihenfolge ist zufällig, aber jeder Modus kommt genau einmal dran, bevor sich einer wiederholt; danach wird neu gemischt (nie zweimal derselbe Modus hintereinander).
+- Alle spielen denselben Modus mit derselben Fruchtfolge, beliebig oft – der beste Versuch zählt. Ohne Power-ups und Extra-Leben, Münzen gibt es in der Challenge nur als Tagesbelohnung.
+- Eigene Tages-Rangliste. Nach Tagesende (ab 00:20 Uhr endgültig) bekommen Platz 1/2/3 **500/250/125 Münzen**; bei nur zwei Teilnehmern 250/125, bei nur einem 125.
+- Tabs: **Heute**, **Gestern** (Top 3 des Vortags; beim ersten Öffnen eines neuen Tages automatisch) und **Siege** (wie oft wer schon Tagessieger war).
+- Daten: `daily/<tag>/<uid> = { n: Name, s: Wert, t: Serverzeit }` (Tag = Tage seit 1970 in deutscher Zeit; bei Zeit-Modi ist `s` = 10.000.000 − Millisekunden, höher ist also immer besser).
+- **Wichtig:** Die Regeln in [`database.rules.json`](database.rules.json) enthalten dafür den neuen Bereich `daily`. Einmal in der Firebase-Konsole unter **Realtime Database → Regeln** einfügen und veröffentlichen, sonst werden Tagesergebnisse abgelehnt.
+
 ## Technik
 
 Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Physik, Web-Audio-Sounds. Rekord, Münzen und Power-ups werden im `localStorage` des Browsers gespeichert.
@@ -44,7 +55,8 @@ Einrichtung (einmalig, kostenlos):
 
 URL und API-Schlüssel sind für Web-Apps öffentlich und kein Geheimnis; geschützt wird die Datenbank durch die Regeln.
 Grenze: Wer sich auskennt, kann mit den Browser-Werkzeugen für sich selbst einen falschen Punktestand eintragen –
-fremde Einträge ändern oder Punktestände senken geht nicht.
+fremde Einträge ändern oder Punktestände senken geht nicht. Tagesergebnisse tragen die Zeit des Servers, nachträgliches
+Eintragen in vergangene Tage wird deshalb ignoriert. Belohnungs-Münzen werden wie alle Münzen lokal gutgeschrieben.
 
 ## GitHub Pages einrichten
 
