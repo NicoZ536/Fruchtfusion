@@ -27,7 +27,7 @@ Im Hauptmenü unter **Täglich · Challenge** gibt es jeden Tag ein anderes Mini
 
 ## Technik
 
-Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Physik, Web-Audio-Sounds. Rekord, Münzen, Juwelen und Power-ups werden im `localStorage` des Browsers gespeichert.
+Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Physik, Web-Audio-Sounds. Rekord und Einstellungen liegen im `localStorage` des Browsers; Münzen, Juwelen und Power-ups in der Datenbank (siehe unten), lokal nur zwischengespeichert.
 
 ## Audio
 
@@ -51,6 +51,23 @@ Umbenennen wird der alte Name wieder frei. Wer schon vor dieser Umstellung gespi
 automatisch reserviert – war jemand anderes schneller, fragt das Spiel nach einem neuen Namen.
 **Wichtig:** Dafür die aktuellen Regeln aus [`database.rules.json`](database.rules.json) in der Firebase-Konsole
 veröffentlichen (Bereich `names`). Bis dahin prüft das Spiel nur gegen die geladenen Listen.
+
+**Geldbörse (Münzen, Juwelen, Power-ups):** Der Stand liegt unter `wallets/<uid>` in der Datenbank; nur der eigene
+Spieler darf ihn lesen und schreiben, löschen ist nicht erlaubt. Der lokale Speicher ist nur ein Zwischenspeicher:
+Wird er verändert, überschreibt der nächste Abgleich ihn mit dem Serverstand. Die Regeln prüfen jede Änderung:
+- Zuwächse nur im Rahmen eines Zeitbudgets: Münzen höchstens 2.500 auf einmal, Nachschub 1 pro Sekunde;
+  Juwelen höchstens 40 auf einmal, Nachschub 1 pro Minute. Was darüber hinaus verdient wird, bleibt vorgemerkt
+  und wird später übertragen.
+- Power-ups nur gegen ihren Münzpreis (Zähler `b` = je Sorte insgesamt gekauft), Juwelen-Pakete höchstens zum
+  besten Paketkurs (18 Juwelen je 10.000 Münzen, Summen `sp`/`pg`).
+- Ausgegeben werden kann nur vom Server bestätigtes Guthaben; ausgezahlte Tagesbelohnungen stehen in `dp`.
+- Neue Geldbörse: 50 Münzen. Bis 31.01.2027 werden bestehende Spielstände übernommen (höchstens 25.000 Münzen,
+  100 Juwelen, 20 je Power-up).
+
+Ohne veröffentlichte Regeln (oder offline) gilt wie bisher der lokale Stand. Vollständig betrugssicher ist das
+nicht: Das Spiel läuft im Browser, wer den Code selbst verändert, kann sich weiterhin im Rahmen des Budgets
+Münzen erspielen lassen. Einfaches Ändern des Speichers oder direktes Aufbuchen funktioniert aber nicht mehr.
+**Wichtig:** Dafür die aktuellen Regeln aus [`database.rules.json`](database.rules.json) veröffentlichen (Bereich `wallets`).
 
 Einrichtung (einmalig, kostenlos):
 

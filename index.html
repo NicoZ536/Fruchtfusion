@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-21">
+<meta name="app-version" content="2026.12.07-22">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1819,26 +1819,226 @@ const POWERUPS = [
   { id: 'hammer', name: 'Hammer', desc: 'Zerschlägt eine Frucht deiner Wahl.', price: 60, c1: '#ff8a8a', c2: '#d12f5a' }
 ];
 const UPGRADE_REFUND = 90;      // das frühere Power-up „Aufwerten“: gekaufte werden in Münzen erstattet
-let coins = parseInt(Store.get(KEY_COINS, '50'), 10);   // Startguthaben 50
-if (!(coins >= 0)) coins = 0;
-let shownCoins = coins, roundCoins = 0;
-const inv = { swap: 0, shake: 0, hammer: 0 };
-let upgradeRefund = 0;
-try {
-  const o = JSON.parse(Store.get(KEY_INV, '{}'));
-  for (const k in inv) if (Number.isFinite(o[k]) && o[k] > 0) inv[k] = Math.floor(o[k]);
-  if (Number.isFinite(o.upgrade) && o.upgrade > 0) upgradeRefund = Math.floor(o.upgrade) * UPGRADE_REFUND;
-} catch (e) { /* ungültig: leer starten */ }
 /* Juwelen: seltene zweite Währung (Melonen, Wassermelonen, Tages-Challenge, Tausch gegen Münzen) */
-let gems = parseInt(Store.get(KEY_GEMS, '0'), 10);
-if (!(gems >= 0)) gems = 0;
-let shownGems = gems, roundGems = 0;
 const GEM_PACKS = [{ g: 1, price: 1000 }, { g: 7, price: 5000 }, { g: 18, price: 10000 }, { g: 30, price: 20000 }];
 const COSMETICS = [];           // kommt später; der „Mehr kommt bald“-Banner bleibt trotzdem stehen
-const saveCoins = () => Store.set(KEY_COINS, coins);
-const saveGems = () => Store.set(KEY_GEMS, gems);
-const saveInv = () => Store.set(KEY_INV, JSON.stringify(inv));
-if (upgradeRefund) { coins += upgradeRefund; saveCoins(); saveInv(); }
+/* Anzeigewerte; geändert wird nur über die Geldbörse (Wallet) */
+let coins = 0, gems = 0, roundCoins = 0, roundGems = 0;
+const inv = { swap: 0, shake: 0, hammer: 0 };
+let upgradeRefund = 0;
+
+/* ---------- Geldbörse: Münzen, Juwelen und Power-ups liegen in der Datenbank ----------
+   srv = letzter vom Server bestätigter Stand, q = noch nicht übertragene Änderungen.
+   Die Datenbankregeln lassen Zuwächse nur im Rahmen eines Zeitbudgets zu (Münzen/Juwelen
+   „wachsen nach“), Power-ups und Juwelen-Pakete nur gegen den passenden Münzpreis.
+   Ausgeben lässt sich nur vom Server bestätigtes Guthaben; ein geänderter lokaler Speicher
+   wird beim nächsten Abgleich vom Serverstand überschrieben.
+   Ohne Datenbank (offline, Regeln noch nicht eingespielt) gilt wie bisher der lokale Stand. */
+const KEY_WALLET = 'fruchtfusion.wallet';
+const WAL = {
+  CB_CAP: 2500, CB_RATE: 1,          // Münz-Budget: höchstens 2.500 auf einmal, wächst um 1 je Sekunde
+  GB_CAP: 40, GB_RATE: 1 / 60,       // Juwelen-Budget: höchstens 40 auf einmal, wächst um 1 je Minute
+  MIG_C: 25000, MIG_G: 100, MIG_I: 20,   // Übernahme bestehender Spielstände (bis Ende Januar 2027)
+  NEW_C: 50                          // Startguthaben neuer Spieler
+};
+const PW_IDS = ['swap', 'shake', 'hammer'];
+const pwMap = f => { const o = {}; PW_IDS.forEach(k => { o[k] = f(k); }); return o; };
+const num = (v, max) => (Number.isFinite(+v) && +v > 0 ? Math.min(+v, max) : 0);
+const emptyQ = () => ({ ec: 0, eg: 0, sc: 0, sp: 0, pg: 0, buy: pwMap(() => 0), use: pwMap(() => 0) });
+const itemPrice = k => POWERUPS.find(p => p.id === k).price;
+const Wallet = {
+  srv: null, at: 0, fp: '', q: emptyQ(), conf: false,
+  state: '', ready: false, busy: null, again: false, timer: 0, fails: 0, rejects: 0,
+
+  /* Serverstand vereinheitlichen (fehlende/ungültige Werte -> 0) */
+  norm(w) {
+    w = w && typeof w === 'object' ? w : {};
+    const b = w.b || {}, i = w.i || {};
+    return {
+      c: num(w.c, 1e9), g: num(w.g, 1e9), cb: num(w.cb, WAL.CB_CAP), gb: num(w.gb, WAL.GB_CAP),
+      sp: num(w.sp, 1e12), pg: num(w.pg, 1e9),
+      b: pwMap(k => num(b[k], 1e9)), i: pwMap(k => num(i[k], 1e6)),
+      dp: w.dp && typeof w.dp === 'object' ? w.dp : {}
+    };
+  },
+  fprint(w) { return JSON.stringify([w.c, w.g, w.cb, w.gb, w.sp, w.pg, w.b, w.i]); },
+  load() {
+    const w = readJson(KEY_WALLET);
+    if (w && w.srv) {
+      this.srv = this.norm(w.srv); this.conf = !!w.conf; this.fp = String(w.fp || ''); this.at = num(w.at, 1e15);
+      const q = w.q || {}, Q = emptyQ();
+      Q.ec = num(q.ec, 1e5); Q.eg = num(q.eg, 1e3); Q.sc = num(q.sc, 1e6); Q.sp = num(q.sp, 1e7); Q.pg = num(q.pg, 1e4);
+      PW_IDS.forEach(k => { Q.buy[k] = num(q.buy && q.buy[k], 1e4); Q.use[k] = Math.min(num(q.use && q.use[k], 1e4), this.srv.i[k] + Q.buy[k]); });
+      this.q = Q;
+    } else {
+      // Erster Start mit Geldbörse: bisherigen lokalen Stand übernehmen
+      let c = parseInt(Store.get(KEY_COINS, String(WAL.NEW_C)), 10); if (!(c >= 0)) c = 0;
+      let g = parseInt(Store.get(KEY_GEMS, '0'), 10); if (!(g >= 0)) g = 0;
+      const i = pwMap(() => 0);
+      try {
+        const o = JSON.parse(Store.get(KEY_INV, '{}'));
+        PW_IDS.forEach(k => { i[k] = num(Math.floor(o[k]), 1e4); });
+        if (Number.isFinite(o.upgrade) && o.upgrade > 0) upgradeRefund = Math.floor(o.upgrade) * UPGRADE_REFUND;
+      } catch (e) { /* ungültig: leer starten */ }
+      this.srv = this.norm({ c: c + upgradeRefund, g, cb: WAL.CB_CAP, gb: WAL.GB_CAP, b: i, i });
+      this.conf = false;
+    }
+    this.apply(); this.save();
+  },
+  save() { Store.set(KEY_WALLET, JSON.stringify({ srv: this.srv, at: this.at, fp: this.fp, q: this.q, conf: this.conf })); },
+  cost(buy) { return PW_IDS.reduce((s, k) => s + buy[k] * itemPrice(k), 0); },
+  spent() { const q = this.q; return q.sc + this.cost(q.buy) + q.sp; },
+  /* Anzeigewerte = bestätigter Stand + offene Änderungen */
+  apply() {
+    const s = this.srv, q = this.q;
+    coins = Math.max(0, Math.floor(s.c + q.ec - this.spent()));
+    gems = Math.floor(s.g + q.eg + q.pg);
+    PW_IDS.forEach(k => { inv[k] = Math.max(0, s.i[k] + q.buy[k] - q.use[k]); });
+  },
+  /* Ausgeben geht nur vom bestätigten Guthaben (ohne Server: vom lokalen) */
+  spendable() { return this.conf ? this.srv.c - this.spent() : coins; },
+  can(n) { return this.spendable() >= n; },
+  changed() { this.apply(); this.save(); this.schedule(); },
+  earn(c, g) { if (c > 0) this.q.ec += c; if (g > 0) this.q.eg += g; this.changed(); },
+  spend(n) { if (!this.can(n)) return false; this.q.sc += n; this.changed(); return true; },
+  buyItem(id) { if (!this.can(itemPrice(id))) return false; this.q.buy[id]++; this.changed(); return true; },
+  useItem(id) { if (inv[id] <= 0) return false; this.q.use[id]++; this.changed(); return true; },
+  buyPack(k) { if (!this.can(k.price)) return false; this.q.sp += k.price; this.q.pg += k.g; this.changed(); return true; },
+  pending() { const q = this.q; return q.ec + q.eg + q.sc + q.sp + q.pg + PW_IDS.reduce((s, k) => s + q.buy[k] + q.use[k], 0) > 0; },
+
+  /* ---------- Abgleich mit der Datenbank (/wallets/<uid>) ---------- */
+  start() {
+    if (!Rank.on) { this.ready = true; return; }
+    window.addEventListener('online', () => this.sync());
+    document.addEventListener('visibilitychange', () => { if (document.hidden && this.pending()) this.sync(); });
+    this.sync();
+  },
+  schedule(ms) {
+    if (!Rank.on) return;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.sync(), ms || (state === 'playing' ? 8000 : 1500));
+  },
+  sync() {
+    if (!Rank.on) return Promise.resolve();
+    clearTimeout(this.timer);
+    if (this.busy) { this.again = true; return this.busy; }
+    this.busy = this.run()
+      .then(() => { this.fails = 0; })
+      .catch(() => { if (++this.fails <= 5) this.schedule(10000 * this.fails); })
+      .finally(() => {
+        this.busy = null;
+        if (this.again) { this.again = false; if (this.pending()) this.schedule(1000); }
+      });
+    return this.busy;
+  },
+  url(tok) { return FB_DB_URL + '/wallets/' + encodeURIComponent(Rank.uid) + '.json?auth=' + encodeURIComponent(tok); },
+  /* Antwort auswerten: 'ok' | 'denied' (Regel lehnt ab / Regeln fehlen); Token-Fehler werfen */
+  async check(r) {
+    if (r.ok) return 'ok';
+    const j = await r.json().catch(() => ({}));
+    if ((r.status === 401 || r.status === 403) && /permission/i.test(String(j.error || ''))) return 'denied';
+    if (r.status === 401) Rank.idToken = '';
+    throw new Error('wallet ' + r.status);
+  },
+  async run() {
+    const tok = await Rank.token();
+    const r = await fetch(this.url(tok), { cache: 'no-store' });
+    if ((await this.check(r)) === 'denied') { this.state = 'norules'; this.setReady(); return; }   // Regeln noch nicht eingespielt
+    const cur = await r.json(), got = Date.now();
+    if (!cur || typeof cur !== 'object') return this.create(tok);
+    this.adopt(cur, got);
+    this.state = 'ok'; this.setReady();
+    if (this.pending() || this.dpMissing()) await this.push(tok);
+  },
+  adopt(cur, got) {
+    const n = this.norm(cur), fp = this.fprint(n), before = coins + '/' + gems + '/' + JSON.stringify(inv);
+    if (fp !== this.fp || !this.conf) this.at = got;   // fremde Änderung: Budget erst ab jetzt sicher bekannt
+    this.srv = n; this.fp = fp; this.conf = true;
+    // Bereits ausgezahlte Tagesbelohnungen gelten auch nach gelöschtem lokalem Speicher
+    const paid = readJson(KEY_DAILY_PAID) || [];
+    let add = false;
+    Object.keys(n.dp).forEach(d => { if (paid.indexOf(+d) < 0) { paid.push(+d); add = true; } });
+    if (add) { paid.sort((a, b) => a - b); while (paid.length > 60) paid.shift(); Store.set(KEY_DAILY_PAID, JSON.stringify(paid)); }
+    this.apply(); this.save();
+    if (before !== coins + '/' + gems + '/' + JSON.stringify(inv)) walletShown();
+  },
+  /* Tage mit ausgezahlter Belohnung (für den Server, die letzten 60) */
+  dpLocal() { const o = {}; (readJson(KEY_DAILY_PAID) || []).slice(-60).forEach(d => { o[d] = true; }); return o; },
+  dpMissing() { const dp = this.srv.dp; return Object.keys(this.dpLocal()).some(d => !dp[d]); },
+  dpMerged() {
+    const o = this.dpLocal();
+    Object.keys(this.srv.dp).forEach(d => { if (+d >= Daily.day - 60) o[d] = true; });
+    return o;
+  },
+  sub(sent) {   // Übertragenes aus der Warteschlange nehmen (neue Änderungen bleiben stehen)
+    const q = this.q;
+    ['ec', 'eg', 'sc', 'sp', 'pg'].forEach(f => { q[f] = Math.max(0, q[f] - sent[f]); });
+    PW_IDS.forEach(k => { q.buy[k] = Math.max(0, q.buy[k] - sent.buy[k]); q.use[k] = Math.max(0, q.use[k] - sent.use[k]); });
+  },
+  async put(tok, body) {
+    const r = await fetch(this.url(tok), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    return this.check(r);
+  },
+  /* Erster Abgleich: Geldbörse mit dem bisherigen Stand anlegen */
+  async create(tok) {
+    const sent = JSON.parse(JSON.stringify(this.q));
+    if (this.conf) this.srv = this.norm({ c: 0, g: 0 });          // Server-Geldbörse fehlt (z. B. zurückgesetzt): neu beginnen
+    this.apply();
+    const mk = (c, g, i) => ({ c, g, cb: WAL.CB_CAP, gb: WAL.GB_CAP, sp: 0, pg: 0, b: i, i, dp: this.dpMerged(), t: { '.sv': 'timestamp' } });
+    const tries = [
+      mk(Math.min(coins, WAL.MIG_C), Math.min(gems, WAL.MIG_G), pwMap(k => Math.min(inv[k], WAL.MIG_I))),
+      mk(Math.min(coins, WAL.NEW_C), 0, pwMap(() => 0))
+    ];
+    for (const body of tries) {
+      if ((await this.put(tok, body)) !== 'ok') continue;
+      this.sub(sent);
+      const n = this.norm(body);
+      this.srv = n; this.fp = this.fprint(n); this.at = Date.now(); this.conf = true; this.state = 'ok';
+      this.apply(); this.save(); walletShown(); this.setReady();
+      return;
+    }
+    this.state = 'norules'; this.setReady();   // beide abgelehnt: Regeln fehlen -> lokal weiter wie bisher
+  },
+  /* Offene Änderungen übertragen, Zuwächse nur so weit wie das Budget reicht (Rest folgt später) */
+  async push(tok) {
+    const s = this.srv, q = JSON.parse(JSON.stringify(this.q));
+    const dt = Math.max(0, (Date.now() - this.at) / 1000 - 1);
+    const cAv = Math.min(WAL.CB_CAP, s.cb + dt * WAL.CB_RATE) - 0.01;
+    const gAv = Math.min(WAL.GB_CAP, s.gb + dt * WAL.GB_RATE) - 0.001;
+    const lite = this.rejects > 0;                     // nach einer Ablehnung nur Ausgaben übertragen
+    const ec = lite ? 0 : Math.max(0, Math.min(q.ec, Math.floor(cAv + q.sc)));
+    const eg = lite ? 0 : Math.max(0, Math.min(q.eg, Math.floor(gAv)));
+    const sent = Object.assign({}, q, { ec, eg });
+    const body = {
+      c: s.c + ec - q.sc - this.cost(q.buy) - q.sp,
+      g: s.g + eg + q.pg,
+      cb: Math.min(WAL.CB_CAP, Math.max(0, cAv - (ec - q.sc))),
+      gb: Math.min(WAL.GB_CAP, Math.max(0, gAv - eg)),
+      sp: s.sp + q.sp, pg: s.pg + q.pg,
+      b: pwMap(k => s.b[k] + q.buy[k]), i: pwMap(k => s.i[k] + q.buy[k] - q.use[k]),
+      dp: this.dpMerged(), t: { '.sv': 'timestamp' }
+    };
+    const bad = body.c < 0 || PW_IDS.some(k => body.i[k] < 0);
+    if (!bad && (await this.put(tok, body)) === 'ok') {
+      this.sub(sent); this.rejects = 0;
+      const n = this.norm(body);
+      this.srv = n; this.fp = this.fprint(n); this.at = Date.now();
+      this.apply(); this.save();
+      if (this.pending() && (ec < q.ec || eg < q.eg)) this.schedule(30000);   // Budget erschöpft: später weiter
+      return;
+    }
+    // Abgelehnt (passt nicht zum Serverstand): einmal nur mit Ausgaben versuchen, sonst offene Änderungen verwerfen
+    if (++this.rejects >= 2 || bad) { this.q = emptyQ(); this.rejects = 0; this.apply(); this.save(); walletShown(); return; }
+    return this.run();
+  },
+  setReady() {
+    if (this.ready) return;
+    this.ready = true;
+    Daily.checkRewards();
+  }
+};
+Wallet.load();
+let shownCoins = coins, shownGems = gems;
 let targetMode = null;          // 'hammer' während der Fruchtauswahl
 const flyCoins = [];
 for (let i = 0; i < 32; i++) flyCoins.push({ on: false, gem: false, t: 0, dur: 0.7, sx: 0, sy: 0, cx: 0, cy: 0, tx: 0, ty: 0, val: 0 });
@@ -2869,7 +3069,7 @@ function showGameOver() {
   saveBest();
   // Rundenbonus: 1 Münze je 100 Punkte
   const bonus = Math.floor(score / 100);
-  if (bonus > 0) { coins += bonus; roundCoins += bonus; saveCoins(); }
+  if (bonus > 0) { Wallet.earn(bonus, 0); roundCoins += bonus; }
   goScore.textContent = '0'; goCoins.textContent = '+0'; goBest.textContent = fmt(best);
   $('goGems').textContent = '+' + fmt(roundGems); $('goGemRow').classList.toggle('none', roundGems === 0);
   drawPreview(goFruit, maxTier, 34, 11);
@@ -3818,8 +4018,9 @@ const Daily = {
   final(d) { return Date.now() >= dayStart(d + 1) + DAILY_FINAL; },
   /* Münzen und Juwelen für Platz 1-3 abgeschlossener Tage (je Tag einmal) */
   checkRewards() {
-    if (!Rank.uid) return;
+    if (!Rank.uid || !Wallet.ready) return;   // erst nach dem Abgleich der Geldbörse (kennt schon ausgezahlte Tage)
     const paid = readJson(KEY_DAILY_PAID) || [];
+    let ec = 0, eg = 0;
     let changed = false;
     Object.keys(this.hist).forEach(k => {
       const d = +k, L = this.hist[k];
@@ -3828,13 +4029,13 @@ const Daily = {
       if (i < 0) return;
       paid.push(d); changed = true;
       const c = rewardFor(i + 1, L.length), g = gemRewardFor(i + 1, L.length);
-      if (c > 0 || g > 0) { coins += c; gems += g; this.rewards.push({ d, place: i + 1, n: L.length, c, g }); }
+      if (c > 0 || g > 0) { ec += c; eg += g; this.rewards.push({ d, place: i + 1, n: L.length, c, g }); }
     });
     if (!changed) return;
     paid.sort((a, b) => a - b);
     while (paid.length > 60) paid.shift();
     Store.set(KEY_DAILY_PAID, JSON.stringify(paid));
-    saveCoins(); saveGems(); updateMenu();
+    Wallet.earn(ec, eg); updateMenu();
     if (state !== 'playing' && state !== 'paused') { shownCoins = coins; setBarCoins(); shownGems = gems; setBarGems(); }
     maybeShowUpdate();
   },
@@ -4041,7 +4242,7 @@ function gemBump() {
 /* Juwelen gutschreiben (sofort gespeichert) und als fliegende Juwelen zur Anzeige schicken */
 function earnGems(n, wx, wy) {
   if (n <= 0) return;
-  gems += n; roundGems += n; saveGems();
+  Wallet.earn(0, n); roundGems += n;
   const r = $('barGemIcon').getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2;
   const sx = offX + wx * scale, sy = offY + wy * scale, k = Math.min(n, 6);
   let left = n;
@@ -4063,7 +4264,7 @@ function coinBump() {
 /* Münzen gutschreiben (sofort gespeichert) und als fliegende Münzen zur Anzeige schicken */
 function earnCoins(n, wx, wy) {
   if (n <= 0) return;
-  coins += n; roundCoins += n; saveCoins();
+  Wallet.earn(n, 0); roundCoins += n;
   const r = barCoinIcon.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2;
   const sx = offX + wx * scale, sy = offY + wy * scale, k = Math.min(n, 6);
   let left = n;
@@ -4121,7 +4322,7 @@ function resetConfirm() {
 }
 function buyGems(i, btn) {
   const k = GEM_PACKS[i];
-  if (coins < k.price) { resetConfirm(); Sound.error(); haptic([10, 30, 10]); wiggle(btn); showToast('Nicht genug Münzen', 1400); return; }
+  if (!Wallet.can(k.price)) { resetConfirm(); payFail(k.price, btn); return; }
   if (confirmBtn !== btn) {
     resetConfirm();
     confirmBtn = btn; btn.classList.add('confirm'); btn.querySelector('span').textContent = 'Sicher?';
@@ -4130,8 +4331,8 @@ function buyGems(i, btn) {
     return;
   }
   resetConfirm();
-  coins -= k.price; gems += k.g;
-  saveCoins(); saveGems(); updateShop(); updateMenu();
+  if (!Wallet.buyPack(k)) { payFail(k.price, btn); return; }
+  updateShop(); updateMenu();
   Sound.buy(); Sound.gem(); haptic(15);
   const it = btn.closest('.item');
   if (it.animate) it.querySelector('.pwIcon').animate([{ transform: 'scale(1) rotate(0)' }, { transform: 'scale(1.25) rotate(-10deg)' }, { transform: 'scale(1) rotate(0)' }], { duration: 450, easing: 'cubic-bezier(.3,1.6,.5,1)' });
@@ -4145,19 +4346,32 @@ function updateBar() {
 }
 function updateShop() {
   $('shopCoins').textContent = fmt(coins); $('shopGems').textContent = fmt(gems);
-  gemList.querySelectorAll('.buy').forEach(b => b.classList.toggle('poor', coins < GEM_PACKS[b.dataset.pack].price));
+  gemList.querySelectorAll('.buy').forEach(b => b.classList.toggle('poor', !Wallet.can(GEM_PACKS[b.dataset.pack].price)));
   shopList.querySelectorAll('.item').forEach(it => {
     const p = powerById[it.dataset.id];
     const own = it.querySelector('.own'); own.textContent = 'x' + inv[p.id]; own.classList.toggle('zero', inv[p.id] === 0);
-    it.querySelector('.buy').classList.toggle('poor', coins < p.price);
+    it.querySelector('.buy').classList.toggle('poor', !Wallet.can(p.price));
   });
+}
+/* Kauf nicht möglich: zu wenig Münzen oder neue Münzen noch nicht vom Server bestätigt */
+function payFail(price, btn) {
+  Sound.error(); haptic([10, 30, 10]); if (btn) wiggle(btn);
+  if (coins >= price) {
+    showToast(navigator.onLine === false ? 'Neue Münzen werden erst online gespeichert' : 'Münzen werden gespeichert – gleich nochmal tippen', 1800);
+    Wallet.sync().then(() => { updateShop(); updateBar(); });
+  } else showToast('Dir fehlen ' + fmt(price - coins) + ' Münzen', 1500);
+}
+/* Anzeige nach Änderung durch den Server (Abgleich) auffrischen */
+function walletShown() {
+  if (state !== 'playing' && state !== 'paused' && state !== 'revive') { shownCoins = coins; shownGems = gems; setBarCoins(); setBarGems(); }
+  updateMenu(); updateBar();
+  if (scrShop.classList.contains('show')) updateShop();
 }
 function wiggle(el) { if (el.animate) el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(-3px)' }, { transform: 'translateX(0)' }], { duration: 320 }); }
 function buy(id, btn) {
   const p = powerById[id];
-  if (coins < p.price) { Sound.error(); haptic([10, 30, 10]); wiggle(btn); showToast('Nicht genug Münzen', 1400); return; }
-  coins -= p.price; inv[id]++;
-  saveCoins(); saveInv(); updateShop(); updateMenu();
+  if (!Wallet.buyItem(id)) { payFail(p.price, btn); return; }
+  updateShop(); updateMenu();
   Sound.buy(); haptic(15);
   const it = btn.closest('.item');
   if (it.animate) {
@@ -4176,7 +4390,8 @@ function gameOverReached(fell) {
 }
 function openRevive() {
   cancelTarget(); hideToast();
-  state = 'revive'; aiming = false; reviveT = REVIVE_TIME; reviveSec = 0;
+  state = 'revive'; aiming = false; Wallet.sync();   // frisch verdiente Münzen für das Extra-Leben bestätigen
+  reviveT = REVIVE_TIME; reviveSec = 0;
   const price = REVIVE_PRICES[revives];
   $('revPrice').textContent = fmt(price);
   $('revCoins').textContent = fmt(coins);
@@ -4207,12 +4422,8 @@ function giveUp() {
 function doRevive() {
   if (state !== 'revive') return;
   const price = REVIVE_PRICES[revives];
-  if (coins < price) {
-    Sound.error(); haptic([10, 30, 10]); wiggle(btnRevive);
-    showToast('Dir fehlen ' + fmt(price - coins) + ' Münzen', 1600);
-    return;
-  }
-  coins -= price; saveCoins(); shownCoins = coins; setBarCoins(); coinBump(); updateMenu();
+  if (!Wallet.spend(price)) { payFail(price, btnRevive); return; }
+  shownCoins = coins; setBarCoins(); coinBump(); updateMenu();
   revives++;
   hideScreen(scrRevive); hideToast();
   state = 'playing'; acc = 0;
@@ -4300,7 +4511,7 @@ function applyUpdate() {
 }
 function openShop() { hideScreen(scrStart); setShopTab('power'); updateShop(); showScreen(scrShop); }
 function closeShop() { resetConfirm(); hideScreen(scrShop); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
-function consume(id) { inv[id]--; saveInv(); updateBar(); }
+function consume(id) { Wallet.useItem(id); updateBar(); }
 function setTarget(id) { if (daily) return; targetMode = id; pwBtns.forEach(b => b.classList.toggle('active', b.dataset.id === id)); aiming = false; }
 function cancelTarget() {
   if (!targetMode) return;
@@ -4504,6 +4715,7 @@ function frame(now) {
 let dailyNextCheck = 0;
 Rank.start();
 Daily.start();
+Wallet.start();
 if (!Rank.name) openNameScreen(false);
 updateSoundUi();
 updateMenu(); updateBar(); setBarCoins(); setBarGems();
