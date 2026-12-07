@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
+<meta name="app-version" content="2026.12.07-1">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -200,6 +201,14 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .buy:active,.buy.pressed{transform:translateY(4px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 0 0 var(--ink)}
 .shopPanel>.cb{margin-top:16px;flex:none}
 
+/* ---------- Neue Version ---------- */
+#scrUpdate{z-index:20}
+.updText{text-wrap:balance}
+.updText b{display:block;margin-bottom:6px;font-size:20px;color:#fff;text-shadow:0 2px 0 var(--ink)}
+.updIcon{width:96px;height:96px;margin:4px auto 16px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#9be7ff,#2a82ec 65%,#1a5bb5);
+  border:4px solid var(--ink);box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 5px 0 var(--ink)}
+.updIcon svg{width:50px;height:50px;color:#fff;filter:drop-shadow(0 3px 0 var(--ink));animation:spin 2.4s cubic-bezier(.5,0,.3,1) infinite}
+
 /* ---------- Extra-Leben ---------- */
 .revTimer{position:relative;width:132px;height:132px;margin:4px auto 14px}
 .revTimer>svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
@@ -256,7 +265,7 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 #scrShop.show ~ #toast,#scrRevive.show ~ #toast{top:auto;bottom:calc(env(safe-area-inset-bottom) + 110px)}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-@media (prefers-reduced-motion:reduce){.bg i,.logoFruits canvas,.logo .w canvas,.revHeart,.rays,.cb.big{animation:none}}
+@media (prefers-reduced-motion:reduce){.bg i,.logoFruits canvas,.logo .w canvas,.revHeart,.updIcon svg,.rays,.cb.big{animation:none}}
 </style>
 </head>
 <body>
@@ -323,6 +332,16 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <button class="tileBtn c-orange" id="btnShop"><svg><use href="#ic-bag"/></svg><span>Shop</span></button>
       <div class="tileBtn c-blue" aria-label="Rekord"><svg><use href="#ic-trophy"/></svg><small>Rekord</small><b id="bestStart">0</b></div>
     </div>
+  </div>
+</section>
+
+<!-- Neue Version -->
+<section class="screen" id="scrUpdate" aria-hidden="true" role="dialog" aria-labelledby="updTitle">
+  <div class="panel">
+    <div class="ribbon c-blue" id="updTitle">Update</div>
+    <div class="updIcon"><svg aria-hidden="true"><use href="#ic-restart"/></svg></div>
+    <p class="psub updText"><b>Eine neue Version ist da!</b>Rekord, Münzen und Power-ups bleiben erhalten.</p>
+    <button class="cb c-green" id="btnUpdate"><svg><use href="#ic-restart"/></svg><span>Aktualisieren</span></button>
   </div>
 </section>
 
@@ -1737,6 +1756,7 @@ function goToMenu() {
   state = 'menu'; score = 0; shownScore = 0;
   hudEl.classList.add('off'); barEl.classList.add('off');
   updateMenu(); showScreen(scrStart);
+  maybeShowUpdate(); checkForUpdate();
 }
 function updateMenu() { $('bestStart').textContent = fmt(best); $('menuCoins').textContent = fmt(coins); }
 function tryDrop() {
@@ -1963,8 +1983,43 @@ function explodeBody(b) {
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 6 + b.tier);
   freeBody(b);
 }
+/* ---------- Neue Version erkennen ----------
+   version.json liegt neben index.html (GitHub Pages). Das Popup erscheint ausschließlich im Hauptmenü,
+   nie während einer Runde, damit kein Spielfortschritt verloren geht. Wo die Datei fehlt
+   (lokal, in der Claude-Vorschau), schlägt die Abfrage still fehl und es passiert nichts. */
+const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || '';
+const scrUpdate = $('scrUpdate');
+const UPDATE_EVERY = 60;
+let newVersion = '', updateChecking = false, updateNextCheck = 0;
+function inMainMenu() { return state === 'menu' && scrStart.classList.contains('show') && !scrShop.classList.contains('show'); }
+function checkForUpdate() {
+  if (updateChecking || !APP_VERSION || !window.fetch || location.protocol.indexOf('http') !== 0) return;
+  updateChecking = true; updateNextCheck = clock + UPDATE_EVERY;
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then(j => {
+      const v = j && typeof j.version === 'string' ? j.version.trim() : '';
+      if (!v || v === APP_VERSION) return;
+      // Schutz vor Endlosschleife, falls der Server nach dem Neuladen noch die alte Seite liefert
+      let tried = '';
+      try { tried = sessionStorage.getItem('fruchtfusion.reloadedFor') || ''; } catch (e) { /* ohne Speicher */ }
+      if (tried === v) return;
+      newVersion = v; maybeShowUpdate();
+    })
+    .catch(() => {})
+    .then(() => { updateChecking = false; });
+}
+function maybeShowUpdate() {
+  if (!newVersion || !inMainMenu() || scrUpdate.classList.contains('show')) return;
+  showScreen(scrUpdate);
+}
+function applyUpdate() {
+  try { sessionStorage.setItem('fruchtfusion.reloadedFor', newVersion); } catch (e) { /* ohne Speicher */ }
+  // Eigene URL je Version umgeht Browser- und CDN-Cache
+  location.replace(location.pathname + '?v=' + encodeURIComponent(newVersion) + location.hash);
+}
 function openShop() { hideScreen(scrStart); updateShop(); showScreen(scrShop); }
-function closeShop() { hideScreen(scrShop); updateMenu(); showScreen(scrStart); }
+function closeShop() { hideScreen(scrShop); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
 function consume(id) { inv[id]--; saveInv(); updateBar(); }
 function setTarget(id) { targetMode = id; pwBtns.forEach(b => b.classList.toggle('active', b.dataset.id === id)); aiming = false; }
 function cancelTarget() {
@@ -2081,13 +2136,14 @@ $('btnSound3').addEventListener('click', toggleSound);
 $('btnShop').addEventListener('click', openShop);
 $('btnCoinPlus').addEventListener('click', openShop);
 $('btnShopBack').addEventListener('click', closeShop);
+$('btnUpdate').addEventListener('click', applyUpdate);
 $('btnRevive').addEventListener('click', doRevive);
 $('btnGiveUp').addEventListener('click', giveUp);
 $('btnHome1').addEventListener('click', goToMenu);
 $('btnHome2').addEventListener('click', goToMenu);
 pwBtns.forEach(b => b.addEventListener('click', () => usePower(b.dataset.id, b)));
 shopList.addEventListener('click', e => { const b = e.target.closest('.buy'); if (b) buy(b.dataset.id, b); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); last = 0; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); else if (state === 'menu') checkForUpdate(); last = 0; });
 window.addEventListener('resize', layout);
 if (document.fonts && document.fonts.load) document.fonts.load('700 40px Fredoka').then(() => { logoKey = ''; buildLogo(); }, () => {});
 if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
@@ -2120,6 +2176,7 @@ function frame(now) {
     updateReviveUi();
     if (reviveT <= 0) giveUp();
   } else if (state === 'menu') {
+    if (clock >= updateNextCheck && inMainMenu()) checkForUpdate();
     held.x += (W / 2 + Math.sin(clock * 0.8) * 90 - held.x) * Math.min(1, dt * 3);
     held.appear = 1; tickBlink(held, dt);
   }

@@ -19,3 +19,12 @@ Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Phys
 ## GitHub Pages einrichten
 
 Settings → Pages → *Build and deployment* → Source: **Deploy from a branch**, Branch: **main**, Ordner **/ (root)** → Save. Nach ein bis zwei Minuten ist das Spiel unter der Adresse oben erreichbar.
+
+## Neue Version veröffentlichen
+
+Das Spiel prüft im Hauptmenü regelmäßig `version.json`. Weicht die Version dort von der laufenden Seite ab, erscheint ein Popup mit „Aktualisieren“ – nie während einer Runde.
+
+Bei jeder Änderung beide Stellen auf denselben neuen Wert setzen:
+
+- `index.html`: `<meta name="app-version" content="…">`
+- `version.json`: `{"version":"…"}`
