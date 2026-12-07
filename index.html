@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-7">
+<meta name="app-version" content="2026.12.07-8">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1629,8 +1629,7 @@ function step(dt) {
   if (grace === 1) graceT += dt;
   const target = maxOver > 0 ? 0.55 + 0.45 * Math.min(1, maxOver / OVER_LIMIT) : (grace === 1 ? 0 : near * 0.45);
   warnLevel += (target - warnLevel) * Math.min(1, dt * 8);
-  if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) comboCount = 0; }
-  updateFruitSay(dt);
+  if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) { comboCount = 0; flushChainSay(); } }
   if (maxOver > 0) {
     warnBeep -= dt;
     if (warnBeep <= 0) { const u = maxOver / OVER_LIMIT; Sound.warn(u); haptic(8); warnBeep = 0.5 - 0.25 * u; }
@@ -1638,36 +1637,57 @@ function step(dt) {
   if (fellOut || maxOver >= OVER_LIMIT) gameOverReached(!!fellOut);
 }
 
-/* Ansage, wenn eine Fruchtstufe in dieser Runde zum ersten Mal durch Fusion entsteht.
-   Entstehen in einer Kettenreaktion mehrere neue Früchte, wird nur die größte angesagt:
-   Die Ansage wartet, bis die Kette ruht (FRUIT_SAY_WAIT Spielzeit ohne weitere Fusion),
-   höchstens aber FRUIT_SAY_MAX. Läuft über die Spielzeit, steht also in der Pause still. */
-const FRUIT_SAY_WAIT = 0.7, FRUIT_SAY_MAX = 2.4;
+/* Ansagen einer Kettenreaktion: erst wenn die Combo vorbei ist (Combo-Fenster abgelaufen),
+   dann genau einmal die höchste Combo und die größte neue Frucht dieser Kette.
+   Läuft über die Spielzeit (step), steht also in der Pause still. */
 const announced = new Uint8Array(10);
-const fruitSay = { tier: 0, wait: 0, age: 0 };
+const chainSay = { combo: 0, tier: 0 };
 function announceFruit(t) {
   if (t < 1 || announced[t]) return;
   announced[t] = 1;
-  if (!fruitSay.tier) fruitSay.age = 0;
-  fruitSay.tier = Math.max(fruitSay.tier, t);
-  fruitSay.wait = FRUIT_SAY_WAIT;
+  chainSay.tier = Math.max(chainSay.tier, t);
+  if (comboTimer <= 0) flushChainSay();   // ohne laufende Kette (z. B. Aufwerten) sofort ansagen
 }
-/* Jede weitere Fusion verlängert die Wartezeit: die Kette könnte noch eine größere Frucht bringen */
-function extendFruitSay() { if (fruitSay.tier) fruitSay.wait = FRUIT_SAY_WAIT; }
-function updateFruitSay(dt) {
-  if (!fruitSay.tier) return;
-  fruitSay.wait -= dt; fruitSay.age += dt;
-  if (fruitSay.wait > 0 && fruitSay.age < FRUIT_SAY_MAX) return;
-  const t = fruitSay.tier; fruitSay.tier = 0;
-  Voice.say('frucht_' + FRUIT_KEYS[t], 2, 2.2);
+function noteComboSay(c) { chainSay.combo = Math.max(chainSay.combo, c); }
+function flushChainSay() {
+  const c = chainSay.combo, t = chainSay.tier;
+  chainSay.combo = 0; chainSay.tier = 0;
+  if (c >= 2) Voice.say('combo_' + Math.min(c, 7), 4, 2.0);
+  if (t) Voice.say('frucht_' + FRUIT_KEYS[t], 2, 3.2);   // nach der Combo-Ansage (niedrigere Priorität)
 }
-function cancelFruitSay() { fruitSay.tier = 0; fruitSay.wait = 0; fruitSay.age = 0; }
+function cancelFruitSay() { chainSay.combo = 0; chainSay.tier = 0; }
+
+/* Rückstoß: Früchte, die eine der beiden verschmelzenden Früchte (oder die neue) berühren,
+   werden leicht weggeschubst. Leichte Früchte fliegen weiter als schwere, große Fusionen schubsen stärker.
+   circles: [[x, y, r], ...] – die Kreise, von denen aus geschubst wird */
+const RECOIL_BASE = 70, RECOIL_TIER = 14, RECOIL_MAX = 260, RECOIL_REACH = 10, RECOIL_LIFT = 0.45;
+function recoil(circles, tier, skip) {
+  const mN = RADII[tier] ** 1.7, J = RECOIL_BASE + tier * RECOIL_TIER;
+  for (let i = 0; i < bodies.length; i++) {
+    const b = bodies[i];
+    if (b === skip || b.merging) continue;
+    // Kreis mit der stärksten Berührung suchen
+    let best = 0, dx = 0, dy = 0, d = 1;
+    for (let k = 0; k < circles.length; k++) {
+      const c = circles[k], ex = b.x - c[0], ey = b.y - c[1], dist = Math.sqrt(ex * ex + ey * ey) || 1;
+      const depth = (c[2] + b.R + RECOIL_REACH - dist) / (b.R + RECOIL_REACH);
+      if (depth > best) { best = depth; dx = ex; dy = ey; d = dist; }
+    }
+    if (best <= 0) continue;
+    dx /= d; dy = dy / d - RECOIL_LIFT;            // etwas nach oben, damit es nicht nur in den Boden drückt
+    const n = Math.hypot(dx, dy) || 1;
+    const share = mN / (mN + 1 / b.invM);
+    const dv = Math.min(RECOIL_MAX, J * 2 * share * Math.min(1, best + 0.5));
+    b.vx += dx / n * dv; b.vy += dy / n * dv;
+    b.w += (Math.random() - 0.5) * dv * 0.02;
+    b.surprise = Math.max(b.surprise, 0.35);
+  }
+}
 /* Merge abschließen: Punkte, Combo, neue Frucht, Effekte */
 function finishMerge(m) {
   const a = m.a, b = m.b, t = a.tier;
   const x = (m.ax + m.bx) * 0.5, y = (m.ay + m.by) * 0.5;
   freeBody(a); freeBody(b);
-  extendFruitSay();
   comboCount = comboTimer > 0 ? comboCount + 1 : 1;
   comboTimer = COMBO_WINDOW;
   const cmb = comboCount;
@@ -1676,6 +1696,7 @@ function finishMerge(m) {
     nt = t + 1;
     const nb = spawnBody(nt, x, y, m.vx * 0.35, m.vy * 0.35 - 40, true);
     if (nb) { nb.landed = true; nb.surprise = 0.7; }
+    recoil([[m.ax, m.ay, RADII[t]], [m.bx, m.by, RADII[t]], [x, y, RADII[nt]]], nt, nb);
     pts = POINTS[nt] * cmb;
     noteTier(nt); announceFruit(nt);
     fxMerge(x, y, nt, cmb);
@@ -1685,12 +1706,13 @@ function finishMerge(m) {
   } else {
     nt = 9; pts = 100 * cmb;
     fxMelonBurst(m.ax, m.ay); fxMelonBurst(m.bx, m.by);
+    recoil([[m.ax, m.ay, RADII[9] * 1.15], [m.bx, m.by, RADII[9] * 1.15]], 9, null);
     fxMelonFinale(x, y);
   }
   score += pts;
   spawnPopup(x, y - RADII[nt] * 0.2, '+' + pts, nt, cmb);
   bumpScore();
-  if (cmb >= 2) { showCombo(cmb); Voice.say('combo_' + Math.min(cmb, 7), 4, 1.0); }
+  if (cmb >= 2) { showCombo(cmb); noteComboSay(cmb); }
   // Münzen: Fusionen erst ab Apfel, Combo-Bonus dagegen bei jeder Stufe, Extra für Wassermelonen
   let cc = (nt >= 4 ? nt - 3 : 0) + (cmb - 1);
   if (t === 8) cc += 10; else if (t === 9) cc += 25;
