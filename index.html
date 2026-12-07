@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-2">
+<meta name="app-version" content="2026.12.07-3">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -483,7 +483,29 @@ const Sound = {
       if (p && p.catch) p.catch(fail);
     } catch (e) { fail(); }
   },
+  /* iOS: Web Audio läuft sonst in der Kategorie "ambient" und verstummt beim Stummschalter.
+     Ab iOS 17 per audioSession, davor per still laufendem <audio>-Element (schaltet auf "playback"). */
+  keepAlive: null,
+  iosSession() {
+    try {
+      if (navigator.audioSession) { if (navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; return; }
+    } catch (e) { /* nicht unterstützt */ }
+    if (!/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent) || !('ontouchend' in document)) return;
+    if (!this.keepAlive) {
+      const n = 4410, ab = new ArrayBuffer(44 + n * 2), v = new DataView(ab);   // 0,1 s Stille als WAV
+      const w = (o, t) => { for (let i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true);
+      v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 44100, true); v.setUint32(28, 88200, true);
+      v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 2, true);
+      const el = document.createElement('audio');
+      el.src = URL.createObjectURL(new Blob([ab], { type: 'audio/wav' }));
+      el.loop = true; el.setAttribute('playsinline', ''); el.setAttribute('x-webkit-airplay', 'deny');
+      this.keepAlive = el;
+    }
+    if (this.keepAlive.paused && !document.hidden) { const p = this.keepAlive.play(); if (p && p.catch) p.catch(() => {}); }
+  },
   unlock() {
+    this.iosSession();
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -499,7 +521,14 @@ const Sound = {
       Object.keys(this.raw).forEach(n => this.decode(n));
       Music.attach();
     }
-    if (this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume().catch(() => {});
+    const c = this.ctx;
+    if (c.state !== 'running' && !document.hidden) {           // auch "interrupted" (Anruf, Siri, App-Wechsel)
+      const p = c.resume(); if (p && p.catch) p.catch(() => {});
+      try {                                                     // klassischer iOS-Entsperrer: leerer Puffer im Tipp
+        const src = c.createBufferSource(); src.buffer = c.createBuffer(1, 1, 22050);
+        src.connect(c.destination); src.start(0);
+      } catch (e) { /* egal */ }
+    }
     Music.kick();
   },
   setMuted(m) {
@@ -2369,6 +2398,8 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());
 document.addEventListener('pointerdown', () => Sound.unlock(), { capture: true });
 document.addEventListener('touchend', () => Sound.unlock(), { capture: true, passive: true });
+document.addEventListener('click', () => Sound.unlock(), { capture: true });
+window.addEventListener('pointerup', () => Sound.unlock(), { capture: true });
 
 // Buttons mit Press-Feedback
 document.querySelectorAll('button').forEach(b => {
@@ -2398,9 +2429,10 @@ shopList.addEventListener('click', e => { const b = e.target.closest('.buy'); if
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pause(); Music.suspend();
+    if (Sound.keepAlive && !Sound.keepAlive.paused) Sound.keepAlive.pause();
     if (Sound.ctx && Sound.ctx.state === 'running') Sound.ctx.suspend().catch(() => {});
   } else {
-    if (Sound.ctx && Sound.ctx.state === 'suspended') Sound.ctx.resume().catch(() => {});
+    if (Sound.ctx && Sound.ctx.state !== 'running') Sound.ctx.resume().catch(() => {});
     if (state === 'menu') checkForUpdate();
   }
   last = 0;
