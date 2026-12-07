@@ -20,7 +20,7 @@ Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Phys
 
 Ansager und Soundeffekte liegen als MP3 im Ordner `audio/` (erstellt mit ElevenLabs) und werden über Web Audio abgespielt. Fehlt eine Datei, spielt das Spiel automatisch den eingebauten Synth-Klang.
 
-- `start_*`, `ende_*`, `rekord_*`, `combo_2` … `combo_7`, `frucht_*`, `geplatzt`, `letzter_zug`, `rausgefallen`, `extraleben`: Ansagen
+- Ansagen: je Ansage-Gruppe 10 Varianten als `<gruppe>_1.mp3` … `<gruppe>_10.mp3`. Gruppen: `start`, `ende`, `rekord`, `combo2` … `combo7`, `frucht_<frucht>`, `geplatzt`, `letzter_zug`, `rausgefallen`, `extraleben` (nach dem Kauf) und `extraleben_popup` (wenn das Extra-Leben-Fenster erscheint). Das Spiel wählt zufällig, nie zweimal direkt hintereinander dieselbe; pro Gruppe sind nur 2 Varianten dekodiert im Speicher.
 - `sfx_*`: Soundeffekte
 - Musik (Suno): `audio/musik_menue.mp3` („Bouncy Menu Bounce“) und `audio/musik_spiel.mp3` („Puzzle Party“), abschaltbar über `HAS_MUSIC` in `index.html`
 

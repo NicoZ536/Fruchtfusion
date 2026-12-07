@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-12">
+<meta name="app-version" content="2026.12.07-13">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -631,11 +631,16 @@ const FRUIT_KEYS = ['', 'erdbeere', 'traube', 'orange', 'apfel', 'birne', 'pfirs
 const AUDIO_FILES = [
   'sfx_drop', 'sfx_aufprall', 'sfx_fusion_klein', 'sfx_fusion_mittel', 'sfx_fusion_gross', 'sfx_wassermelone', 'sfx_platzen',
   'sfx_warnung', 'sfx_letzter_zug', 'sfx_gameover', 'sfx_fruchtplopp', 'sfx_rekord', 'sfx_extraleben_popup', 'sfx_extraleben_explosion',
-  'sfx_klick', 'sfx_muenze', 'sfx_kaufen', 'sfx_fehler', 'sfx_tauschen', 'sfx_schuetteln', 'sfx_hammer', 'sfx_aufwerten',
-  'start_1', 'start_2', 'start_3', 'ende_1', 'ende_2', 'rekord_1', 'rekord_2',
-  'combo_2', 'combo_3', 'combo_4', 'combo_5', 'combo_6', 'combo_7',
-  'geplatzt', 'letzter_zug', 'rausgefallen', 'extraleben'
+  'sfx_klick', 'sfx_muenze', 'sfx_kaufen', 'sfx_fehler', 'sfx_tauschen', 'sfx_schuetteln', 'sfx_hammer', 'sfx_aufwerten'
+];
+/* Ansager: jede Ansage-Gruppe hat VOICE_VARIANTS Varianten als <gruppe>_<1..n>.mp3 */
+const VOICE_VARIANTS = 10;
+const VOICE_GROUPS = [
+  'start', 'ende', 'rekord', 'combo2', 'combo3', 'combo4', 'combo5', 'combo6', 'combo7',
+  'geplatzt', 'letzter_zug', 'rausgefallen', 'extraleben', 'extraleben_popup'
 ].concat(FRUIT_KEYS.slice(1).map(k => 'frucht_' + k));
+const VOICE_READY = 2;          // dekodierte Varianten je Gruppe auf Vorrat (spart Speicher auf dem iPhone)
+const VOICE_FETCHES = 6;        // gleichzeitige Downloads der Sprachdateien
 const SFX_PITCH_VAR = 0.05;   // Effekte zufällig ±5 % in der Tonhöhe (ca. ±0,8 Halbtöne), Stimme nie
 /* Lautstärke-Regler: 0..1, Standard 0.8 = bisheriger Mix. Kurve quadratisch (klingt gleichmäßiger) */
 const LEVEL_REF = 0.8;
@@ -667,6 +672,7 @@ const Sound = {
         .then(ab => { if (ab) { this.raw[name] = ab; this.decode(name); } })
         .catch(() => { /* Ersatzklang bleibt aktiv */ });
     });
+    VoiceBank.fetchAll();
   },
   decode(name) {
     const c = this.ctx, ab = this.raw[name];
@@ -719,6 +725,7 @@ const Sound = {
       this.musicBus = c.createGain(); this.musicBus.connect(this.musicUser);
       this.applyLevels(true);
       Object.keys(this.raw).forEach(n => this.decode(n));
+      VoiceBank.fillAll();
       Music.attach();
     }
     const c = this.ctx;
@@ -763,7 +770,10 @@ const Sound = {
       if (c.currentTime - (this.lastPlay[name] || -9) < minGap) return true;
       this.lastPlay[name] = c.currentTime;
     }
-    const s = c.createBufferSource(), g = c.createGain();
+    return this.playBuf(b, vol, rate, bus);
+  },
+  playBuf(b, vol, rate, bus) {
+    const c = this.ctx, s = c.createBufferSource(), g = c.createGain();
     const voice = bus && bus === this.voiceBus;                 // Stimme nie verstimmen
     s.buffer = b; s.playbackRate.value = (rate || 1) * (voice ? 1 : this.vary(SFX_PITCH_VAR));
     g.gain.value = vol;
@@ -898,47 +908,128 @@ const Sound = {
   }
 };
 
+/* Sprach-Varianten: alle MP3s werden roh geladen (klein), dekodiert werden je Gruppe nur
+   VOICE_READY zufällige Varianten. Nach dem Abspielen wird eine andere nachdekodiert. */
+const VoiceBank = {
+  raw: {}, ready: {}, decoding: {}, inflight: {}, last: {},
+  fetchAll() {
+    if (!window.fetch || location.protocol === 'file:') return;
+    const jobs = [];
+    for (let n = 1; n <= VOICE_VARIANTS; n++) VOICE_GROUPS.forEach(g => jobs.push([g, n]));   // erst je Gruppe eine, dann die nächste
+    VOICE_GROUPS.forEach(g => { this.raw[g] = {}; this.ready[g] = []; this.decoding[g] = 0; this.inflight[g] = VOICE_VARIANTS; });
+    const run = () => {
+      const job = jobs.shift(); if (!job) return;
+      const [g, n] = job;
+      fetch(AUDIO_DIR + g + '_' + n + '.mp3')
+        .then(r => (r.ok ? r.arrayBuffer() : null))
+        .then(ab => { if (ab) { this.raw[g][n] = ab; } })
+        .catch(() => { /* Variante fehlt: die anderen reichen */ })
+        .then(() => { this.inflight[g]--; this.fill(g); run(); });
+    };
+    for (let i = 0; i < VOICE_FETCHES; i++) run();
+  },
+  fillAll() { VOICE_GROUPS.forEach(g => this.fill(g)); },
+  /* Vorrat auffüllen: zufällige, noch nicht bereite Varianten dekodieren */
+  fill(g) {
+    const c = Sound.ctx, raw = this.raw[g];
+    if (!c || !raw) return;
+    while (this.ready[g].length + this.decoding[g] < VOICE_READY) {
+      const busy = this.ready[g].map(r => r.n).concat(this.busy(g));
+      let free = Object.keys(raw).map(Number).filter(n => busy.indexOf(n) < 0);
+      if (free.length > 1) free = free.filter(n => n !== this.last[g]);   // gleiche Variante nicht direkt wieder
+      if (!free.length) return;
+      this.decodeOne(g, free[(Math.random() * free.length) | 0]);
+    }
+  },
+  pend: {},
+  busy(g) { return Object.keys(this.pend).filter(k => k.startsWith(g + '#')).map(k => +k.split('#')[1]); },
+  decodeOne(g, n) {
+    const c = Sound.ctx, key = g + '#' + n;
+    this.decoding[g]++; this.pend[key] = 1;
+    let done = false;
+    const end = b => {
+      if (done) return; done = true;
+      this.decoding[g]--; delete this.pend[key];
+      if (b) this.ready[g].push({ n, b }); else delete this.raw[g][n];   // kaputte Datei nicht erneut versuchen
+      if (b) this.fill(g);
+    };
+    try {
+      const p = c.decodeAudioData(this.raw[g][n].slice(0), b => end(b), () => end(null));   // Kopie: Original bleibt für später
+      if (p && p.catch) p.catch(() => end(null));
+    } catch (e) { end(null); }
+  },
+  has(g) { return !!(this.ready[g] && this.ready[g].length); },
+  /* Wird gerade noch geladen/dekodiert? (dann lohnt kurzes Warten) */
+  loading(g) {
+    if (!this.raw[g]) return false;
+    return this.decoding[g] > 0 || this.inflight[g] > 0 || (Object.keys(this.raw[g]).length > 0 && !Sound.ctx);
+  },
+  /* Zufällige bereite Variante nehmen (nicht die zuletzt gespielte) und Vorrat nachfüllen */
+  take(g) {
+    const r = this.ready[g];
+    if (!r || !r.length) return null;
+    let i = (Math.random() * r.length) | 0;
+    if (r.length > 1 && r[i].n === this.last[g]) i = (i + 1) % r.length;
+    const it = r.splice(i, 1)[0];
+    this.last[g] = it.n;
+    this.fill(g);
+    return it.b;
+  }
+};
+
 /* Ansager: immer nur eine Ansage gleichzeitig, Warteschlange nach Priorität.
    Veraltete Ansagen verfallen (ttl), eine neue Combo-Ansage ersetzt eine wartende. */
 const Voice = {
-  cur: null, queue: [],
+  cur: null, curGrp: '', queue: [],
   now() { return performance.now() / 1000; },
-  say(name, pri, ttl) {
+  kind(g) { return g.startsWith('combo') ? 'combo' : g.startsWith('frucht_') ? 'frucht' : g; },
+  say(g, pri, ttl) {
     if (!Sound.ready() || !Sound.voiceAudible()) return;
-    if (!Sound.buf[name]) {
-      // direkt nach dem ersten Tippen wird noch dekodiert: kurz warten statt die Ansage zu verlieren
-      if ((Sound.decoding[name] || Sound.raw[name]) && ttl > 0.3) setTimeout(() => this.say(name, pri, ttl - 0.15), 150);
+    if (!VoiceBank.has(g)) {
+      // direkt nach dem ersten Tippen wird noch geladen/dekodiert: kurz warten statt die Ansage zu verlieren
+      if (VoiceBank.loading(g) && ttl > 0.3) setTimeout(() => this.say(g, pri, ttl - 0.15), 150);
       return;
     }
-    const grp = name.split('_')[0];
-    if (grp === 'combo') this.queue = this.queue.filter(q => q.grp !== 'combo');   // nur die neueste Combo-Ansage
-    if (grp === 'frucht') {                                     // nur die größte wartende Frucht-Ansage
+    const kind = this.kind(g);
+    if (kind === 'combo') this.queue = this.queue.filter(q => q.kind !== 'combo');   // nur die neueste Combo-Ansage
+    if (kind === 'frucht') {                                    // nur die größte wartende Frucht-Ansage
       const tierOf = n => FRUIT_KEYS.indexOf(n.slice(7));
-      if (this.queue.some(q => q.grp === 'frucht' && tierOf(q.name) > tierOf(name))) return;
-      this.queue = this.queue.filter(q => q.grp !== 'frucht');
+      if (this.queue.some(q => q.kind === 'frucht' && tierOf(q.g) > tierOf(g))) return;
+      this.queue = this.queue.filter(q => q.kind !== 'frucht');
     }
-    this.queue.push({ name, pri, grp, exp: this.now() + ttl });
+    this.queue.push({ g, pri, kind, exp: this.now() + ttl });
     this.queue.sort((a, b) => b.pri - a.pri);
     if (this.queue.length > 4) this.queue.length = 4;
     if (!this.cur) this.next();
   },
-  pick(prefix, n) { return prefix + '_' + (1 + ((Math.random() * n) | 0)); },
   next() {
     const t = this.now();
     while (this.queue.length) {
       const q = this.queue.shift();
-      if (q.exp < t) continue;
-      const s = Sound.sample(q.name, 1, 1, Sound.voiceBus);
-      if (!s || s === true) continue;
-      this.cur = s; Sound.duck(true);
-      s.onended = () => { if (this.cur !== s) return; this.cur = null; this.next(); };
+      if (q.exp < t || !Sound.ready() || !Sound.voiceAudible()) continue;
+      const b = VoiceBank.take(q.g);
+      if (!b) continue;
+      const s = Sound.playBuf(b, 1, 1, Sound.voiceBus);
+      this.cur = s; this.curGrp = q.g; Sound.duck(true);
+      s.onended = () => { if (this.cur !== s) return; this.cur = null; this.curGrp = ''; this.next(); };
       return;
     }
-    this.cur = null; Sound.duck(false);
+    this.cur = null; this.curGrp = ''; Sound.duck(false);
+  },
+  /* Wartende Ansagen unter einer Priorität verwerfen */
+  dropBelow(pri) { this.queue = this.queue.filter(q => q.pri >= pri); },
+  /* Laufende Ansage dieser Gruppe abbrechen (z. B. Frage im Extra-Leben-Fenster nach der Antwort) */
+  cut(g) {
+    this.queue = this.queue.filter(q => q.g !== g);
+    if (this.cur && this.curGrp === g) {
+      const s = this.cur; this.cur = null; this.curGrp = '';
+      try { s.onended = null; s.stop(); } catch (e) { /* schon beendet */ }
+      this.next();
+    }
   },
   clear() {
     this.queue.length = 0;
-    const s = this.cur; this.cur = null;
+    const s = this.cur; this.cur = null; this.curGrp = '';
     if (s) { try { s.onended = null; s.stop(); } catch (e) { /* schon beendet */ } }
     Sound.duck(false);
   }
@@ -1761,7 +1852,7 @@ function noteComboSay(c) { chainSay.combo = Math.max(chainSay.combo, c); }
 function flushChainSay() {
   const c = chainSay.combo, t = chainSay.tier;
   chainSay.combo = 0; chainSay.tier = 0;
-  if (c >= 2) Voice.say('combo_' + Math.min(c, 7), 4, 2.0);
+  if (c >= 2) Voice.say('combo' + Math.min(c, 7), 4, 2.0);
   if (t) Voice.say('frucht_' + FRUIT_KEYS[t], 2, 3.2);   // nach der Combo-Ansage (niedrigere Priorität)
 }
 function cancelFruitSay() { chainSay.combo = 0; chainSay.tier = 0; }
@@ -2376,7 +2467,7 @@ function startGame() {
   hideScreen(scrStart); hideScreen(scrPause); hideScreen(scrOver); hideScreen(scrShop); hideScreen(scrRevive); hideScreen($('scrRank'));
   reset(); hideToast(); Rank.roundStart();
   state = 'playing';
-  Voice.clear(); Voice.say(Voice.pick('start', 3), 3, 3);
+  Voice.clear(); Voice.say('start', 3, 3);
   hudEl.classList.remove('off'); barEl.classList.remove('off');
 }
 function goToMenu() {
@@ -2421,7 +2512,7 @@ function beginEnding() {
   endOrder.sort((a, b) => a.y - b.y);
   Sound.gameOver(); haptic([80, 50, 140]);
   Voice.queue.length = 0;   // keine veralteten Ansagen mehr nach Spielende
-  if (!(score > bestAtStart && score > 0)) Voice.say(Voice.pick('ende', 2), 5, 4);   // bei Rekord spricht celebrateRecord
+  if (!(score > bestAtStart && score > 0)) Voice.say('ende', 5, 4);   // bei Rekord spricht celebrateRecord
   if (!REDUCED) shakeAmp = 10;
 }
 function updateEnding(dt) {
@@ -2464,7 +2555,7 @@ function saveBest() {
 }
 function celebrateRecord() {
   goRecord.classList.add('show');
-  Sound.record(); Voice.say(Voice.pick('rekord', 2), 6, 4); haptic([20, 30, 20, 30, 60]);
+  Sound.record(); Voice.say('rekord', 6, 4); haptic([20, 30, 20, 30, 60]);
   confetti(W / 2, WARN_Y + 140, 130, 2.6);
 }
 
@@ -2854,6 +2945,8 @@ function openRevive() {
   updateReviveUi();
   showScreen(scrRevive);
   Sound.revivePopup(); haptic([60, 40, 60]);
+  Voice.dropBelow(5);                                           // keine Combo-/Frucht-Ansagen mehr über dem Fenster
+  Voice.say('extraleben_popup', 5, 4);
 }
 function updateReviveUi() {
   const t = Math.max(0, reviveT), sec = Math.ceil(t);
@@ -2867,6 +2960,7 @@ function updateReviveUi() {
 function giveUp() {
   if (state !== 'revive') return;
   hideScreen(scrRevive);
+  Voice.cut('extraleben_popup');
   beginEnding();
 }
 function doRevive() {
@@ -2881,6 +2975,7 @@ function doRevive() {
   revives++;
   hideScreen(scrRevive); hideToast();
   state = 'playing'; acc = 0;
+  Voice.cut('extraleben_popup');
   Sound.buy(); Voice.say('extraleben', 4, 2); haptic([30, 30, 60]);
   blastBottom();
 }
