@@ -24,6 +24,28 @@ Ansager und Soundeffekte liegen als MP3 im Ordner `audio/` (erstellt mit ElevenL
 - `sfx_*`: Soundeffekte
 - Musik (Suno): `audio/musik_menue.mp3` („Bouncy Menu Bounce“) und `audio/musik_spiel.mp3` („Puzzle Party“), abschaltbar über `HAS_MUSIC` in `index.html`
 
+## Bestenliste (Firebase)
+
+Beim ersten Besuch fragt das Spiel nach einem Namen (max. 7 Zeichen). Die Bestenliste wird live in einer
+Firebase Realtime Database gespeichert: Jeder Spieler meldet sich im Hintergrund anonym an und darf nur
+seinen eigenen Eintrag `scores/<uid> = { n: Name, s: Rekord, t: Datum }` schreiben. Ohne Konfiguration
+bleibt die Bestenliste ausgeblendet, das Spiel läuft normal.
+
+Einrichtung (einmalig, kostenlos):
+
+1. <https://console.firebase.google.com> → **Projekt erstellen** (Google Analytics kann aus bleiben).
+2. **Build → Realtime Database → Datenbank erstellen** → Standort **Belgien (europe-west1)** → **Im gesperrten Modus starten**.
+3. Tab **Regeln** → Inhalt durch [`database.rules.json`](database.rules.json) ersetzen → **Veröffentlichen**.
+4. **Build → Authentication → Jetzt starten → Anmeldemethode → Anonym** aktivieren → Speichern.
+5. Zahnrad → **Projekteinstellungen → Allgemein**: **Web-API-Schlüssel** kopieren
+   (falls dort keiner steht: unten unter „Meine Apps“ eine Web-App `</>` hinzufügen und `apiKey` aus dem Code kopieren).
+6. Die Datenbank-URL steht oben auf der Realtime-Database-Seite (`https://….firebasedatabase.app`).
+7. Beides in `index.html` bei `FB_DB_URL` und `FB_API_KEY` eintragen.
+
+URL und API-Schlüssel sind für Web-Apps öffentlich und kein Geheimnis; geschützt wird die Datenbank durch die Regeln.
+Grenze: Wer sich auskennt, kann mit den Browser-Werkzeugen für sich selbst einen falschen Punktestand eintragen –
+fremde Einträge ändern oder Punktestände senken geht nicht.
+
 ## GitHub Pages einrichten
 
 Settings → Pages → *Build and deployment* → Source: **Deploy from a branch**, Branch: **main**, Ordner **/ (root)** → Save. Nach ein bis zwei Minuten ist das Spiel unter der Adresse oben erreichbar.

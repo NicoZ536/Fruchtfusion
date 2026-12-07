@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-8">
+<meta name="app-version" content="2026.12.07-9">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -225,6 +225,78 @@ button{font-family:var(--font)}
 .tileBtn small{position:relative;font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.95}
 button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 1px 0 var(--ink),0 5px 10px rgba(0,0,0,.3)}
 
+/* ---------- Top 3 im Hauptmenü ---------- */
+.top3{appearance:none;position:relative;display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(100%,360px);margin-top:6px;padding:16px 10px 9px;border-radius:22px;
+  border:3px solid var(--ink);background:linear-gradient(180deg,#5b3fd6,#3a2296);color:#fff;font-family:var(--font);cursor:pointer;touch-action:manipulation;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.2),0 5px 0 var(--ink),0 12px 20px rgba(0,0,0,.3);transition:transform .1s,box-shadow .1s}
+.rankOn .top3{display:grid}
+.top3:active,.top3.pressed{transform:translateY(4px);box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.2),0 1px 0 var(--ink),0 5px 10px rgba(0,0,0,.3)}
+.top3Tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:2px 12px 4px;border-radius:12px;white-space:nowrap;
+  background:linear-gradient(#ffe259,#ff9f1c);border:3px solid var(--ink);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1.5px 0 var(--ink)}
+.top3Tag svg{width:15px;height:15px;filter:drop-shadow(0 1.5px 0 var(--ink))}
+.t3{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.t3 .who{display:flex;align-items:center;gap:5px;max-width:100%}
+.t3 .who b{font-size:16px;font-weight:700;text-shadow:0 2px 0 var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t3 .sc{font-size:15px;font-weight:700;color:var(--gold);text-shadow:0 2px 0 var(--ink);font-variant-numeric:tabular-nums}
+.t3.me .who b{color:#9effc8}
+.t3.empty{opacity:.5}
+.medal{flex:none;width:22px;height:22px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-size:12px;font-weight:700;font-style:normal;color:#fff;
+  text-shadow:0 1.5px 0 var(--ink);background:linear-gradient(180deg,#caa4ff,#7d45ea);box-shadow:0 2px 0 var(--ink)}
+.medal.m1{background:linear-gradient(180deg,#ffe98a,#f0a500)}
+.medal.m2{background:linear-gradient(180deg,#f2f4fb,#a3aac4)}
+.medal.m3{background:linear-gradient(180deg,#ffc79a,#c8702e)}
+.top3Note{grid-column:1/-1;font-size:15px;font-weight:600;color:#d9ccff;padding:4px 0 2px}
+/* Kleine Bildschirme: Deko weglassen, damit die Top 3 Platz haben */
+@media (max-height:720px){.rankOn .chain{display:none}}
+@media (max-height:610px){.rankOn .logoFruits{display:none}}
+
+/* ---------- Nächster Gegner im HUD ---------- */
+.nextRow{display:none;align-items:center;gap:4px;margin-top:2px;font-size:13px;font-weight:700;color:#d9ccff;white-space:nowrap;min-width:0}
+.rankOn .nextRow{display:flex}
+.nextRow svg{flex:none;width:14px;height:14px;color:#ff92b6;filter:drop-shadow(0 1.5px 0 var(--ink))}
+.nextRow b{color:#fff;text-shadow:0 1.5px 0 var(--ink);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.nextRow i{font-style:normal;color:#ffb3c9;text-shadow:0 1.5px 0 var(--ink);font-variant-numeric:tabular-nums}
+.nextRow.top svg{color:var(--gold)}
+.nextRow.hidden{visibility:hidden}
+.nextRow.bump{animation:nextBump .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes nextBump{40%{transform:scale(1.12)}}
+
+/* ---------- Namensabfrage ---------- */
+#scrName{z-index:22;align-items:flex-start;padding-top:calc(env(safe-area-inset-top) + 9vh)}
+.nameField{position:relative;margin:0 0 8px}
+.nameField input{width:100%;height:60px;padding:0 64px 2px 18px;border-radius:18px;border:3px solid var(--ink);background:var(--cream);color:var(--ink);
+  font:700 26px/1 var(--font);letter-spacing:.04em;outline:none;box-shadow:inset 0 4px 0 rgba(140,90,40,.16),0 4px 0 var(--ink);
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:manipulation;text-align:left}
+.nameField input:focus{box-shadow:inset 0 4px 0 rgba(140,90,40,.16),0 4px 0 var(--ink),0 0 0 4px rgba(255,210,63,.75)}
+.nameField input::placeholder{color:#b3a6d6}
+.nameField .cnt{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:15px;font-weight:700;color:#8a7bb8;font-variant-numeric:tabular-nums;pointer-events:none}
+.nameHint{min-height:22px;margin:0 0 14px;font-size:14px;font-weight:600;color:#ffd0dc;text-shadow:0 1.5px 0 var(--ink)}
+.cb:disabled{filter:grayscale(.75) brightness(.9);cursor:default}
+#btnNameCancel{display:none}
+#scrName.edit #btnNameCancel{display:flex}
+
+/* ---------- Bestenliste ---------- */
+.rankPanel{display:flex;flex-direction:column}
+.rankStatus{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 0 10px;font-size:14px;font-weight:600;color:#e6dcff;flex:none}
+.rankStatus i{width:10px;height:10px;border-radius:50%;background:#857ea6;border:2px solid var(--ink)}
+.rankStatus.live i{background:#5ef08a;animation:livePulse 1.6s ease-in-out infinite}
+.rankStatus.offline i{background:#ff7a7a}
+@keyframes livePulse{50%{box-shadow:0 0 0 5px rgba(94,240,138,.25)}}
+.rankList{display:flex;flex-direction:column;gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;margin:0 -8px;padding:8px 8px 10px;min-height:0;
+  -webkit-mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 10px),transparent)}
+.rRow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px 8px 10px;border-radius:16px;text-align:left;color:var(--ink);
+  background:var(--cream);border:3px solid var(--ink);box-shadow:inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 var(--ink)}
+.rRow .medal{width:30px;height:30px;font-size:14px}
+.rRow .nm{display:flex;flex-direction:column;min-width:0}
+.rRow .nm b{font-size:18px;font-weight:700;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rRow .nm small{font-size:12.5px;font-weight:600;color:#7a6aa8}
+.rRow .sc{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+.rRow.me{background:linear-gradient(180deg,#fff6c9,#ffe27a)}
+.rRow .you{display:inline-block;margin-left:6px;padding:0 6px 1px;border-radius:7px;background:#24a33c;color:#fff;font-size:11px;font-weight:700;vertical-align:2px;text-shadow:0 1px 0 var(--ink)}
+.rankEmpty{padding:18px 8px;font-size:16px;color:#e6dcff;font-weight:600}
+.rankPanel>.cb{flex:none;margin-top:14px}
+.rankPanel>.cb+.cb{margin-top:10px}
+
 /* ---------- Shop ---------- */
 .shopPanel{display:flex;flex-direction:column}
 .shopPanel .coins{align-self:center;margin:0 0 12px 18px;flex:none}
@@ -334,6 +406,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <symbol id="ic-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.4" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.4" fill="currentColor"/><path d="M9 9.2l10-2"/></symbol>
   <symbol id="ic-music-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.4" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.4" fill="currentColor"/><path d="M3 3l18 18" stroke-width="2.8"/></symbol>
   <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
+  <symbol id="ic-up" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4.5l8.2 11.2a1.2 1.2 0 0 1-1 1.9H4.8a1.2 1.2 0 0 1-1-1.9z"/></symbol>
+  <symbol id="ic-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1.6" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="ic-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.6L16.2 4.2a2 2 0 0 1 2.8 0l.8.8a2 2 0 0 1 0 2.8L8.6 19 4 20z" fill="rgba(255,255,255,.3)"/><path d="M14.5 6l3.5 3.5"/></symbol>
   <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="ic-crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z" stroke="#1b0f4a" stroke-width="1.4" stroke-linejoin="round"/></symbol>
   <symbol id="ic-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="rgba(255,255,255,.3)"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5"/><path d="M12 14v3.5"/><path d="M8.5 20.5h7l-.8-3h-5.4z"/></symbol>
@@ -352,6 +427,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <span class="lbl">Punkte</span>
     <span id="score">0</span>
     <span class="bestRow"><svg><use href="#ic-crown"/></svg><b id="best">0</b></span>
+    <span class="nextRow hidden" id="nextRow" aria-live="polite"><svg aria-hidden="true"><use href="#ic-up"/></svg><b id="nextName">—</b><i id="nextScore"></i></span>
   </div>
   <div class="nextBox"><canvas id="nextCv"></canvas><span class="tag">Nächste</span></div>
   <div class="iconCol">
@@ -374,6 +450,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <span class="w w2" id="logoW2" data-word="fusion" data-i="6"></span>
     </h1>
     <div class="chain" id="chain"></div>
+    <button class="top3" id="top3" aria-label="Bestenliste öffnen">
+      <span class="top3Tag"><svg aria-hidden="true"><use href="#ic-trophy"/></svg>Top 3</span>
+      <span class="top3Note" id="top3Note">Bestenliste lädt …</span>
+    </button>
   </div>
   <div class="mBottom">
     <button class="cb big c-green" id="btnPlay"><svg><use href="#ic-play"/></svg><span>SPIELEN</span></button>
@@ -460,6 +540,31 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   </div>
 </section>
 
+<!-- Namensabfrage (erster Besuch) und Name ändern -->
+<section class="screen" id="scrName" aria-hidden="true" role="dialog" aria-labelledby="nameTitle">
+  <div class="panel">
+    <div class="ribbon c-green" id="nameTitle">Willkommen!</div>
+    <p class="psub" id="nameText">Wie heißt du? Dein Name erscheint in der Bestenliste.</p>
+    <form id="nameForm" autocomplete="off" novalidate>
+      <div class="nameField"><input id="nameInput" type="text" inputmode="text" enterkeyhint="done" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="7" placeholder="Dein Name" aria-label="Dein Name, höchstens 7 Zeichen" aria-describedby="nameHint"><span class="cnt" id="nameCnt">0/7</span></div>
+      <p class="nameHint" id="nameHint" aria-live="polite"></p>
+      <button class="cb c-green" id="btnNameOk" type="submit" disabled><svg><use href="#ic-play"/></svg><span id="nameOkLabel">Los geht's</span></button>
+    </form>
+    <button class="cb small c-gray" id="btnNameCancel" type="button"><span>Abbrechen</span></button>
+  </div>
+</section>
+
+<!-- Bestenliste -->
+<section class="screen" id="scrRank" aria-hidden="true">
+  <div class="panel rankPanel">
+    <div class="ribbon c-orange">Bestenliste</div>
+    <p class="rankStatus" id="rankStatus"><i aria-hidden="true"></i><span id="rankStatusText">Verbinde …</span></p>
+    <div class="rankList" id="rankList" role="list"></div>
+    <button class="cb small c-purple" id="btnRename"><svg><use href="#ic-pen"/></svg><span>Name ändern</span></button>
+    <button class="cb c-blue" id="btnRankBack"><svg><use href="#ic-back"/></svg><span>Zurück</span></button>
+  </div>
+</section>
+
 <!-- Shop -->
 <section class="screen" id="scrShop" aria-hidden="true">
   <div class="panel shopPanel">
@@ -510,6 +615,7 @@ const Store = {
   get(k, d) { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (e) { /* gesperrt */ } return k in this.mem ? this.mem[k] : d; },
   set(k, v) { this.mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch (e) { /* Fallback auf Variable */ } }
 };
+const KEY_BEST_T = 'fruchtfusion.bestTime', KEY_NAME = 'fruchtfusion.name', KEY_AUTH = 'fruchtfusion.auth', KEY_SENT = 'fruchtfusion.sent', KEY_RANK_CACHE = 'fruchtfusion.rankCache';
 const KEY_BEST = 'fruchtfusion.best', KEY_MUTE = 'fruchtfusion.muted', KEY_AUDIO = 'fruchtfusion.audio', KEY_COINS = 'fruchtfusion.coins', KEY_INV = 'fruchtfusion.inventory';
 
 /* =====================================================================
@@ -2221,6 +2327,7 @@ function updateUi(dt) {
   }
   const b = Math.max(best, score);
   if (b !== shownBest) { shownBest = b; elBest.textContent = fmt(b); }
+  Rank.hud(shownScore);
   if (countUp.on) {
     countUp.t += dt;
     const t = clamp(countUp.t / countUp.dur, 0, 1), v = Math.round(countUp.target * Ease.outCubic(t));
@@ -2263,14 +2370,14 @@ function reset() {
 }
 function startGame() {
   Sound.unlock();
-  hideScreen(scrStart); hideScreen(scrPause); hideScreen(scrOver); hideScreen(scrShop); hideScreen(scrRevive);
-  reset(); hideToast();
+  hideScreen(scrStart); hideScreen(scrPause); hideScreen(scrOver); hideScreen(scrShop); hideScreen(scrRevive); hideScreen($('scrRank'));
+  reset(); hideToast(); Rank.roundStart();
   state = 'playing';
   Voice.clear(); Voice.say(Voice.pick('start', 3), 3, 3);
   hudEl.classList.remove('off'); barEl.classList.remove('off');
 }
 function goToMenu() {
-  if (score > best) { best = score; Store.set(KEY_BEST, best); }
+  saveBest();
   hideScreen(scrPause); hideScreen(scrOver); hideScreen(scrShop);
   clearBoard(); hideToast(); Voice.clear(); cancelFruitSay();
   state = 'menu'; score = 0; shownScore = 0;
@@ -2332,7 +2439,7 @@ function showGameOver() {
   state = 'over'; hideToast();
   hudEl.classList.add('off'); barEl.classList.add('off');
   const isRecord = score > bestAtStart && score > 0;
-  if (score > best) { best = score; Store.set(KEY_BEST, best); }
+  saveBest();
   // Rundenbonus: 1 Münze je 100 Punkte
   const bonus = Math.floor(score / 100);
   if (bonus > 0) { coins += bonus; roundCoins += bonus; saveCoins(); }
@@ -2347,11 +2454,311 @@ function showGameOver() {
   countUp.coins = roundCoins; countUp.coinsShown = -1;
   showScreen(scrOver);
 }
+/* Eigenen Rekord mit Datum lokal speichern und an die Bestenliste schicken */
+function saveBest() {
+  if (score > best) { best = score; Store.set(KEY_BEST, best); Store.set(KEY_BEST_T, Date.now()); }
+  Rank.sync();
+}
 function celebrateRecord() {
   goRecord.classList.add('show');
   Sound.record(); Voice.say(Voice.pick('rekord', 2), 6, 4); haptic([20, 30, 20, 30, 60]);
   confetti(W / 2, WARN_Y + 140, 130, 2.6);
 }
+
+/* =====================================================================
+   13a. NAME UND BESTENLISTE (Firebase Realtime Database, live für alle Spieler)
+   Jeder Spieler meldet sich anonym an (eigene uid) und darf nur seinen eigenen Eintrag
+   /scores/<uid> = { n: Name, s: Rekord, t: Zeitpunkt } schreiben (siehe Regeln in der README).
+   Leere Konfiguration: Name wird trotzdem abgefragt, Bestenliste bleibt ausgeblendet.
+   ===================================================================== */
+const FB_DB_URL = '';     // z. B. 'https://fruchtfusion-default-rtdb.europe-west1.firebasedatabase.app'
+const FB_API_KEY = '';    // Web-API-Schlüssel des Firebase-Projekts (öffentlich, kein Geheimnis)
+const FB_SIGNUP_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=';
+const FB_TOKEN_URL = 'https://securetoken.googleapis.com/v1/token?key=';
+const NAME_MAX = 7, NAME_RE = /^[\p{L}\p{N} ._!-]+$/u;
+const RANK_POLL = 20;     // Sekunden zwischen Abrufen, falls Live-Verbindung (EventSource) fehlt
+
+function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
+function nameError(v) {
+  const n = cleanName(v);
+  if (!n) return 'Bitte gib einen Namen ein.';
+  if (Array.from(n).length > NAME_MAX || n.length > NAME_MAX) return 'Höchstens 7 Zeichen.';
+  if (!NAME_RE.test(n)) return 'Nur Buchstaben, Zahlen, Leerzeichen und . _ - !';
+  return '';
+}
+function fmtDate(t) {
+  const d = new Date(t);
+  if (!t || isNaN(d)) return '';
+  return d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: '2-digit' });
+}
+function readJson(key) { try { return JSON.parse(Store.get(key, '') || 'null'); } catch (e) { return null; } }
+
+const Rank = {
+  on: !!(FB_DB_URL && FB_API_KEY) && /^https?:$/.test(location.protocol),
+  name: cleanName(Store.get(KEY_NAME, '')),
+  map: {}, list: [], status: 'off', loaded: false,
+  auth: readJson(KEY_AUTH),          // { uid, refresh }
+  idToken: '', idExp: 0, authing: null, sending: false,
+  es: null, pollTimer: 0, retryTimer: 0,
+  target: null, lastScore: -1, dirty: true,
+
+  start() {
+    document.documentElement.classList.toggle('rankOn', this.on);
+    if (!this.on) return;
+    const cache = readJson(KEY_RANK_CACHE);
+    if (cache && typeof cache === 'object') { this.map = cache; this.rebuild(); }
+    this.connect();
+    window.addEventListener('online', () => { this.connect(); this.sync(); });
+    if (this.name) this.sync();
+  },
+  get uid() { return this.auth && this.auth.uid; },
+
+  /* ---------- Lesen: Live-Stream (Server-Sent Events), sonst Abfragen ---------- */
+  connect() {
+    if (!this.on || document.hidden) return;
+    if (this.es) return;
+    if (!window.EventSource) { this.poll(); return; }
+    this.setStatus('connecting');
+    let es;
+    try { es = new EventSource(FB_DB_URL + '/scores.json'); } catch (e) { this.poll(); return; }
+    this.es = es;
+    const onData = (patch) => e => {
+      let msg; try { msg = JSON.parse(e.data); } catch (err) { return; }
+      if (!msg || typeof msg.path !== 'string') return;
+      this.apply(msg.path, msg.data, patch);
+      this.loaded = true; this.setStatus('live');
+    };
+    es.addEventListener('put', onData(false));
+    es.addEventListener('patch', onData(true));
+    es.addEventListener('cancel', () => { this.disconnect(); this.poll(); });
+    es.onerror = () => { if (this.es === es && es.readyState === 2) { this.disconnect(); this.poll(); } else this.setStatus('offline'); };
+  },
+  disconnect() { if (this.es) { this.es.close(); this.es = null; } clearTimeout(this.pollTimer); },
+  poll() {
+    clearTimeout(this.pollTimer);
+    if (!this.on || document.hidden) return;
+    fetch(FB_DB_URL + '/scores.json', { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then(d => { this.apply('/', d, false); this.loaded = true; this.setStatus('live'); })
+      .catch(() => this.setStatus('offline'))
+      .then(() => { if (!this.es) this.pollTimer = setTimeout(() => this.poll(), RANK_POLL * 1000); });
+  },
+  suspend() { this.disconnect(); },
+  resume() { if (this.on) { this.connect(); this.sync(); } },
+
+  /* Firebase-Ereignis anwenden: path '/' (alles), '/<uid>' (Eintrag) oder '/<uid>/<feld>' */
+  apply(path, data, patch) {
+    const parts = path.split('/').filter(Boolean);
+    if (!parts.length) {
+      if (patch) Object.keys(data || {}).forEach(k => { if (data[k] === null) delete this.map[k]; else this.map[k] = data[k]; });
+      else this.map = data && typeof data === 'object' ? data : {};
+    } else if (parts.length === 1) {
+      const k = parts[0];
+      if (data === null) delete this.map[k];
+      else this.map[k] = patch ? Object.assign({}, this.map[k], data) : data;
+    } else {
+      const k = parts[0], f = parts[1];
+      const e = Object.assign({}, this.map[k]);
+      if (data === null) delete e[f]; else e[f] = data;
+      this.map[k] = e;
+    }
+    this.rebuild();
+  },
+  rebuild() {
+    const out = [];
+    Object.keys(this.map || {}).forEach(id => {
+      const e = this.map[id];
+      if (!e || typeof e !== 'object') return;
+      const n = cleanName(e.n), sc = Number(e.s), t = Number(e.t) || 0;
+      if (!n || n.length > NAME_MAX * 2 || !isFinite(sc) || sc < 0) return;
+      out.push({ id, n, s: Math.floor(sc), t });
+    });
+    out.sort((a, b) => b.s - a.s || a.t - b.t);
+    this.list = out; this.dirty = true;
+    try { Store.set(KEY_RANK_CACHE, JSON.stringify(this.map)); } catch (e) { /* zu groß: egal */ }
+    this.renderTop3(); this.renderList();
+  },
+  setStatus(st) {
+    if (this.status === st) return;
+    this.status = st;
+    const el = $('rankStatus'); if (!el) return;
+    el.className = 'rankStatus ' + st;
+    $('rankStatusText').textContent = st === 'live' ? 'Live – aktualisiert sich automatisch' : st === 'offline' ? 'Offline – letzter bekannter Stand' : 'Verbinde …';
+  },
+
+  /* ---------- Schreiben: anonyme Anmeldung, dann eigenen Eintrag setzen ---------- */
+  token() {
+    if (this.idToken && Date.now() < this.idExp - 60000) return Promise.resolve(this.idToken);
+    if (this.authing) return this.authing;
+    const save = (uid, refresh, tok, exp) => {
+      this.auth = { uid, refresh }; Store.set(KEY_AUTH, JSON.stringify(this.auth));
+      this.idToken = tok; this.idExp = Date.now() + (parseInt(exp, 10) || 3600) * 1000;
+      return tok;
+    };
+    const signUp = () => fetch(FB_SIGNUP_URL + encodeURIComponent(FB_API_KEY), {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
+    }).then(r => (r.ok ? r.json() : Promise.reject(new Error('signup ' + r.status))))
+      .then(j => save(j.localId, j.refreshToken, j.idToken, j.expiresIn));
+    const refresh = () => fetch(FB_TOKEN_URL + encodeURIComponent(FB_API_KEY), {
+      method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(this.auth.refresh)
+    }).then(r => {
+      if (r.status === 400) return signUp();            // Zugang ungültig: neu anmelden
+      if (!r.ok) throw new Error('refresh ' + r.status);
+      return r.json().then(j => save(j.user_id, j.refresh_token, j.id_token, j.expires_in));
+    });
+    this.authing = (this.auth && this.auth.refresh ? refresh() : signUp())
+      .finally(() => { this.authing = null; });
+    return this.authing;
+  },
+  /* Eigenen Eintrag (Name + Rekord + Datum) schicken, wenn er sich geändert hat */
+  sync() {
+    if (!this.on || !this.name || this.sending) return;
+    const want = { n: this.name, s: best, t: parseInt(Store.get(KEY_BEST_T, '0'), 10) || 0 };
+    const sent = readJson(KEY_SENT);
+    if (sent && sent.n === want.n && sent.s === want.s && sent.uid === this.uid) return;
+    const mine = this.uid && this.map[this.uid];
+    if (mine && Number(mine.s) > want.s) { want.s = Number(mine.s); want.t = Number(mine.t) || want.t; }   // Server kennt schon mehr
+    if (want.s <= 0 && !mine) return;                                // erst mit dem ersten Punktestand in die Liste
+    if (!want.t) { want.t = Date.now(); Store.set(KEY_BEST_T, want.t); }
+    this.sending = true;
+    this.token()
+      .then(tok => fetch(FB_DB_URL + '/scores/' + encodeURIComponent(this.uid) + '.json?auth=' + encodeURIComponent(tok), {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(want)
+      }))
+      .then(r => {
+        if (r.status === 401) { this.idToken = ''; throw new Error('auth'); }
+        if (!r.ok) throw new Error('put ' + r.status);
+        Store.set(KEY_SENT, JSON.stringify(Object.assign({ uid: this.uid }, want)));
+        if (!this.es) { this.map[this.uid] = { n: want.n, s: want.s, t: want.t }; this.rebuild(); }
+      })
+      .catch(() => { clearTimeout(this.retryTimer); this.retryTimer = setTimeout(() => this.sync(), 30000); })
+      .finally(() => { this.sending = false; });
+  },
+  setName(n) {
+    this.name = cleanName(n); Store.set(KEY_NAME, this.name);
+    this.dirty = true; this.renderTop3(); this.renderList(); this.sync();
+  },
+
+  /* ---------- Anzeige ---------- */
+  isMe(e) { return !!this.uid && e.id === this.uid; },
+  renderTop3() {
+    const box = $('top3'); if (!box || !this.on) return;
+    box.querySelectorAll('.t3').forEach(el => el.remove());
+    const note = $('top3Note');
+    if (!this.list.length) {
+      note.style.display = '';
+      note.textContent = this.loaded ? 'Noch keine Einträge – spiel los!' : this.status === 'offline' ? 'Bestenliste offline' : 'Bestenliste lädt …';
+      return;
+    }
+    note.style.display = 'none';
+    for (let i = 0; i < 3; i++) {
+      const e = this.list[i], col = document.createElement('span');
+      col.className = 't3' + (e ? (this.isMe(e) ? ' me' : '') : ' empty');
+      const who = document.createElement('span'); who.className = 'who';
+      const m = document.createElement('i'); m.className = 'medal m' + (i + 1); m.textContent = i + 1;
+      const nm = document.createElement('b'); nm.textContent = e ? e.n : '—';
+      who.append(m, nm);
+      const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = e ? fmt(e.s) : '';
+      col.append(who, sc);
+      box.appendChild(col);
+    }
+    box.setAttribute('aria-label', 'Bestenliste öffnen. Top 3: ' + this.list.slice(0, 3).map((e, i) => (i + 1) + '. ' + e.n + ' ' + fmt(e.s)).join(', '));
+  },
+  renderList() {
+    const scr = $('scrRank'); if (!scr || !scr.classList.contains('show')) return;
+    const box = $('rankList'); box.textContent = '';
+    if (!this.list.length) {
+      const p = document.createElement('p'); p.className = 'rankEmpty';
+      p.textContent = this.loaded ? 'Noch keine Einträge. Spiel eine Runde und sei die Nummer 1!' : 'Bestenliste wird geladen …';
+      box.appendChild(p); return;
+    }
+    let meRow = null;
+    this.list.forEach((e, i) => {
+      const row = document.createElement('div'); row.className = 'rRow' + (this.isMe(e) ? ' me' : ''); row.setAttribute('role', 'listitem');
+      const m = document.createElement('i'); m.className = 'medal' + (i < 3 ? ' m' + (i + 1) : ''); m.textContent = i + 1;
+      const nm = document.createElement('span'); nm.className = 'nm';
+      const b = document.createElement('b'); b.textContent = e.n;
+      if (this.isMe(e)) { const y = document.createElement('span'); y.className = 'you'; y.textContent = 'Du'; b.appendChild(y); meRow = row; }
+      const d = document.createElement('small'); d.textContent = fmtDate(e.t);
+      nm.append(b, d);
+      const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = fmt(e.s);
+      row.append(m, nm, sc);
+      box.appendChild(row);
+    });
+    if (meRow && this.scrollMe) { this.scrollMe = false; meRow.scrollIntoView({ block: 'center' }); }
+  },
+  /* Nächsthöherer Rekord eines anderen Spielers über dem aktuellen Punktestand */
+  findTarget(sc) {
+    let t = null;
+    for (let i = this.list.length - 1; i >= 0; i--) {
+      const e = this.list[i];
+      if (this.isMe(e)) continue;
+      if (e.s > sc) { t = e; break; }
+    }
+    return t;
+  },
+  roundStart() { this.target = null; this.lastScore = -1; this.dirty = true; },
+  hud(sc) {
+    if (!this.on || (sc === this.lastScore && !this.dirty)) return;
+    const prev = this.target, playing = state === 'playing' || state === 'ending' || state === 'revive' || state === 'paused';
+    this.lastScore = sc; this.dirty = false;
+    const t = this.findTarget(sc);
+    // Überholt: Ziel lag vorher über dem Punktestand und jetzt darunter
+    if (playing && prev && prev.id !== (t && t.id) && sc >= prev.s && sc > 0) {
+      showToast(prev.n + ' überholt!', 1500); Sound.coin(); haptic([10, 30, 10]);
+      const row = $('nextRow'); row.classList.remove('bump'); void row.offsetWidth; row.classList.add('bump');
+    }
+    this.target = t;
+    const row = $('nextRow'), others = this.list.some(e => !this.isMe(e));
+    row.classList.toggle('hidden', !others);
+    row.classList.toggle('top', !t && others);
+    if (t) { $('nextName').textContent = t.n; $('nextScore').textContent = fmt(t.s); }
+    else if (others) { $('nextName').textContent = 'Platz 1!'; $('nextScore').textContent = ''; }
+  }
+};
+
+/* ---------- Bildschirme: Namensabfrage und Bestenliste ---------- */
+const scrName = $('scrName'), scrRank = $('scrRank'), nameInput = $('nameInput');
+let nameEditFrom = null;
+function openNameScreen(edit) {
+  nameEditFrom = edit ? scrRank : null;
+  scrName.classList.toggle('edit', !!edit);
+  $('nameTitle').textContent = edit ? 'Name ändern' : 'Willkommen!';
+  $('nameText').textContent = edit ? 'Dein neuer Name für die Bestenliste:' : 'Wie heißt du? Dein Name erscheint in der Bestenliste.';
+  $('nameOkLabel').textContent = edit ? 'Speichern' : "Los geht's";
+  nameInput.value = edit ? Rank.name : '';
+  onNameInput();
+  if (edit) hideScreen(scrRank);
+  showScreen(scrName);
+  setTimeout(() => { try { nameInput.focus({ preventScroll: true }); } catch (e) { nameInput.focus(); } }, edit ? 350 : 650);
+}
+function onNameInput() {
+  const n = cleanName(nameInput.value), len = Array.from(n).length, err = n ? nameError(n) : '';
+  $('nameCnt').textContent = Math.min(len, NAME_MAX) + '/' + NAME_MAX;
+  $('nameHint').textContent = err;
+  $('btnNameOk').disabled = !n || !!err;
+}
+function submitName(e) {
+  if (e) e.preventDefault();
+  const err = nameError(nameInput.value);
+  if (err) { $('nameHint').textContent = err; Sound.error(); return; }
+  nameInput.blur();
+  Rank.setName(nameInput.value);
+  hideScreen(scrName);
+  if (nameEditFrom) { openRank(); } else { Sound.coin(); haptic(15); maybeShowUpdate(); }
+  nameEditFrom = null;
+}
+function cancelName() { hideScreen(scrName); nameInput.blur(); if (nameEditFrom) openRank(); nameEditFrom = null; }
+function openRank() {
+  if (!Rank.on) return;
+  hideScreen(scrStart);
+  Rank.scrollMe = true;
+  showScreen(scrRank);
+  Rank.renderList();
+  if (!Rank.es) Rank.connect();
+}
+function closeRank() { hideScreen(scrRank); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
 
 /* =====================================================================
    13b. MÜNZEN, SHOP, POWER-UPS
@@ -2514,7 +2921,10 @@ const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).c
 const scrUpdate = $('scrUpdate');
 const UPDATE_EVERY = 60;
 let newVersion = '', updateChecking = false, updateNextCheck = 0;
-function inMainMenu() { return state === 'menu' && scrStart.classList.contains('show') && !scrShop.classList.contains('show'); }
+function inMainMenu() {
+  return state === 'menu' && scrStart.classList.contains('show') && !scrShop.classList.contains('show') &&
+    !$('scrName').classList.contains('show') && !$('scrRank').classList.contains('show');
+}
 function checkForUpdate() {
   if (updateChecking || !APP_VERSION || !window.fetch || location.protocol.indexOf('http') !== 0) return;
   updateChecking = true; updateNextCheck = clock + UPDATE_EVERY;
@@ -2674,6 +3084,12 @@ $('chkVoice').addEventListener('change', e => {
 bindSlider($('slMusic'), 'm');
 bindSlider($('slSfx'), 's');
 $('btnShop').addEventListener('click', openShop);
+$('top3').addEventListener('click', openRank);
+$('btnRankBack').addEventListener('click', closeRank);
+$('btnRename').addEventListener('click', () => openNameScreen(true));
+$('nameForm').addEventListener('submit', submitName);
+$('btnNameCancel').addEventListener('click', cancelName);
+nameInput.addEventListener('input', onNameInput);
 $('btnCoinPlus').addEventListener('click', openShop);
 $('btnShopBack').addEventListener('click', closeShop);
 $('btnUpdate').addEventListener('click', applyUpdate);
@@ -2685,11 +3101,12 @@ pwBtns.forEach(b => b.addEventListener('click', () => usePower(b.dataset.id, b))
 shopList.addEventListener('click', e => { const b = e.target.closest('.buy'); if (b) buy(b.dataset.id, b); });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    pause(); Music.suspend();
+    pause(); Music.suspend(); Rank.suspend();
     if (Sound.keepAlive && !Sound.keepAlive.paused) Sound.keepAlive.pause();
     if (Sound.ctx && Sound.ctx.state === 'running') Sound.ctx.suspend().catch(() => {});
   } else {
     if (Sound.ctx && Sound.ctx.state !== 'running') Sound.ctx.resume().catch(() => {});
+    Rank.resume();
     if (state === 'menu') checkForUpdate();
   }
   last = 0;
@@ -2739,6 +3156,8 @@ function frame(now) {
 }
 
 /* Start */
+Rank.start();
+if (!Rank.name) openNameScreen(false);
 updateSoundUi();
 updateMenu(); updateBar(); setBarCoins();
 elBest.textContent = fmt(best);

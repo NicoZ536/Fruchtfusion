@@ -1,0 +1,15 @@
+{
+  "rules": {
+    "scores": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['n', 's', 't'])",
+        "n": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 7" },
+        "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000 && (!data.exists() || newData.val() >= data.val())" },
+        "t": { ".validate": "newData.isNumber() && newData.val() <= now + 600000" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
