@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-9">
+<meta name="app-version" content="2026.12.07-10">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2471,8 +2471,8 @@ function celebrateRecord() {
    /scores/<uid> = { n: Name, s: Rekord, t: Zeitpunkt } schreiben (siehe Regeln in der README).
    Leere Konfiguration: Name wird trotzdem abgefragt, Bestenliste bleibt ausgeblendet.
    ===================================================================== */
-const FB_DB_URL = '';     // z. B. 'https://fruchtfusion-default-rtdb.europe-west1.firebasedatabase.app'
-const FB_API_KEY = '';    // Web-API-Schlüssel des Firebase-Projekts (öffentlich, kein Geheimnis)
+const FB_DB_URL = 'https://fruchtfusion-ebefb-default-rtdb.europe-west1.firebasedatabase.app';
+const FB_API_KEY = 'AIzaSyBHrpkCEg17L4W9w0yNOtvnNCWlpwY0eiM';   // Web-API-Schlüssel (öffentlich, kein Geheimnis; geschützt wird über die Regeln)
 const FB_SIGNUP_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=';
 const FB_TOKEN_URL = 'https://securetoken.googleapis.com/v1/token?key=';
 const NAME_MAX = 7, NAME_RE = /^[\p{L}\p{N} ._!-]+$/u;
@@ -2498,7 +2498,7 @@ const Rank = {
   name: cleanName(Store.get(KEY_NAME, '')),
   map: {}, list: [], status: 'off', loaded: false,
   auth: readJson(KEY_AUTH),          // { uid, refresh }
-  idToken: '', idExp: 0, authing: null, sending: false,
+  idToken: '', idExp: 0, authing: null, sending: false, fails: 0,
   es: null, pollTimer: 0, retryTimer: 0,
   target: null, lastScore: -1, dirty: true,
 
@@ -2525,8 +2525,8 @@ const Rank = {
     const onData = (patch) => e => {
       let msg; try { msg = JSON.parse(e.data); } catch (err) { return; }
       if (!msg || typeof msg.path !== 'string') return;
-      this.apply(msg.path, msg.data, patch);
       this.loaded = true; this.setStatus('live');
+      this.apply(msg.path, msg.data, patch);
     };
     es.addEventListener('put', onData(false));
     es.addEventListener('patch', onData(true));
@@ -2539,7 +2539,7 @@ const Rank = {
     if (!this.on || document.hidden) return;
     fetch(FB_DB_URL + '/scores.json', { cache: 'no-store' })
       .then(r => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then(d => { this.apply('/', d, false); this.loaded = true; this.setStatus('live'); })
+      .then(d => { this.loaded = true; this.setStatus('live'); this.apply('/', d, false); })
       .catch(() => this.setStatus('offline'))
       .then(() => { if (!this.es) this.pollTimer = setTimeout(() => this.poll(), RANK_POLL * 1000); });
   },
@@ -2581,6 +2581,7 @@ const Rank = {
   setStatus(st) {
     if (this.status === st) return;
     this.status = st;
+    if (!this.list.length) this.renderTop3();
     const el = $('rankStatus'); if (!el) return;
     el.className = 'rankStatus ' + st;
     $('rankStatusText').textContent = st === 'live' ? 'Live – aktualisiert sich automatisch' : st === 'offline' ? 'Offline – letzter bekannter Stand' : 'Verbinde …';
@@ -2629,10 +2630,14 @@ const Rank = {
       .then(r => {
         if (r.status === 401) { this.idToken = ''; throw new Error('auth'); }
         if (!r.ok) throw new Error('put ' + r.status);
+        this.fails = 0;
         Store.set(KEY_SENT, JSON.stringify(Object.assign({ uid: this.uid }, want)));
         if (!this.es) { this.map[this.uid] = { n: want.n, s: want.s, t: want.t }; this.rebuild(); }
       })
-      .catch(() => { clearTimeout(this.retryTimer); this.retryTimer = setTimeout(() => this.sync(), 30000); })
+      .catch(() => {                                    // später erneut, aber nicht endlos (z. B. bei abgelehnten Daten)
+        clearTimeout(this.retryTimer);
+        if (++this.fails <= 4) this.retryTimer = setTimeout(() => this.sync(), 15000 * this.fails);
+      })
       .finally(() => { this.sending = false; });
   },
   setName(n) {
