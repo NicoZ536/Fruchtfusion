@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-3">
+<meta name="app-version" content="2026.12.07-4">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -457,11 +457,12 @@ const AUDIO_FILES = [
   'combo_2', 'combo_3', 'combo_4', 'combo_5', 'combo_6', 'combo_7',
   'geplatzt', 'letzter_zug', 'rausgefallen', 'extraleben'
 ].concat(FRUIT_KEYS.slice(1).map(k => 'frucht_' + k));
+const SFX_PITCH_VAR = 0.05;   // Effekte zufällig ±5 % in der Tonhöhe (ca. ±0,8 Halbtöne), Stimme nie
 const MASTER_VOL = 0.8, DUCK_SFX = 0.55, DUCK_MUSIC = 0.35;
 const Sound = {
   ctx: null, master: null, sfxBus: null, voiceBus: null, musicBus: null,
   muted: Store.get(KEY_MUTE, '0') === '1',
-  raw: {}, buf: {}, decoding: {}, lastPlay: {},
+  raw: {}, buf: {}, decoding: {}, lastPlay: {}, toneDetune: 0,
   /* Dateien früh holen (ohne AudioContext möglich) */
   prefetch() {
     if (!window.fetch || location.protocol === 'file:') return;
@@ -548,7 +549,8 @@ const Sound = {
       this.lastPlay[name] = c.currentTime;
     }
     const s = c.createBufferSource(), g = c.createGain();
-    s.buffer = b; s.playbackRate.value = rate || 1;
+    const voice = bus && bus === this.voiceBus;                 // Stimme nie verstimmen
+    s.buffer = b; s.playbackRate.value = (rate || 1) * (voice ? 1 : this.vary(SFX_PITCH_VAR));
     g.gain.value = vol;
     s.connect(g); g.connect(bus || this.sfxBus);
     s.start();
@@ -564,6 +566,11 @@ const Sound = {
   /* Einzelton mit Hüllkurve und optionalem Pitch-Slide (Ersatzklang) */
   tone(freq, dur, type, vol, when, slideTo) {
     if (!this.ready()) return;
+    if (!this.toneDetune) {                                     // ein Faktor pro Klang-Ereignis, damit Akkorde sauber bleiben
+      this.toneDetune = this.vary(SFX_PITCH_VAR);
+      Promise.resolve().then(() => { this.toneDetune = 0; });
+    }
+    freq *= this.toneDetune; if (slideTo) slideTo *= this.toneDetune;
     const c = this.ctx, t = c.currentTime + (when || 0);
     const o = c.createOscillator(), g = c.createGain();
     o.type = type; o.frequency.setValueAtTime(freq, t);
@@ -587,13 +594,13 @@ const Sound = {
     this.burst();
   },
   drop() {
-    if (this.sample('sfx_drop', 0.6, this.vary(0.06), null, 0.04)) return;
+    if (this.sample('sfx_drop', 0.6, 1, null, 0.04)) return;
     this.tone(540, 0.13, 'sine', 0.32, 0, 230); this.tone(1250, 0.05, 'triangle', 0.06, 0, 800);
   },
   /* Aufprall einer geworfenen Frucht: Lautstärke nach Wucht, Tonhöhe nach Größe */
   thud(tier, force) {
     const v = Math.min(0.75, 0.2 + (force - 220) / 900);
-    this.sample('sfx_aufprall', v, (1.2 - tier * 0.05) * this.vary(0.04), null, 0.05);
+    this.sample('sfx_aufprall', v, 1.2 - tier * 0.05, null, 0.05);
   },
   merge(tier, combo) {
     const name = tier <= 3 ? 'sfx_fusion_klein' : tier <= 6 ? 'sfx_fusion_mittel' : 'sfx_fusion_gross';
@@ -650,7 +657,7 @@ const Sound = {
     const c = this.ctx; if (!c) return;
     if (c.currentTime - this.lastCoin < 0.04) return;
     this.lastCoin = c.currentTime;
-    if (this.sample('sfx_muenze', 0.4, this.vary(0.07))) return;
+    if (this.sample('sfx_muenze', 0.4)) return;
     this.tone(1568, 0.09, 'sine', 0.08); this.tone(2093, 0.15, 'sine', 0.06, 0.045);
   },
   lastCoin: 0,
@@ -689,7 +696,12 @@ const Voice = {
       return;
     }
     const grp = name.split('_')[0];
-    if (grp === 'combo') this.queue = this.queue.filter(q => q.grp !== 'combo');
+    if (grp === 'combo') this.queue = this.queue.filter(q => q.grp !== 'combo');   // nur die neueste Combo-Ansage
+    if (grp === 'frucht') {                                     // nur die größte wartende Frucht-Ansage
+      const tierOf = n => FRUIT_KEYS.indexOf(n.slice(7));
+      if (this.queue.some(q => q.grp === 'frucht' && tierOf(q.name) > tierOf(name))) return;
+      this.queue = this.queue.filter(q => q.grp !== 'frucht');
+    }
     this.queue.push({ name, pri, grp, exp: this.now() + ttl });
     this.queue.sort((a, b) => b.pri - a.pri);
     if (this.queue.length > 4) this.queue.length = 4;
@@ -1510,6 +1522,7 @@ function step(dt) {
   const target = maxOver > 0 ? 0.55 + 0.45 * Math.min(1, maxOver / OVER_LIMIT) : (grace === 1 ? 0 : near * 0.45);
   warnLevel += (target - warnLevel) * Math.min(1, dt * 8);
   if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) comboCount = 0; }
+  updateFruitSay(dt);
   if (maxOver > 0) {
     warnBeep -= dt;
     if (warnBeep <= 0) { const u = maxOver / OVER_LIMIT; Sound.warn(u); haptic(8); warnBeep = 0.5 - 0.25 * u; }
@@ -1517,18 +1530,36 @@ function step(dt) {
   if (fellOut || maxOver >= OVER_LIMIT) gameOverReached(!!fellOut);
 }
 
-/* Ansage, wenn eine Fruchtstufe in dieser Runde zum ersten Mal durch Fusion entsteht */
+/* Ansage, wenn eine Fruchtstufe in dieser Runde zum ersten Mal durch Fusion entsteht.
+   Entstehen in einer Kettenreaktion mehrere neue Früchte, wird nur die größte angesagt:
+   Die Ansage wartet, bis die Kette ruht (FRUIT_SAY_WAIT Spielzeit ohne weitere Fusion),
+   höchstens aber FRUIT_SAY_MAX. Läuft über die Spielzeit, steht also in der Pause still. */
+const FRUIT_SAY_WAIT = 0.7, FRUIT_SAY_MAX = 2.4;
 const announced = new Uint8Array(10);
+const fruitSay = { tier: 0, wait: 0, age: 0 };
 function announceFruit(t) {
   if (t < 1 || announced[t]) return;
   announced[t] = 1;
+  if (!fruitSay.tier) fruitSay.age = 0;
+  fruitSay.tier = Math.max(fruitSay.tier, t);
+  fruitSay.wait = FRUIT_SAY_WAIT;
+}
+/* Jede weitere Fusion verlängert die Wartezeit: die Kette könnte noch eine größere Frucht bringen */
+function extendFruitSay() { if (fruitSay.tier) fruitSay.wait = FRUIT_SAY_WAIT; }
+function updateFruitSay(dt) {
+  if (!fruitSay.tier) return;
+  fruitSay.wait -= dt; fruitSay.age += dt;
+  if (fruitSay.wait > 0 && fruitSay.age < FRUIT_SAY_MAX) return;
+  const t = fruitSay.tier; fruitSay.tier = 0;
   Voice.say('frucht_' + FRUIT_KEYS[t], 2, 2.2);
 }
+function cancelFruitSay() { fruitSay.tier = 0; fruitSay.wait = 0; fruitSay.age = 0; }
 /* Merge abschließen: Punkte, Combo, neue Frucht, Effekte */
 function finishMerge(m) {
   const a = m.a, b = m.b, t = a.tier;
   const x = (m.ax + m.bx) * 0.5, y = (m.ay + m.by) * 0.5;
   freeBody(a); freeBody(b);
+  extendFruitSay();
   comboCount = comboTimer > 0 ? comboCount + 1 : 1;
   comboTimer = COMBO_WINDOW;
   const cmb = comboCount;
@@ -2012,7 +2043,7 @@ function clearBoard() {
 }
 function reset() {
   clearBoard();
-  score = 0; shownScore = 0; setHudScore(0); bestAtStart = best; roundCoins = 0; maxTier = 0; tierMade.fill(0); announced.fill(0);
+  score = 0; shownScore = 0; setHudScore(0); bestAtStart = best; roundCoins = 0; maxTier = 0; tierMade.fill(0); announced.fill(0); cancelFruitSay();
   current = Math.random() < 0.5 ? 0 : 1; next = randomTier();
   heldVisible = true; held.appear = 0; held.x = aimX = W / 2;
   countUp.on = false; goRecord.classList.remove('show');
@@ -2031,7 +2062,7 @@ function startGame() {
 function goToMenu() {
   if (score > best) { best = score; Store.set(KEY_BEST, best); }
   hideScreen(scrPause); hideScreen(scrOver); hideScreen(scrShop);
-  clearBoard(); hideToast(); Voice.clear();
+  clearBoard(); hideToast(); Voice.clear(); cancelFruitSay();
   state = 'menu'; score = 0; shownScore = 0;
   hudEl.classList.add('off'); barEl.classList.add('off');
   updateMenu(); showScreen(scrStart);
