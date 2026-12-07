@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-17">
+<meta name="app-version" content="2026.12.07-18">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1257,7 +1257,9 @@ const GRAVITY = 1350, SUBSTEPS = 4, ITERS = 2;   // geringere Schwerkraft = leic
 // Geringe Reibung: Früchte gleiten aneinander ab statt zu kleben
 const REST = 0.22, WALL_REST = 0.28, FRICTION = 0.26, WALL_FRICTION = 0.27, SLOP = 0.06, BAUM = 0.72, IMPACT_MIN = 110;
 const AIR_DRAG = 0.996;        // Luftwiderstand pro Schritt (weicheres Fallen)
-const ROLL_DAMP = 0.88;        // Rollwiderstand bei Kontakt
+const ROLL_DAMP = 0.965;       // Rollwiderstand bei Kontakt (je Schritt; höher = Früchte rollen weiter)
+const MERGE_REACH = 0.02;      // gleiche Früchte verschmelzen schon bei einem winzigen Spalt (Anteil der Radiensumme)
+const PULL_TIME = 0.3, PULL_RANGE = 0.4, PULL_ACC = 300;   // nach einer Fusion: kurze, sanfte Anziehung zu gleichen Früchten in der Nähe
 const SQ_K = 520, SQ_C = 13;   // Feder für Squash & Stretch
 const DT = 1 / 60;
 const MELON_DUR = 0.45;        // Aufblähen vor dem Platzen
@@ -1652,7 +1654,7 @@ function spawnBody(tier, x, y, vx, vy, popIn) {
   b.x = b.px = x; b.y = b.py = y; b.vx = vx; b.vy = vy; b.a = b.pa = (Math.random() - 0.5) * 0.6; b.w = 0;
   b.pop = popIn ? 0 : 1; b.r = popIn ? R * 0.5 : R; b.vs = 1;
   b.sq = 0; b.sqv = 0; b.sqa = 0; b.merging = false; b.landed = false; b.over = 0; b.doom = -1;
-  b.blink = 1 + Math.random() * 4; b.surprise = 0;
+  b.blink = 1 + Math.random() * 4; b.surprise = 0; b.pull = 0;
   b.thud = !!popIn;   // geworfene Früchte machen beim ersten Aufprall ein Geräusch
   bodies.push(b);
   return b;
@@ -1767,8 +1769,12 @@ function queueMerge(a, b) {
 function collide(A, B, dt) {
   let dx = B.x - A.x, dy = B.y - A.y;
   const rs = A.r + B.r, d2 = dx * dx + dy * dy;
+  if (A.tier === B.tier && A.doom < 0 && B.doom < 0) {
+    const mr = rs * (1 + MERGE_REACH);   // Fusions-Hitbox minimal größer als die Kollision
+    if (d2 < mr * mr) queueMerge(A, B);
+    return;
+  }
   if (d2 >= rs * rs) return;
-  if (A.tier === B.tier && A.doom < 0 && B.doom < 0) { queueMerge(A, B); return; }
   let d = Math.sqrt(d2);
   if (d < 1e-4) { dx = 0.01; dy = -1; d = 1; }
   const nx = dx / d, ny = dy / d, pen = rs - d;
@@ -1848,6 +1854,24 @@ function sortBodies() {
 }
 function tickBlink(o, dt) { o.blink -= dt; if (o.blink < -0.13) o.blink = 2 + Math.random() * 4; }
 
+/* Frisch fusionierte Frucht zieht gleiche Früchte direkt daneben kurz und kaum spürbar an (erleichtert Ketten) */
+function pullSame(dt) {
+  for (let i = 0; i < bodies.length; i++) {
+    const b = bodies[i];
+    if (!(b.pull > 0)) continue;
+    b.pull -= dt;
+    if (b.merging || b.doom >= 0) continue;
+    const range = b.R * PULL_RANGE, k = Math.min(1, b.pull / PULL_TIME);   // klingt aus
+    for (let j = 0; j < bodies.length; j++) {
+      const q = bodies[j];
+      if (q === b || q.tier !== b.tier || q.merging || q.doom >= 0) continue;
+      const dx = q.x - b.x, dy = q.y - b.y, d = Math.sqrt(dx * dx + dy * dy), gap = d - b.R - q.R;   // volle Größe (neue Frucht wächst noch)
+      if (gap >= range || d < 1e-4) continue;
+      const f = PULL_ACC * k * (1 - Math.max(0, gap) / range) * dt, nx = dx / d, ny = dy / d;
+      b.vx += nx * f; b.vy += ny * f; q.vx -= nx * f; q.vy -= ny * f;
+    }
+  }
+}
 /* Ein fester 60-Hz-Schritt */
 function step(dt) {
   // Explosionen nach einem Extra-Leben (rückwärts, weil freeBody das Array umsortiert)
@@ -1886,6 +1910,8 @@ function step(dt) {
     if (m.t >= 1) { merges[i] = merges[merges.length - 1]; merges.pop(); finishMerge(m); m.a = m.b = null; mergePool.push(m); }
   }
 
+  pullSame(dt);
+
   // Substeps mit mehreren Solver-Iterationen
   const sdt = dt / SUBSTEPS, gv = GRAVITY * Mx.grav * sdt, wv = daily ? daily.windNow * sdt : 0;
   for (let s = 0; s < SUBSTEPS; s++) {
@@ -1898,7 +1924,7 @@ function step(dt) {
       const n = bodies.length;
       for (let i = 0; i < n; i++) {
         const A = bodies[i]; if (A.merging) continue;
-        const maxX = A.x + A.r;
+        const maxX = A.x + A.r * (1 + 2 * MERGE_REACH);   // inkl. Fusions-Reichweite
         for (let j = i + 1; j < n; j++) {
           const B = bodies[j];
           if (B.x - B.r > maxX) break;
@@ -1997,6 +2023,7 @@ function cancelFruitSay() { chainSay.combo = 0; chainSay.tier = 0; }
    werden leicht weggeschubst. Leichte Früchte fliegen weiter als schwere, große Fusionen schubsen stärker.
    circles: [[x, y, r], ...] – die Kreise, von denen aus geschubst wird */
 const RECOIL_BASE = 70, RECOIL_TIER = 14, RECOIL_MAX = 260, RECOIL_REACH = 10, RECOIL_LIFT = 0.45;
+const RECOIL_SAME = 0.3;       // Rückstoß-Anteil für Früchte derselben Art wie die neue
 function recoil(circles, tier, skip) {
   const mN = RADII[tier] ** 1.7, J = RECOIL_BASE + tier * RECOIL_TIER;
   for (let i = 0; i < bodies.length; i++) {
@@ -2013,7 +2040,9 @@ function recoil(circles, tier, skip) {
     dx /= d; dy = dy / d - RECOIL_LIFT;            // etwas nach oben, damit es nicht nur in den Boden drückt
     const n = Math.hypot(dx, dy) || 1;
     const share = mN / (mN + 1 / b.invM);
-    const dv = Math.min(RECOIL_MAX, J * 2 * share * Math.min(1, best + 0.5));
+    // Gleiche Frucht wie die neue: nur schwach wegschubsen, sonst wirkt die sanfte Anziehung (pullSame) nicht
+    const same = skip && b.tier === tier ? RECOIL_SAME : 1;
+    const dv = Math.min(RECOIL_MAX, J * 2 * share * Math.min(1, best + 0.5)) * same;
     b.vx += dx / n * dv; b.vy += dy / n * dv;
     b.w += (Math.random() - 0.5) * dv * 0.02;
     b.surprise = Math.max(b.surprise, 0.35);
@@ -2031,7 +2060,7 @@ function finishMerge(m) {
   if (t < 9) {
     nt = t + 1;
     const nb = spawnBody(nt, x, y, m.vx * 0.35, m.vy * 0.35 - 40, true);
-    if (nb) { nb.landed = true; nb.surprise = 0.7; }
+    if (nb) { nb.landed = true; nb.surprise = 0.7; nb.pull = PULL_TIME; }
     recoil([[m.ax, m.ay, RADII[t]], [m.bx, m.by, RADII[t]], [x, y, RADII[nt]]], nt, nb);
     pts = POINTS[nt] * cmb;
     noteTier(nt); announceFruit(nt);
