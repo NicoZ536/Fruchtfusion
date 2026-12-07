@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-13">
+<meta name="app-version" content="2026.12.07-14">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -124,9 +124,6 @@ button{font-family:var(--font)}
 .coins{position:relative;display:inline-flex;align-items:center;height:40px;padding:0 14px 0 32px;margin-left:18px;border-radius:999px;background:linear-gradient(180deg,#3a2492,#21125c);
   border:3px solid var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 var(--ink);font-size:21px;font-weight:700;color:#fff;text-shadow:0 2px 0 var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .coins>.ci{position:absolute;left:-18px;top:50%;width:46px;height:46px;margin-top:-23px;filter:drop-shadow(0 3px 0 var(--ink))}
-.coins .plus{position:relative;margin:0 -10px 0 10px;width:28px;height:28px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;appearance:none;cursor:pointer;
-  background:linear-gradient(180deg,#8cf063,#24a33c);box-shadow:0 2px 0 var(--ink);color:#fff}
-.coins .plus svg{width:14px;height:14px}
 
 /* ---------- HUD ---------- */
 #hud{position:fixed;z-index:5;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;
@@ -414,7 +411,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="ic-crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z" stroke="#1b0f4a" stroke-width="1.4" stroke-linejoin="round"/></symbol>
   <symbol id="ic-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="rgba(255,255,255,.3)"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5"/><path d="M12 14v3.5"/><path d="M8.5 20.5h7l-.8-3h-5.4z"/></symbol>
-  <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="ic-heart" viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.6s-7.6-4.6-9.4-9.5C1.3 7.5 3.6 3.9 7.2 3.9c2 0 3.6 1.1 4.8 2.9 1.2-1.8 2.8-2.9 4.8-2.9 3.6 0 5.9 3.6 4.6 7.2-1.8 4.9-9.4 9.5-9.4 9.5z"/></symbol>
   <symbol id="ic-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></symbol>
 </svg>
@@ -442,7 +438,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <section class="screen show" id="scrStart" aria-hidden="false">
   <div class="rays"></div>
   <div class="mTop">
-    <div class="coins" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="menuCoins">0</b><button class="plus" id="btnCoinPlus" aria-label="Zum Shop"><svg><use href="#ic-plus"/></svg></button></div>
+    <div class="coins" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="menuCoins">0</b></div>
     <button class="rb c-purple snd" id="btnSound3" aria-label="Ton-Einstellungen" aria-haspopup="dialog"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg></button>
   </div>
   <div class="mCenter">
@@ -637,7 +633,8 @@ const AUDIO_FILES = [
 const VOICE_VARIANTS = 10;
 const VOICE_GROUPS = [
   'start', 'ende', 'rekord', 'combo2', 'combo3', 'combo4', 'combo5', 'combo6', 'combo7',
-  'geplatzt', 'letzter_zug', 'rausgefallen', 'extraleben', 'extraleben_popup'
+  'geplatzt', 'letzter_zug', 'rausgefallen', 'extraleben', 'extraleben_popup',
+  'highscore', 'platz1', 'platz2', 'platz3', 'platz4', 'platz5'
 ].concat(FRUIT_KEYS.slice(1).map(k => 'frucht_' + k));
 const VOICE_READY = 2;          // dekodierte Varianten je Gruppe auf Vorrat (spart Speicher auf dem iPhone)
 const VOICE_FETCHES = 6;        // gleichzeitige Downloads der Sprachdateien
@@ -982,7 +979,7 @@ const VoiceBank = {
 const Voice = {
   cur: null, curGrp: '', queue: [],
   now() { return performance.now() / 1000; },
-  kind(g) { return g.startsWith('combo') ? 'combo' : g.startsWith('frucht_') ? 'frucht' : g; },
+  kind(g) { return g.startsWith('combo') ? 'combo' : g.startsWith('frucht_') ? 'frucht' : g.startsWith('platz') ? 'platz' : g; },
   say(g, pri, ttl) {
     if (!Sound.ready() || !Sound.voiceAudible()) return;
     if (!VoiceBank.has(g)) {
@@ -991,7 +988,7 @@ const Voice = {
       return;
     }
     const kind = this.kind(g);
-    if (kind === 'combo') this.queue = this.queue.filter(q => q.kind !== 'combo');   // nur die neueste Combo-Ansage
+    if (kind === 'combo' || kind === 'platz') this.queue = this.queue.filter(q => q.kind !== kind);   // nur die neueste Combo-/Platz-Ansage
     if (kind === 'frucht') {                                    // nur die größte wartende Frucht-Ansage
       const tierOf = n => FRUIT_KEYS.indexOf(n.slice(7));
       if (this.queue.some(q => q.kind === 'frucht' && tierOf(q.g) > tierOf(g))) return;
@@ -1573,7 +1570,7 @@ for (let i = 0; i < 40; i++) AMB.push({ x: Math.random(), y: Math.random(), z: 0
    7. SPIELZUSTAND
    ===================================================================== */
 let state = 'menu';            // menu | playing | paused | ending | over
-let score = 0, shownScore = 0, shownBest = -1, best = parseInt(Store.get(KEY_BEST, '0'), 10) || 0, bestAtStart = 0;
+let score = 0, shownScore = 0, shownBest = -1, best = parseInt(Store.get(KEY_BEST, '0'), 10) || 0, bestAtStart = 0, hsSaid = false;
 let current = 0, next = 1, maxTier = 0;
 const tierMade = new Int32Array(10); // wie oft jede Stufe in der Runde entstanden ist
 function noteTier(t) { tierMade[t]++; if (t > maxTier) maxTier = t; }
@@ -1583,6 +1580,9 @@ let comboCount = 0, comboTimer = 0;
 let warnLevel = 0, overMax = 0, warnBeep = 0;
 // Letzter Zug: 0 = Linie frei, 1 = Frucht über der Linie, wartet auf den nächsten Wurf, 2 = Zug gemacht, Countdown aktiv
 let grace = 0, graceDelay = 0, lineClearT = 0, graceT = 0, jarSafeT = 0;
+const LAST_MOVE_DELAY = 3.0;    // so lange muss eine Frucht die Linie berühren, bis "Letzter Zug" kommt
+const LINE_GAP_TOL = 0.25;      // kurzes Abheben (Wackeln, Aufprall) setzt die Zeit nicht zurück
+let aboveT = 0, aboveGap = 0;
 // Extra-Leben: Preise der Reihe nach, danach ist wirklich Schluss
 const REVIVE_TIME = 15, REVIVE_PRICES = [250, 500];
 let revives = 0, reviveT = 0, reviveSec = 0, calmT = 0;
@@ -1819,11 +1819,11 @@ function step(dt) {
   overMax = maxOver;
   // Letzter Zug: erst nach dem nächsten Wurf beginnt der Countdown
   if (above && calmT <= 0) {
-    lineClearT = 0;
-    if (grace === 0) { grace = 1; graceT = 0; Sound.lastMove(); Voice.say('letzter_zug', 4, 1.5); haptic([20, 40, 20]); }
-  } else if (grace !== 0) {
-    lineClearT += dt;
-    if (lineClearT > 0.5) grace = 0;
+    lineClearT = 0; aboveGap = 0; aboveT += dt;
+    if (grace === 0 && aboveT >= LAST_MOVE_DELAY) { grace = 1; graceT = 0; Sound.lastMove(); Voice.say('letzter_zug', 4, 1.5); haptic([20, 40, 20]); }
+  } else {
+    if (aboveT > 0) { aboveGap += dt; if (aboveGap > LINE_GAP_TOL) { aboveT = 0; aboveGap = 0; } }
+    if (grace !== 0) { lineClearT += dt; if (lineClearT > 0.5) grace = 0; }
   }
   if (grace === 1) graceT += dt;
   const target = maxOver > 0 ? 0.55 + 0.45 * Math.min(1, maxOver / OVER_LIMIT) : (grace === 1 ? 0 : near * 0.45);
@@ -2421,6 +2421,8 @@ function updateUi(dt) {
   }
   const b = Math.max(best, score);
   if (b !== shownBest) { shownBest = b; elBest.textContent = fmt(b); }
+  // Persönlichen Highscore während der Runde übertroffen (nicht in der allerersten Runde)
+  if (!hsSaid && state === 'playing' && bestAtStart > 0 && shownScore > bestAtStart) { hsSaid = true; Voice.say('highscore', 5, 3); }
   Rank.hud(shownScore);
   if (countUp.on) {
     countUp.t += dt;
@@ -2449,12 +2451,12 @@ function clearBoard() {
   cancelTarget();
   shownCoins = coins; setBarCoins();
   comboCount = 0; comboTimer = 0; warnLevel = 0; overMax = 0; warnBeep = 0;
-  grace = 0; graceDelay = 0; lineClearT = 0; graceT = 0; jarSafeT = 0; revives = 0; calmT = 0;
+  grace = 0; graceDelay = 0; lineClearT = 0; graceT = 0; jarSafeT = 0; revives = 0; calmT = 0; aboveT = 0; aboveGap = 0;
   slowT = 0; shakeAmp = 0; acc = 0; cooldown = 0;
 }
 function reset() {
   clearBoard();
-  score = 0; shownScore = 0; setHudScore(0); bestAtStart = best; roundCoins = 0; maxTier = 0; tierMade.fill(0); announced.fill(0); cancelFruitSay();
+  score = 0; shownScore = 0; setHudScore(0); bestAtStart = best; hsSaid = false; roundCoins = 0; maxTier = 0; tierMade.fill(0); announced.fill(0); cancelFruitSay();
   current = Math.random() < 0.5 ? 0 : 1; next = randomTier();
   heldVisible = true; held.appear = 0; held.x = aimX = W / 2;
   countUp.on = false; goRecord.classList.remove('show');
@@ -2565,6 +2567,7 @@ function celebrateRecord() {
    /scores/<uid> = { n: Name, s: Rekord, t: Zeitpunkt } schreiben (siehe Regeln in der README).
    Leere Konfiguration: Name wird trotzdem abgefragt, Bestenliste bleibt ausgeblendet.
    ===================================================================== */
+const RANK_SAY_TOP = 5;         // Platz-Ansagen ab den Top 5
 const FB_DB_URL = 'https://fruchtfusion-ebefb-default-rtdb.europe-west1.firebasedatabase.app';
 const FB_API_KEY = 'AIzaSyBHrpkCEg17L4W9w0yNOtvnNCWlpwY0eiM';   // Web-API-Schlüssel (öffentlich, kein Geheimnis; geschützt wird über die Regeln)
 const FB_SIGNUP_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=';
@@ -2798,7 +2801,18 @@ const Rank = {
     }
     return t;
   },
-  roundStart() { this.target = null; this.lastScore = -1; this.dirty = true; },
+  roundStart() { this.target = null; this.lastScore = -1; this.dirty = true; this.rankSaid = null; },
+  /* Platz, den ein Punktestand in der Bestenliste hätte (gleiche Punkte: der Ältere bleibt vorn) */
+  rankOf(sc) { let r = 1; this.list.forEach(e => { if (!this.isMe(e) && e.s >= sc) r++; }); return r; },
+  /* Ansage, sobald die Runde den Spieler in der Bestenliste auf Platz 1-5 bringt.
+     Zählt erst, wenn der eigene Rekord übertroffen ist (vorher ändert sich die Liste nicht). */
+  sayRank(sc) {
+    if (!this.list.some(e => !this.isMe(e))) return;
+    if (this.rankSaid === null) this.rankSaid = bestAtStart > 0 ? this.rankOf(bestAtStart) : Infinity;
+    if (state !== 'playing' || sc <= 0 || sc <= bestAtStart) return;
+    const r = this.rankOf(sc);
+    if (r <= RANK_SAY_TOP && r < this.rankSaid) { this.rankSaid = r; Voice.say('platz' + r, 5, 3.5); }
+  },
   hud(sc) {
     if (!this.on || (sc === this.lastScore && !this.dirty)) return;
     const prev = this.target, playing = state === 'playing' || state === 'ending' || state === 'revive' || state === 'paused';
@@ -2810,6 +2824,7 @@ const Rank = {
       const row = $('nextRow'); row.classList.remove('bump'); void row.offsetWidth; row.classList.add('bump');
     }
     this.target = t;
+    this.sayRank(sc);
     const row = $('nextRow'), others = this.list.some(e => !this.isMe(e));
     row.classList.toggle('hidden', !others);
     row.classList.toggle('top', !t && others);
@@ -3002,7 +3017,7 @@ function blastBottom() {
   ring.sort((a, b) => b.y - a.y);
   for (let i = 0; i < ring.length; i++) ring[i].doom = t0 + i * 0.06;
   for (let i = 0; i < bodies.length; i++) { bodies[i].over = 0; bodies[i].surprise = 1.2; }
-  grace = 0; graceDelay = 0; lineClearT = 0; warnLevel = 0; overMax = 0; jarSafeT = 1.2; calmT = 1.6;
+  grace = 0; graceDelay = 0; lineClearT = 0; warnLevel = 0; overMax = 0; jarSafeT = 1.2; calmT = 1.6; aboveT = 0; aboveGap = 0;
   if (banner.on && banner.text === 'Rausgefallen!') banner.on = false;
   spawnRing(0, W / 2, H, 40, 460, 0.6, '#ff9ab8', 7);
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 16);
@@ -3194,7 +3209,6 @@ $('btnRename').addEventListener('click', () => openNameScreen(true));
 $('nameForm').addEventListener('submit', submitName);
 $('btnNameCancel').addEventListener('click', cancelName);
 nameInput.addEventListener('input', onNameInput);
-$('btnCoinPlus').addEventListener('click', openShop);
 $('btnShopBack').addEventListener('click', closeShop);
 $('btnUpdate').addEventListener('click', applyUpdate);
 $('btnRevive').addEventListener('click', doRevive);
