@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-6">
+<meta name="app-version" content="2026.12.07-7">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -105,6 +105,18 @@ button{font-family:var(--font)}
   background:radial-gradient(circle at 40% 32%,#fff,#ece5ff 58%,#b6a3ff);box-shadow:inset 0 -3px 0 rgba(60,30,140,.25),0 3px 0 var(--ink);transition:transform .12s ease}
 .sl.drag .kn,.sl:focus-visible .kn{transform:scale(1.15)}
 .sndRow.off .sl .fi{background:linear-gradient(180deg,#cbc6df,#857ea6)}
+/* Kästchen für den Sprecher */
+.sndChk{display:flex;align-items:center;gap:12px;margin-top:10px;padding:4px 8px;cursor:pointer;font-size:16px;font-weight:700;text-shadow:0 2px 0 var(--ink);transition:opacity .2s}
+.sndChk input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.sndChk .box{position:relative;flex:none;width:32px;height:32px;border-radius:10px;border:3px solid var(--ink);display:grid;place-items:center;
+  background:#24116e;box-shadow:inset 0 3px 0 rgba(0,0,0,.3),0 3px 0 var(--ink);transition:background .15s,transform .1s}
+.sndChk .box svg{width:20px;height:20px;color:#fff;filter:drop-shadow(0 1.5px 0 var(--ink));transform:scale(0);transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
+.sndChk input:checked+.box{background:linear-gradient(180deg,#8cf063,#24a33c);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.18),0 3px 0 var(--ink)}
+.sndChk input:checked+.box svg{transform:scale(1)}
+.sndChk input:focus-visible+.box{outline:3px solid #fff;outline-offset:2px}
+.sndChk:active .box{transform:translateY(2px)}
+.sndChk small{display:block;font-size:12px;font-weight:600;color:#d9ccff;text-shadow:0 1.5px 0 var(--ink)}
+.sndChk.dim{opacity:.55}
 .chip{position:relative;background:linear-gradient(180deg,#7458f2,#4a2fc2);border:3px solid var(--ink);border-radius:20px;
   box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 var(--ink),0 10px 18px rgba(0,0,0,.3)}
 .ci{width:22px;height:22px;display:block;flex:none}
@@ -321,6 +333,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <symbol id="ic-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.1L12 5.6v12.8l-4.9-3.8H4a1 1 0 0 1-1-1v-3.2a1 1 0 0 1 1-1z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
   <symbol id="ic-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.4" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.4" fill="currentColor"/><path d="M9 9.2l10-2"/></symbol>
   <symbol id="ic-music-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.4" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.4" fill="currentColor"/><path d="M3 3l18 18" stroke-width="2.8"/></symbol>
+  <symbol id="ic-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></symbol>
   <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="ic-crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z" stroke="#1b0f4a" stroke-width="1.4" stroke-linejoin="round"/></symbol>
   <symbol id="ic-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="rgba(255,255,255,.3)"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5"/><path d="M12 14v3.5"/><path d="M8.5 20.5h7l-.8-3h-5.4z"/></symbol>
@@ -389,6 +402,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
         <div class="sl" id="slSfx" role="slider" tabindex="0" aria-label="Lautstärke Soundeffekte und Sprecher" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><i class="tr"><i class="fi"></i></i><i class="kn"></i></div>
       </div>
     </div>
+    <label class="sndChk" id="rowVoice"><input type="checkbox" id="chkVoice" checked><span class="box" aria-hidden="true"><svg><use href="#ic-check"/></svg></span><span>Sprecher-Stimme<small id="voiceHint">Ansagen wie „Combo!“ und Früchte</small></span></label>
   </div>
 </div>
 
@@ -519,12 +533,12 @@ const SFX_PITCH_VAR = 0.05;   // Effekte zufällig ±5 % in der Tonhöhe (ca. ±
 const LEVEL_REF = 0.8;
 const levelGain = v => (v / LEVEL_REF) * (v / LEVEL_REF);
 function loadAudioPrefs() {
-  const d = { mOn: true, mVol: LEVEL_REF, sOn: true, sVol: LEVEL_REF };
+  const d = { mOn: true, mVol: LEVEL_REF, sOn: true, sVol: LEVEL_REF, vOn: true };
   try {
     const raw = Store.get(KEY_AUDIO, '');
     if (raw) {
       const o = JSON.parse(raw), vol = v => (typeof v === 'number' && v >= 0 && v <= 1 ? v : LEVEL_REF);
-      return { mOn: o.mOn !== false, mVol: vol(o.mVol), sOn: o.sOn !== false, sVol: vol(o.sVol) };
+      return { mOn: o.mOn !== false, mVol: vol(o.mVol), sOn: o.sOn !== false, sVol: vol(o.sVol), vOn: o.vOn !== false };
     }
   } catch (e) { /* kaputte Daten: Standard */ }
   if (Store.get(KEY_MUTE, '0') === '1') { d.mOn = false; d.sOn = false; }   // alter Stumm-Schalter
@@ -613,6 +627,7 @@ const Sound = {
   sfxGain() { const p = this.pref; return p.sOn ? levelGain(p.sVol) : 0; },
   sfxAudible() { return this.pref.sOn && this.pref.sVol > 0; },
   musicAudible() { return this.pref.mOn && this.pref.mVol > 0; },
+  voiceAudible() { return this.sfxAudible() && this.pref.vOn; },   // Sprecher läuft über den Effekte-Regler
   applyLevels(now) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
@@ -620,14 +635,14 @@ const Sound = {
     this.musicUser.gain.setTargetAtTime(this.musicGain(), t, 0.04);
     this.sfxUser.gain.setTargetAtTime(this.sfxGain(), t, 0.04);
   },
-  /* part: 'm' (Musik) oder 's' (Effekte + Sprecher) */
+  /* part: 'm' (Musik), 's' (Effekte + Sprecher) oder 'v' (nur Sprecher an/aus) */
   setAudio(part, on, vol) {
     const p = this.pref;
     if (on !== undefined) p[part + 'On'] = !!on;
     if (vol !== undefined) p[part + 'Vol'] = Math.max(0, Math.min(1, vol));
     Store.set(KEY_AUDIO, JSON.stringify(p));
     this.applyLevels(false);
-    if (!this.sfxAudible()) Voice.clear();
+    if (!this.voiceAudible()) Voice.clear();
     Music.applyMute();
   },
   ready() { const c = this.ctx; return !!c && c.state === 'running'; },
@@ -781,7 +796,7 @@ const Voice = {
   cur: null, queue: [],
   now() { return performance.now() / 1000; },
   say(name, pri, ttl) {
-    if (!Sound.ready() || !Sound.sfxAudible()) return;
+    if (!Sound.ready() || !Sound.voiceAudible()) return;
     if (!Sound.buf[name]) {
       // direkt nach dem ersten Tippen wird noch dekodiert: kurz warten statt die Ansage zu verlieren
       if ((Sound.decoding[name] || Sound.raw[name]) && ttl > 0.3) setTimeout(() => this.say(name, pri, ttl - 0.15), 150);
@@ -2104,6 +2119,9 @@ function updateSoundUi() {
     sl.setAttribute('aria-valuetext', on ? pct + ' %' : 'aus');
     $('val' + n).textContent = on ? pct + ' %' : 'Aus';
   });
+  $('chkVoice').checked = p.vOn;
+  $('rowVoice').classList.toggle('dim', !sOn);
+  $('voiceHint').textContent = sOn ? 'Ansagen wie „Combo!“ und Früchte' : 'Nur hörbar, wenn Effekte an sind';
 }
 /* Ton-Popup: öffnet sich am angetippten Knopf. Im laufenden Spiel steht die Zeit still, solange es offen ist. */
 const sndPop = $('sndPop'), sndCard = $('sndCard');
@@ -2626,6 +2644,10 @@ $('tgSfx').addEventListener('click', () => {
   const p = Sound.pref, on = !(p.sOn && p.sVol > 0);
   Sound.setAudio('s', on, on && p.sVol <= 0 ? LEVEL_REF : undefined); updateSoundUi();
   if (on) Sound.pop(4);
+});
+$('chkVoice').addEventListener('change', e => {
+  Sound.setAudio('v', e.target.checked); updateSoundUi();
+  Sound.click(); haptic(5);
 });
 bindSlider($('slMusic'), 'm');
 bindSlider($('slSfx'), 's');
