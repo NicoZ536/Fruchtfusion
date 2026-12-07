@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-16">
+<meta name="app-version" content="2026.12.07-17">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -737,6 +737,7 @@ const Store = {
   set(k, v) { this.mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch (e) { /* Fallback auf Variable */ } }
 };
 const KEY_BEST_T = 'fruchtfusion.bestTime', KEY_NAME = 'fruchtfusion.name', KEY_AUTH = 'fruchtfusion.auth', KEY_SENT = 'fruchtfusion.sent', KEY_RANK_CACHE = 'fruchtfusion.rankCache';
+const KEY_NAME_CLAIM = 'fruchtfusion.nameClaim';   // { uid, k }: dieser Name ist auf dem Server für uns reserviert
 const KEY_BEST = 'fruchtfusion.best', KEY_MUTE = 'fruchtfusion.muted', KEY_AUDIO = 'fruchtfusion.audio', KEY_COINS = 'fruchtfusion.coins', KEY_INV = 'fruchtfusion.inventory';
 
 /* =====================================================================
@@ -2769,7 +2770,10 @@ const FB_TOKEN_URL = 'https://securetoken.googleapis.com/v1/token?key=';
 const NAME_MAX = 7, NAME_RE = /^[\p{L}\p{N} ._!-]+$/u;
 const RANK_POLL = 20;     // Sekunden zwischen Abrufen, falls Live-Verbindung (EventSource) fehlt
 
-function cleanName(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
+function cleanName(v) { const s = String(v || '').replace(/\s+/g, ' ').trim(); return s.normalize ? s.normalize('NFC') : s; }
+/* Schlüssel für die Namensreservierung: Groß-/Kleinschreibung egal; '.' ist in Firebase-Schlüsseln verboten -> ','
+   (muss zu den Datenbank-Regeln passen: n.toLowerCase().replace('.', ',')) */
+function nameKey(v) { return cleanName(v).toLowerCase().replace(/\./g, ','); }
 function nameError(v) {
   const n = cleanName(v);
   if (!n) return 'Bitte gib einen Namen ein.';
@@ -2812,6 +2816,7 @@ const Rank = {
   idToken: '', idExp: 0, authing: null, sending: false, fails: 0,
   es: null, pollTimer: 0, retryTimer: 0,
   target: null, lastScore: -1, dirty: true,
+  claimState: '', claimP: null, nameTaken: false, takenKeys: new Set(),
 
   start() {
     document.documentElement.classList.toggle('rankOn', this.on);
@@ -2820,7 +2825,7 @@ const Rank = {
     if (cache && typeof cache === 'object') { this.map = cache; this.rebuild(); }
     this.connect();
     window.addEventListener('online', () => { this.connect(); this.sync(); });
-    if (this.name) this.sync();
+    if (this.name) this.sync();   // prüft zuerst die Namensreservierung (auch für Spieler von vor der Umstellung)
   },
   get uid() { return this.auth && this.auth.uid; },
 
@@ -2913,6 +2918,10 @@ const Rank = {
   /* Eigenen Eintrag (Name + Rekord + Datum) schicken, wenn er sich geändert hat */
   sync() {
     if (!this.on || !this.name || this.sending) return;
+    if (!this.claimOk()) {                                // erst Namen reservieren, sonst lehnt der Server den Eintrag ab
+      this.ensureClaim().then(st => { if (st === 'ok' || st === 'norules') { this.sync(); Daily.sync(); } });
+      return;
+    }
     const want = { n: this.name, s: best, t: parseInt(Store.get(KEY_BEST_T, '0'), 10) || 0 };
     const sent = readJson(KEY_SENT);
     if (sent && sent.n === want.n && sent.s === want.s && sent.uid === this.uid) return;
@@ -2938,8 +2947,54 @@ const Rank = {
       })
       .finally(() => { this.sending = false; });
   },
-  setName(n) {
+  /* ---------- Namen sind eindeutig (ohne Groß-/Kleinschreibung): /names/<schlüssel> = uid ---------- */
+  claimOk() { return this.claimState === 'ok' || this.claimState === 'norules'; },
+  /* Reservierung des aktuellen Namens sicherstellen; 'taken' -> Spieler muss einen neuen Namen wählen */
+  ensureClaim() {
+    if (!this.on || !this.name) return Promise.resolve('');
+    if (this.claimOk() || this.claimState === 'taken') return Promise.resolve(this.claimState);
+    const rec = readJson(KEY_NAME_CLAIM);
+    if (rec && rec.k === nameKey(this.name) && rec.uid && rec.uid === this.uid) { this.claimState = 'ok'; return Promise.resolve('ok'); }
+    if (!this.claimP) {
+      this.claimP = this.claimName(this.name, false).then(st => {
+        this.claimP = null; this.claimState = st;
+        if (st === 'taken') { this.nameTaken = true; this.takenKeys.add(nameKey(this.name)); askNewName(); }
+        return st;
+      });
+    }
+    return this.claimP;
+  },
+  /* Namen auf dem Server reservieren (alten freigeben). Ergebnis: 'ok' | 'taken' | 'norules' (Regeln noch alt) | 'offline'.
+     local: bei neuer Eingabe ohne Server-Prüfung wenigstens gegen die bekannten Listen prüfen */
+  claimName(n, local) {
+    const k = nameKey(n);
+    const localCheck = st => (local && this.knownName(k) ? 'taken' : st);
+    return this.token()
+      .then(tok => {
+        const rec = readJson(KEY_NAME_CLAIM), body = {};
+        body['names/' + k] = this.uid;
+        if (rec && rec.uid === this.uid && rec.k && rec.k !== k) body['names/' + rec.k] = null;   // alten Namen freigeben
+        return fetch(FB_DB_URL + '/.json?auth=' + encodeURIComponent(tok), {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+        }).then(r => {
+          if (r.ok) { Store.set(KEY_NAME_CLAIM, JSON.stringify({ uid: this.uid, k })); return 'ok'; }
+          if (r.status !== 401 && r.status !== 403) throw new Error('patch ' + r.status);
+          // Abgelehnt: vergeben (gehört jemand anderem) oder Regeln ohne /names (noch nicht eingespielt)
+          return fetch(FB_DB_URL + '/names/' + encodeURIComponent(k) + '.json', { cache: 'no-store' })
+            .then(g => (g.ok ? g.json() : null))
+            .then(v => (typeof v === 'string' && v !== this.uid ? 'taken' : localCheck('norules')));
+        });
+      })
+      .catch(() => localCheck('offline'));
+  },
+  /* Name schon bei einem anderen Spieler in der Bestenliste oder der heutigen Challenge-Liste? */
+  knownName(k) {
+    const other = e => e.id !== this.uid && nameKey(e.n) === k;
+    return this.list.some(other) || Daily.list.some(other);
+  },
+  setName(n, st) {
     this.name = cleanName(n); Store.set(KEY_NAME, this.name);
+    this.claimState = st || ''; this.nameTaken = false;
     this.dirty = true; this.renderTop3(); this.renderList(); this.sync(); Daily.sync();
   },
 
@@ -3039,33 +3094,64 @@ const Rank = {
 /* ---------- Bildschirme: Namensabfrage und Bestenliste ---------- */
 const scrName = $('scrName'), scrRank = $('scrRank'), nameInput = $('nameInput');
 let nameEditFrom = null;
+/* edit: true = ändern (aus der Bestenliste), 'taken' = alter Name ist vergeben, sonst Erst-Eingabe */
 function openNameScreen(edit) {
+  const taken = edit === 'taken';
+  if (taken) edit = false;
   nameEditFrom = edit ? scrRank : null;
   scrName.classList.toggle('edit', !!edit);
-  $('nameTitle').textContent = edit ? 'Name ändern' : 'Willkommen!';
-  $('nameText').textContent = edit ? 'Dein neuer Name für die Bestenliste:' : 'Wie heißt du? Dein Name erscheint in der Bestenliste.';
-  $('nameOkLabel').textContent = edit ? 'Speichern' : "Los geht's";
-  nameInput.value = edit ? Rank.name : '';
+  $('nameTitle').textContent = taken ? 'Name vergeben' : edit ? 'Name ändern' : 'Willkommen!';
+  $('nameTitle').classList.toggle('long', taken);
+  $('nameText').textContent = taken ? '„' + Rank.name + '“ gibt es schon. Bitte wähle einen anderen Namen für die Bestenliste:'
+    : edit ? 'Dein neuer Name für die Bestenliste:' : 'Wie heißt du? Dein Name erscheint in der Bestenliste.';
+  $('nameOkLabel').textContent = edit || taken ? 'Speichern' : "Los geht's";
+  nameInput.value = edit || taken ? Rank.name : '';
   onNameInput();
   if (edit) hideScreen(scrRank);
   showScreen(scrName);
   setTimeout(() => { try { nameInput.focus({ preventScroll: true }); } catch (e) { nameInput.focus(); } }, edit ? 350 : 650);
 }
+let nameBusy = false;
 function onNameInput() {
-  const n = cleanName(nameInput.value), len = Array.from(n).length, err = n ? nameError(n) : '';
+  const n = cleanName(nameInput.value), len = Array.from(n).length;
+  const err = !n ? '' : nameError(n) || (Rank.takenKeys.has(nameKey(n)) ? 'Diesen Namen gibt es schon.' : '');
   $('nameCnt').textContent = Math.min(len, NAME_MAX) + '/' + NAME_MAX;
   $('nameHint').textContent = err;
-  $('btnNameOk').disabled = !n || !!err;
+  $('btnNameOk').disabled = !n || !!err || nameBusy;
 }
 function submitName(e) {
   if (e) e.preventDefault();
-  const err = nameError(nameInput.value);
+  if (nameBusy) return;
+  const n = cleanName(nameInput.value), k = nameKey(n);
+  const err = nameError(n) || (Rank.takenKeys.has(k) ? 'Diesen Namen gibt es schon.' : '');
   if (err) { $('nameHint').textContent = err; Sound.error(); return; }
+  // Unveränderter, schon reservierter Name: nichts zu prüfen (andere Schreibweise wird neu reserviert)
+  if (!Rank.on || (n === Rank.name && Rank.claimOk())) { finishName(n, Rank.on ? Rank.claimState : ''); return; }
+  nameBusy = true; $('btnNameOk').disabled = true; $('nameHint').textContent = 'Prüfe, ob der Name frei ist …';
+  Rank.claimName(n, true).then(st => {
+    nameBusy = false;
+    if (!scrName.classList.contains('show')) return;
+    if (st === 'taken') {
+      Rank.takenKeys.add(k);
+      onNameInput(); $('nameHint').textContent = '„' + n + '“ gibt es schon. Bitte wähle einen anderen Namen.';
+      Sound.error(); wiggle(nameInput);
+      return;
+    }
+    finishName(n, st);
+  });
+}
+function finishName(n, st) {
   nameInput.blur();
-  Rank.setName(nameInput.value);
+  Rank.setName(n, st);
   hideScreen(scrName);
   if (nameEditFrom) { openRank(); } else { Sound.coin(); haptic(15); maybeShowUpdate(); }
   nameEditFrom = null;
+}
+/* Alter Name ist vergeben: im Hauptmenü nach einem neuen fragen */
+function askNewName() {
+  if (!Rank.nameTaken || scrName.classList.contains('show') || !inMainMenu()) return false;
+  openNameScreen('taken');
+  return true;
 }
 function cancelName() { hideScreen(scrName); nameInput.blur(); if (nameEditFrom) openRank(); nameEditFrom = null; }
 function openRank() {
@@ -3565,6 +3651,7 @@ const Daily = {
   },
   sync() {
     if (!Rank.on || !Rank.name || this.sending) return;
+    if (!Rank.claimOk()) { Rank.sync(); return; }        // Rank.sync reserviert den Namen und ruft danach Daily.sync
     const mine = readJson(KEY_DAILY_MINE);
     if (!mine || !(mine.s > 0) || mine.m !== modeForDay(mine.d).title) return;
     if (Date.now() > dayStart(mine.d + 1) + DAILY_GRACE - 60000) return;   // Tag vorbei
@@ -3983,7 +4070,7 @@ function checkForUpdate() {
     .then(() => { updateChecking = false; });
 }
 function maybeShowUpdate() {
-  if (maybeShowReward()) return;
+  if (askNewName() || maybeShowReward()) return;
   if (!newVersion || !inMainMenu() || scrUpdate.classList.contains('show')) return;
   showScreen(scrUpdate);
 }

@@ -42,6 +42,14 @@ Firebase Realtime Database gespeichert: Jeder Spieler meldet sich im Hintergrund
 seinen eigenen Eintrag `scores/<uid> = { n: Name, s: Rekord, t: Datum }` schreiben. Ohne Konfiguration
 bleibt die Bestenliste ausgeblendet, das Spiel läuft normal.
 
+Jeder Name kann nur einmal vergeben werden (Groß-/Kleinschreibung zählt nicht: „Nico“ = „nico“). Das Spiel
+reserviert ihn unter `names/<name in kleinbuchstaben>` = uid (ein `.` wird dort als `,` gespeichert); die Regeln
+erlauben Einträge in `scores` und `daily` nur mit einem Namen, der für die eigene uid reserviert ist. Beim
+Umbenennen wird der alte Name wieder frei. Wer schon vor dieser Umstellung gespielt hat, bekommt seinen Namen
+automatisch reserviert – war jemand anderes schneller, fragt das Spiel nach einem neuen Namen.
+**Wichtig:** Dafür die aktuellen Regeln aus [`database.rules.json`](database.rules.json) in der Firebase-Konsole
+veröffentlichen (Bereich `names`). Bis dahin prüft das Spiel nur gegen die geladenen Listen.
+
 Einrichtung (einmalig, kostenlos):
 
 1. <https://console.firebase.google.com> → **Projekt erstellen** (Google Analytics kann aus bleiben).
