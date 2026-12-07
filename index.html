@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-5">
+<meta name="app-version" content="2026.12.07-6">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,8 +70,41 @@ button{font-family:var(--font)}
 .rb::before{left:18%;right:18%;border-radius:50% 50% 40% 40%}
 .rb svg{width:24px;height:24px;position:relative;filter:drop-shadow(0 2px 0 var(--ink))}
 .rb:active,.rb.pressed{transform:translateY(3px);box-shadow:inset 0 -4px 0 rgba(0,0,0,.2),0 1px 0 var(--ink),0 4px 8px rgba(0,0,0,.3)}
-.snd .off,.snd.muted .on{display:none}
-.snd.muted .off{display:block}
+.snd .off,.snd.muted .on,.snd1 .off,.sndRow.off .snd1 .on{display:none}
+.snd.muted .off,.sndRow.off .snd1 .off{display:block}
+/* ---------- Ton-Popup (Musik und Effekte getrennt) ---------- */
+.sndPop{position:fixed;inset:0;z-index:25;visibility:hidden;pointer-events:none;background:rgba(14,6,44,0);transition:background .25s ease,visibility 0s linear .25s}
+.sndPop.show{visibility:visible;pointer-events:auto;background:rgba(14,6,44,.42);transition:background .25s ease}
+.sndCard{--ax:50%;position:absolute;width:min(300px,calc(100vw - 24px));padding:12px 14px 14px;border-radius:24px;text-align:left;
+  background:linear-gradient(180deg,#7d60f7 0%,#5638d8 50%,#4127b2 100%);border:4px solid var(--ink);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -5px 0 rgba(0,0,0,.2),0 6px 0 var(--ink),0 22px 40px rgba(0,0,0,.45);
+  transform-origin:var(--ax) 0;transform:scale(.6) translateY(-14px);opacity:0;transition:transform .38s cubic-bezier(.2,1.55,.35,1),opacity .18s ease}
+.sndCard.up{transform-origin:var(--ax) 100%;transform:scale(.6) translateY(14px)}
+.sndPop.show .sndCard{transform:none;opacity:1}
+/* Zeiger zum Knopf */
+.sndCard::after{content:"";position:absolute;left:var(--ax);top:-13px;width:18px;height:18px;margin-left:-9px;background:#7d60f7;border:4px solid var(--ink);border-right:0;border-bottom:0;border-radius:5px 0 0 0;transform:rotate(45deg)}
+.sndCard.up::after{top:auto;bottom:-13px;background:#4127b2;border:4px solid var(--ink);border-left:0;border-top:0;border-radius:0 0 5px 0}
+.sndHead{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px 4px;font-size:21px;font-weight:700;letter-spacing:.04em;text-shadow:var(--ts-s)}
+.sndX{appearance:none;position:relative;width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;color:#fff;cursor:pointer;
+  background:linear-gradient(180deg,#ff92b6,#e6366a);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 3px 0 var(--ink)}
+.sndX svg{width:16px;height:16px;filter:drop-shadow(0 1.5px 0 var(--ink))}
+.sndX:active,.sndX.pressed{transform:translateY(2px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2),0 1px 0 var(--ink)}
+.sndRow{display:flex;align-items:center;gap:12px;padding:8px 6px 8px 4px;border-radius:18px;background:rgba(20,8,70,.32);box-shadow:inset 0 2px 0 rgba(0,0,0,.18)}
+.sndRow+.sndRow{margin-top:8px}
+.sndRow .rb{width:48px;height:48px}
+.sndRow .rb svg{width:24px;height:24px}
+.sndRow.off .rb{--top:#cbc6df;--bot:#857ea6}
+.sndMid{flex:1;display:flex;flex-direction:column;gap:2px}
+.sndName{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px;font-size:16px;font-weight:700;text-shadow:0 2px 0 var(--ink)}
+.sndName b{font-size:14px;color:var(--gold);font-variant-numeric:tabular-nums}
+.sndRow.off .sndName b{color:#cbc6df}
+.sl{--p:.8;position:relative;height:34px;touch-action:none;cursor:pointer;outline:none}
+.sl .tr{position:absolute;left:0;right:0;top:50%;height:16px;margin-top:-8px;border-radius:9px;background:#24116e;border:3px solid var(--ink);overflow:hidden;box-shadow:inset 0 3px 0 rgba(0,0,0,.3)}
+.sl .fi{position:absolute;left:0;top:0;bottom:0;width:calc(var(--p) * 100%);background:linear-gradient(180deg,#ffe259,#ff8a3d);box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
+.sl .kn{position:absolute;top:50%;left:calc(var(--p) * (100% - 30px));width:30px;height:30px;margin-top:-15px;border-radius:50%;border:3px solid var(--ink);
+  background:radial-gradient(circle at 40% 32%,#fff,#ece5ff 58%,#b6a3ff);box-shadow:inset 0 -3px 0 rgba(60,30,140,.25),0 3px 0 var(--ink);transition:transform .12s ease}
+.sl.drag .kn,.sl:focus-visible .kn{transform:scale(1.15)}
+.sndRow.off .sl .fi{background:linear-gradient(180deg,#cbc6df,#857ea6)}
 .chip{position:relative;background:linear-gradient(180deg,#7458f2,#4a2fc2);border:3px solid var(--ink);border-radius:20px;
   box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 var(--ink),0 10px 18px rgba(0,0,0,.3)}
 .ci{width:22px;height:22px;display:block;flex:none}
@@ -286,6 +319,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <symbol id="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.3" height="14" rx="1.6"/><rect x="13.7" y="5" width="4.3" height="14" rx="1.6"/></symbol>
   <symbol id="ic-snd" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.1L12 5.6v12.8l-4.9-3.8H4a1 1 0 0 1-1-1v-3.2a1 1 0 0 1 1-1z" fill="currentColor"/><path d="M15.6 9.2a4 4 0 0 1 0 5.6"/><path d="M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
   <symbol id="ic-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.4h3.1L12 5.6v12.8l-4.9-3.8H4a1 1 0 0 1-1-1v-3.2a1 1 0 0 1 1-1z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="ic-music" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.4" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.4" fill="currentColor"/><path d="M9 9.2l10-2"/></symbol>
+  <symbol id="ic-music-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l10-2v12"/><ellipse cx="6.6" cy="17.6" rx="2.9" ry="2.4" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.9" ry="2.4" fill="currentColor"/><path d="M3 3l18 18" stroke-width="2.8"/></symbol>
+  <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="ic-crown" viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.5 3.5L12 5l4.5 6.5L21 8l-2 10H5z" stroke="#1b0f4a" stroke-width="1.4" stroke-linejoin="round"/></symbol>
   <symbol id="ic-trophy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z" fill="rgba(255,255,255,.3)"/><path d="M7 6H4.5a2.5 2.5 0 0 0 2.6 3.5M17 6h2.5a2.5 2.5 0 0 1-2.6 3.5"/><path d="M12 14v3.5"/><path d="M8.5 20.5h7l-.8-3h-5.4z"/></symbol>
   <symbol id="ic-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
@@ -306,7 +342,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   </div>
   <div class="nextBox"><canvas id="nextCv"></canvas><span class="tag">Nächste</span></div>
   <div class="iconCol">
-    <button class="rb c-purple snd" id="btnSound" aria-label="Ton an/aus"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg></button>
+    <button class="rb c-purple snd" id="btnSound" aria-label="Ton-Einstellungen" aria-haspopup="dialog"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg></button>
     <button class="rb c-blue" id="btnPause" aria-label="Pause"><svg><use href="#ic-pause"/></svg></button>
   </div>
 </header>
@@ -316,7 +352,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="rays"></div>
   <div class="mTop">
     <div class="coins" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="menuCoins">0</b><button class="plus" id="btnCoinPlus" aria-label="Zum Shop"><svg><use href="#ic-plus"/></svg></button></div>
-    <button class="rb c-purple snd" id="btnSound3" aria-label="Ton an/aus"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg></button>
+    <button class="rb c-purple snd" id="btnSound3" aria-label="Ton-Einstellungen" aria-haspopup="dialog"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg></button>
   </div>
   <div class="mCenter">
     <div class="logoFruits" id="logoFruits"></div>
@@ -334,6 +370,27 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     </div>
   </div>
 </section>
+
+<!-- Ton-Popup: Musik und Effekte getrennt schalten und regeln -->
+<div class="sndPop" id="sndPop" aria-hidden="true">
+  <div class="sndCard" id="sndCard" role="dialog" aria-modal="true" aria-labelledby="sndTitle">
+    <div class="sndHead"><span id="sndTitle">Musik &amp; Ton</span><button class="sndX" id="btnSndClose" aria-label="Schließen"><svg><use href="#ic-x"/></svg></button></div>
+    <div class="sndRow" id="rowMusic">
+      <button class="rb c-pink snd1" id="tgMusic" aria-pressed="true" aria-label="Musik an/aus"><svg class="on"><use href="#ic-music"/></svg><svg class="off"><use href="#ic-music-off"/></svg></button>
+      <div class="sndMid">
+        <span class="sndName">Musik <b id="valMusic">80 %</b></span>
+        <div class="sl" id="slMusic" role="slider" tabindex="0" aria-label="Lautstärke Musik" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><i class="tr"><i class="fi"></i></i><i class="kn"></i></div>
+      </div>
+    </div>
+    <div class="sndRow" id="rowSfx">
+      <button class="rb c-blue snd1" id="tgSfx" aria-pressed="true" aria-label="Soundeffekte an/aus"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg></button>
+      <div class="sndMid">
+        <span class="sndName">Effekte <b id="valSfx">80 %</b></span>
+        <div class="sl" id="slSfx" role="slider" tabindex="0" aria-label="Lautstärke Soundeffekte und Sprecher" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><i class="tr"><i class="fi"></i></i><i class="kn"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- Neue Version -->
 <section class="screen" id="scrUpdate" aria-hidden="true" role="dialog" aria-labelledby="updTitle">
@@ -353,7 +410,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <button class="cb c-green" id="btnResume"><svg><use href="#ic-play"/></svg><span>Weiter</span></button>
     <button class="cb c-orange" id="btnRestart"><svg><use href="#ic-restart"/></svg><span>Neu starten</span></button>
     <button class="cb c-blue" id="btnHome1"><svg><use href="#ic-home"/></svg><span>Hauptmenü</span></button>
-    <button class="cb small c-purple snd" id="btnSound2"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg><span id="sndLabel">Ton: an</span></button>
+    <button class="cb small c-purple snd" id="btnSound2" aria-haspopup="dialog"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg><span>Musik &amp; Ton</span></button>
   </div>
 </section>
 
@@ -439,7 +496,7 @@ const Store = {
   get(k, d) { try { const v = localStorage.getItem(k); if (v !== null) return v; } catch (e) { /* gesperrt */ } return k in this.mem ? this.mem[k] : d; },
   set(k, v) { this.mem[k] = String(v); try { localStorage.setItem(k, String(v)); } catch (e) { /* Fallback auf Variable */ } }
 };
-const KEY_BEST = 'fruchtfusion.best', KEY_MUTE = 'fruchtfusion.muted', KEY_COINS = 'fruchtfusion.coins', KEY_INV = 'fruchtfusion.inventory';
+const KEY_BEST = 'fruchtfusion.best', KEY_MUTE = 'fruchtfusion.muted', KEY_AUDIO = 'fruchtfusion.audio', KEY_COINS = 'fruchtfusion.coins', KEY_INV = 'fruchtfusion.inventory';
 
 /* =====================================================================
    3. AUDIO (Samples aus audio/, synthetischer Ersatz) UND HAPTIK
@@ -458,10 +515,26 @@ const AUDIO_FILES = [
   'geplatzt', 'letzter_zug', 'rausgefallen', 'extraleben'
 ].concat(FRUIT_KEYS.slice(1).map(k => 'frucht_' + k));
 const SFX_PITCH_VAR = 0.05;   // Effekte zufällig ±5 % in der Tonhöhe (ca. ±0,8 Halbtöne), Stimme nie
+/* Lautstärke-Regler: 0..1, Standard 0.8 = bisheriger Mix. Kurve quadratisch (klingt gleichmäßiger) */
+const LEVEL_REF = 0.8;
+const levelGain = v => (v / LEVEL_REF) * (v / LEVEL_REF);
+function loadAudioPrefs() {
+  const d = { mOn: true, mVol: LEVEL_REF, sOn: true, sVol: LEVEL_REF };
+  try {
+    const raw = Store.get(KEY_AUDIO, '');
+    if (raw) {
+      const o = JSON.parse(raw), vol = v => (typeof v === 'number' && v >= 0 && v <= 1 ? v : LEVEL_REF);
+      return { mOn: o.mOn !== false, mVol: vol(o.mVol), sOn: o.sOn !== false, sVol: vol(o.sVol) };
+    }
+  } catch (e) { /* kaputte Daten: Standard */ }
+  if (Store.get(KEY_MUTE, '0') === '1') { d.mOn = false; d.sOn = false; }   // alter Stumm-Schalter
+  return d;
+}
 const MASTER_VOL = 0.8, DUCK_SFX = 0.55, DUCK_MUSIC = 0.35;
 const Sound = {
   ctx: null, master: null, sfxBus: null, voiceBus: null, musicBus: null,
-  muted: Store.get(KEY_MUTE, '0') === '1',
+  pref: loadAudioPrefs(),
+  musicUser: null, sfxUser: null,
   raw: {}, buf: {}, decoding: {}, lastPlay: {}, toneDetune: 0,
   /* Dateien früh holen (ohne AudioContext möglich) */
   prefetch() {
@@ -514,11 +587,15 @@ const Sound = {
       const c = this.ctx, comp = c.createDynamicsCompressor();
       comp.threshold.value = -14; comp.ratio.value = 4;
       this.master = c.createGain();
-      this.master.gain.value = this.muted ? 0 : MASTER_VOL;
+      this.master.gain.value = MASTER_VOL;
       this.master.connect(comp); comp.connect(c.destination);
-      this.sfxBus = c.createGain(); this.sfxBus.connect(this.master);
-      this.voiceBus = c.createGain(); this.voiceBus.gain.value = 1.15; this.voiceBus.connect(this.master);
-      this.musicBus = c.createGain(); this.musicBus.connect(this.master);
+      // Regler des Spielers: Effekte (inkl. Sprecher) und Musik getrennt; Ducking bleibt auf den Bussen
+      this.sfxUser = c.createGain(); this.sfxUser.connect(this.master);
+      this.musicUser = c.createGain(); this.musicUser.connect(this.master);
+      this.sfxBus = c.createGain(); this.sfxBus.connect(this.sfxUser);
+      this.voiceBus = c.createGain(); this.voiceBus.gain.value = 1.15; this.voiceBus.connect(this.sfxUser);
+      this.musicBus = c.createGain(); this.musicBus.connect(this.musicUser);
+      this.applyLevels(true);
       Object.keys(this.raw).forEach(n => this.decode(n));
       Music.attach();
     }
@@ -532,18 +609,33 @@ const Sound = {
     }
     Music.kick();
   },
-  setMuted(m) {
-    this.muted = m; Store.set(KEY_MUTE, m ? '1' : '0');
-    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : MASTER_VOL, this.ctx.currentTime, 0.03);
-    if (m) Voice.clear();
+  musicGain() { const p = this.pref; return p.mOn ? levelGain(p.mVol) : 0; },
+  sfxGain() { const p = this.pref; return p.sOn ? levelGain(p.sVol) : 0; },
+  sfxAudible() { return this.pref.sOn && this.pref.sVol > 0; },
+  musicAudible() { return this.pref.mOn && this.pref.mVol > 0; },
+  applyLevels(now) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    if (now) { this.musicUser.gain.value = this.musicGain(); this.sfxUser.gain.value = this.sfxGain(); return; }
+    this.musicUser.gain.setTargetAtTime(this.musicGain(), t, 0.04);
+    this.sfxUser.gain.setTargetAtTime(this.sfxGain(), t, 0.04);
+  },
+  /* part: 'm' (Musik) oder 's' (Effekte + Sprecher) */
+  setAudio(part, on, vol) {
+    const p = this.pref;
+    if (on !== undefined) p[part + 'On'] = !!on;
+    if (vol !== undefined) p[part + 'Vol'] = Math.max(0, Math.min(1, vol));
+    Store.set(KEY_AUDIO, JSON.stringify(p));
+    this.applyLevels(false);
+    if (!this.sfxAudible()) Voice.clear();
     Music.applyMute();
   },
-  ready() { const c = this.ctx; return !!c && !this.muted && c.state === 'running'; },
+  ready() { const c = this.ctx; return !!c && c.state === 'running'; },
   /* Sample abspielen. Rückgabe: Quelle, true (stumm/gedrosselt) oder false (nicht geladen -> Synth) */
   sample(name, vol, rate, bus, minGap) {
     const c = this.ctx, b = this.buf[name];
     if (!c || !b) return false;
-    if (!this.ready()) return true;
+    if (!this.ready() || !this.sfxAudible()) return true;   // Effekte aus: nichts abspielen (auch kein Synth)
     if (minGap) {
       if (c.currentTime - (this.lastPlay[name] || -9) < minGap) return true;
       this.lastPlay[name] = c.currentTime;
@@ -565,7 +657,7 @@ const Sound = {
   },
   /* Einzelton mit Hüllkurve und optionalem Pitch-Slide (Ersatzklang) */
   tone(freq, dur, type, vol, when, slideTo) {
-    if (!this.ready()) return;
+    if (!this.ready() || !this.sfxAudible()) return;
     if (!this.toneDetune) {                                     // ein Faktor pro Klang-Ereignis, damit Akkorde sauber bleiben
       this.toneDetune = this.vary(SFX_PITCH_VAR);
       Promise.resolve().then(() => { this.toneDetune = 0; });
@@ -689,7 +781,7 @@ const Voice = {
   cur: null, queue: [],
   now() { return performance.now() / 1000; },
   say(name, pri, ttl) {
-    if (!Sound.ready()) return;
+    if (!Sound.ready() || !Sound.sfxAudible()) return;
     if (!Sound.buf[name]) {
       // direkt nach dem ersten Tippen wird noch dekodiert: kurz warten statt die Ansage zu verlieren
       if ((Sound.decoding[name] || Sound.raw[name]) && ttl > 0.3) setTimeout(() => this.say(name, pri, ttl - 0.15), 150);
@@ -761,7 +853,7 @@ const Music = {
     });
     this.applyMute();
   },
-  applyMute() { Object.keys(this.tr).forEach(k => { this.tr[k].el.muted = Sound.muted; }); },
+  applyMute() { Object.keys(this.tr).forEach(k => { this.tr[k].el.muted = !Sound.musicAudible(); }); },
   kick() { this.update(0); },
   target() {
     if (state === 'playing' || state === 'paused' || state === 'revive' || state === 'ending') return 'game';
@@ -778,13 +870,14 @@ const Music = {
       const step = dt / MUSIC_FADE;
       t.v = t.v < goal ? Math.min(goal, t.v + step) : Math.max(goal, t.v - step);
       const out = t.v * MUSIC_VOL;
-      if (t.gain) t.gain.gain.value = out; else t.el.volume = Math.min(1, out);
+      if (t.gain) t.gain.gain.value = out; else t.el.volume = Math.min(1, out * Sound.musicGain());
       if (t.el.playbackRate !== rate) t.el.playbackRate = rate;
-      if (t.v > 0 && t.el.paused && !Sound.muted) {
+      const allowed = Sound.musicAudible();          // Musik aus: Elemente anhalten statt stumm weiterlaufen lassen
+      if (t.v > 0 && t.el.paused && allowed) {
         const p = t.el.play(); if (p && p.catch) p.catch(() => {});
-      } else if (t.v <= 0 && !t.el.paused) {
+      } else if ((t.v <= 0 || !allowed) && !t.el.paused) {
         t.el.pause();
-        if (k === 'game') t.el.currentTime = 0;    // neue Runde beginnt von vorn
+        if (t.v <= 0 && k === 'game') t.el.currentTime = 0;    // neue Runde beginnt von vorn
       }
     });
   },
@@ -1999,8 +2092,85 @@ function bumpScore() {
 function showScreen(el) { el.classList.add('show'); el.setAttribute('aria-hidden', 'false'); }
 function hideScreen(el) { el.classList.remove('show'); el.setAttribute('aria-hidden', 'true'); }
 function updateSoundUi() {
-  document.querySelectorAll('.snd').forEach(b => b.classList.toggle('muted', Sound.muted));
-  $('sndLabel').textContent = Sound.muted ? 'Ton: aus' : 'Ton: an';
+  const p = Sound.pref, mOn = Sound.musicAudible(), sOn = Sound.sfxAudible();
+  document.querySelectorAll('.snd').forEach(b => b.classList.toggle('muted', !mOn && !sOn));
+  [['Music', 'm'], ['Sfx', 's']].forEach(([n, k]) => {
+    const on = p[k + 'On'], vol = p[k + 'Vol'], pct = Math.round(vol * 100);
+    $('row' + n).classList.toggle('off', !on || vol <= 0);
+    $('tg' + n).setAttribute('aria-pressed', on ? 'true' : 'false');
+    const sl = $('sl' + n);
+    sl.style.setProperty('--p', vol.toFixed(3));
+    sl.setAttribute('aria-valuenow', pct);
+    sl.setAttribute('aria-valuetext', on ? pct + ' %' : 'aus');
+    $('val' + n).textContent = on ? pct + ' %' : 'Aus';
+  });
+}
+/* Ton-Popup: öffnet sich am angetippten Knopf. Im laufenden Spiel steht die Zeit still, solange es offen ist. */
+const sndPop = $('sndPop'), sndCard = $('sndCard');
+let sndOpen = false, sndFrom = null;
+function openSndPop(btn) {
+  if (sndOpen) return;
+  Sound.unlock();
+  sndOpen = true; sndFrom = btn; aiming = false;
+  updateSoundUi();
+  sndPop.classList.add('show'); sndPop.setAttribute('aria-hidden', 'false');
+  placeSndPop();
+  setTimeout(() => { if (sndOpen) $('btnSndClose').focus({ preventScroll: true }); }, 50);
+}
+function placeSndPop() {
+  if (!sndOpen || !sndFrom) return;
+  const r = sndFrom.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+  const w = sndCard.offsetWidth, h = sndCard.offsetHeight, gap = 16, m = 12;
+  const cx = r.left + r.width / 2;
+  // runde Knöpfe: Karte rechtsbündig; breite Knöpfe: mittig darüber/darunter
+  let left = r.width > 80 ? cx - w / 2 : r.right + 6 - w;
+  left = Math.max(m, Math.min(vw - w - m, left));
+  const up = vh - r.bottom < h + gap + m && r.top > h + gap + m;
+  sndCard.classList.toggle('up', up);
+  sndCard.style.left = left + 'px';
+  sndCard.style.top = (up ? r.top - gap - h : Math.min(vh - h - m, r.bottom + gap)) + 'px';
+  sndCard.style.setProperty('--ax', Math.max(24, Math.min(w - 24, cx - left)) + 'px');
+}
+function closeSndPop() {
+  if (!sndOpen) return;
+  sndOpen = false;
+  sndPop.classList.remove('show'); sndPop.setAttribute('aria-hidden', 'true');
+  if (sndFrom && sndFrom.offsetParent) sndFrom.focus({ preventScroll: true });
+  sndFrom = null; last = 0;
+}
+/* Eigener Schieberegler: Zeiger-Ereignisse funktionieren trotz touch-action:none zuverlässig auf iOS */
+function bindSlider(el, part) {
+  let dragging = false;
+  const setFromX = x => {
+    const r = el.getBoundingClientRect(), kn = 30;
+    Sound.setAudio(part, true, Math.round(Math.max(0, Math.min(1, (x - r.left - kn / 2) / (r.width - kn))) * 100) / 100);
+    updateSoundUi();
+  };
+  const preview = () => { if (part === 's') Sound.pop(4); };
+  el.addEventListener('pointerdown', e => {
+    dragging = true; el.classList.add('drag');
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* egal */ }
+    setFromX(e.clientX); e.preventDefault();
+  });
+  el.addEventListener('pointermove', e => { if (dragging) setFromX(e.clientX); });
+  const end = e => {
+    if (!dragging) return;
+    dragging = false; el.classList.remove('drag');
+    if (e.type === 'pointerup') { preview(); haptic(5); }
+  };
+  el.addEventListener('pointerup', end);
+  el.addEventListener('pointercancel', end);
+  el.addEventListener('keydown', e => {
+    const p = Sound.pref, cur = p[part + 'On'] ? p[part + 'Vol'] : 0;
+    let v = null;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') v = cur + 0.05;
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') v = cur - 0.05;
+    else if (e.key === 'Home') v = 0; else if (e.key === 'End') v = 1;
+    if (v === null) return;
+    e.preventDefault();
+    Sound.setAudio(part, true, Math.round(Math.max(0, Math.min(1, v)) * 100) / 100);
+    updateSoundUi(); preview();
+  });
 }
 function setHudScore(v) { elScore.textContent = fmt(v); }
 function updateUi(dt) {
@@ -2085,6 +2255,7 @@ function tryDrop() {
 function pause() {
   if (state !== 'playing') return;
   cancelTarget(); hideToast();
+  closeSndPop();
   state = 'paused'; aiming = false; updateSoundUi(); showScreen(scrPause);
 }
 function resume() {
@@ -2443,10 +2614,21 @@ $('btnAgain').addEventListener('click', startGame);
 $('btnRestart').addEventListener('click', startGame);
 $('btnResume').addEventListener('click', resume);
 $('btnPause').addEventListener('click', () => (state === 'paused' ? resume() : pause()));
-const toggleSound = () => { Sound.unlock(); Sound.setMuted(!Sound.muted); updateSoundUi(); };
-$('btnSound').addEventListener('click', toggleSound);
-$('btnSound2').addEventListener('click', toggleSound);
-$('btnSound3').addEventListener('click', toggleSound);
+['btnSound', 'btnSound2', 'btnSound3'].forEach(id => $(id).addEventListener('click', () => openSndPop($(id))));
+$('btnSndClose').addEventListener('click', closeSndPop);
+sndPop.addEventListener('pointerdown', e => { if (e.target === sndPop) { e.preventDefault(); closeSndPop(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sndOpen) closeSndPop(); });
+$('tgMusic').addEventListener('click', () => {
+  const p = Sound.pref, on = !(p.mOn && p.mVol > 0);
+  Sound.setAudio('m', on, on && p.mVol <= 0 ? LEVEL_REF : undefined); updateSoundUi();
+});
+$('tgSfx').addEventListener('click', () => {
+  const p = Sound.pref, on = !(p.sOn && p.sVol > 0);
+  Sound.setAudio('s', on, on && p.sVol <= 0 ? LEVEL_REF : undefined); updateSoundUi();
+  if (on) Sound.pop(4);
+});
+bindSlider($('slMusic'), 'm');
+bindSlider($('slSfx'), 's');
 $('btnShop').addEventListener('click', openShop);
 $('btnCoinPlus').addEventListener('click', openShop);
 $('btnShopBack').addEventListener('click', closeShop);
@@ -2468,7 +2650,7 @@ document.addEventListener('visibilitychange', () => {
   }
   last = 0;
 });
-window.addEventListener('resize', layout);
+window.addEventListener('resize', () => { layout(); placeSndPop(); });
 if (document.fonts && document.fonts.load) document.fonts.load('700 40px Fredoka').then(() => { logoKey = ''; buildLogo(); }, () => {});
 if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
 window.addEventListener('orientationchange', () => setTimeout(layout, 250));
@@ -2484,8 +2666,10 @@ function frame(now) {
   clock += dt;
   Music.update(dt);
   let fxDt = dt, alpha = 1;
+  const frozen = sndOpen && state === 'playing';
+  if (frozen) fxDt = 0;
   if (state === 'playing') {
-    if (!targetMode) {   // während der Fruchtauswahl steht die Physik still
+    if (!targetMode && !frozen) {   // während der Fruchtauswahl steht die Physik still
       let ts = 1;
       if (slowT > 0) { slowT -= dt; ts = 0.22; fxDt = dt * 0.4; }
       acc += dt * ts;
@@ -2505,7 +2689,7 @@ function frame(now) {
     held.x += (W / 2 + Math.sin(clock * 0.8) * 90 - held.x) * Math.min(1, dt * 3);
     held.appear = 1; tickBlink(held, dt);
   }
-  if (state !== 'paused') updateFx(fxDt);
+  if (state !== 'paused' && !frozen) updateFx(fxDt);
   updateUi(dt);
   render(alpha);
 }
