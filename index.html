@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-4">
+<meta name="app-version" content="2026.12.07-5">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -732,7 +732,7 @@ const Voice = {
 /* Hintergrundmusik (Suno-Dateien). Lange Stücke laufen als <audio>-Element, damit sie nicht
    komplett dekodiert im Speicher liegen. Menü- und Spielmusik werden überblendet. */
 const MUSIC_TRACKS = { menu: 'musik_menue', game: 'musik_spiel' };
-const HAS_MUSIC = false;        // auf true setzen, sobald audio/musik_*.mp3 vorliegen
+const HAS_MUSIC = true;         // Suno: musik_menue = "Bouncy Menu Bounce", musik_spiel = "Puzzle Party"
 const MUSIC_VOL = 0.5, MUSIC_FADE = 0.9;
 const Music = {
   tr: {}, on: false,

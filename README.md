@@ -22,7 +22,7 @@ Ansager und Soundeffekte liegen als MP3 im Ordner `audio/` (erstellt mit ElevenL
 
 - `start_*`, `ende_*`, `rekord_*`, `combo_2` … `combo_7`, `frucht_*`, `geplatzt`, `letzter_zug`, `rausgefallen`, `extraleben`: Ansagen
 - `sfx_*`: Soundeffekte
-- Musik: `audio/musik_menue.mp3` und `audio/musik_spiel.mp3` ablegen und in `index.html` `HAS_MUSIC = true` setzen
+- Musik (Suno): `audio/musik_menue.mp3` („Bouncy Menu Bounce“) und `audio/musik_spiel.mp3` („Puzzle Party“), abschaltbar über `HAS_MUSIC` in `index.html`
 
 ## GitHub Pages einrichten
 
