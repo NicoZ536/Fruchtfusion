@@ -35,6 +35,16 @@ Tab-Logo und App-Symbol (`favicon.ico`, `favicon-32.png`, `icon-192.png`, `icon-
 
 Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Physik, Web-Audio-Sounds. Rekord und Einstellungen liegen im `localStorage` des Browsers; Münzen, Juwelen und Power-ups in der Datenbank (siehe unten), lokal nur zwischengespeichert.
 
+## Einstellungen und Geräte verbinden
+
+Das Zahnrad (Hauptmenü oben rechts, im Spiel neben Pause, im Pausenmenü „Einstellungen“) öffnet die Einstellungen: Musik, Effekte, Vibration, Sprecher-Stimme und darunter **Konto → Geräte verbinden**. Neue Spieler finden den Weg auch im Namensdialog („Schon ein Konto auf einem anderen Gerät? Verbinden“).
+
+- **Ein Konto auf mehreren Geräten (Crossprogression):** Nach dem Verbinden nutzen alle Geräte dasselbe Konto gleichzeitig. Münzen, Juwelen und Power-ups (`wallets`), Rekord und Name (`scores`, `names`), Challenge-Ergebnisse (`daily`) und die Challenge-Versuche des Tages (`tries`) liegen auf dem Server; Änderungen von einem Gerät erscheinen auf den anderen (Bestenliste live, Geldbörse beim Zurückkehren in die App).
+- **Übertragen:** Auf dem Gerät mit dem Konto „Konto auf anderes Gerät holen“ → wahlweise **QR-Code** (mit der Kamera des anderen Geräts scannen, öffnet das Spiel mit `#link=CODE`) oder **Zeichencode** (8 Zeichen, z. B. `K7M2-XQ9P`, ohne verwechselbare Zeichen). Auf dem anderen Gerät „Vorhandenes Konto nutzen“ → Code eingeben oder QR-Code scannen → bestätigen. Der bisherige Spielstand dieses Geräts wird dabei ersetzt (Warnung mit Rekord und Münzen).
+- **Sicherheit:** Der Code ist 10 Minuten gültig und nur einmal verwendbar. Unter `/links/<sha256(code)>` liegt nur der mit dem Code verschlüsselte Anmelde-Schlüssel (PBKDF2 → AES-GCM); das empfangende Gerät prüft ihn, übernimmt das Konto und löscht den Eintrag. Der QR-Code wird ohne fremde Bibliothek im Spiel erzeugt.
+- Spielt man über ein Symbol auf dem iPhone-Home-Bildschirm, öffnet ein gescannter QR-Code den Browser statt der App – dort besser den Zeichencode nehmen.
+- **Wichtig:** Die Regeln in `database.rules.json` enthalten dafür die neuen Bereiche `links` und `tries`. Einmal in der Firebase-Konsole unter **Realtime Database → Regeln** einfügen und veröffentlichen, sonst meldet das Spiel „Der Server ist dafür noch nicht eingerichtet“.
+
 ## Smartphone und PC
 
 Das Spiel hat zwei Oberflächen im selben Stil:
