@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-60">
+<meta name="app-version" content="2026.12.08-61">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -135,6 +135,8 @@ button{font-family:var(--font)}
 .setAcc .cb.small svg{width:20px;height:20px}
 /* iPhone-Vibration: unsichtbare Tipp-Flächen (siehe Haptics) */
 .hapHit{position:absolute;inset:0;z-index:3;border-radius:inherit;cursor:inherit;-webkit-tap-highlight-color:transparent}
+button:disabled>.hapHit{pointer-events:none}
+.hapFxHit{position:absolute;inset:0;z-index:2;-webkit-tap-highlight-color:transparent}
 .hapCv{display:contents}
 .chip{position:relative;background:linear-gradient(180deg,var(--ch1,#7458f2),var(--ch2,#4a2fc2));border:3px solid var(--ink);border-radius:20px;
   box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 var(--ink),0 10px 18px rgba(0,0,0,.3)}
@@ -2429,7 +2431,7 @@ const Music = {
 const KEY_HAPTICS = 'fruchtfusion.haptics';
 const IS_IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const Haptics = {
-  on: true, mode: 'none', busyUntil: 0, busyPri: 0, lastLabel: 0, sw: null, tickLbl: null, hits: [],
+  on: true, mode: 'none', busyUntil: 0, busyPri: 0, lastLabel: 0, lastLight: 0, sw: null, tickLbl: null, hits: [],
   init() {
     let v = '1'; try { v = localStorage.getItem(KEY_HAPTICS) || '1'; } catch (e) { /* privat */ }
     this.on = v !== '0';
@@ -2449,14 +2451,29 @@ const Haptics = {
     const cvEl = document.getElementById('game'), wrap = document.createElement('label');
     wrap.className = 'hapCv'; wrap.setAttribute('aria-hidden', 'true');
     cvEl.parentNode.insertBefore(wrap, cvEl); wrap.appendChild(cvEl); this.hits.push(wrap);
+    // Kiste öffnen: ganze Fläche (unter den Knöpfen) – jeder Tipp auf die Kiste tickt
+    const fx = document.getElementById('scrCrateFx'), fl = document.createElement('label');
+    fl.className = 'hapFxHit'; fl.setAttribute('aria-hidden', 'true');
+    fx.insertBefore(fl, document.getElementById('crSum')); this.hits.push(fl);
     // Knöpfe: unsichtbare Fläche darüber (nicht bei Formular-Absendeknöpfen, die bräuchten ihr eigenes Klickziel)
-    document.querySelectorAll('button:not([type=submit])').forEach(b => {
-      if (b.closest('label')) return;
-      const l = document.createElement('label'); l.className = 'hapHit'; l.setAttribute('aria-hidden', 'true');
-      if (getComputedStyle(b).position === 'static') b.style.position = 'relative';   // Fläche bleibt im eigenen Knopf
-      b.appendChild(l); this.hits.push(l);
-    });
+    document.querySelectorAll('button').forEach(b => this.attach(b));
+    // Später erzeugte Knöpfe (Kisten, Shop, Erfolge, Listen …) und Knöpfe, deren Inhalt neu gesetzt wurde, bekommen die Fläche automatisch
+    new MutationObserver(ms => {
+      for (const m of ms) {
+        const t = m.target.nodeType === 1 && m.target.closest('button'); if (t) this.attach(t);
+        m.addedNodes.forEach(n => { if (n.nodeType !== 1) return; if (n.matches('button')) this.attach(n); n.querySelectorAll('button').forEach(b => this.attach(b)); });
+      }
+    }).observe(document.body, { childList: true, subtree: true });
     this.wire();
+  },
+  /* iPhone (ab iOS 26.5): Vibration nur noch bei einem echten Tipp auf ein Label des Schalters – darum liegt in jedem Knopf eine unsichtbare Fläche */
+  attach(b) {
+    if (this.mode !== 'ios' || b.getAttribute('type') === 'submit' || b.closest('label')) return;
+    for (const ch of b.children) if (ch.classList.contains('hapHit')) return;
+    const l = document.createElement('label'); l.className = 'hapHit'; l.setAttribute('aria-hidden', 'true');
+    if (getComputedStyle(b).position === 'static') b.style.position = 'relative';   // Fläche bleibt im eigenen Knopf
+    if (this.on) l.htmlFor = 'hapSw';
+    b.appendChild(l); this.hits.push(l);
   },
   wire() { this.hits.concat(this.tickLbl ? [this.tickLbl] : []).forEach(l => { if (this.on) l.htmlFor = 'hapSw'; else l.removeAttribute('for'); }); },
   set(on) { this.on = !!on; try { localStorage.setItem(KEY_HAPTICS, on ? '1' : '0'); } catch (e) { /* privat */ } this.wire(); },
@@ -2470,6 +2487,8 @@ const Haptics = {
     if (now < this.busyUntil && pri < this.busyPri) return;
     this.busyUntil = now + pat.reduce((a, v) => a + v, 0); this.busyPri = pri;
     if (this.mode === 'vibrate') { try { navigator.vibrate(pat); } catch (e) { /* nicht verfügbar */ } return; }
+    // iPhone: hat gerade ein Tipp über ein Label getickt, ist der erste Puls schon gespürt
+    if (now - this.lastLabel < 90) { pat.splice(0, 2); if (!pat.length) return; }
     // iPhone: Tipps ticken bereits über die Labels; nur wenn keins getickt hat (z. B. beim Ziehen), per Skript nachhelfen
     if (kind === 'ui') { setTimeout(() => { if (performance.now() - this.lastLabel > 120) this.tick(); }, 60); return; }
     let t = 0;
@@ -2486,6 +2505,8 @@ const Haptics = {
     if (cmb >= 2) p = p.concat([45, 8 + Math.min(cmb, 7) * 3]);
     this.play(p, 20 + t * 6 + cmb * 4);
   },
+  /* sehr leichter Tick für häufige Kleinigkeiten (Münzen/Juwelen kommen an, Hochzählen, Zählpunkte) – gedrosselt */
+  light(ms, gap) { const now = performance.now(); if (now - this.lastLight < (gap || 70)) return; this.lastLight = now; this.play(ms || 6, 1); },
   /* Aufprall einer geworfenen Frucht: ganz leicht, schwere Früchte etwas mehr */
   land(t, force) { this.play(Math.round(clamp(6 + t * 1.3 + (force - 220) / 90, 7, 18)), 4); }
 };
@@ -3380,7 +3401,7 @@ const CRATE_TIERS = ['common', 'rare', 'epic', 'legendary', 'mythic'];
 const CRATE_UPGRADE = {
   taps: 5,                                                                            // so viele Tipps ohne Aufwertung, dann geht die Kiste auf (jede Aufwertung: wieder von vorn)
   topTaps: 1,                                                                         // auf der höchsten Stufe: noch so viele Tipps
-  chance: { common: 0.25, rare: 0.092, epic: 0.042, legendary: 0.022, mythic: 0 },    // Chance je Tipp, dass aufgewertet wird (nach aktueller Stufe; Endstufen wie zuvor)
+  chance: { common: 0.11, rare: 0.04, epic: 0.02, legendary: 0.01, mythic: 0 },       // Chance je Tipp, dass aufgewertet wird (nach aktueller Stufe)
   jump: { 1: 85, 2: 12, 3: 3 }                                                        // falls aufgewertet: um so viele Stufen (Gewichte)
 };
 /* Serverseitige Obergrenzen je geöffneter Kiste nach Endstufe (Regeln) und Budget für Kisten aus Challenge/Erfolgen */
@@ -4796,8 +4817,8 @@ function updateFx(dt) {
     f.t += dt;
     if (f.t >= f.dur) {
       f.on = false;
-      if (f.gem) { shownGems += f.val; setBarGems(); gemBump(); Sound.gem(); }
-      else { shownCoins += f.val; setBarCoins(); coinBump(); Sound.coin(); }
+      if (f.gem) { shownGems += f.val; setBarGems(); gemBump(); Sound.gem(); Haptics.light(12, 90); }
+      else { shownCoins += f.val; setBarCoins(); coinBump(); Sound.coin(); Haptics.light(5, 110); }
     }
   }
   for (let i = 0; i < AMB.length; i++) { const a = AMB[i]; a.y -= a.sp * a.z * dt; if (a.y < -0.03) { a.y = 1.03; a.x = Math.random(); } }
@@ -5430,7 +5451,7 @@ function updateEnding(dt) {
     const b = endOrder[endIdx++];
     burst(b.x, b.y, b.tier, 10 + b.tier * 2, 260 + b.tier * 20, 0.6);
     spawnRing(0, b.x, b.y, b.R * 0.6, b.R * 1.5, 0.4, FRUITS[b.tier].light, 3);
-    Sound.pop(endIdx);
+    Sound.pop(endIdx); Haptics.light(8 + Math.min(10, endIdx), 60);
     freeBody(b);
     endPopT += Math.max(0.03, 0.4 / Math.max(6, endOrder.length));
   }
@@ -6640,7 +6661,7 @@ function openDaily(tab) {
 }
 function closeDaily() { clearInterval(Daily.timer); hideScreen(scrDaily); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
 function playDaily() {
-  if (Daily.triesLeft() <= 0) { Sound.error(); Daily.updatePlay(); return; }
+  if (Daily.triesLeft() <= 0) { Sound.error(); haptic([10, 30, 10]); Daily.updatePlay(); return; }
   clearInterval(Daily.timer); hideScreen(scrDaily); startDaily();
 }
 /* Belohnungs-Popup (im Hauptmenü oder auf dem Challenge-Bildschirm) */
@@ -7012,8 +7033,8 @@ const CosPreview = {
       this.render(); return;
     }
     if (a === 'equip') { this.equipNow(this.item); this.render(); return; }
-    if (a === 'unequip') { Cosmetics.equip(this.item.slot, 'default'); Sound.cosEquip(); this.render(); return; }
-    if (a === 'equipPack') { const n = Cosmetics.equipPack(this.pack); Sound.cosEquip(); showToast(n + ' Teile ausgerüstet', 1600); this.render(); return; }
+    if (a === 'unequip') { Cosmetics.equip(this.item.slot, 'default'); Sound.cosEquip(); haptic(10, 'ui'); this.render(); return; }
+    if (a === 'equipPack') { const n = Cosmetics.equipPack(this.pack); Sound.cosEquip(); haptic([10, 40, 14], 'ui'); showToast(n + ' Teile ausgerüstet', 1600); this.render(); return; }
     if (a === 'ach' && typeof openAchievements === 'function') { const id = this.item.achievement; this.close(); closeShop(); openAchievements(id); }
   },
   equipNow(it) {
@@ -7301,7 +7322,7 @@ Crates = {
   resume() { const o = Wallet.q.op[0]; return o ? { id: o.id, res: o.res, p: this.waitFor(o.id) } : null; },
   afterWrite(sent) {
     if (sent.claim) {
-      Sound.crateReady(); Voice.say('crate_ready', 3, 3);
+      Sound.crateReady(); Voice.say('crate_ready', 3, 3); haptic([14, 60, 22]);
       const h = this.hour();
       if (h.full && !this.wasFull) { setTimeout(() => { Sound.crateFull(); Voice.say('crate_stack_full', 3, 4); }, 1600); }
       this.wasFull = h.full;
@@ -7534,7 +7555,7 @@ const CrateFx = {
     const c = this.cur, n = c.res.u.length;
     if (c.tap >= n || c.phase !== 'idle') return;
     if (!c.ready) {   // Speichern läuft noch: sofort reagieren, Ergebnis erst danach
-      c.wait = true; this.squash(0.6); Sound.crateTap(1); haptic(8); this.hint('Einen Moment …', 'low'); return;
+      c.wait = true; this.squash(0.6); Sound.crateTap(1); haptic(10); this.hint('Einen Moment …', 'low'); return;
     }
     const prev = c.tap ? +c.res.u[c.tap - 1] : 0, nx = +c.res.u[c.tap];
     c.tap++;
@@ -7546,14 +7567,17 @@ const CrateFx = {
       this.flashCrate = 1; this.shake(10 + (nx - prev) * 5, 0.32);
       this.emit(CRATE_TIERS[nx], X, Y, 26 + nx * 8, 'spark', 260);
       this.setTier(nx); this.ladder(Array.from({ length: nx - prev }, (_, k) => prev + k + 1));
-      haptic([22, 30, 34]); Sound.crateUpgrade(T); Voice.say('crate_upgrade_' + T, 5, 2.5);
+      haptic([24, 35, 30, 35, 40 + nx * 14 + (nx - prev - 1) * 20], 60 + nx * 10); Sound.crateUpgrade(T); Voice.say('crate_upgrade_' + T, 5, 2.5);
     } else {
       const k = this.crack(c);
       this.shake(4 + k * 1.5, 0.16); this.emit(CRATE_TIERS[c.shown], X, Y, 8 + k * 3, 'spark', 160);
-      c.flick = 0.25; haptic(10 + k * 3);
+      c.flick = 0.25; haptic(12 + k * 4 + c.shown * 3);
     }
     this.hint('');
-    if (c.tap >= n) { c.phase = 'charge'; c.pt = 0; $('crSkip').hidden = true; Sound.crateCharge(CRATE_TIERS[c.shown]); }
+    if (c.tap >= n) {   // Aufladen: Pulse werden dichter und stärker bis zum Aufbruch
+      c.phase = 'charge'; c.pt = 0; $('crSkip').hidden = true; Sound.crateCharge(CRATE_TIERS[c.shown]);
+      if (!c.auto) setTimeout(() => { if (this.cur === c && c.phase === 'charge') Haptics.play([12, 70, 16, 50, 22, 35, 30, 22, 40], 50); }, 60);
+    }
   },
   /* Risse: wachsen mit den Tipps insgesamt (nicht mit der Folge bis zum Öffnen), höchstens 3; beim Aufladen 4 */
   crack(c) { return Math.min(3, Math.floor(c.tap * 0.6)); },
@@ -7573,7 +7597,7 @@ const CrateFx = {
     this.flash = REDUCED ? 0.35 : 1; this.flashCol = RARITIES[T].rainbow ? '#fff' : RARITIES[T].c1;
     this.shake(14 + lv * 5, 0.5 + lv * 0.08); this.slow = REDUCED ? 0 : 0.15;
     this.ring = { t: 0, col: RARITIES[T].rainbow ? '#fff' : RARITIES[T].c1 };
-    Sound.crateBurst(T); haptic([40 + lv * 15, 30, 60 + lv * 18]);
+    Sound.crateBurst(T); Haptics.play(lv >= 3 ? [50 + lv * 15, 30, 70 + lv * 18, 40, 40, 30, 90 + lv * 25] : [40 + lv * 15, 30, 60 + lv * 18], 200 + lv * 20);
     Voice.say('crate_reveal_' + T, 6, 3);
     this.emit(T, X, Y, 60 + lv * 45, 'conf', 620);
     if (c.o) Crates.markSeen(c.o);
@@ -7589,12 +7613,12 @@ const CrateFx = {
     if (r.c > 0) {
       card.innerHTML = banner + '<svg class="crBig"><use href="#coin"/></svg><b class="crNum" data-n="' + r.c + '">0</b><span>Münzen</span>' + (r.fb ? '<p class="crFb">Alles Passende gesammelt – dafür Münzen!</p>' : '');
       for (let i = 0; i < Math.min(70, 16 + r.c / 30); i++) this.add('coin', X + (Math.random() - 0.5) * innerWidth * 0.9, -20 - Math.random() * innerHeight * 0.5, 0, 200 + Math.random() * 260, 7 + Math.random() * 6, 2.6, '#ffc53d');
-      Sound.coinRain(); Voice.say('crate_coins_found', 3, 2);
+      Sound.coinRain(); Voice.say('crate_coins_found', 3, 2); haptic([12, 45, 12, 45, 12, 45, 20]);
       this.count(card.querySelector('.crNum'), r.c);
     } else if (r.g > 0) {
       card.innerHTML = banner + '<svg class="crBig gem"><use href="#gem"/></svg><b class="crNum" data-n="' + r.g + '">0</b><span>' + (r.g === 1 ? 'Juwel' : 'Juwelen') + '</span>' + (r.fb ? '<p class="crFb">Alles Passende gesammelt – dafür Juwelen!</p>' : '');
       for (let i = 0; i < 30; i++) { const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260; this.add('gem', X, Y, Math.cos(a) * v, Math.sin(a) * v, 5 + Math.random() * 6, 1.4, '#3ee07f'); }
-      Sound.gemSparkle(); Voice.say('crate_gems_found', 3, 2);
+      Sound.gemSparkle(); Voice.say('crate_gems_found', 3, 2); haptic([10, 35, 18, 35, 26, 35, 34]);
       this.count(card.querySelector('.crNum'), r.g);
     } else if (it) {
       const R = RARITIES[it.rarity];
@@ -7624,7 +7648,7 @@ const CrateFx = {
       if (this.cur !== c || !el.isConnected) return;
       const k = Math.min(1, (now - t0) / dur), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
       el.textContent = '+' + fmt(v);
-      if (now - lastTick > 110 && k < 1) { lastTick = now; Sound.coinCount(); }
+      if (now - lastTick > 110 && k < 1) { lastTick = now; Sound.coinCount(); Haptics.light(5 + Math.round(k * 8), 100); }
       if (k < 1 && !c.countDone) requestAnimationFrame(step); else el.textContent = '+' + fmt(n);
     };
     c.countDone = false; requestAnimationFrame(step);
@@ -7721,6 +7745,8 @@ const CrateFx = {
         }
       }
       if (c.phase === 'idle' && !c.auto) { c.idle += dt; if (c.idle > 8 && !$('crHand').classList.contains('on')) this.hand(true); }
+      // ab Legendär: Herzschlag, solange die Kiste aufs Tippen wartet (Mythisch schneller)
+      if (c.phase === 'idle' && !c.auto && c.shown >= 3 && !REDUCED) { c.hb = (c.hb || 0.4) - dt; if (c.hb <= 0) { c.hb = c.shown >= 4 ? 0.75 : 1.05; Haptics.play([14, 110, 24], 3); } }
       if (c.phase === 'charge') {
         if (c.pt > (c.auto ? 0.3 : 0.55)) this.burst();
       } else if (c.phase === 'burst') {
@@ -8064,7 +8090,7 @@ function blastBottom() {
   if (banner.on && banner.text === 'Rausgefallen!') banner.on = false;
   spawnRing(0, W / 2, H, 40, 460, 0.6, '#ff9ab8', 7);
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 16);
-  Sound.reviveBlast();
+  Sound.reviveBlast(); haptic([50, 30, 70, 30, 90]);
 }
 let blastN = 0;
 function explodeBody(b) {
@@ -8126,17 +8152,17 @@ function cancelTarget() {
 function usePower(id, btn) {
   if (state !== 'playing' || daily) return;   // Challenge: keine Power-ups aus dem Shop
   if (targetMode) { const same = targetMode === id; cancelTarget(); if (same) return; }
-  if (!inv[id]) { Sound.error(); wiggle(btn); showToast('Keine mehr – im Shop erhältlich', 1600); return; }
+  if (!inv[id]) { Sound.error(); haptic([10, 30, 10]); wiggle(btn); showToast('Keine mehr – im Shop erhältlich', 1600); return; }
   if (id === 'swap') {
-    if (current === next) { Sound.error(); showToast('Beide Früchte sind gleich', 1300); return; }
+    if (current === next) { Sound.error(); haptic([10, 30, 10]); showToast('Beide Früchte sind gleich', 1300); return; }
     const t = current; current = next; next = t;
     if (heldVisible) held.appear = 0;
     consume(id); drawNext(true); Sound.swap(); haptic(10);
   } else if (id === 'shake') {
-    if (!bodies.length) { Sound.error(); showToast('Das Glas ist noch leer', 1300); return; }
+    if (!bodies.length) { Sound.error(); haptic([10, 30, 10]); showToast('Das Glas ist noch leer', 1300); return; }
     consume(id); shakeJar();
   } else if (id === 'hammer') {
-    if (!bodies.some(b => !b.merging)) { Sound.error(); showToast('Das Glas ist noch leer', 1300); return; }
+    if (!bodies.some(b => !b.merging)) { Sound.error(); haptic([10, 30, 10]); showToast('Das Glas ist noch leer', 1300); return; }
     setTarget(id);
     showToast('Tippe auf eine Frucht zum Zerschlagen', 0);
   }
