@@ -16,6 +16,8 @@ Ein Frucht-Merge-Puzzle für den Browser, optimiert für das iPhone. Lass Früch
 
 ## Tages-Challenge
 
+Solange die heutige Challenge noch nicht gespielt ist, leuchtet die Kachel im Hauptmenü (goldener Puls, Glanz, großes „NEU“ mit Signalring), und einmal pro Tag erscheint der Hinweis „Neu: Jeden Tag eine Challenge – tippe auf „Challenge“!“ – auf Smartphone und PC.
+
 Im Hauptmenü unter **Täglich · Challenge** gibt es jeden Tag ein anderes Minispiel (110 Modi, z. B. Mondschwerkraft, Wind, Pendel, Spiegelverkehrt, nur 25 Früchte, „Erschaffe so schnell wie möglich eine Ananas“).
 
 - Der Tag wechselt um Mitternacht deutscher Zeit. Die Reihenfolge ist zufällig, aber jeder Modus kommt genau einmal dran, bevor sich einer wiederholt; danach wird neu gemischt (nie zweimal derselbe Modus hintereinander).

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-32">
+<meta name="app-version" content="2026.12.08-33">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -375,6 +375,24 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
   font-size:12px;font-weight:700;letter-spacing:.06em;line-height:1.1;text-shadow:0 1.5px 0 var(--ink);display:none;animation:badgePop 1.6s ease-in-out infinite}
 .tileBtn .badge.on{display:block}
 @keyframes badgePop{50%{transform:scale(1.12) rotate(5deg)}}
+/* Neue Tages-Challenge: Kachel leuchtet, Glanz läuft darüber, Kalender wackelt, „NEU“ groß mit Signalring */
+.tileBtn.hot{animation:hotGlow 1.6s ease-in-out infinite}
+@keyframes hotGlow{
+  0%,100%{box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 6px 0 var(--ink),0 12px 20px rgba(0,0,0,.3),0 0 0 3px rgba(255,214,70,.85),0 0 16px 4px rgba(255,190,60,.35)}
+  50%{box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 6px 0 var(--ink),0 12px 20px rgba(0,0,0,.3),0 0 0 6px rgba(255,224,90,1),0 0 36px 16px rgba(255,190,60,.6)}}
+.tileBtn.hot:active,.tileBtn.hot.pressed{animation:none}
+.tileBtn.hot::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.6) 50%,transparent 62%) no-repeat;background-size:260% 100%;animation:hotShine 2.4s ease-in-out infinite}
+@keyframes hotShine{0%{background-position:140% 0}55%,100%{background-position:-140% 0}}
+.tileBtn.hot>svg{animation:hotIcon 1.6s ease-in-out infinite}
+@keyframes hotIcon{0%,62%,100%{transform:none}15%{transform:rotate(-12deg) scale(1.15)}30%{transform:rotate(9deg) scale(1.1)}45%{transform:rotate(-4deg) scale(1.04)}}
+.tileBtn.hot .badge{top:-24px;right:-16px;z-index:4;padding:4px 11px 5px;font-size:15px;letter-spacing:.08em;pointer-events:none;
+  background:linear-gradient(#ff8a8a,#e0263f 60%,#c01434);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 3px 0 var(--ink),0 0 16px 2px rgba(255,70,100,.75);animation:badgeHot 1.6s ease-in-out infinite}
+@keyframes badgeHot{0%,62%,100%{transform:rotate(8deg) scale(1)}15%{transform:rotate(-6deg) scale(1.28)}30%{transform:rotate(10deg) scale(1.12)}45%{transform:rotate(4deg) scale(1.18)}}
+.tileBtn.hot .badge::before{content:"";position:absolute;inset:-4px;border-radius:14px;border:3px solid #ff5c7a;animation:badgePing 1.6s ease-out infinite;pointer-events:none}
+@keyframes badgePing{0%{transform:scale(1);opacity:.95}70%,100%{transform:scale(1.55,1.9);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tileBtn.hot,.tileBtn.hot>svg,.tileBtn.hot .badge,.tileBtn.hot .badge::before,.tileBtn.hot::after{animation:none}
+  .tileBtn.hot{box-shadow:inset 0 -5px 0 rgba(0,0,0,.18),0 6px 0 var(--ink),0 0 0 5px rgba(255,214,70,.95)}}
 .dailyPanel{display:flex;flex-direction:column;padding-top:42px}
 .dCard{flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:9px 14px 10px;border-radius:20px;text-align:left;color:var(--ink);background:var(--cream);border:3px solid var(--ink);
   box-shadow:inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink)}
@@ -1640,10 +1658,11 @@ const CONFETTI = ['#ff5e8a', '#ffb547', '#ffd36e', '#7cf0b0', '#7ab8ff', '#c39bf
 
 /* Physik */
 const GRAVITY = 1350, SUBSTEPS = 4, ITERS = 2;   // geringere Schwerkraft = leichteres, verspielteres Fallgefühl
-// Mäßige Reibung: Früchte gleiten aneinander ab, ohne zu kleben
-const REST = 0.22, WALL_REST = 0.28, FRICTION = 0.31, WALL_FRICTION = 0.27, SLOP = 0.06, BAUM = 0.72, IMPACT_MIN = 110;
+// Reibung: Früchte haben Halt aneinander, ohne zu kleben
+const REST = 0.22, WALL_REST = 0.28, FRICTION = 0.42, WALL_FRICTION = 0.27, SLOP = 0.06, BAUM = 0.72, IMPACT_MIN = 110;
 const AIR_DRAG = 0.996;        // Luftwiderstand pro Schritt (weicheres Fallen)
 const ROLL_DAMP = 0.965;       // Rollwiderstand bei Kontakt (je Schritt; höher = Früchte rollen weiter)
+const FRUIT_GRIP = 0.92;       // Rollwiderstand nur zwischen Früchten (je Kontakt und Schritt): kein glitschiges Abrollen, am Boden rollen sie wie bisher
 const MERGE_REACH = 0.02;      // gleiche Früchte verschmelzen schon bei einem winzigen Spalt (Anteil der Radiensumme)
 const PULL_TIME = 0.22, PULL_RANGE = 0.4, PULL_ACC = 220;   // nach einer Fusion: kurze, sanfte Anziehung der neuen Frucht zu Früchten derselben Art in der Nähe
 const SQ_K = 520, SQ_C = 13;   // Feder für Squash & Stretch
@@ -1651,7 +1670,7 @@ const DT = 1 / 60;
 const MELON_DUR = 0.45;        // Aufblähen vor dem Platzen
 const MERGE_DUR = 0.09, POP_DUR = 0.42, COOLDOWN = 0.5, COMBO_WINDOW = 1.1, OVER_LIMIT = 2;
 /* Spielregeln, die eine Tages-Challenge verändern kann (Normalspiel: diese Grundwerte) */
-const MODE_BASE = { grav: 1, rest: REST, wallRest: WALL_REST, fric: FRICTION, wallFric: WALL_FRICTION, cool: 1, over: OVER_LIMIT, size: 1,
+const MODE_BASE = { grav: 1, rest: REST, wallRest: WALL_REST, fric: FRICTION, wallFric: WALL_FRICTION, grip: FRUIT_GRIP, cool: 1, over: OVER_LIMIT, size: 1,
   wind: 0, gust: 0, auto: 0, pend: 0, mirror: false, blind: false, lanes: 0, twins: false, spawn: null, line: 0, sink: 0, quake: 0, fill: 0, score: '' };
 let Mx = MODE_BASE;
 let daily = null;               // laufende Tages-Challenge (null = normales Spiel)
@@ -2412,6 +2431,7 @@ function collide(A, B, dt) {
   if (jt > maxF) jt = maxF; else if (jt < -maxF) jt = -maxF;
   A.vx -= tx * jt * imA; A.vy -= ty * jt * imA; B.vx += tx * jt * imB; B.vy += ty * jt * imB;
   A.w -= jt * A.r * A.invI; B.w -= jt * B.r * B.invI;
+  A.w *= Mx.grip; B.w *= Mx.grip;
 }
 /* Erster Aufprall einer geworfenen Frucht: einmalig ein Geräusch, wenn er kräftig genug ist */
 function firstImpact(b, force) {
@@ -3906,7 +3926,7 @@ const MODS = {
   mond:     [{ grav: 0.55 }, 'Mondschwerkraft: Alles fällt ganz langsam.'],
   schwer:   [{ grav: 1.6 }, 'Starke Schwerkraft: Alles fällt schneller.'],
   flummi:   [{ rest: 0.72, wallRest: 0.75 }, 'Flummi-Früchte: Alles springt wild herum.'],
-  eis:      [{ fric: 0.02, wallFric: 0.02 }, 'Glatteis: Die Früchte rutschen und rollen weg.'],
+  eis:      [{ fric: 0.02, wallFric: 0.02, grip: 1 }, 'Glatteis: Die Früchte rutschen und rollen weg.'],
   kleb:     [{ fric: 0.9, wallFric: 0.9, rest: 0.04, wallRest: 0.04 }, 'Klebrig: Nichts springt, kaum etwas rollt.'],
   windL:    [{ wind: 240 }, 'Wind von links drückt alles nach rechts.'],
   windR:    [{ wind: -240 }, 'Wind von rechts drückt alles nach links.'],
@@ -4409,8 +4429,10 @@ const Daily = {
 
   /* ---------- Anzeige ---------- */
   updateTile() {
-    const b = $('dailyBadge');
-    if (b) b.classList.toggle('on', !this.playedToday() && this.triesLeft() > 0);
+    const b = $('dailyBadge'), on = !this.playedToday() && this.triesLeft() > 0;
+    if (b) b.classList.toggle('on', on);
+    $('btnDaily').classList.toggle('hot', on);   // Kachel leuchtet, solange heute noch nicht gespielt
+    if (on) dailyHint();
   },
   renderCard() {
     const m = this.mode;
@@ -4577,6 +4599,20 @@ function collectReward() {
    13b. MÜNZEN, SHOP, POWER-UPS
    ===================================================================== */
 let toastTimer = 0;
+/* Einmal pro Tag im Hauptmenü auf die neue Tages-Challenge hinweisen (Freunde übersehen sie sonst) */
+const KEY_DAILY_HINT = 'fruchtfusion.dailyHint';
+let dailyHintT = 0;
+function dailyHint() {
+  if (dailyHintT || String(Store.get(KEY_DAILY_HINT, '')) === String(Daily.day)) return;
+  dailyHintT = setTimeout(function tryHint() {
+    dailyHintT = 0;
+    const blocked = !inMainMenu() || toastEl.classList.contains('show') || $('scrName').classList.contains('show') || scrUpdate.classList.contains('show') || $('scrReward').classList.contains('show') || sndOpen;
+    if (blocked) { dailyHintT = setTimeout(tryHint, 1500); return; }
+    if (!$('btnDaily').classList.contains('hot') || String(Store.get(KEY_DAILY_HINT, '')) === String(Daily.day)) return;
+    Store.set(KEY_DAILY_HINT, Daily.day);
+    showToast('Neu: Jeden Tag eine Challenge – tippe auf „Challenge“!', 4200);
+  }, 1600);
+}
 function showToast(text, ms) {
   toastEl.textContent = text; toastEl.classList.add('show');
   clearTimeout(toastTimer);
