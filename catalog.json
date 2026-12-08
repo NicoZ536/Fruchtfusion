@@ -1,0 +1,412 @@
+{
+ "items": {
+  "dev_fruitskin_common": {
+   "s": "fruitSkin",
+   "r": "common",
+   "o": "shop",
+   "p": 60,
+   "k": true
+  },
+  "dev_fruitskin_rare": {
+   "s": "fruitSkin",
+   "r": "rare",
+   "o": "shop",
+   "p": 150,
+   "k": true
+  },
+  "dev_fruitskin_epic": {
+   "s": "fruitSkin",
+   "r": "epic",
+   "o": "shop",
+   "p": 375,
+   "k": true
+  },
+  "dev_fruitskin_legendary": {
+   "s": "fruitSkin",
+   "r": "legendary",
+   "o": "shop",
+   "p": 900,
+   "k": true
+  },
+  "dev_fruitskin_mythic": {
+   "s": "fruitSkin",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_glass_common": {
+   "s": "glass",
+   "r": "common",
+   "o": "shop",
+   "p": 40,
+   "k": true
+  },
+  "dev_glass_rare": {
+   "s": "glass",
+   "r": "rare",
+   "o": "shop",
+   "p": 100,
+   "k": true
+  },
+  "dev_glass_epic": {
+   "s": "glass",
+   "r": "epic",
+   "o": "shop",
+   "p": 250,
+   "k": true
+  },
+  "dev_glass_legendary": {
+   "s": "glass",
+   "r": "legendary",
+   "o": "shop",
+   "p": 600,
+   "k": true
+  },
+  "dev_glass_mythic": {
+   "s": "glass",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_background_common": {
+   "s": "background",
+   "r": "common",
+   "o": "shop",
+   "p": 40,
+   "k": true
+  },
+  "dev_background_rare": {
+   "s": "background",
+   "r": "rare",
+   "o": "shop",
+   "p": 100,
+   "k": true
+  },
+  "dev_background_epic": {
+   "s": "background",
+   "r": "epic",
+   "o": "shop",
+   "p": 250,
+   "k": true
+  },
+  "dev_background_legendary": {
+   "s": "background",
+   "r": "legendary",
+   "o": "shop",
+   "p": 600,
+   "k": true
+  },
+  "dev_background_mythic": {
+   "s": "background",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_fusionfx_common": {
+   "s": "fusionFx",
+   "r": "common",
+   "o": "shop",
+   "p": 32,
+   "k": true
+  },
+  "dev_fusionfx_rare": {
+   "s": "fusionFx",
+   "r": "rare",
+   "o": "shop",
+   "p": 80,
+   "k": true
+  },
+  "dev_fusionfx_epic": {
+   "s": "fusionFx",
+   "r": "epic",
+   "o": "shop",
+   "p": 200,
+   "k": true
+  },
+  "dev_fusionfx_legendary": {
+   "s": "fusionFx",
+   "r": "legendary",
+   "o": "shop",
+   "p": 480,
+   "k": true
+  },
+  "dev_fusionfx_mythic": {
+   "s": "fusionFx",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_trail_common": {
+   "s": "trail",
+   "r": "common",
+   "o": "shop",
+   "p": 24,
+   "k": true
+  },
+  "dev_trail_rare": {
+   "s": "trail",
+   "r": "rare",
+   "o": "shop",
+   "p": 60,
+   "k": true
+  },
+  "dev_trail_epic": {
+   "s": "trail",
+   "r": "epic",
+   "o": "shop",
+   "p": 150,
+   "k": true
+  },
+  "dev_trail_legendary": {
+   "s": "trail",
+   "r": "legendary",
+   "o": "shop",
+   "p": 360,
+   "k": true
+  },
+  "dev_trail_mythic": {
+   "s": "trail",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_ui_common": {
+   "s": "ui",
+   "r": "common",
+   "o": "shop",
+   "p": 48,
+   "k": true
+  },
+  "dev_ui_rare": {
+   "s": "ui",
+   "r": "rare",
+   "o": "shop",
+   "p": 120,
+   "k": true
+  },
+  "dev_ui_epic": {
+   "s": "ui",
+   "r": "epic",
+   "o": "shop",
+   "p": 300,
+   "k": true
+  },
+  "dev_ui_legendary": {
+   "s": "ui",
+   "r": "legendary",
+   "o": "shop",
+   "p": 720,
+   "k": true
+  },
+  "dev_ui_mythic": {
+   "s": "ui",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_music_common": {
+   "s": "music",
+   "r": "common",
+   "o": "shop",
+   "p": 40,
+   "k": true
+  },
+  "dev_music_rare": {
+   "s": "music",
+   "r": "rare",
+   "o": "shop",
+   "p": 100,
+   "k": true
+  },
+  "dev_music_epic": {
+   "s": "music",
+   "r": "epic",
+   "o": "shop",
+   "p": 250,
+   "k": true
+  },
+  "dev_music_legendary": {
+   "s": "music",
+   "r": "legendary",
+   "o": "shop",
+   "p": 600,
+   "k": true
+  },
+  "dev_music_mythic": {
+   "s": "music",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_sfx_common": {
+   "s": "sfx",
+   "r": "common",
+   "o": "shop",
+   "p": 40,
+   "k": true
+  },
+  "dev_sfx_rare": {
+   "s": "sfx",
+   "r": "rare",
+   "o": "shop",
+   "p": 100,
+   "k": true
+  },
+  "dev_sfx_epic": {
+   "s": "sfx",
+   "r": "epic",
+   "o": "shop",
+   "p": 250,
+   "k": true
+  },
+  "dev_sfx_legendary": {
+   "s": "sfx",
+   "r": "legendary",
+   "o": "shop",
+   "p": 600,
+   "k": true
+  },
+  "dev_sfx_mythic": {
+   "s": "sfx",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_voice_common": {
+   "s": "voice",
+   "r": "common",
+   "o": "shop",
+   "p": 40,
+   "k": true
+  },
+  "dev_voice_rare": {
+   "s": "voice",
+   "r": "rare",
+   "o": "shop",
+   "p": 100,
+   "k": true
+  },
+  "dev_voice_epic": {
+   "s": "voice",
+   "r": "epic",
+   "o": "shop",
+   "p": 250,
+   "k": true
+  },
+  "dev_voice_legendary": {
+   "s": "voice",
+   "r": "legendary",
+   "o": "shop",
+   "p": 600,
+   "k": true
+  },
+  "dev_voice_mythic": {
+   "s": "voice",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_namestyle_common": {
+   "s": "nameStyle",
+   "r": "common",
+   "o": "shop",
+   "p": 32,
+   "k": true
+  },
+  "dev_namestyle_rare": {
+   "s": "nameStyle",
+   "r": "rare",
+   "o": "shop",
+   "p": 80,
+   "k": true
+  },
+  "dev_namestyle_epic": {
+   "s": "nameStyle",
+   "r": "epic",
+   "o": "shop",
+   "p": 200,
+   "k": true
+  },
+  "dev_namestyle_legendary": {
+   "s": "nameStyle",
+   "r": "legendary",
+   "o": "shop",
+   "p": 480,
+   "k": true
+  },
+  "dev_namestyle_mythic": {
+   "s": "nameStyle",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_frame_common": {
+   "s": "frame",
+   "r": "common",
+   "o": "shop",
+   "p": 24,
+   "k": true
+  },
+  "dev_frame_rare": {
+   "s": "frame",
+   "r": "rare",
+   "o": "shop",
+   "p": 60,
+   "k": true
+  },
+  "dev_frame_epic": {
+   "s": "frame",
+   "r": "epic",
+   "o": "shop",
+   "p": 150,
+   "k": true
+  },
+  "dev_frame_legendary": {
+   "s": "frame",
+   "r": "legendary",
+   "o": "shop",
+   "p": 360,
+   "k": true
+  },
+  "dev_frame_mythic": {
+   "s": "frame",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  },
+  "dev_title_common": {
+   "s": "title",
+   "r": "common",
+   "o": "shop",
+   "p": 20,
+   "k": true
+  },
+  "dev_title_rare": {
+   "s": "title",
+   "r": "rare",
+   "o": "shop",
+   "p": 50,
+   "k": true
+  },
+  "dev_title_epic": {
+   "s": "title",
+   "r": "epic",
+   "o": "shop",
+   "p": 125,
+   "k": true
+  },
+  "dev_title_legendary": {
+   "s": "title",
+   "r": "legendary",
+   "o": "shop",
+   "p": 300,
+   "k": true
+  },
+  "dev_title_mythic": {
+   "s": "title",
+   "r": "mythic",
+   "o": "crate",
+   "k": true
+  }
+ }
+}

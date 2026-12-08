@@ -45,6 +45,19 @@ Das Zahnrad (Hauptmenü oben rechts, im Spiel neben Pause, im Pausenmenü „Ein
 - Spielt man über ein Symbol auf dem iPhone-Home-Bildschirm, öffnet ein gescannter QR-Code den Browser statt der App – dort besser den Zeichencode nehmen.
 - **Wichtig:** Die Regeln in `database.rules.json` enthalten dafür die neuen Bereiche `links` und `tries`. Einmal in der Firebase-Konsole unter **Realtime Database → Regeln** einfügen und veröffentlichen, sonst meldet das Spiel „Der Server ist dafür noch nicht eingerichtet“.
 
+## Cosmetics
+
+Shop-Tab **Cosmetics**: 12 Kategorien (Spielwelt: Frucht-Skins, Glas, Hintergrund, Fusions-Effekte, Drop-Trail, UI; Sound: Musik, Soundeffekte, Stimmen; Profil: Namensstil, Rahmen, Titel), **Packs** und **Meine Sachen**. Jede Kategorie hat genau einen Platz; „Standard“ ist das heutige Aussehen und immer im Besitz.
+
+- **Nur Juwelen:** Preis = Basispreis der Rarität (Gewöhnlich 40, Selten 100, Episch 250, Legendär 600) × Kategoriefaktor. Mythisch ist nie kaufbar (nur über extreme Erfolge oder sehr seltene Kisten). Packs kosten 80 % der noch fehlenden Teile; gekaufte Pack-Teile sind einzeln an- und ablegbar, „Ganzes Pack ausrüsten“ setzt alle auf einmal.
+- **Vorschau für alles** vor dem Kauf: Mini-Glas mit Drop, Trail und Fusion (Spielwelt), Beispiel-Oberfläche (UI), Anhören (Sound), Bestenlisten-Zeile (Profil), „Pack testen“. Die Vorschau ändert nie den echten Stand.
+- **Für andere sichtbar:** Namensstil, Rahmen und Titel stehen im eigenen Bestenlisten-Eintrag (`scores/<uid>/ns|fr|ti`).
+- Live-Inhalte folgen; zum Testen gibt es Platzhalter-Items und -Packs, die nur mit `?dev=1` in der Adresse sichtbar sind.
+
+**Einrichtung in Firebase:** `node tools/build-firebase.js` erzeugt `catalog.json` und die Regeln. In der Konsole unter **Realtime Database → Daten** den Knoten `/catalog` per **JSON importieren** mit `catalog.json` füllen (Admin-Zugriff; die Regeln machen `/catalog` für Spieler schreibgeschützt) und die neue `database.rules.json` veröffentlichen. Ohne `/catalog` lehnt der Server Käufe ab, das Spiel nimmt sie dann zurück.
+
+**Grenzen der Sicherheit (ehrlich):** Die Regeln prüfen jeden Kauf gegen den Katalogpreis (Juwelen-Ausgabe mindestens 80 % des Preises, damit Pack-Rabatte gehen), verhindern Juwelen aus dem Nichts (Zeitbudget), Ausrüsten fremder Items und fremde Profil-Items in der Bestenliste. Weil ein Pack-Kauf mehrere Items in einem Schreibvorgang setzt und Firebase-Regeln nicht summieren können, könnte jemand mit umgeschriebenem Spielcode mehrere Items zum Preis des teuersten kaufen; und eigene Items kann man sich selbst wieder wegnehmen (nur eigener Schaden). Ein eigener Server, der jeden Kauf prüft, wäre die wasserdichte Lösung.
+
 ## Smartphone und PC
 
 Das Spiel hat zwei Oberflächen im selben Stil:
