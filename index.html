@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-57">
+<meta name="app-version" content="2026.12.08-58">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -692,7 +692,11 @@ canvas.cthumb{width:54px;height:54px}
 .crInfoBtn{appearance:none;display:inline-flex;align-items:center;gap:5px;padding:4px 10px 5px 6px;border-radius:12px;border:2px solid var(--ink);background:rgba(255,255,255,.16);
   color:#fff;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer}
 .crInfoBtn svg{width:17px;height:17px}
-.crHist{flex:1 1 auto;min-height:56px;display:flex;flex-direction:column;gap:5px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -4px 12px;padding:0 4px}
+.crScroll{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -6px 12px;padding:2px 6px 6px}
+.crHist{flex:none;display:flex;flex-direction:column;gap:5px}
+/* Scrollbereiche: weich ausblenden, wo noch Inhalt folgt (statt hart abgeschnitten) */
+.fadeY{--ft:0px;--fb:0px;-webkit-mask-image:linear-gradient(transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent);mask-image:linear-gradient(transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent)}
+.fadeY.fT{--ft:18px}.fadeY.fB{--fb:26px}
 .crHist .rankEmpty{margin:6px 0;font-size:13.5px}
 .crHistRow,.crSumRow{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 6px;border-radius:12px;background:rgba(20,8,60,.3);color:#fff;font-size:14px;font-weight:700}
 .crHistRow>span,.crSumRow>div>span{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
@@ -1512,6 +1516,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <section class="screen" id="scrCrates" aria-hidden="true">
   <div class="panel crPanel">
     <div class="ribbon c-purple">Kisten</div>
+    <div class="crScroll fadeY" id="crScroll">
     <div class="crHour" id="crHour"></div>
     <div class="crStock" id="crStock"></div>
     <p class="crPend" id="crPend" aria-live="polite"></p>
@@ -1519,13 +1524,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="crDev" id="crDev" hidden></div>
     <div class="crHistHead"><b>Letzte Funde</b><button class="crInfoBtn" id="btnCrInfo"><svg aria-hidden="true"><use href="#ic-info"/></svg><span>Was ist drin?</span></button></div>
     <div class="crHist" id="crHist"></div>
+    </div>
     <button class="cb c-blue" id="btnCrBack"><svg><use href="#ic-back"/></svg><span>Zurück</span></button>
   </div>
 </section>
 <section class="screen" id="scrCrInfo" aria-hidden="true" role="dialog" aria-labelledby="crInfoTitle">
   <div class="panel crInfoPanel">
-    <div class="ribbon c-orange" id="crInfoTitle">Was ist drin?</div>
-    <div class="crInfoBody" id="crInfoBody"></div>
+    <div class="ribbon c-orange long" id="crInfoTitle">Was ist drin?</div>
+    <div class="crInfoBody fadeY" id="crInfoBody"></div>
     <button class="cb c-blue" id="btnCrInfoClose"><span>Schließen</span></button>
   </div>
 </section>
@@ -4063,8 +4069,11 @@ const Wallet = {
     if (!cur || typeof cur !== 'object') return this.create(tok);
     this.adopt(cur, got);
     this.state = 'ok'; this.setReady();
-    if (this.pending() || this.dpMissing()) await this.push(tok);
+    if (this.pending() || this.dpMissing() || this.needsUp()) await this.push(tok);
   },
+  /* Alte Geldbörse (v1) bzw. Kisten in früherer Form: sofort umstellen, auch wenn nichts anderes zu speichern ist
+     (sonst bleibt das Kisten-Menü bei „Verbinde …“, bis der Spieler zufällig etwas verdient) */
+  needsUp() { const s = this.srv; return !!s && ((s.v !== 2 && !this.legacy) || (s.v === 2 && s.cr.mig && !this.crateLegacy)); },
   adopt(cur, got) {
     const n = this.norm(cur), fp = this.fprint(n), before = coins + '/' + gems + '/' + JSON.stringify(inv);
     if (fp !== this.fp || !this.conf) this.at = got;   // fremde Änderung: Budget erst ab jetzt sicher bekannt
@@ -4178,7 +4187,7 @@ const Wallet = {
       if (cratesReady) Crates.afterWrite(sent);
       this.afterPut(sent);
       if (this.q.op.length || (sent.op && sent.op.length && this.pending())) { this.schedule(this.q.op.length ? 40 : 600); return; }   // nächste Kiste / Rest gleich hinterher
-      if (up && this.pending()) { this.schedule(200); return; }
+      if (up && (this.pending() || this.needsUp())) { this.schedule(200); return; }
       if (this.pending() && (ec < q.ec || eg < q.eg || this.partial)) this.schedule(30000);   // Budget erschöpft: später weiter
       return;
     }
@@ -7784,6 +7793,13 @@ window.addEventListener('resize', () => { if (CrateFx.on) CrateFx.resize(); });
 
 /* ---------- Bildschirm „Kisten“ ---------- */
 const scrCrates = $('scrCrates'), scrCrInfo = $('scrCrInfo');
+/* Scrollbereich: Ausblendung oben/unten nur, wenn dort noch Inhalt ist */
+function fadeEdges(el) {
+  const f = () => { const t = el.scrollTop > 2, b = el.scrollTop + el.clientHeight < el.scrollHeight - 2; el.classList.toggle('fT', t); el.classList.toggle('fB', b); };
+  el.addEventListener('scroll', f, { passive: true }); window.addEventListener('resize', f);
+  return f;
+}
+const crFade = fadeEdges($('crScroll')), crInfoFade = fadeEdges($('crInfoBody'));
 const CrateUi = {
   render() {
     this.renderHour();
@@ -7801,13 +7817,14 @@ const CrateUi = {
     const hs = Crates.history(), hb = $('crHist'); hb.textContent = '';
     if (!hs.length) hb.innerHTML = '<p class="rankEmpty">Noch nichts gefunden – öffne deine erste Kiste!</p>';
     hs.slice(0, 12).forEach(e => { const it = e.x && COS_BY_ID[e.x]; const d = document.createElement('div'); d.className = 'crHistRow t-' + e.t; d.innerHTML = '<i class="crSumIc" style="background-image:url(' + CrateArt.url(CRATE_TIERS.includes(e.t) ? e.t : 'common') + ')"></i><b class="crHistT">' + (RARITIES[e.t] ? RARITIES[e.t].name : '') + '</b><div class="crHistR">' + (e.c ? '<span><svg class="ci"><use href="#coin"/></svg>' + fmt(e.c) + '</span>' : '') + (e.g ? '<span><svg class="ci"><use href="#gem"/></svg>' + fmt(e.g) + '</span>' : '') + (it ? '<span class="crSumCos r-' + it.rarity + (e.sp ? ' sp' : '') + '">' + escapeHtml(it.name) + '</span>' : '') + '</div>'; hb.appendChild(d); });
-    this.renderDev();
+    this.renderDev(); crFade();
   },
   renderHour() {
     const h = Crates.hour(), el = $('crHour'), S = CRATE_LIMITS.hourStack;
     const dots = Array.from({ length: S }, (_, i) => '<i class="' + (i < h.hh + h.avail ? 'on' : '') + '"></i>').join('');
     const txt = !Rank.on || !navigator.onLine ? 'Nur mit Internetverbindung' : Crates.blocked() ? 'Kisten werden gerade eingerichtet – bitte später nochmal. Deine Kisten bleiben erhalten.' : !h.known ? 'Verbinde …' : h.full ? 'Vorrat voll – öffne eine, dann läuft die Zeit weiter' : (h.avail ? 'Kiste bereit! ' : '') + 'Nächste in <b>' + fmtDur(h.next) + '</b>';
     el.innerHTML = '<div class="crHourTop"><span><svg aria-hidden="true"><use href="#ic-clock"/></svg>Stündliche Kiste</span><span class="crDots">' + dots + '</span></div><div class="crBar"><i style="width:' + Math.round((h.known ? h.frac : 0) * 100) + '%"></i></div><p>' + txt + '</p>';
+    crFade();
   },
   renderDev() {
     const box = $('crDev'); if (!DEV) { box.hidden = true; return; }
@@ -7863,7 +7880,7 @@ const CrateUi = {
     if (!shopLive) h += '<p class="crNote">Zurzeit gibt es noch keine Cosmetics im Shop. Bis dahin gibt es bei einem Cosmetic-Fund die Ersatzbelohnung.</p>';
     else if (!spLive) h += '<p class="crNote">Specials kommen bald – bis dahin zählt ein Special-Treffer wie ein normaler Fund.</p>';
     $('crInfoBody').innerHTML = h;
-    showScreen(scrCrInfo); $('crInfoBody').scrollTop = 0;
+    showScreen(scrCrInfo); $('crInfoBody').scrollTop = 0; crInfoFade();
   }
 };
 function openCrates() {

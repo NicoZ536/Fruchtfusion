@@ -69,10 +69,13 @@ const v2update = [
   ...crateCommon
 ].join(' && ');
 // Umstellung der früheren Form (Zähler je Stufe n + Liste l) auf den einfachen Zähler k: nichts öffnen, nichts gutschreiben
+// Fehlt ein altes Feld (sehr frühe Geldbörsen), muss das neue 0 sein – sonst rechnet die Regel mit null und lehnt alles ab
+const ex = p => 'data' + ch(p) + '.exists()';
+const mig0 = p => '((!' + ex(p) + ' && ' + n(p) + ' === 0) || ' + d(p) + ' === 0)';
 const crateMigrate = [
   o('v') + ' === 2', n('v') + ' === 2', "data.child('crates').child('n').exists()", "!data.child('crates').child('k').exists()",
-  n('crates/k') + ' === ' + sumN(o), d('crates/o') + ' === 0', d('crates/hk') + ' === 0', d('crates/kg') + ' === 0', d('crates/hh') + ' === 0', d('crates/h') + ' === 0',
-  n('crates/kb') + ' <= ' + o('crates/kb') + ' + ' + dtms + ' * ' + L.grantRate / 1000, base(E, G2), d('gs') + ' >= 0'
+  n('crates/k') + ' === ' + sumN(o), ...['o', 'hk', 'kg', 'hh', 'h'].map(f => mig0('crates/' + f)),
+  '((!' + ex('crates/kb') + ' && ' + n('crates/kb') + ' === 0) || ' + n('crates/kb') + ' <= ' + o('crates/kb') + ' + ' + dtms + ' * ' + L.grantRate / 1000 + ')', base(E, G2), d('gs') + ' >= 0'
 ].join(' && ');
 const v1upgrade = ['!data.child(\'v\').exists()', crateInit, base(E, G1)].join(' && ');
 const create = "!data.exists() && newData.child('sp').val() == 0 && newData.child('pg').val() == 0 && " + crateInit +
