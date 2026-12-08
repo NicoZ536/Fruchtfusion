@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-61">
+<meta name="app-version" content="2026.12.08-62">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1466,8 +1466,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <div class="revHeart"><svg aria-hidden="true"><use href="#ic-heart"/></svg><b id="revSec">15</b></div>
     </div>
     <p class="psub">Die Früchte am Boden explodieren – und alle Früchte, die sie berühren, gleich mit.</p>
-    <div class="revInfo"><span class="revLives" id="revLives">Leben 1 von 2</span><span class="coins revCoins" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="revCoins">0</b></span></div>
-    <button class="cb c-green" id="btnRevive"><svg><use href="#ic-heart"/></svg><span>Weiterspielen</span><span class="price"><svg class="ci"><use href="#coin"/></svg><b id="revPrice">250</b></span></button>
+    <div class="revInfo"><span class="revLives" id="revLives">Leben 1 von 2</span><span class="coins gems revCoins" aria-label="Juwelen"><svg class="ci"><use href="#gem"/></svg><b id="revCoins">0</b></span></div>
+    <button class="cb c-green" id="btnRevive"><svg><use href="#ic-heart"/></svg><span>Weiterspielen</span><span class="price"><svg class="ci"><use href="#gem"/></svg><b id="revPrice">1</b></span></button>
     <button class="cb small c-gray" id="btnGiveUp"><span>Nein danke</span></button>
   </div>
 </section>
@@ -3037,8 +3037,8 @@ let grace = 0, graceDelay = 0, lineClearT = 0, graceT = 0, jarSafeT = 0;
 const LAST_MOVE_DELAY = 3.0;    // so lange muss eine Frucht die Linie berühren, bis "Letzter Zug" kommt
 const LINE_GAP_TOL = 0.25;      // kurzes Abheben (Wackeln, Aufprall) setzt die Zeit nicht zurück
 let aboveT = 0, aboveGap = 0;
-// Extra-Leben: Preise der Reihe nach, danach ist wirklich Schluss
-const REVIVE_TIME = 15, REVIVE_PRICES = [250, 500];
+// Extra-Leben: Preise in Juwelen der Reihe nach, danach ist wirklich Schluss
+const REVIVE_TIME = 15, REVIVE_PRICES = [1, 3];
 let revives = 0, reviveT = 0, reviveSec = 0, calmT = 0;
 let slowT = 0, shakeAmp = 0, clock = 0, acc = 0, last = 0;
 let endT = 0, endIdx = 0, endPopT = 0, endDone = 0;
@@ -3925,7 +3925,7 @@ const PW_IDS = ['swap', 'shake', 'hammer'];
 const pwMap = f => { const o = {}; PW_IDS.forEach(k => { o[k] = f(k); }); return o; };
 const num = (v, max) => (Number.isFinite(+v) && +v > 0 ? Math.min(+v, max) : 0);
 const emptyQ = () => ({ ec: 0, eg: 0, sc: 0, sp: 0, pg: 0, buy: pwMap(() => 0), use: pwMap(() => 0),
-  gsp: 0, cos: [], eq: {}, st: {}, kq: [], hq: [], op: [], hh: null });
+  gsp: 0, gr: 0, cos: [], eq: {}, st: {}, kq: [], hq: [], op: [], hh: null });
 const COS_ID_RE = /^[A-Za-z0-9_]{1,40}$/;
 /* Geldbörse v2: Cosmetics, Statistik und Kisten (fehlende Werte -> Grundzustand) */
 function normCos(c) {
@@ -3983,7 +3983,7 @@ const Wallet = {
       const q = w.q || {}, Q = emptyQ();
       Q.ec = num(q.ec, 1e5); Q.eg = num(q.eg, 1e3); Q.sc = num(q.sc, 1e6); Q.sp = num(q.sp, 1e7); Q.pg = num(q.pg, 1e4);
       PW_IDS.forEach(k => { Q.buy[k] = num(q.buy && q.buy[k], 1e4); Q.use[k] = Math.min(num(q.use && q.use[k], 1e4), this.srv.i[k] + Q.buy[k]); });
-      Q.gsp = num(q.gsp, 1e6);
+      Q.gsp = num(q.gsp, 1e6); Q.gr = num(q.gr, 1e4);
       Q.cos = Array.isArray(q.cos) ? q.cos.filter(x => x && COS_ID_RE.test(x.id)).slice(0, 200) : [];
       Q.eq = q.eq && typeof q.eq === 'object' ? q.eq : {};
       Q.st = q.st && typeof q.st === 'object' ? q.st : {};
@@ -4014,7 +4014,7 @@ const Wallet = {
   apply() {
     const s = this.srv, q = this.q;
     coins = Math.max(0, Math.floor(s.c + q.ec - this.spent()));
-    gems = Math.max(0, Math.floor(s.g + q.eg + q.pg - q.gsp + q.op.reduce((a, o) => a + (o.g || 0), 0)));
+    gems = Math.max(0, Math.floor(s.g + q.eg + q.pg - q.gsp - q.gr + q.op.reduce((a, o) => a + (o.g || 0), 0)));
     coins += q.op.reduce((a, o) => a + (o.c || 0), 0);
     PW_IDS.forEach(k => { inv[k] = Math.max(0, s.i[k] + q.buy[k] - q.use[k]); });
   },
@@ -4029,15 +4029,17 @@ const Wallet = {
   buyPack(k) { if (!this.can(k.price)) return false; this.q.sp += k.price; this.q.pg += k.g; this.changed(); return true; },
   pending() {
     const q = this.q;
-    if (this.legacy) return q.ec + q.eg + q.sc + q.sp + q.pg + PW_IDS.reduce((s, k) => s + q.buy[k] + q.use[k], 0) > 0;
-    return q.ec + q.eg + q.sc + q.sp + q.pg + q.gsp + PW_IDS.reduce((s, k) => s + q.buy[k] + q.use[k], 0) > 0 || q.cos.length > 0
+    if (this.legacy) return q.ec + q.eg + q.sc + q.sp + q.pg + q.gr + PW_IDS.reduce((s, k) => s + q.buy[k] + q.use[k], 0) > 0;
+    return q.ec + q.eg + q.sc + q.sp + q.pg + q.gsp + q.gr + PW_IDS.reduce((s, k) => s + q.buy[k] + q.use[k], 0) > 0 || q.cos.length > 0
       || Object.keys(q.eq).length > 0 || Object.keys(q.st).length > 0 || q.kq.length + q.hq.length + q.op.length > 0 || q.hh !== null
       || (cratesReady && Crates.claimDue()) || !!(this.srv && this.srv.cr && this.srv.cr.mig);   // frühere Kisten-Form: umstellen
   },
   /* ---- Cosmetics ---- */
   cosOwned() { const o = Object.assign({}, this.srv.cos.owned); this.q.cos.forEach(x => { o[x.id] = true; }); return o; },
   cosEquipped() { return Object.assign({}, this.srv.cos.equipped, this.q.eq); },
-  spendGems() { return this.conf ? this.srv.g - this.q.gsp : gems; },
+  spendGems() { return this.conf ? this.srv.g - this.q.gsp - this.q.gr : gems; },
+  /* Extra-Leben mit Juwelen: nur vom bestätigten Guthaben (ohne Server: vom lokalen) */
+  payGems(n) { if (!this.canGems(n)) return false; this.q.gr += n; this.changed(); return true; },
   canGems(n) { return this.spendGems() >= n; },
   buyCos(ids, price) { this.q.gsp += price; ids.forEach(id => this.q.cos.push({ id, how: 'buy' })); this.changed(); },
   grantCos(id, src) { this.q.cos.push({ id, how: src || 'grant' }); this.changed(); },
@@ -4115,7 +4117,7 @@ const Wallet = {
   },
   sub(sent) {   // Übertragenes aus der Warteschlange nehmen (neue Änderungen bleiben stehen)
     const q = this.q;
-    ['ec', 'eg', 'sc', 'sp', 'pg', 'gsp'].forEach(f => { q[f] = Math.max(0, q[f] - (sent[f] || 0)); });
+    ['ec', 'eg', 'sc', 'sp', 'pg', 'gsp', 'gr'].forEach(f => { q[f] = Math.max(0, q[f] - (sent[f] || 0)); });
     PW_IDS.forEach(k => { q.buy[k] = Math.max(0, q.buy[k] - sent.buy[k]); q.use[k] = Math.max(0, q.use[k] - sent.use[k]); });
     const sc = (sent.cos || []).slice(); q.cos = q.cos.filter(x => { const i = sc.findIndex(y => y.id === x.id && y.how === x.how); if (i < 0) return true; sc.splice(i, 1); return false; });
     Object.keys(sent.eq || {}).forEach(sl => { if (q.eq[sl] === sent.eq[sl]) delete q.eq[sl]; });
@@ -4184,7 +4186,7 @@ const Wallet = {
     const sent = Object.assign({}, q, { ec, eg });
     const body = {
       c: s.c + ec - q.sc - this.cost(q.buy) - q.sp,
-      g: s.g + eg + q.pg,
+      g: s.g + eg + q.pg - q.gr,
       cb: Math.min(WAL.CB_CAP, Math.max(0, cAv - (ec - q.sc))),
       gb: Math.min(WAL.GB_CAP, Math.max(0, gAv - eg)),
       sp: s.sp + q.sp, pg: s.pg + q.pg,
@@ -7986,6 +7988,14 @@ function updateShop() {
   });
 }
 /* Kauf nicht möglich: zu wenig Münzen oder neue Münzen noch nicht vom Server bestätigt */
+/* Extra-Leben nicht möglich: zu wenig Juwelen oder neue Juwelen noch nicht vom Server bestätigt */
+function payFailGems(price, btn) {
+  Sound.error(); haptic([10, 30, 10]); if (btn) wiggle(btn);
+  if (gems >= price) {
+    showToast(navigator.onLine === false ? 'Neue Juwelen werden erst online gespeichert' : 'Juwelen werden gespeichert – gleich nochmal tippen', 1800);
+    Wallet.sync().then(() => { if (state === 'revive') $('revCoins').textContent = fmt(gems); });
+  } else showToast('Dir ' + (price - gems === 1 ? 'fehlt 1 Juwel' : 'fehlen ' + (price - gems) + ' Juwelen'), 1500);
+}
 function payFail(price, btn) {
   Sound.error(); haptic([10, 30, 10]); if (btn) wiggle(btn);
   if (coins >= price) {
@@ -7996,6 +8006,7 @@ function payFail(price, btn) {
 /* Anzeige nach Änderung durch den Server (Abgleich) auffrischen */
 function walletShown() {
   if (state !== 'playing' && state !== 'paused' && state !== 'revive') { shownCoins = coins; shownGems = gems; setBarCoins(); setBarGems(); }
+  if (state === 'revive') { $('revCoins').textContent = fmt(gems); btnRevive.classList.toggle('poor', gems < REVIVE_PRICES[revives]); }
   updateMenu(); updateBar();
   if (scrShop.classList.contains('show')) updateShop();
 }
@@ -8022,14 +8033,14 @@ function gameOverReached(fell) {
 }
 function openRevive() {
   cancelTarget(); hideToast();
-  state = 'revive'; aiming = false; Wallet.sync();   // frisch verdiente Münzen für das Extra-Leben bestätigen
+  state = 'revive'; aiming = false; Wallet.sync();   // frisch verdiente Juwelen für das Extra-Leben bestätigen
   reviveT = REVIVE_TIME; reviveSec = 0;
   const price = REVIVE_PRICES[revives];
   $('revPrice').textContent = fmt(price);
-  $('revCoins').textContent = fmt(coins);
+  $('revCoins').textContent = fmt(gems);
   $('revLives').textContent = 'Leben ' + (revives + 1) + ' von ' + REVIVE_PRICES.length;
-  btnRevive.classList.toggle('poor', coins < price);
-  btnRevive.setAttribute('aria-label', 'Extra-Leben für ' + price + ' Münzen kaufen');
+  btnRevive.classList.toggle('poor', gems < price);
+  btnRevive.setAttribute('aria-label', 'Extra-Leben für ' + price + (price === 1 ? ' Juwel' : ' Juwelen') + ' kaufen');
   updateReviveUi();
   showScreen(scrRevive);
   Sound.revivePopup(); haptic([60, 40, 60]);
@@ -8054,8 +8065,8 @@ function giveUp() {
 function doRevive() {
   if (state !== 'revive') return;
   const price = REVIVE_PRICES[revives];
-  if (!Wallet.spend(price)) { payFail(price, btnRevive); return; }
-  shownCoins = coins; setBarCoins(); coinBump(); updateMenu();
+  if (!Wallet.payGems(price)) { payFailGems(price, btnRevive); return; }
+  shownGems = gems; setBarGems(); gemBump(); updateMenu();
   revives++; Stats.add('revives', 1);
   hideScreen(scrRevive); hideToast();
   state = 'playing'; acc = 0;
