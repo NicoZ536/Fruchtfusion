@@ -3,7 +3,7 @@
 Steckbrief: Erhabene, überirdische, geschlechtsneutrale Stimme, alterslos, mittlere Tonlage mit sanftem Hall und Schimmer, langsam und feierlich, warm und magisch; Deutsch.
 voice_id: (nach Voice Design eintragen)
 Dateien: `audio/voice/voice_mythos/<id>_<n>.mp3`, neutral: `audio/voice/voice_mythos/neutral/<id>_<n>.mp3`
-5 Varianten je Ansage (Kisten-Ansagen 1). Alle 12 Frucht-Skins zeigen echte Früchte (Namensset `default`): objektbezogene Ansagen gelten für alle Skins.
+5 Varianten je Ansage. Kisten-Ansagen gehören nicht zum Pack (feste Kisten-Stimme, siehe AUDIO_AUFTRAEGE_KISTEN.md). Alle 12 Frucht-Skins zeigen echte Früchte (Namensset `default`): objektbezogene Ansagen gelten für alle Skins.
 
 ## Ansagen
 
@@ -342,55 +342,6 @@ Dateien: `audio/voice/voice_mythos/<id>_<n>.mp3`, neutral: `audio/voice/voice_my
 3. Sie gehört nun dir.
 4. Ab in deine Schatztruhe.
 5. Belohnung gesichert.
-
-### `crate_ready` – Stündliche Kiste ist da
-1. Eine neue Kiste ist für dich erschienen.
-
-### `crate_open_start` – Erstes Tippen auf die Kiste
-1. Was mag in ihrem Schimmer verborgen liegen?
-
-### `crate_reveal_common` – Aufbruch Gewöhnlich
-1. Gewöhnlich, doch nicht ohne Zauber.
-
-### `crate_reveal_rare` – Aufbruch Selten
-1. Selten! Ein feines Leuchten!
-
-### `crate_reveal_epic` – Aufbruch Episch
-1. Episch! Das Prisma erstrahlt!
-
-### `crate_reveal_legendary` – Aufbruch Legendär
-1. Legendär! Welch überirdischer Glanz!
-
-### `crate_reveal_mythic` – Aufbruch Mythisch
-1. Mythisch! Ein Wunder aus anderen Welten!
-
-### `crate_special_found` – Special gefunden
-1. Ein Special! Nur wenigen vergönnt.
-
-### `crate_cosmetic_found` – Cosmetic gefunden
-1. Ein neues Gewand wartet auf dich.
-
-### `crate_gems_found` – Juwelen gefunden
-1. Juwelen! Wie sie funkeln!
-
-### `crate_coins_found` – Münzen gefunden
-1. Münzen! Sie gehören nun dir.
-
-### `daily_crates_earned` – Challenge-Belohnung in Kisten
-1. Deine Belohnung: Kisten!
-2. Den ersten Plätzen winken Kisten.
-3. Kisten verdient. Öffne sie nun.
-4. Starke Leistung, hier sind deine Kisten.
-5. Die Zeit der Kisten ist gekommen.
-
-### `crate_stack_full` – Stapel der stündlichen Kisten voll
-1. Dein Kistenvorrat ist erfüllt.
-2. Drei Kisten warten. Öffne eine!
-3. Voll! Öffne eine Kiste, dann geht es weiter.
-4. Kein Raum mehr. Zeit zum Öffnen!
-5. Die Uhr ruht. Dein Vorrat ist voll.
-
-## Neutrale Varianten
 
 ### `frucht_erdbeere` (neutral)
 1. Die nächste Stufe erwacht.

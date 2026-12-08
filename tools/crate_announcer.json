@@ -1,0 +1,90 @@
+{
+ "_info": "Kisten-Ansager (Zusatz 04): feste epische Stimme, je Ansage genau 1 Datei audio/crate/announcer/<id>.mp3. Nicht Teil der Voice-Pack-Pflicht.",
+ "lines": [
+  {
+   "id": "crate_ready",
+   "anlass": "Stündliche Kiste ist da",
+   "text": "Eine Kiste wartet auf dich!"
+  },
+  {
+   "id": "daily_crates_earned",
+   "anlass": "Challenge-Belohnung (Kisten) im Belohnungs-Popup",
+   "text": "Die Beute des Tages gehört dir!"
+  },
+  {
+   "id": "crate_stack_full",
+   "anlass": "Vorrat der stündlichen Kisten voll",
+   "text": "Dein Vorrat ist voll!"
+  },
+  {
+   "id": "crate_open_start",
+   "anlass": "Kiste landet zum Öffnen",
+   "text": "Öffne die Kiste!"
+  },
+  {
+   "id": "crate_upgrade_rare",
+   "anlass": "Aufwertung auf Selten",
+   "text": "Aufgewertet: Selten!"
+  },
+  {
+   "id": "crate_upgrade_epic",
+   "anlass": "Aufwertung auf Episch",
+   "text": "Aufgewertet: Episch!"
+  },
+  {
+   "id": "crate_upgrade_legendary",
+   "anlass": "Aufwertung auf Legendär",
+   "text": "Aufgewertet: Legendär!"
+  },
+  {
+   "id": "crate_upgrade_mythic",
+   "anlass": "Aufwertung auf Mythisch",
+   "text": "Aufgewertet: Mythisch!"
+  },
+  {
+   "id": "crate_reveal_common",
+   "anlass": "Aufbruch, Endstufe Gewöhnlich",
+   "text": "Die Kiste bricht auf!"
+  },
+  {
+   "id": "crate_reveal_rare",
+   "anlass": "Aufbruch, Endstufe Selten",
+   "text": "Selten! Die Kiste ist offen!"
+  },
+  {
+   "id": "crate_reveal_epic",
+   "anlass": "Aufbruch, Endstufe Episch",
+   "text": "Episch! Spürst du diese Kraft?"
+  },
+  {
+   "id": "crate_reveal_legendary",
+   "anlass": "Aufbruch, Endstufe Legendär",
+   "text": "Legendär! Ein Fund für die Ewigkeit!"
+  },
+  {
+   "id": "crate_reveal_mythic",
+   "anlass": "Aufbruch, Endstufe Mythisch",
+   "text": "Mythisch! Die Legende wird wahr!"
+  },
+  {
+   "id": "crate_coins_found",
+   "anlass": "Belohnung Münzen",
+   "text": "Münzen! Ein glänzender Schatz!"
+  },
+  {
+   "id": "crate_gems_found",
+   "anlass": "Belohnung Juwelen",
+   "text": "Juwelen! Funkelnd und selten!"
+  },
+  {
+   "id": "crate_cosmetic_found",
+   "anlass": "Belohnung Cosmetic",
+   "text": "Ein neues Design gehört dir!"
+  },
+  {
+   "id": "crate_special_found",
+   "anlass": "Belohnung Special",
+   "text": "Ein Special! Nur die Glücklichsten finden es!"
+  }
+ ]
+}

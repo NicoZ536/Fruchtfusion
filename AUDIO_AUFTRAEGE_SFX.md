@@ -1,6 +1,6 @@
 # Audio-Aufträge: Soundeffekte (ElevenLabs)
 
-Je Pack 47 Sound-IDs: 19 Kernspiel-Sounds (müssen vollständig sein, sonst bleibt das Pack versteckt) und 28 UI-/Meta-Sounds (dürfen auf den Standard zurückfallen). Kurz, unterscheidbar, nicht nervig bei vielen Aufrufen; Fusionsstufen klingen mit steigender Stufe „höherwertiger“.
+Je Pack 29 Sound-IDs: 19 Kernspiel-Sounds (müssen vollständig sein, sonst bleibt das Pack versteckt) und 10 UI-/Meta-Sounds (dürfen auf den Standard zurückfallen). Kurz, unterscheidbar, nicht nervig bei vielen Aufrufen; Fusionsstufen klingen mit steigender Stufe „höherwertiger“.
 Dateien: `audio/sfx/<key>/<id>.mp3` (MP3, klein, auf den Pegel der Standard-Effekte normalisiert). Danach `node tools/audio-check.js`, Schlüssel in `AUDIO_READY.sfx` eintragen.
 
 Prompt je Datei = **Thema-Charakter + Sound-Beschreibung**, z. B. „sweet candy theme: …, small bright merge sound, cute mobile game, 0.4 s“.
@@ -23,6 +23,8 @@ Prompt je Datei = **Thema-Charakter + Sound-Beschreibung**, z. B. „sweet candy
 | `mythos` | prismatic magic theme: crystal chimes, magical shimmering tones, ethereal resonance, the most elaborate |
 
 ## Sound-IDs
+
+Kisten-Sounds sind fest und nicht Teil der Packs (Zusatz 04, siehe `AUDIO_AUFTRAEGE_KISTEN.md`).
 
 | ID | Gruppe | Anlass | Beschreibung | Zieldauer |
 |---|---|---|---|---|
@@ -55,27 +57,9 @@ Prompt je Datei = **Thema-Charakter + Sound-Beschreibung**, z. B. „sweet candy
 | `sfx_erfolg` | UI/Meta | Erfolg freigeschaltet | Trophäen-Fanfare | 1.0 s |
 | `sfx_erfolg_extrem` | UI/Meta | Extrem-Erfolg | große glitzernde Fanfare | 2.0 s |
 | `sfx_abholen` | UI/Meta | Belohnung abgeholt | Münzklimpern mit Ka-Ching | 0.6 s |
-| `sfx_kiste_tipp_1` | UI/Meta | Kiste antippen 1 | leises Knacken | 0.3 s |
-| `sfx_kiste_tipp_2` | UI/Meta | Kiste antippen 2 | stärkeres Knarzen | 0.3 s |
-| `sfx_kiste_tipp_3` | UI/Meta | Kiste antippen 3 | lauter Riss mit Energie | 0.4 s |
-| `sfx_muenzregen` | UI/Meta | Münzregen | viele klimpernde Münzen | 1.2 s |
-| `sfx_juwelen_funkeln` | UI/Meta | Juwelen gefunden | kristallines Funkeln | 0.8 s |
-| `sfx_cos_karte` | UI/Meta | Cosmetic-Karte | Swish mit warmem Akkord | 0.8 s |
-| `sfx_special_fanfare` | UI/Meta | Special gefunden | große Sieges-Fanfare | 2.5 s |
-| `sfx_kiste_bereit` | UI/Meta | Kiste bereit | dreitöniges Ding | 0.6 s |
-| `sfx_kiste_landen_common` | UI/Meta | Kiste landet (Gewöhnlich) | Kiste plumpst auf den Boden, Glanz je nach Stufe | 0.6 s |
-| `sfx_kiste_auf_common` | UI/Meta | Kiste springt auf (Gewöhnlich) | Aufbruch mit Fanfare, größer je höher die Stufe | 1.0 s |
-| `sfx_kiste_landen_rare` | UI/Meta | Kiste landet (Selten) | Kiste plumpst auf den Boden, Glanz je nach Stufe | 0.6 s |
-| `sfx_kiste_auf_rare` | UI/Meta | Kiste springt auf (Selten) | Aufbruch mit Fanfare, größer je höher die Stufe | 1.3 s |
-| `sfx_kiste_landen_epic` | UI/Meta | Kiste landet (Episch) | Kiste plumpst auf den Boden, Glanz je nach Stufe | 0.6 s |
-| `sfx_kiste_auf_epic` | UI/Meta | Kiste springt auf (Episch) | Aufbruch mit Fanfare, größer je höher die Stufe | 1.6 s |
-| `sfx_kiste_landen_legendary` | UI/Meta | Kiste landet (Legendär) | Kiste plumpst auf den Boden, Glanz je nach Stufe | 0.6 s |
-| `sfx_kiste_auf_legendary` | UI/Meta | Kiste springt auf (Legendär) | Aufbruch mit Fanfare, größer je höher die Stufe | 1.9 s |
-| `sfx_kiste_landen_mythic` | UI/Meta | Kiste landet (Mythisch) | Kiste plumpst auf den Boden, Glanz je nach Stufe | 0.6 s |
-| `sfx_kiste_auf_mythic` | UI/Meta | Kiste springt auf (Mythisch) | Aufbruch mit Fanfare, größer je höher die Stufe | 2.2 s |
 
 ## Generierungen
 
-- Alle 12 Packs vollständig: 12 × 47 = **564**
+- Alle 12 Packs vollständig: 12 × 29 = **348**
 - Vorschlag Stufe 1: 7 Pack-Themen, nur Kernspiel: 7 × 19 = **133**
-- Stufe 2: übrige 5 Packs Kernspiel: 5 × 19 = 95; Stufe 3: UI/Meta für alle: 12 × 28 = 336
+- Stufe 2: übrige 5 Packs Kernspiel: 5 × 19 = 95; Stufe 3: UI/Meta für alle: 12 × 10 = 120

@@ -3,7 +3,7 @@
 Steckbrief: Vornehmer Butler-Erzähler, Mann (ca. 65), tiefe sonore Tonlage, langsames elegantes Tempo, höflich und kultiviert mit feinem Humor; Deutsch.
 voice_id: (nach Voice Design eintragen)
 Dateien: `audio/voice/voice_gold/<id>_<n>.mp3`, neutral: `audio/voice/voice_gold/neutral/<id>_<n>.mp3`
-5 Varianten je Ansage (Kisten-Ansagen 1). Alle 12 Frucht-Skins zeigen echte Früchte (Namensset `default`): objektbezogene Ansagen gelten für alle Skins.
+5 Varianten je Ansage. Kisten-Ansagen gehören nicht zum Pack (feste Kisten-Stimme, siehe AUDIO_AUFTRAEGE_KISTEN.md). Alle 12 Frucht-Skins zeigen echte Früchte (Namensset `default`): objektbezogene Ansagen gelten für alle Skins.
 
 ## Ansagen
 
@@ -342,55 +342,6 @@ Dateien: `audio/voice/voice_gold/<id>_<n>.mp3`, neutral: `audio/voice/voice_gold
 3. Sie gehört nun Ihnen.
 4. Ab in die Tasche damit.
 5. Belohnung gesichert.
-
-### `crate_ready` – Stündliche Kiste ist da
-1. Eine neue Kiste wartet auf Sie, mein Herr.
-
-### `crate_open_start` – Erstes Tippen auf die Kiste
-1. Nun, was mag sich wohl darin verbergen?
-
-### `crate_reveal_common` – Aufbruch Gewöhnlich
-1. Eine gewöhnliche Kiste, wie bescheiden.
-
-### `crate_reveal_rare` – Aufbruch Selten
-1. Selten! Das ist nicht übel!
-
-### `crate_reveal_epic` – Aufbruch Episch
-1. Episch! Nun wird es spannend, mein Herr!
-
-### `crate_reveal_legendary` – Aufbruch Legendär
-1. Legendär! Meine Güte, wie prächtig!
-
-### `crate_reveal_mythic` – Aufbruch Mythisch
-1. Mythisch! Das ist kaum zu fassen!
-
-### `crate_special_found` – Special gefunden
-1. Ein Special! Das besitzt kaum jemand.
-
-### `crate_cosmetic_found` – Cosmetic gefunden
-1. Ein neues Design, eigens für Sie.
-
-### `crate_gems_found` – Juwelen gefunden
-1. Juwelen! Wie edel sie glänzen.
-
-### `crate_coins_found` – Münzen gefunden
-1. Münzen! Ab in die Westentasche.
-
-### `daily_crates_earned` – Challenge-Belohnung in Kisten
-1. Ihre Belohnung: Kisten, mein Herr!
-2. Für die vorderen Plätze gibt es Kisten.
-3. Kisten verdient. Bitte zum Öffnen!
-4. Starke Leistung, hier sind Ihre Kisten.
-5. Es ist Kistenzeit!
-
-### `crate_stack_full` – Stapel der stündlichen Kisten voll
-1. Ihr Kistenvorrat ist gefüllt, mein Herr.
-2. Drei Kisten warten. Öffnen Sie eine!
-3. Voll! Bitte eine Kiste öffnen.
-4. Kein Platz mehr. Zeit zum Öffnen!
-5. Die Uhr steht still. Der Vorrat ist voll.
-
-## Neutrale Varianten
 
 ### `frucht_erdbeere` (neutral)
 1. Die nächste Stufe, mein Herr.

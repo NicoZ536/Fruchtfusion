@@ -20,21 +20,8 @@ Stimme unverändert: **FruchtFusion Ansager**, voice_id `rOi4r8sg9KTzLguyHKEs` (
 | `achievement_unlocked_hard` | Erfolg der Stufe „Sehr schwer“ | 5 | „Wow – das war richtig schwer!“ · „Respekt, ganz großer Erfolg!“ · „Das schafft nicht jeder!“ · „Meisterleistung!“ · „Hut ab – sehr schwer und trotzdem geschafft!“ | `audio/achievement_unlocked_hard_1.mp3` … `_5.mp3` |
 | `achievement_unlocked_extreme` | Extrem-Erfolg (mit Spezial-Cosmetic) | 5 | „Legendär! Ein Extrem-Erfolg!“ · „Unfassbar – das ist Geschichte!“ · „Extrem geschafft! Wahnsinn!“ · „Das ist der Gipfel – absolut legendär!“ · „Fruchtfusion-Legende!“ | `audio/achievement_unlocked_extreme_1.mp3` … `_5.mp3` |
 | `achievement_claimed` | Belohnung abgeholt | 5 | „Belohnung abgeholt!“ · „Eingesackt!“ · „Gehört dir!“ · „Ab in die Tasche!“ · „Belohnung gesichert!“ | `audio/achievement_claimed_1.mp3` … `_5.mp3` |
-| `crate_ready` | Stündliche Kiste ist da | 1 | „Eine neue Kiste wartet auf dich!“ | `audio/crate_ready_1.mp3` |
-| `crate_open_start` | Erstes Tippen auf die Kiste | 1 | „Na, was ist wohl drin?“ | `audio/crate_open_start_1.mp3` |
-| `crate_reveal_common` | Aufbruch Gewöhnlich | 1 | „Gewöhnliche Kiste!“ | `audio/crate_reveal_common_1.mp3` |
-| `crate_reveal_rare` | Aufbruch Selten | 1 | „Selten! Nicht schlecht!“ | `audio/crate_reveal_rare_1.mp3` |
-| `crate_reveal_epic` | Aufbruch Episch | 1 | „Episch! Jetzt wird’s spannend!“ | `audio/crate_reveal_epic_1.mp3` |
-| `crate_reveal_legendary` | Aufbruch Legendär | 1 | „Legendär!! Wahnsinn!“ | `audio/crate_reveal_legendary_1.mp3` |
-| `crate_reveal_mythic` | Aufbruch Mythisch | 1 | „MYTHISCH! Unglaublich!“ | `audio/crate_reveal_mythic_1.mp3` |
-| `crate_special_found` | Special gefunden | 1 | „Ein Special! Das hat kaum jemand!“ | `audio/crate_special_found_1.mp3` |
-| `crate_cosmetic_found` | Cosmetic gefunden | 1 | „Ein neues Design für dich!“ | `audio/crate_cosmetic_found_1.mp3` |
-| `crate_gems_found` | Juwelen gefunden | 1 | „Juwelen! Glänzend!“ | `audio/crate_gems_found_1.mp3` |
-| `crate_coins_found` | Münzen gefunden | 1 | „Münzen! Ab in die Tasche!“ | `audio/crate_coins_found_1.mp3` |
-| `daily_crates_earned` | Challenge-Belohnung in Kisten (Belohnungs-Popup) | 5 | „Deine Belohnung: Kisten!“ · „Für die Top-Plätze gibt’s Kisten!“ · „Kisten verdient – ab zum Öffnen!“ · „Starke Leistung, hier sind deine Kisten!“ · „Kisten-Zeit!“ | `audio/daily_crates_earned_1.mp3` … `_5.mp3` |
-| `crate_stack_full` | Stapel der stündlichen Kisten voll (beim Füllen bzw. beim Öffnen des Kisten-Bildschirms, höchstens einmal pro Minute) | 5 | „Dein Kistenvorrat ist voll!“ · „Drei Kisten warten – mach eine auf!“ · „Voll! Öffne eine Kiste, dann geht’s weiter.“ · „Kein Platz mehr – Zeit zum Öffnen!“ · „Die Uhr steht – dein Vorrat ist voll.“ | `audio/crate_stack_full_1.mp3` … `_5.mp3` |
 
-Summe A: 61 Dateien.
+Summe A: 40 Dateien. (Kisten-Ansagen: eigene Stimme, siehe AUDIO_AUFTRAEGE_KISTEN.md)
 
 ### B) Neutrale Varianten der objektbezogenen Ansagen (Zusatz 03, Sicherheitsnetz)
 
@@ -66,33 +53,34 @@ Summe B: 95 Dateien.
 
 ## Packs (Welle 1)
 
-Je Pack eine eigene Stimme (Voice Design nach Steckbrief, keine Wiederverwendung, klar unterscheidbar). Texte je Ansage-ID im Charakter: `AUDIO_AUFTRAEGE_STIMMEN_<key>.md` (50 Ansagen × 5 + 11 Kisten-Ansagen × 1 + 19 × 5 neutrale Varianten = 356 Dateien je Pack). Alle 12 Frucht-Skins zeigen echte Früchte, deshalb keine eigenen Skin-Sätze.
+Je Pack eine eigene Stimme (Voice Design nach Steckbrief, keine Wiederverwendung, klar unterscheidbar). Texte je Ansage-ID im Charakter: `AUDIO_AUFTRAEGE_STIMMEN_<key>.md` (48 Ansagen × 5 + 19 × 5 neutrale Varianten = 335 Dateien je Pack). Kisten-Ansagen gehören nicht dazu (Zusatz 04: feste Kisten-Stimme). Alle 12 Frucht-Skins zeigen echte Früchte, deshalb keine eigenen Skin-Sätze.
 
 | Pack | Figur | Steckbrief | Dateien | Zeichen (ca.) |
 |---|---|---|---|---|
-| `voice_zucker` | Zuckerfee Fritzi | Quirlige Zuckerfee, Teenie-Alter (ca. 14), hohe helle Stimme, schnelles Tempo, kichert gern, verspielt-fröhlich, liebt Süßes; Deutsch, kindgerecht. | 356 | 7764 |
-| `voice_retro` | Arcade-Ansager | Energischer Spielhallen-Ansager, erwachsen (ca. 35), mittlere Tonlage, sehr zügig, leicht verzerrt wie aus einem Automatenlautsprecher, laut und begeistert; Deutsch. | 356 | 7405 |
-| `voice_eis` | Eisprinzessin | Zarte, kühle Frauenstimme, junge Erwachsene (ca. 25), helle klare Tonlage, ruhiges Tempo, sanft und glitzernd-elegant, leicht hauchig; Deutsch. | 356 | 8474 |
-| `voice_dschungel` | Dschungelforscher | Warmer, abenteuerlustiger Entdecker, Mann (ca. 45), tiefere warme Tonlage, mittleres Tempo, begeistert und mutig wie auf Expedition; Deutsch. | 356 | 7725 |
-| `voice_tiefsee` | Kapitän Tiefsee | Tiefe, ruhige, leicht hallige Männerstimme eines alten Kapitäns (ca. 60), sehr tiefe Tonlage, langsames Tempo, gelassen und weise; Deutsch. | 356 | 7598 |
-| `voice_sakura` | Teemeisterin | Sanfte, ruhige Frauenstimme einer Teemeisterin (ca. 40), mittlere weiche Tonlage, langsames bedächtiges Tempo, freundlich und achtsam; Deutsch. | 356 | 7751 |
-| `voice_geister` | Spukgraf | Theatralisch-heisere Spukstimme, Mann (ca. 50), mitteltief, mal langsam schaurig, mal kichernd, verspielt-gruselig und kindgerecht, nie verstörend; Deutsch. | 356 | 8502 |
-| `voice_neon` | Neon-Navigatorin | Coole, selbstbewusste Frauenstimme (ca. 30), mittlere Tonlage, zügig, leicht roboterhaft-synthetisch, lässig und futuristisch; Deutsch. | 356 | 7478 |
-| `voice_vulkan` | Feuerriese | Raue, kraftvolle, dramatische Männerstimme (ca. 50), sehr tief und rau, mittleres Tempo, mächtig und episch wie grollendes Feuer; Deutsch. | 356 | 7952 |
-| `voice_weltall` | Bordcomputer | Ruhige Bordcomputer-/Kommandantenstimme, neutral-weiblich (ca. 35), klare mittlere Tonlage, gleichmäßiges Tempo, sachlich-freundlich mit leichtem Funkklang; Deutsch. | 356 | 7416 |
-| `voice_gold` | Butler Gustav | Vornehmer Butler-Erzähler, Mann (ca. 65), tiefe sonore Tonlage, langsames elegantes Tempo, höflich und kultiviert mit feinem Humor; Deutsch. | 356 | 10194 |
-| `voice_mythos` | Stimme des Prismas | Erhabene, überirdische, geschlechtsneutrale Stimme, alterslos, mittlere Tonlage mit sanftem Hall und Schimmer, langsam und feierlich, warm und magisch; Deutsch. | 356 | 9661 |
+| `voice_zucker` | Zuckerfee Fritzi | Quirlige Zuckerfee, Teenie-Alter (ca. 14), hohe helle Stimme, schnelles Tempo, kichert gern, verspielt-fröhlich, liebt Süßes; Deutsch, kindgerecht. | 335 | 7111 |
+| `voice_retro` | Arcade-Ansager | Energischer Spielhallen-Ansager, erwachsen (ca. 35), mittlere Tonlage, sehr zügig, leicht verzerrt wie aus einem Automatenlautsprecher, laut und begeistert; Deutsch. | 335 | 6829 |
+| `voice_eis` | Eisprinzessin | Zarte, kühle Frauenstimme, junge Erwachsene (ca. 25), helle klare Tonlage, ruhiges Tempo, sanft und glitzernd-elegant, leicht hauchig; Deutsch. | 335 | 7861 |
+| `voice_dschungel` | Dschungelforscher | Warmer, abenteuerlustiger Entdecker, Mann (ca. 45), tiefere warme Tonlage, mittleres Tempo, begeistert und mutig wie auf Expedition; Deutsch. | 335 | 7122 |
+| `voice_tiefsee` | Kapitän Tiefsee | Tiefe, ruhige, leicht hallige Männerstimme eines alten Kapitäns (ca. 60), sehr tiefe Tonlage, langsames Tempo, gelassen und weise; Deutsch. | 335 | 7012 |
+| `voice_sakura` | Teemeisterin | Sanfte, ruhige Frauenstimme einer Teemeisterin (ca. 40), mittlere weiche Tonlage, langsames bedächtiges Tempo, freundlich und achtsam; Deutsch. | 335 | 7151 |
+| `voice_geister` | Spukgraf | Theatralisch-heisere Spukstimme, Mann (ca. 50), mitteltief, mal langsam schaurig, mal kichernd, verspielt-gruselig und kindgerecht, nie verstörend; Deutsch. | 335 | 7833 |
+| `voice_neon` | Neon-Navigatorin | Coole, selbstbewusste Frauenstimme (ca. 30), mittlere Tonlage, zügig, leicht roboterhaft-synthetisch, lässig und futuristisch; Deutsch. | 335 | 6862 |
+| `voice_vulkan` | Feuerriese | Raue, kraftvolle, dramatische Männerstimme (ca. 50), sehr tief und rau, mittleres Tempo, mächtig und episch wie grollendes Feuer; Deutsch. | 335 | 7371 |
+| `voice_weltall` | Bordcomputer | Ruhige Bordcomputer-/Kommandantenstimme, neutral-weiblich (ca. 35), klare mittlere Tonlage, gleichmäßiges Tempo, sachlich-freundlich mit leichtem Funkklang; Deutsch. | 335 | 6835 |
+| `voice_gold` | Butler Gustav | Vornehmer Butler-Erzähler, Mann (ca. 65), tiefe sonore Tonlage, langsames elegantes Tempo, höflich und kultiviert mit feinem Humor; Deutsch. | 335 | 9464 |
+| `voice_mythos` | Stimme des Prismas | Erhabene, überirdische, geschlechtsneutrale Stimme, alterslos, mittlere Tonlage mit sanftem Hall und Schimmer, langsam und feierlich, warm und magisch; Deutsch. | 335 | 8957 |
 
 ## Gesamtbedarf
 
 | Teil | Dateien | Zeichen (ca.) |
 |---|---|---|
-| Standard: fehlende neue Ansagen (A) | 61 | 1430 |
+| Standard: fehlende neue Ansagen (A) | 40 | 844 |
 | Standard: neutrale Varianten (B) | 95 | 1740 |
-| 12 Voice-Packs (je 356) | 4272 | 97920 |
-| **Summe** | **4428** | **≈ 101090** |
+| 12 Voice-Packs (je 335) | 4020 | 90408 |
+| **Summe** | **4155** | **≈ 92992** |
 
-Pro Ansage-ID eine Generierung mit allen Varianten (getrennt durch Pausen, danach geschnitten, wie bei den bestehenden Dateien): Standard 40, je Pack 80 → **1.000 Generierungen**. Dazu 12 Voice-Designs. Abgerechnet wird nach Zeichen; Pausen-Markierungen und Audio-Tags kommen etwas hinzu.
+Pro Ansage-ID eine Generierung mit allen Varianten (getrennt durch Pausen, danach geschnitten, wie bei den bestehenden Dateien): Standard 27, je Pack 67 → **831 Generierungen**. Dazu 12 Voice-Designs. Abgerechnet wird nach Zeichen; Pausen-Markierungen und Audio-Tags kommen etwas hinzu.
+Kisten-Ansagen (17 Dateien, eigene Stimme): siehe `AUDIO_AUFTRAEGE_KISTEN.md`.
 Formel aus Zusatz 03 mit 5 Varianten (Skins × Packs × N × 5 + Packs × N × 5 = 17.290) entfällt größtenteils, weil alle Skins das Namensset `default` nutzen; nötig sind nur die neutralen Sätze (13 × 95 = 1.235, oben enthalten).
 
-**Staffelung (Vorschlag):** 1) Standard (A+B, 156 Dateien). 2) Die 7 Pack-Themen (zucker, retro, tiefsee, sakura, neon, vulkan, weltall), Pack vollständig vor dem nächsten. 3) eis, dschungel, geister, gold, mythos.
+**Staffelung (Vorschlag):** 1) Standard (A+B, 135 Dateien). 2) Die 7 Pack-Themen (zucker, retro, tiefsee, sakura, neon, vulkan, weltall), Pack vollständig vor dem nächsten. 3) eis, dschungel, geister, gold, mythos.

@@ -30,25 +30,7 @@
   "sfx_gesperrt",
   "sfx_erfolg",
   "sfx_erfolg_extrem",
-  "sfx_abholen",
-  "sfx_kiste_tipp_1",
-  "sfx_kiste_tipp_2",
-  "sfx_kiste_tipp_3",
-  "sfx_muenzregen",
-  "sfx_juwelen_funkeln",
-  "sfx_cos_karte",
-  "sfx_special_fanfare",
-  "sfx_kiste_bereit",
-  "sfx_kiste_landen_common",
-  "sfx_kiste_auf_common",
-  "sfx_kiste_landen_rare",
-  "sfx_kiste_auf_rare",
-  "sfx_kiste_landen_epic",
-  "sfx_kiste_auf_epic",
-  "sfx_kiste_landen_legendary",
-  "sfx_kiste_auf_legendary",
-  "sfx_kiste_landen_mythic",
-  "sfx_kiste_auf_mythic"
+  "sfx_abholen"
  ],
  "desc": {
   "sfx_drop": [
@@ -195,96 +177,6 @@
    "Belohnung abgeholt",
    "Münzklimpern mit Ka-Ching",
    0.6
-  ],
-  "sfx_kiste_tipp_1": [
-   "Kiste antippen 1",
-   "leises Knacken",
-   0.3
-  ],
-  "sfx_kiste_tipp_2": [
-   "Kiste antippen 2",
-   "stärkeres Knarzen",
-   0.3
-  ],
-  "sfx_kiste_tipp_3": [
-   "Kiste antippen 3",
-   "lauter Riss mit Energie",
-   0.4
-  ],
-  "sfx_muenzregen": [
-   "Münzregen",
-   "viele klimpernde Münzen",
-   1.2
-  ],
-  "sfx_juwelen_funkeln": [
-   "Juwelen gefunden",
-   "kristallines Funkeln",
-   0.8
-  ],
-  "sfx_cos_karte": [
-   "Cosmetic-Karte",
-   "Swish mit warmem Akkord",
-   0.8
-  ],
-  "sfx_special_fanfare": [
-   "Special gefunden",
-   "große Sieges-Fanfare",
-   2.5
-  ],
-  "sfx_kiste_bereit": [
-   "Kiste bereit",
-   "dreitöniges Ding",
-   0.6
-  ],
-  "sfx_kiste_landen_common": [
-   "Kiste landet (Gewöhnlich)",
-   "Kiste plumpst auf den Boden, Glanz je nach Stufe",
-   0.6
-  ],
-  "sfx_kiste_auf_common": [
-   "Kiste springt auf (Gewöhnlich)",
-   "Aufbruch mit Fanfare, größer je höher die Stufe",
-   1.0
-  ],
-  "sfx_kiste_landen_rare": [
-   "Kiste landet (Selten)",
-   "Kiste plumpst auf den Boden, Glanz je nach Stufe",
-   0.6
-  ],
-  "sfx_kiste_auf_rare": [
-   "Kiste springt auf (Selten)",
-   "Aufbruch mit Fanfare, größer je höher die Stufe",
-   1.3
-  ],
-  "sfx_kiste_landen_epic": [
-   "Kiste landet (Episch)",
-   "Kiste plumpst auf den Boden, Glanz je nach Stufe",
-   0.6
-  ],
-  "sfx_kiste_auf_epic": [
-   "Kiste springt auf (Episch)",
-   "Aufbruch mit Fanfare, größer je höher die Stufe",
-   1.6
-  ],
-  "sfx_kiste_landen_legendary": [
-   "Kiste landet (Legendär)",
-   "Kiste plumpst auf den Boden, Glanz je nach Stufe",
-   0.6
-  ],
-  "sfx_kiste_auf_legendary": [
-   "Kiste springt auf (Legendär)",
-   "Aufbruch mit Fanfare, größer je höher die Stufe",
-   1.9
-  ],
-  "sfx_kiste_landen_mythic": [
-   "Kiste landet (Mythisch)",
-   "Kiste plumpst auf den Boden, Glanz je nach Stufe",
-   0.6
-  ],
-  "sfx_kiste_auf_mythic": [
-   "Kiste springt auf (Mythisch)",
-   "Aufbruch mit Fanfare, größer je höher die Stufe",
-   2.2
   ]
  }
 }

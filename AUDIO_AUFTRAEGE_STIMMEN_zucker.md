@@ -3,7 +3,7 @@
 Steckbrief: Quirlige Zuckerfee, Teenie-Alter (ca. 14), hohe helle Stimme, schnelles Tempo, kichert gern, verspielt-fröhlich, liebt Süßes; Deutsch, kindgerecht.
 voice_id: (nach Voice Design eintragen)
 Dateien: `audio/voice/voice_zucker/<id>_<n>.mp3`, neutral: `audio/voice/voice_zucker/neutral/<id>_<n>.mp3`
-5 Varianten je Ansage (Kisten-Ansagen 1). Alle 12 Frucht-Skins zeigen echte Früchte (Namensset `default`): objektbezogene Ansagen gelten für alle Skins.
+5 Varianten je Ansage. Kisten-Ansagen gehören nicht zum Pack (feste Kisten-Stimme, siehe AUDIO_AUFTRAEGE_KISTEN.md). Alle 12 Frucht-Skins zeigen echte Früchte (Namensset `default`): objektbezogene Ansagen gelten für alle Skins.
 
 ## Ansagen
 
@@ -342,55 +342,6 @@ Dateien: `audio/voice/voice_zucker/<id>_<n>.mp3`, neutral: `audio/voice/voice_zu
 3. Gehört dir!
 4. Ab in die Tasche!
 5. Belohnung gesichert!
-
-### `crate_ready` – Stündliche Kiste ist da
-1. Hihi, eine neue Kiste wartet auf dich!
-
-### `crate_open_start` – Erstes Tippen auf die Kiste
-1. Na, was ist wohl drin? Ich bin so gespannt!
-
-### `crate_reveal_common` – Aufbruch Gewöhnlich
-1. Gewöhnliche Kiste! Hihi!
-
-### `crate_reveal_rare` – Aufbruch Selten
-1. Selten! Nicht schlecht!
-
-### `crate_reveal_epic` – Aufbruch Episch
-1. Episch! Jetzt wird's spannend!
-
-### `crate_reveal_legendary` – Aufbruch Legendär
-1. Legendär! Kreisch, Wahnsinn!
-
-### `crate_reveal_mythic` – Aufbruch Mythisch
-1. Mythisch! Das glaub ich nicht!
-
-### `crate_special_found` – Special gefunden
-1. Ein Special! Das hat kaum jemand!
-
-### `crate_cosmetic_found` – Cosmetic gefunden
-1. Ein neues Design für dich! Funkel!
-
-### `crate_gems_found` – Juwelen gefunden
-1. Juwelen! Glitzer, glitzer!
-
-### `crate_coins_found` – Münzen gefunden
-1. Münzen! Ab in die Tasche!
-
-### `daily_crates_earned` – Challenge-Belohnung in Kisten (Belohnungs-Popup)
-1. Deine Belohnung: Kisten!
-2. Für die Top-Plätze gibt's Kisten!
-3. Kisten verdient, ab zum Öffnen!
-4. Starke Leistung, hier sind deine Kisten!
-5. Kisten-Zeit, hihi!
-
-### `crate_stack_full` – Stapel der stündlichen Kisten voll
-1. Dein Kistenvorrat ist voll!
-2. Drei Kisten warten, mach eine auf!
-3. Voll! Öffne eine Kiste, dann geht's weiter.
-4. Kein Platz mehr, Zeit zum Öffnen!
-5. Die Uhr steht, dein Vorrat ist voll.
-
-## Neutrale Varianten
 
 ### `frucht_erdbeere` (neutral)
 1. Die nächste Stufe, hihi!

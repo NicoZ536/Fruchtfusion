@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-51">
+<meta name="app-version" content="2026.12.08-52">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -677,16 +677,21 @@ canvas.cthumb{width:54px;height:54px}
 .crBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffe98a,#ffb347);transition:width .9s linear}
 .crHour p{margin:0;font-size:13.5px;font-weight:600;color:#e6dcff}
 .crHour p b{color:#fff;font-variant-numeric:tabular-nums}
-.crStock{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
-.crTile{appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:0;min-width:0;padding:4px 2px 5px;border-radius:15px;border:3px solid var(--ink);
-  background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));color:#fff;font-family:var(--font);cursor:pointer;box-shadow:inset 0 -4px 0 var(--c2),0 3px 0 var(--ink)}
-.crTile.t-common{--c2:#b4aed0}.crTile.t-rare{--c2:#2f7be8}.crTile.t-epic{--c2:#8b3ff0}.crTile.t-legendary{--c2:#f0a000}.crTile.t-mythic{--c2:#ff2f5f}
-.crTile .crImg{width:100%;max-width:54px;aspect-ratio:1;height:auto}
-.crTile b{max-width:100%;overflow:hidden;white-space:nowrap;font-size:10.5px;letter-spacing:-.01em}
-.crTile .ls{display:none}
-.crTile .num{font-size:16px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.crTile.empty{opacity:.42;cursor:default}
-.crTile:not(.empty):active{transform:translateY(2px)}
+.crStock{flex:none;margin-top:10px}
+.crStockBox{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;border-radius:18px;background:rgba(20,8,60,.35);border:3px solid var(--ink)}
+.crStockImg{flex:none;width:76px;height:76px;filter:drop-shadow(0 0 12px rgba(255,255,255,.35));animation:crFloat 2.4s ease-in-out infinite}
+@keyframes crFloat{50%{transform:translateY(-4px)}}
+.crStockBox>div{display:flex;flex-direction:column;min-width:0}
+.crStockNum{font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.crStockBox span{font-size:15px;font-weight:700}
+.crStockBox small{margin-top:3px;font-size:12px;font-weight:600;color:#d9ccff}
+.crStockBox.empty .crStockImg{opacity:.45;filter:grayscale(.6);animation:none}
+.crQuick{appearance:none;align-self:center;margin:6px 0 0;padding:4px 10px 5px;border:0;background:none;color:#d9ccff;font:600 13.5px/1.2 var(--font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.crQuick:disabled{opacity:.4;cursor:default}
+.crDev{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px;padding:6px;border-radius:10px;background:rgba(255,80,80,.2);font-size:12px}
+.crDev[hidden]{display:none}
+.crDev select,.crDev button{font:600 12px var(--font);padding:3px 4px;border-radius:7px;border:2px solid var(--ink)}
+.crHistT{min-width:70px;font-size:12px;color:#e6dcff}
 .crPend{flex:none;min-height:0;margin:6px 0 0;font-size:12.5px;font-weight:600;color:var(--gold)}
 .crPend:empty{display:none}
 .crActs{flex:none;display:flex;gap:8px;margin-top:10px}
@@ -726,10 +731,13 @@ canvas.cthumb{width:54px;height:54px}
 .crInfoSrc>b{font-size:15px}
 .crInfoSrc p{margin:4px 0 0;color:#e6dcff}
 .crNote{margin:8px 0 0;font-size:12.5px;font-weight:600;color:#ffe08a;text-align:center}
+@media (max-height:700px){.crStockBox{padding:4px 12px 4px 4px;gap:10px}.crStockImg{width:52px;height:52px}.crStockNum{font-size:26px}.crStockBox small{display:none}
+  .crQuick{margin:2px 0 0;padding:2px 10px 3px}.crHist{min-height:0}.crHistHead{margin:8px 0 4px}
+  .crDev{flex-wrap:nowrap;gap:3px;padding:4px;margin-top:4px}.crDev select,.crDev button{font-size:10.5px;padding:2px 1px;min-width:0}.crDev b{display:none}}
 /* Öffnen (Vollbild) */
 .screen.crFx{z-index:32;padding:0;background:radial-gradient(circle at 50% 42%,#4a2bb8 0%,#22105e 55%,#0d0626 100%);display:block;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #crCv{position:absolute;left:0;top:0}
-.crGlow,.crRays{position:absolute;left:50%;top:42%;pointer-events:none;will-change:transform,opacity}
+.crGlow,.crRays{position:absolute;left:50%;top:47%;pointer-events:none;will-change:transform,opacity}
 .crGlow{width:min(170vw,1100px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(calc(.8 + var(--tap,0) * .1));
   background:radial-gradient(circle,var(--gc,rgba(255,255,255,.5)) 0%,transparent 60%);transition:transform .25s cubic-bezier(.2,1.6,.4,1);animation:crGlowP 2.2s ease-in-out infinite}
 @keyframes crGlowP{50%{opacity:.75}}
@@ -750,12 +758,13 @@ canvas.cthumb{width:54px;height:54px}
 .crLeft{font-size:16px;font-weight:700;color:#e6dcff;text-shadow:0 2px 0 var(--ink)}
 .crSkip{appearance:none;position:relative;padding:6px 14px 8px;border-radius:14px;border:3px solid var(--ink);background:rgba(255,255,255,.16);color:#fff;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer}
 .crSkip[hidden]{display:none}
-.crHint{position:absolute;z-index:2;left:0;right:0;top:calc(42% + min(21vw, 12vh, 106px) + 28px);margin:0;text-align:center;font-size:26px;font-weight:700;color:#fff;text-shadow:0 3px 0 var(--ink);
+.crHint{position:absolute;z-index:2;left:0;right:0;top:calc(47% + min(23vw, 15vh, 125px) + 30px);margin:0;text-align:center;font-size:26px;font-weight:700;color:#fff;text-shadow:0 3px 0 var(--ink);
   opacity:0;transition:opacity .25s;pointer-events:none}
 .crHint.on{opacity:1;animation:crBob 1.1s ease-in-out infinite}
+.crHint.big{top:calc(47% - 40px);font-size:min(16vw,72px);letter-spacing:.04em;color:#fff;text-shadow:0 5px 0 var(--ink),0 0 30px rgba(255,255,255,.9)}
 .crHint.low{top:auto;bottom:calc(env(safe-area-inset-bottom) + 96px);font-size:20px}
 @keyframes crBob{50%{transform:translateY(-6px)}}
-.crCard{position:absolute;z-index:2;left:50%;top:42%;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
+.crCard{position:absolute;z-index:2;left:50%;top:47%;display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%) scale(.2);opacity:0;pointer-events:none}
 .crCard.show{animation:crPop .55s cubic-bezier(.2,1.6,.4,1) forwards;pointer-events:auto}
 @keyframes crPop{to{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .crCard .crBig{width:120px;height:120px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
@@ -771,7 +780,7 @@ canvas.cthumb{width:54px;height:54px}
 .crCos em{margin-top:6px;font-size:13px;font-style:normal;font-weight:700;color:#178a3a}
 .crEquip{margin-top:8px;min-height:44px;font-size:17px;padding:0 16px 2px}
 .crCos.sp{box-shadow:0 0 0 6px #fff,0 0 70px 24px rgba(255,90,150,.8),0 10px 0 var(--ink)}
-.crCos.sp .crThumb{background:linear-gradient(120deg,#ff6b8a,#ffb347,#ffe66d,#6bff95,#6bd3ff,#b46bff,#ff6b8a);background-size:300% 100%;animation:mythShift 3s linear infinite}
+.crCos.sp .crThumb{background:linear-gradient(90deg,#ff6b8a,#ffb347,#ffe66d,#6bff95,#6bd3ff,#b46bff,#ff6b8a,#ffb347,#ffe66d);background-size:300% 100%;animation:mythShift 3s linear infinite}
 .crSum{position:absolute;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);width:min(92vw,420px);transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;transition:opacity .3s,transform .4s cubic-bezier(.2,1.4,.35,1)}
 .crSum.show{opacity:1;transform:translateX(-50%);pointer-events:auto}
 .crSum.bulk{top:calc(env(safe-area-inset-top) + 66px);display:flex;flex-direction:column}
@@ -784,11 +793,64 @@ canvas.cthumb{width:54px;height:54px}
 .crBulkList{display:flex;flex-direction:column;gap:6px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;flex:1 1 auto;padding:2px}
 .crBulkList .crSumRow{animation:crIn .35s cubic-bezier(.2,1.5,.4,1)}
 @keyframes crIn{from{transform:scale(.6);opacity:0}}
+.crLadWrap{position:absolute;z-index:2;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
+.crLadder{display:flex;gap:6px;transition:opacity .3s}
+.crLadder.off,.crFx.reward .crLadWrap{opacity:0}
+.crFx.sum .crLadWrap,.crFx.sum .crHand{display:none}
+.crLadder i{position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.18);opacity:.42;filter:saturate(.55);transition:opacity .2s,transform .2s,border-color .2s}
+.crLadder i.past{opacity:.7}
+.crLadder i.on{opacity:1;filter:none;transform:scale(1.14);border-color:#fff;box-shadow:0 0 16px 2px var(--lc,#fff)}
+.crLadder i.t-common{--lc:#f4f1ff}.crLadder i.t-rare{--lc:#4aa3ff}.crLadder i.t-epic{--lc:#b46bff}.crLadder i.t-legendary{--lc:#ffc53d}.crLadder i.t-mythic{--lc:#ff5f8f}
+.crLadder i.flash{animation:crLadF .35s ease-out}
+@keyframes crLadF{40%{transform:scale(1.35);opacity:1;filter:brightness(1.8)}}
+.crLadImg{width:36px;height:36px}
+.crTierName{margin:0;font-size:19px;font-weight:700;color:#fff;text-shadow:0 2px 0 var(--ink)}
+.crTaps{display:flex;gap:9px}
+.crTaps i{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.55);transition:background .15s,transform .15s}
+.crTaps i.on{background:#fff;transform:scale(1.15);border-color:#fff}
+.crHand{position:absolute;z-index:2;left:calc(50% + 40px);top:calc(47% + 30px);width:58px;height:58px;opacity:0;pointer-events:none;transition:opacity .3s}
+.crHand.on{opacity:1;animation:crHandT 1s ease-in-out infinite}
+.crHand svg{width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+@keyframes crHandT{0%,100%{transform:translate(0,0) scale(1)}45%{transform:translate(-8px,-8px) scale(.9)}}
+.crBanner{margin-bottom:8px;padding:4px 18px 6px;border-radius:14px;border:3px solid var(--ink);font-size:19px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:0 2px 0 var(--ink);background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:0 4px 0 var(--ink)}
+.crBanner.t-common{--c1:#d8d3ee;--c2:#9c96bd}.crBanner.t-rare{--c1:#8fd3ff;--c2:#2f7be8}.crBanner.t-epic{--c1:#dcb0ff;--c2:#8b3ff0}.crBanner.t-legendary{--c1:#ffe98a;--c2:#f0a000}
+.crBanner.t-mythic{background:linear-gradient(90deg,#ff6b8a,#ffb347,#ffe66d,#6bd3ff,#b46bff,#ff6b8a,#ffb347,#ffe66d);background-size:300% 100%;animation:mythShift 3s linear infinite}
+.crCard.show{animation:crRise .7s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes crRise{0%{transform:translate(-50%,-10%) scale(.2);opacity:0}60%{transform:translate(-50%,-62%) scale(1.06);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+.crCard .crBig.gem{color:#3ee07f}
+.crFb{margin:6px 0 0;font-size:14px;font-weight:600;color:#ffe08a;text-align:center}
+.crFlip{position:relative;perspective:900px}
+.crFlip .crCos{animation:crFlipIn .8s .25s cubic-bezier(.3,1.4,.5,1) both;backface-visibility:hidden}
+.crFlip .crBack{position:absolute;inset:0;border-radius:26px;border:4px solid var(--ink);background:linear-gradient(160deg,#fff 0%,var(--c1,#ddd) 30%,var(--c2,#999) 100%);animation:crFlipOut .5s .25s ease-in both;backface-visibility:hidden}
+.crBack.t-common{--c1:#f4f1ff;--c2:#b4aed0}.crBack.t-rare{--c1:#8fd3ff;--c2:#2f7be8}.crBack.t-epic{--c1:#dcb0ff;--c2:#8b3ff0}.crBack.t-legendary{--c1:#ffe98a;--c2:#f0a000}.crBack.t-mythic{--c1:#ffb3d0;--c2:#ff2f5f}
+@keyframes crFlipIn{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
+@keyframes crFlipOut{from{transform:rotateY(0)}to{transform:rotateY(180deg);opacity:0}}
+.crFx.special{background:radial-gradient(circle at 50% 47%,#fff6 0%,transparent 40%),conic-gradient(from 0deg,#ff6b8a,#ffb347,#ffe66d,#6bff95,#6bd3ff,#b46bff,#ff6b8a)}
+.crFx.special .crRays{opacity:1}
+.crSum.grid{top:calc(env(safe-area-inset-top) + 66px);bottom:calc(env(safe-area-inset-bottom) + 96px);display:flex;flex-direction:column}
+.crGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;padding:2px}
+.crGridCell{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 7px;border-radius:14px;border:3px solid var(--ink);background:rgba(255,255,255,.12);animation:crIn .35s cubic-bezier(.2,1.5,.4,1) both}
+.crGridCell img{width:44px;height:44px}
+.crGridCell b{font-size:11.5px;color:#e6dcff}
+.crGridCell span{display:flex;align-items:center;gap:3px;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13.5px;font-weight:700}
+.crGridCell .ci{width:15px;height:15px}
+.crGridCell.t-rare{border-color:#2f7be8}.crGridCell.t-epic{border-color:#8b3ff0}.crGridCell.t-legendary{border-color:#f0a000}.crGridCell.t-mythic{border-color:#ff2f5f}
+.crGridCell.sp{background:linear-gradient(90deg,rgba(255,107,138,.5),rgba(255,230,109,.5),rgba(107,211,255,.5),rgba(255,107,138,.5),rgba(255,230,109,.5));background-size:300% 100%;animation:mythShift 3s linear infinite}
+.crUpTab{margin:4px 0;font-size:13px;font-weight:600}
+.crUpTab td{padding:1px 8px 1px 0}
+.crUpTab td:last-child{color:var(--gold);font-weight:700}
+.crDist{display:flex;flex-direction:column;gap:4px;margin-top:5px}
+.crDistRow{display:grid;grid-template-columns:24px 82px 1fr auto;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.crDistRow img{width:24px;height:24px}
+.crDistRow i{height:10px;width:var(--w);border-radius:6px;background:linear-gradient(90deg,var(--c1,#f4f1ff),var(--c2,#b4aed0));border:2px solid var(--ink)}
+.crDistRow.t-rare i{--c1:#8fd3ff;--c2:#2f7be8}.crDistRow.t-epic i{--c1:#dcb0ff;--c2:#8b3ff0}.crDistRow.t-legendary i{--c1:#ffe98a;--c2:#f0a000}.crDistRow.t-mythic i{--c1:#ffb3d0;--c2:#ff2f5f}
+.crDistRow b{color:var(--gold);font-variant-numeric:tabular-nums}
+.crInfoHead em{margin-left:auto;font-style:normal;font-weight:700;color:var(--gold);font-size:14px}
 .crErr{margin:0;padding:14px;border-radius:16px;background:rgba(20,8,60,.5);border:3px solid var(--ink);color:#fff;font-size:17px;font-weight:600;text-align:center}
 .crBtns{position:absolute;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(92vw,420px);transform:translateX(-50%);display:flex;gap:10px}
 .crBtns .cb{min-height:58px;font-size:20px}
-@media (max-width:370px){.crPanel{padding-left:11px;padding-right:11px}.crStock{gap:4px}.crTile b{font-size:9.5px;letter-spacing:-.03em}.crTile .lf{display:none}.crTile .ls{display:inline}.crActs .cb{font-size:16px}.crCard>b{font-size:46px}.crCard .crBig{width:96px;height:96px}.crHint{font-size:22px}}
-@media (prefers-reduced-motion:reduce){.crHint.on,.crRays,.crGlow{animation:none}}
+@media (max-width:370px){.crPanel{padding-left:11px;padding-right:11px}.crActs .cb{font-size:16px}.crCard>b{font-size:46px}.crCard .crBig{width:96px;height:96px}.crHint{font-size:22px}}
+@media (prefers-reduced-motion:reduce){.crHint.on,.crRays,.crGlow,.crHand.on,.crStockImg,.crBanner.t-mythic,.crGridCell.sp{animation:none}.crCard.show{animation-duration:.01s}.crFlip .crCos,.crFlip .crBack{animation-duration:.01s;animation-delay:0s}.crLadder i.flash{animation:none}}
 /* ---------- Geräte verbinden ---------- */
 #scrLink{z-index:23}
 .nameLink{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:8px 6px;border:0;background:none;color:#e6dcff;
@@ -1121,17 +1183,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .mTopR{gap:16px}
 .pc .crateBtn .badge{font-size:14px}
 .pc .crPanel{width:min(100%,560px);height:min(100%,720px);padding:52px 26px 24px}
-.pc .crStock{gap:10px}
-.pc .crTile .crImg{max-width:72px}
-.pc .crTile b{font-size:13px}
-.pc .crTile .num{font-size:19px}
-.pc .crTile:not(.empty):hover{transform:translateY(-2px);filter:brightness(1.08)}
+.pc .crStockImg{width:96px;height:96px}
+.pc .crStockNum{font-size:40px}
+.pc .crQuick:hover:not(:disabled){color:#fff}
 .pc #btnCrBack{width:min(100%,320px);align-self:center}
 .pc .crInfoPanel{width:min(100%,620px);height:min(100%,760px);padding:52px 24px 22px}
 .pc .crInfoBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
 .pc .crInfoBody>.psub,.pc .crInfoBody>.crInfoSrc,.pc .crInfoBody>.crNote{grid-column:1/-1}
 .pc .crInfoTier{margin:0}
-.pc .crTop,.pc .crSum,.pc .crBtns{zoom:var(--k,1)}
+.pc .crTop,.pc .crSum,.pc .crBtns,.pc .crLadWrap,.pc .crHand{zoom:var(--k,1)}
 .pc .crCard{zoom:var(--k,1)}
 .pc .crSkip:hover,.pc .crInfoBtn:hover{background:rgba(255,255,255,.26)}
 /* Erfolge am PC */
@@ -1385,6 +1445,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="crStock" id="crStock"></div>
     <p class="crPend" id="crPend" aria-live="polite"></p>
     <div class="crActs"><button class="cb c-green" id="btnCrOpen"><svg><use href="#ic-crate"/></svg><span>Öffnen</span></button><button class="cb c-orange" id="btnCrAll"><span>Alle öffnen</span></button></div>
+    <button class="crQuick" id="btnCrQuick">Schnell öffnen</button>
+    <div class="crDev" id="crDev" hidden></div>
     <div class="crHistHead"><b>Letzte Funde</b><button class="crInfoBtn" id="btnCrInfo"><svg aria-hidden="true"><use href="#ic-info"/></svg><span>Was ist drin?</span></button></div>
     <div class="crHist" id="crHist"></div>
     <button class="cb c-blue" id="btnCrBack"><svg><use href="#ic-back"/></svg><span>Zurück</span></button>
@@ -1401,8 +1463,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <section class="screen crFx" id="scrCrateFx" aria-hidden="true" role="dialog" aria-label="Kiste öffnen">
   <div class="crGlow" aria-hidden="true"></div><div class="crRays" aria-hidden="true"></div>
   <canvas id="crCv" aria-hidden="true"></canvas>
-  <div class="crTop"><span class="crLeft" id="crLeft"></span><button class="crSkip" id="crSkip">Überspringen</button></div>
+  <div class="crTop"><span class="crLeft" id="crLeft"></span><button class="crSkip" id="crSkip">Schnell</button><button class="crSkip" id="crMore" hidden>Fertig</button></div>
+  <div class="crLadWrap"><div class="crLadder" id="crLadder" aria-hidden="true"></div><p class="crTierName" id="crTierName" aria-live="polite"></p><div class="crTaps" id="crTaps" aria-hidden="true"></div></div>
   <p class="crHint" id="crHint" aria-live="polite"></p>
+  <div class="crHand" id="crHand" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M26 30V12a5 5 0 0 1 10 0v14l11 2a7 7 0 0 1 6 8l-3 14a10 10 0 0 1-10 8H31a10 10 0 0 1-8-4l-11-14a5 5 0 0 1 8-6l6 6z" fill="#fff" stroke="#1f1446" stroke-width="4" stroke-linejoin="round"/></svg></div>
   <div class="crCard" id="crCard" aria-live="polite"></div>
   <div class="crSum" id="crSum"></div>
   <div class="crBtns" id="crBtns"></div>
@@ -1620,12 +1684,26 @@ const AUDIO_DIR = 'audio/';
    Bis dahin spielt der Synth-Ersatz bzw. die Ansage entfällt – ohne 404-Anfragen beim Start. */
 const AUDIO_FILES_NEW = [];      // z. B. 'sfx_cos_kauf'
 const VOICE_GROUPS_NEW = [];     // z. B. 'cosmetic_bought'
-const VOICE_COUNTS = {           // Gruppen mit anderer Variantenzahl als VOICE_VARIANTS (Kisten-Ansagen: je 1)
-  crate_ready: 1, crate_open_start: 1, crate_reveal_common: 1, crate_reveal_rare: 1, crate_reveal_epic: 1, crate_reveal_legendary: 1,
-  crate_reveal_mythic: 1, crate_special_found: 1, crate_cosmetic_found: 1, crate_gems_found: 1, crate_coins_found: 1,
-  /* neue Standard-Ansagen (Prompt 01–03): 5 Varianten wie alle neuen Sätze */
-  cosmetic_bought: 5, pack_bought: 5, not_enough_gems: 5, cosmetic_equipped: 5, achievement_unlocked: 5, achievement_unlocked_hard: 5, achievement_unlocked_extreme: 5, achievement_claimed: 5, daily_crates_earned: 5, crate_stack_full: 5
+const VOICE_COUNTS = {           // Gruppen mit anderer Variantenzahl als die Bank (neue Standard-Ansagen: 5)
+  cosmetic_bought: 5, pack_bought: 5, not_enough_gems: 5, cosmetic_equipped: 5, achievement_unlocked: 5, achievement_unlocked_hard: 5,
+  achievement_unlocked_extreme: 5, achievement_claimed: 5
 };
+/* Kisten-Ansager (Zusatz 04): EINE feste, epische Stimme für alle Kisten-Ansagen – unabhängig von Voice-Packs, Skins und
+   Spracheinstellungen, nicht Teil der Voice-Pack-Pflicht. Je Ansage genau eine Datei audio/crate/announcer/<id>.mp3;
+   fehlt sie, spielt nur der Soundeffekt (kein Ersatz durch eine andere Stimme). Lautstärke/Stumm wie alle Ansagen. */
+const CRATE_ANNOUNCER = {
+  name: 'Kisten-Ansager', voiceId: '',   // voiceId nach dem Voice Design eintragen
+  profile: 'Tiefe, kraftvolle, trailerartige Männerstimme (ca. 45), sehr tief, langsam bis mittleres Tempo, episch und feierlich, mit Raumhall wie auf einer großen Bühne, klar verständlich, nie komisch übertrieben; Deutsch.'
+};
+const CRATE_VOICE_IDS = ['crate_ready', 'daily_crates_earned', 'crate_stack_full', 'crate_open_start', 'crate_upgrade_rare', 'crate_upgrade_epic',
+  'crate_upgrade_legendary', 'crate_upgrade_mythic', 'crate_reveal_common', 'crate_reveal_rare', 'crate_reveal_epic', 'crate_reveal_legendary',
+  'crate_reveal_mythic', 'crate_coins_found', 'crate_gems_found', 'crate_cosmetic_found', 'crate_special_found'];
+const CRATE_VOICE_AVAIL = [];    // IDs mit vorhandener Datei eintragen (vermeidet Anfragen nach fehlenden Dateien)
+/* Kisten-Sounds (fest, nicht Teil der Soundeffekt-Packs): audio/crate/sfx/<id>.mp3, sonst Synth */
+const CRATE_SFX_IDS = ['kiste_landen', 'kiste_tipp', 'kiste_riss', 'kiste_aufwertung_rare', 'kiste_aufwertung_epic', 'kiste_aufwertung_legendary',
+  'kiste_aufwertung_mythic', 'kiste_aufladen', 'kiste_aufbruch_common', 'kiste_aufbruch_rare', 'kiste_aufbruch_epic', 'kiste_aufbruch_legendary',
+  'kiste_aufbruch_mythic', 'kiste_muenzregen', 'kiste_zaehlen', 'kiste_juwel', 'kiste_cosmetic_karte', 'kiste_special_fanfare', 'kiste_vorrat_voll', 'kiste_bereit'];
+const CRATE_SFX_AVAIL = [];      // IDs mit vorhandener Datei eintragen
 const FRUIT_KEYS = ['', 'erdbeere', 'traube', 'orange', 'apfel', 'birne', 'pfirsich', 'ananas', 'melone', 'wassermelone'];
 const AUDIO_FILES = [
   'sfx_drop', 'sfx_aufprall', 'sfx_fusion_klein', 'sfx_fusion_mittel', 'sfx_fusion_gross', 'sfx_wassermelone', 'sfx_platzen',
@@ -1729,7 +1807,7 @@ const Sound = {
       this.musicBus = c.createGain(); this.musicBus.connect(this.musicUser);
       this.applyLevels(true);
       Object.keys(this.raw).forEach(n => this.decode(n));
-      VoiceBank.fillAll(); if (VoicePack.bank) VoicePack.bank.fillAll(); VoiceSel.fillAll();
+      VoiceBank.fillAll(); if (VoicePack.bank) VoicePack.bank.fillAll(); VoiceSel.fillAll(); if (typeof CrateAudio !== 'undefined' && CrateAudio.vb) CrateAudio.vb.fillAll();
       Music.attach();
     }
     const c = this.ctx;
@@ -1821,21 +1899,40 @@ const Sound = {
     base.slice(0, Math.min(6, 2 + tier)).forEach((f, i) => this.tone(f, 0.18 + (tier >= 6 ? 0.1 : 0), 'triangle', 0.16 + tier * 0.015, i * 0.07));
     if (tier >= 5) this.tone(2093, 0.6, 'sine', 0.1, 0.45);
   },
-  /* Lootkisten (Datei fehlt -> Synth) */
-  crateLand(t) { const lv = RARITIES[t].order; if (this.sample('sfx_kiste_landen_' + t, 0.8)) return; this.tone(120 - lv * 8, 0.3, 'sine', 0.5, 0, 50); this.tone(600 + lv * 120, 0.12, 'triangle', 0.08 + lv * 0.02, 0.02); },
-  crateTap(step, t) { const lv = RARITIES[t].order; if (this.sample('sfx_kiste_tipp_' + Math.min(3, step), 0.75, 1 + lv * 0.04)) return; this.tone(300 + step * 140 + lv * 40, 0.09, 'square', 0.14, 0, 180 + step * 90); this.tone(1800 + step * 300, 0.05, 'triangle', 0.08, 0.02); },
+  /* Kisten (Zusatz 04): feste Sounds audio/crate/sfx/<id>.mp3 (nicht Teil der Soundeffekt-Packs), Datei fehlt -> Synth */
+  crs(id, vol, rate) {
+    const c = this.ctx, b = typeof CrateAudio !== 'undefined' && CrateAudio.buf[id];
+    if (!c || !b) return false;
+    if (!this.ready() || !this.sfxAudible()) return true;
+    return this.playBuf(b, vol, rate || 1);
+  },
+  crateLand() { if (this.crs('kiste_landen', 0.85)) return; this.tone(110, 0.34, 'sine', 0.55, 0, 42); this.tone(70, 0.4, 'triangle', 0.25, 0.01, 40); this.tone(700, 0.08, 'triangle', 0.07, 0.03); },
+  crateTap(step) {   // eine Datei, Tonhöhe steigt je Tipp
+    const r = Math.pow(2, (Math.max(1, step) - 1) * 3 / 12);
+    if (this.crs('kiste_tipp', 0.8, r)) return;
+    this.tone(420 * r, 0.08, 'square', 0.12, 0, 260 * r); this.tone(1900 * r, 0.05, 'triangle', 0.08, 0.015);
+  },
+  crateCrack(step) { if (this.crs('kiste_riss', 0.45 + step * 0.1, 0.92 + step * 0.06)) return; for (let i = 0; i < 2 + step; i++) this.tone(2600 + Math.random() * 1400, 0.025, 'square', 0.035 + step * 0.01, 0.02 + i * 0.022); },
+  crateUpgrade(t) {
+    const lv = RARITIES[t].order; if (this.crs('kiste_aufwertung_' + t, 0.9)) return;
+    [523, 659, 784, 1047, 1319, 1568, 2093].slice(0, 2 + lv).forEach((f, i) => this.tone(f * (1 + lv * 0.06), 0.16, 'triangle', 0.13, i * 0.045));
+    this.tone(2093 * (1 + lv * 0.06), 0.5, 'sine', 0.07 + lv * 0.01, 0.2 + lv * 0.04);
+  },
+  crateCharge(t) { const lv = RARITIES[t].order; if (this.crs('kiste_aufladen', 0.85)) return; this.tone(160, 0.55, 'sawtooth', 0.06, 0, 900 + lv * 160); this.tone(320, 0.55, 'triangle', 0.06, 0, 1800 + lv * 300); },
   crateBurst(t, small) {
-    const lv = RARITIES[t].order; if (this.sample('sfx_kiste_auf_' + t, small ? 0.45 : 0.95)) return;
+    const lv = RARITIES[t].order; if (this.crs('kiste_aufbruch_' + t, small ? 0.45 : 0.95)) return;
     const v = small ? 0.5 : 1;
     this.tone(80, 0.5, 'sine', 0.5 * v, 0, 35); this.tone(400, 0.25, 'sawtooth', 0.1 * v, 0, 60);
     [523, 659, 784, 1047, 1319, 1568].slice(0, 2 + lv).forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.13 * v, 0.08 + i * 0.06));
     if (lv >= 3 && !small) this.tone(2093, 0.7, 'sine', 0.1, 0.4);
   },
-  coinRain() { if (this.sample('sfx_muenzregen', 0.75)) return; for (let i = 0; i < 8; i++) this.tone(1800 + Math.random() * 900, 0.08, 'triangle', 0.08, i * 0.07); },
-  gemSparkle() { if (this.sample('sfx_juwelen_funkeln', 0.75)) return; [1568, 2093, 2637, 3136].forEach((f, i) => this.tone(f, 0.18, 'sine', 0.1, i * 0.06)); },
-  cosCard(r) { if (this.sample('sfx_cos_karte', 0.8)) return; const lv = RARITIES[r] ? RARITIES[r].order : 0; [440, 554, 659, 880].slice(0, 2 + Math.min(2, lv)).forEach((f, i) => this.tone(f * (1 + lv * 0.1), 0.25, 'triangle', 0.16, i * 0.08)); this.tone(1760, 0.4, 'sine', 0.08, 0.3); },
-  specialFanfare() { if (this.sample('sfx_special_fanfare', 0.95)) return; [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.16, i * 0.09)); this.tone(2093, 1.2, 'sine', 0.12, 0.75); this.tone(65, 1, 'sine', 0.4, 0, 40); },
-  crateReady() { if (this.sample('sfx_kiste_bereit', 0.7)) return; [880, 1175, 1568].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.12, i * 0.06)); },
+  coinRain() { if (this.crs('kiste_muenzregen', 0.75)) return; for (let i = 0; i < 8; i++) this.tone(1800 + Math.random() * 900, 0.08, 'triangle', 0.08, i * 0.07); },
+  coinCount() { if (this.crs('kiste_zaehlen', 0.35)) return; this.tone(2400 + Math.random() * 300, 0.03, 'triangle', 0.04); },
+  gemSparkle() { if (this.crs('kiste_juwel', 0.75)) return; [1568, 2093, 2637, 3136].forEach((f, i) => this.tone(f, 0.18, 'sine', 0.1, i * 0.06)); },
+  cosCard(r) { if (this.crs('kiste_cosmetic_karte', 0.8)) return; const lv = RARITIES[r] ? RARITIES[r].order : 0; [440, 554, 659, 880].slice(0, 2 + Math.min(2, lv)).forEach((f, i) => this.tone(f * (1 + lv * 0.1), 0.25, 'triangle', 0.16, i * 0.08)); this.tone(1760, 0.4, 'sine', 0.08, 0.3); },
+  specialFanfare() { if (this.crs('kiste_special_fanfare', 0.95)) return; [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.16, i * 0.09)); this.tone(2093, 1.2, 'sine', 0.12, 0.75); this.tone(65, 1, 'sine', 0.4, 0, 40); },
+  crateReady() { if (this.crs('kiste_bereit', 0.7)) return; [880, 1175, 1568].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.12, i * 0.06)); },
+  crateFull() { if (this.crs('kiste_vorrat_voll', 0.7)) return; [1568, 1175, 1568].forEach((f, i) => this.tone(f, 0.1, 'triangle', 0.1, i * 0.09)); },
   achClaim() { if (this.sample('sfx_abholen', 0.8)) return; this.coin && this.coin(); [784, 1175].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.18, 0.05 + i * 0.08)); },
   cosLocked() { if (this.sample('sfx_gesperrt', 0.7)) return; this.tone(220, 0.14, 'square', 0.16, 0, 160); this.tone(160, 0.18, 'square', 0.14, 0.1); },
   burst() {
@@ -1957,7 +2054,7 @@ const VoiceBank = {
     const run = () => {
       const job = jobs.shift(); if (!job) return;
       const [g, n] = job;
-      fetch(dir + g + '_' + n + '.mp3')
+      fetch(dir + g + (this.single ? '' : '_' + n) + '.mp3')
         .then(r => (r.ok ? r.arrayBuffer() : null))
         .then(ab => { if (ab && !this.dead) { this.raw[g][n] = ab; } })
         .catch(() => { /* Variante fehlt: die anderen reichen */ })
@@ -2065,6 +2162,7 @@ const VoiceSel = {
   },
   nameset() { return skinNameset(Cosmetics.equipped('fruitSkin')); },
   chain(g) {
+    if (CRATE_VOICE_IDS.indexOf(g) >= 0) return [CrateAudio.voice()];   // Kisten: nur der Kisten-Ansager, kein Ersatz
     const pk = VoicePack.item, pd = (pk && pk.data) || {};
     if (VOICE_NAMEBOUND.indexOf(g) < 0) return [VoicePack.bank, VoiceBank];
     const ns = this.nameset(), c = [];
@@ -2077,6 +2175,27 @@ const VoiceSel = {
   take(g) { for (const b of this.chain(g)) if (b && b.has(g)) return b.take(g); return null; },
   fillAll() { Object.keys(this.sets).forEach(k => this.sets[k].fillAll()); },
   prefetch() { VOICE_NAMEBOUND.forEach(g => this.chain(g)); }   // nach Skin-/Pack-Wechsel: passende Sätze schon laden
+};
+/* Kisten-Audio: Ansager-Bank (eine Datei je ID) und feste Kisten-Sounds; geladen beim ersten Kisten-Bildschirm/Öffnen */
+const CrateAudio = {
+  vb: null, buf: {}, loaded: false,
+  voice() {
+    if (!this.vb && CRATE_VOICE_AVAIL.length && location.protocol !== 'file:') {
+      this.vb = Object.assign(Object.create(VoiceBank), { dir: AUDIO_DIR + 'crate/announcer/', groups: CRATE_VOICE_AVAIL.slice(), variants: 1, single: true, raw: {}, ready: {}, decoding: {}, inflight: {}, last: {}, pend: {}, dead: false });
+      this.vb.fetchAll(); if (Sound.ctx) setTimeout(() => this.vb.fillAll(), 0);
+    }
+    return this.vb;
+  },
+  load() {
+    this.voice();
+    if (this.loaded || location.protocol === 'file:') return;
+    this.loaded = true;
+    CRATE_SFX_AVAIL.forEach(id => fetch(AUDIO_DIR + 'crate/sfx/' + id + '.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).then(ab => {
+      if (!ab) return;
+      const dec = () => { const c = Sound.ctx; if (!c) { setTimeout(dec, 500); return; } c.decodeAudioData(ab, b => { this.buf[id] = b; }, () => {}); };
+      dec();
+    }).catch(() => { /* fehlt: Synth */ }));
+  }
 };
 const Voice = {
   cur: null, curGrp: '', queue: [],
@@ -3049,9 +3168,7 @@ addWelle1('ui', { zucker: 'Zuckerwatte-Oberfläche', retro: 'Arcade-Oberfläche'
 /* Soundeffekt-IDs (Inventar: AUDIO_INVENTAR.md). Kernspiel-Sounds muss jedes Pack vollständig haben, UI/Meta darf auf Standard zurückfallen. */
 const SFX_CORE = ['sfx_drop', 'sfx_aufprall', 'sfx_fusion_klein', 'sfx_fusion_mittel', 'sfx_fusion_gross', 'sfx_wassermelone', 'sfx_platzen', 'sfx_fruchtplopp',
   'sfx_warnung', 'sfx_letzter_zug', 'sfx_gameover', 'sfx_rekord', 'sfx_muenze', 'sfx_juwel', 'sfx_tauschen', 'sfx_schuetteln', 'sfx_hammer', 'sfx_extraleben_popup', 'sfx_extraleben_explosion'];
-const SFX_META = ['sfx_klick', 'sfx_kaufen', 'sfx_fehler', 'sfx_cos_kauf', 'sfx_pack_kauf', 'sfx_ausruesten', 'sfx_gesperrt', 'sfx_erfolg', 'sfx_erfolg_extrem', 'sfx_abholen',
-  'sfx_kiste_landen_common', 'sfx_kiste_landen_rare', 'sfx_kiste_landen_epic', 'sfx_kiste_landen_legendary', 'sfx_kiste_landen_mythic', 'sfx_kiste_tipp_1', 'sfx_kiste_tipp_2', 'sfx_kiste_tipp_3',
-  'sfx_kiste_auf_common', 'sfx_kiste_auf_rare', 'sfx_kiste_auf_epic', 'sfx_kiste_auf_legendary', 'sfx_kiste_auf_mythic', 'sfx_muenzregen', 'sfx_juwelen_funkeln', 'sfx_cos_karte', 'sfx_special_fanfare', 'sfx_kiste_bereit'];
+const SFX_META = ['sfx_klick', 'sfx_kaufen', 'sfx_fehler', 'sfx_cos_kauf', 'sfx_pack_kauf', 'sfx_ausruesten', 'sfx_gesperrt', 'sfx_erfolg', 'sfx_erfolg_extrem', 'sfx_abholen'];   // Kisten-Sounds sind fest (CRATE_SFX_IDS), nicht Teil der Packs
 // 10 Musik (Suno): ersetzt die Spielmusik, Menümusik bleibt Standard
 addWelle1('music', {
   zucker: 'Zuckerwatten-Walzer', retro: 'Pixel-Party', eis: 'Eiskristall-Glocken', dschungel: 'Dschungeltrommeln', tiefsee: 'Tiefseeträume', sakura: 'Kirschblütengarten',
@@ -3093,8 +3210,10 @@ const ACH_TIERS = [null,
   { name: 'Mittel', c1: '#8fd3ff', c2: '#2f7be8' }, { name: 'Schwer', c1: '#dcb0ff', c2: '#8b3ff0' },
   { name: 'Sehr schwer', c1: '#ffd08a', c2: '#f07a00' }, { name: 'Extrem', c1: '#ff8fb0', c2: '#ff2f5f', rainbow: true }];
 const ERFOLG_REWARDS = {
-  1: { coins: 50 }, 2: { coins: 150 }, 3: { coins: 400, crates: [['common', 1]] },
-  4: { crates: [['rare', 1]] }, 5: { crates: [['epic', 2]] }, 6: { crates: [['legendary', 1]], special: true }
+  // crates = Anzahl Kisten (alle starten auf Gewöhnlich). Ausgleich für die früheren Kistenstufen (Wert der alten Kiste in neuen Kisten):
+  // Mittel 1× Gewöhnlich -> 1, Schwer 1× Selten -> 2, Sehr schwer 2× Episch -> 7, Extrem 1× Legendär -> 8
+  1: { coins: 50 }, 2: { coins: 150 }, 3: { coins: 400, crates: 1 },
+  4: { crates: 2 }, 5: { crates: 7 }, 6: { crates: 8, special: true }
 };
 const ACHIEVEMENTS = [
   // 1 Trivial
@@ -3189,44 +3308,52 @@ const STAT_DEFS = {
   cos_owned: { cap: 40, rate: 0.1 }, packs_done: { cap: 5, rate: 0.01 },
   crates_opened: { cap: 30, rate: 0.1 }, crate_rare: { cap: 10, rate: 0.05 }, crate_cos: { cap: 10, rate: 0.05 }
 };
-/* Kisten: Stufen und serverseitige Obergrenzen je geöffneter Kiste (Regeln), Budget für Kisten aus Challenge/Erfolgen */
+/* Kisten (Zusatz 04, Prinzip wie ein Überraschungs-Drop): Jede Kiste startet auf Gewöhnlich. Beim Öffnen gibt es genau
+   CRATE_UPGRADE.taps Tipps; jeder Tipp kann die Stufe um 1–3 erhöhen (höchstens Mythisch). Die Endstufe wählt die Tabelle,
+   daraus gibt es GENAU EINE Belohnung. Alles wird beim Start des Öffnens ausgewürfelt (rollCrate), die Animation zeigt es nur. */
 const CRATE_TIERS = ['common', 'rare', 'epic', 'legendary', 'mythic'];
-const CRATE_LIMITS = {
-  coins: { common: 1500, rare: 4000, epic: 10000, legendary: 25000, mythic: 10000 },   // höchstens so viele Münzen je Kiste
-  gems: { common: 2, rare: 4, epic: 8, legendary: 20, mythic: 50 },                    // höchstens so viele Juwelen je Kiste
-  hourMs: 3600000, hourStack: 3,                                                         // stündliche Kiste
-  grantCap: 10, grantRate: 1 / 600                                                       // weitere Kisten: 10 auf einmal, 1 je 10 Minuten
+const CRATE_UPGRADE = {
+  taps: 4,                                                                            // Tipps je Kiste
+  chance: { common: 0.30, rare: 0.24, epic: 0.18, legendary: 0.12, mythic: 0 },       // Chance je Tipp, dass aufgewertet wird (nach aktueller Stufe)
+  jump: { 1: 85, 2: 12, 3: 3 }                                                        // falls aufgewertet: um so viele Stufen (Gewichte)
 };
-/* Lootkisten: Inhalt je Stufe. drops: genau ein Hauptfund (Gewicht w relativ; Menge min..max; cosmetic: Rarität nach Gewicht,
-   nur kaufbare, noch nicht besessene Items), extra: zusätzliche Funde mit Wahrscheinlichkeit chance,
-   special: Chance je Kiste auf ein mythisches Kisten-Special (obtain 'crate'; nur ab Episch), fallback: Ersatz, wenn alle passenden Items besessen sind.
-   Alle Höchstwerte müssen in CRATE_LIMITS passen (prüft tools/build-firebase.js). */
+/* Serverseitige Obergrenzen je geöffneter Kiste nach Endstufe (Regeln) und Budget für Kisten aus Challenge/Erfolgen */
+const CRATE_LIMITS = {
+  coins: { common: 200, rare: 300, epic: 300, legendary: 600, mythic: 1500 },     // höchstens so viele Münzen je Kiste (inkl. Ersatz)
+  gems: { common: 1, rare: 1, epic: 3, legendary: 6, mythic: 12 },                // höchstens so viele Juwelen je Kiste
+  hourMs: 3600000, hourStack: 3,                                                   // stündliche Kiste
+  grantCap: 10, grantRate: 1 / 600                                                 // weitere Kisten: 10 auf einmal, 1 je 10 Minuten
+};
+/* Inhalt je Endstufe: drops = genau ein Fund (Gewicht w relativ; Menge min..max; cosmetic: Rarität nach Gewicht, nur kaufbare,
+   noch nicht besessene Items), special = Chance auf ein mythisches Kisten-Special (obtain 'crate'; nur ab Episch) statt des Funds,
+   fallback = Ersatz (genau eine Belohnung: coins ODER gems), wenn alle passenden Items besessen sind.
+   Höchstwerte müssen in CRATE_LIMITS passen, Specials insgesamt deutlich unter 1 % je Kiste (prüft tools/build-firebase.js). */
 const LOOT_TABLES = {
   common: {
-    drops: [{ type: 'coins', w: 900, min: 40, max: 120 }, { type: 'gems', w: 70, min: 1, max: 1 }, { type: 'cosmetic', w: 30, rarity: { common: 80, rare: 20 } }],
-    extra: [], special: 0, fallback: { coins: 300, gems: 1 }
+    drops: [{ type: 'coins', w: 955, min: 25, max: 70 }, { type: 'gems', w: 30, min: 1, max: 1 }, { type: 'cosmetic', w: 15, rarity: { common: 85, rare: 15 } }],
+    special: 0, fallback: { coins: 200 }
   },
   rare: {
-    drops: [{ type: 'coins', w: 780, min: 150, max: 400 }, { type: 'gems', w: 160, min: 1, max: 3 }, { type: 'cosmetic', w: 60, rarity: { common: 45, rare: 40, epic: 15 } }],
-    extra: [], special: 0, fallback: { coins: 800, gems: 2 }
+    drops: [{ type: 'coins', w: 930, min: 55, max: 120 }, { type: 'gems', w: 50, min: 1, max: 1 }, { type: 'cosmetic', w: 20, rarity: { common: 60, rare: 35, epic: 5 } }],
+    special: 0, fallback: { coins: 300 }
   },
   epic: {
-    drops: [{ type: 'coins', w: 560, min: 500, max: 1200 }, { type: 'gems', w: 300, min: 2, max: 6 }, { type: 'cosmetic', w: 140, rarity: { common: 20, rare: 40, epic: 32, legendary: 8 } }],
-    extra: [], special: 0.001, fallback: { coins: 2500, gems: 5 }
+    drops: [{ type: 'coins', w: 860, min: 110, max: 260 }, { type: 'gems', w: 90, min: 1, max: 2 }, { type: 'cosmetic', w: 50, rarity: { common: 25, rare: 45, epic: 25, legendary: 5 } }],
+    special: 0.001, fallback: { gems: 3 }
   },
   legendary: {
-    drops: [{ type: 'coins', w: 380, min: 1500, max: 3500 }, { type: 'gems', w: 370, min: 5, max: 15 }, { type: 'cosmetic', w: 250, rarity: { rare: 25, epic: 45, legendary: 30 } }],
-    extra: [], special: 0.003, fallback: { coins: 6000, gems: 12 }
+    drops: [{ type: 'coins', w: 700, min: 250, max: 600 }, { type: 'gems', w: 180, min: 2, max: 4 }, { type: 'cosmetic', w: 120, rarity: { rare: 30, epic: 45, legendary: 25 } }],
+    special: 0.008, fallback: { gems: 6 }
   },
   mythic: {
-    drops: [{ type: 'cosmetic', w: 1000, rarity: { epic: 35, legendary: 65 } }],
-    extra: [{ type: 'gems', chance: 1, min: 15, max: 40 }, { type: 'coins', chance: 0.5, min: 200, max: 500 }], special: 0.008, fallback: { coins: 3000, gems: 10 }
+    drops: [{ type: 'coins', w: 350, min: 700, max: 1500 }, { type: 'gems', w: 300, min: 5, max: 10 }, { type: 'cosmetic', w: 350, rarity: { epic: 40, legendary: 60 } }],
+    special: 0.04, fallback: { gems: 12 }
   }
 };
-/* Kistenquellen: Stufe der stündlichen Kiste und der Challenge-Kisten (Gewichte relativ) */
+/* Kistenquellen: alle vergeben gleichartige Kisten (Start Gewöhnlich), nur die Anzahl unterscheidet sich */
 const CRATE_SOURCES = {
-  hour: { name: 'Stündliche Kiste', weights: { common: 82, rare: 14, epic: 3.5, legendary: 0.5 } },
-  daily: { name: 'Tages-Challenge', weights: { common: 55, rare: 30, epic: 12, legendary: 3 } },
+  hour: { name: 'Stündliche Kiste' },
+  daily: { name: 'Tages-Challenge' },
   ach: { name: 'Erfolg' }
 };
 const CRATE_CONF = {
@@ -3241,27 +3368,59 @@ function pickWeighted(map, rnd) {
   for (const k of ks) { r -= map[k]; if (r < 0) return k; }
   return ks[ks.length - 1];
 }
-/* Kiste auswürfeln: { t, c, g, x (Item-ID), sp (Special), fb (Ersatz), xr (Rarität des Items) } – rein, ohne Seiteneffekte */
-function rollCrate(tier, isOwned, rnd, devOk) {
-  const T = LOOT_TABLES[tier], r = { t: tier, c: 0, g: 0, x: null, sp: false, fb: false, xr: null };
+/* Aufwertungsweg: Stufe (Index) nach jedem Tipp, z. B. [0, 1, 1, 3] */
+function crateUpgradePath(rnd) {
+  const U = CRATE_UPGRADE, top = CRATE_TIERS.length - 1, out = [];
+  let i = 0;
+  for (let k = 0; k < U.taps; k++) {
+    if (i < top && rnd() < U.chance[CRATE_TIERS[i]]) i = Math.min(top, i + +pickWeighted(U.jump, rnd));
+    out.push(i);
+  }
+  return out;
+}
+/* Exakte Verteilung der Endstufen ab Gewöhnlich (für Info-Dialog, Simulation, Prüfung) */
+function crateTierDist() {
+  const U = CRATE_UPGRADE, n = CRATE_TIERS.length, js = Object.keys(U.jump), jsum = js.reduce((a, j) => a + U.jump[j], 0);
+  let p = CRATE_TIERS.map((_, i) => (i ? 0 : 1));
+  for (let k = 0; k < U.taps; k++) {
+    const q = p.map(() => 0);
+    p.forEach((v, i) => {
+      const c = i < n - 1 ? U.chance[CRATE_TIERS[i]] : 0;
+      q[i] += v * (1 - c);
+      js.forEach(j => { q[Math.min(n - 1, i + +j)] += v * c * U.jump[j] / jsum; });
+    });
+    p = q;
+  }
+  return Object.fromEntries(CRATE_TIERS.map((t, i) => [t, p[i]]));
+}
+/* Kiste auswürfeln: { t (Endstufe), u (Stufe nach jedem Tipp, z. B. '0113'), c, g, x (Item-ID), sp (Special), fb (Ersatz), xr } – rein.
+   Genau eine Belohnung: c ODER g ODER x. force (nur ?dev=1): { tier, kind: coins|gems|cosmetic|special, path: jump|steps } */
+function rollCrate(isOwned, rnd, devOk, force) {
+  let path = crateUpgradePath(rnd);
+  if (force && force.tier) {
+    const ti = CRATE_TIERS.indexOf(force.tier), n = CRATE_UPGRADE.taps;
+    path = Array.from({ length: n }, (_, k) => (force.path === 'steps' ? Math.min(ti, Math.round(ti * (k + 1) / n)) : k >= 1 ? ti : 0));
+  }
+  const tier = CRATE_TIERS[path[path.length - 1]], T = LOOT_TABLES[tier];
+  const r = { t: tier, u: path.join(''), c: 0, g: 0, x: null, sp: false, fb: false, xr: null };
   const rint = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const pool = f => COSMETICS_CATALOG.filter(it => f(it) && (devOk || !it.dev) && !it.hidden && !isOwned(it.id));
-  if (T.special > 0 && rnd() < T.special) {
+  const fk = force && force.kind;
+  if ((fk === 'special' || (!fk && T.special > 0 && rnd() < T.special))) {
     const sp = pool(it => it.rarity === 'mythic' && it.obtain === 'crate');
-    if (sp.length) { const it = sp[Math.floor(rnd() * sp.length)]; r.x = it.id; r.xr = 'mythic'; r.sp = true; }
+    if (sp.length) { const it = sp[Math.floor(rnd() * sp.length)]; r.x = it.id; r.xr = 'mythic'; r.sp = true; return r; }
   }
-  if (!r.x) {
-    const ws = {}; T.drops.forEach((d, i) => { ws[i] = d.w; });
-    const d = T.drops[+pickWeighted(ws, rnd)];
-    if (d.type === 'coins') r.c += rint(d.min, d.max);
-    else if (d.type === 'gems') r.g += rint(d.min, d.max);
-    else {
-      const rar = pickWeighted(d.rarity, rnd), ps = pool(it => it.rarity === rar && it.obtain === 'shop');
-      if (ps.length) { r.x = ps[Math.floor(rnd() * ps.length)].id; r.xr = rar; }
-      else { r.c += T.fallback.coins; r.g += T.fallback.gems; r.fb = true; }
-    }
+  const ws = {}; T.drops.forEach((d, i) => { if (!fk || fk === 'special' || d.type === fk) ws[i] = d.w; });
+  const d = T.drops[+pickWeighted(Object.keys(ws).length ? ws : { 0: 1 }, rnd)];
+  if (d.type === 'coins') r.c = rint(d.min, d.max);
+  else if (d.type === 'gems') r.g = rint(d.min, d.max);
+  else {
+    // Rarität nach Gewicht; ist sie schon komplett gesammelt, eine andere des Funds – Ersatz erst, wenn alles Passende gesammelt ist
+    const left = {}; Object.keys(d.rarity).forEach(k => { const ps = pool(it => it.rarity === k && it.obtain === 'shop'); if (ps.length) left[k] = ps; });
+    const ws2 = {}; Object.keys(left).forEach(k => { ws2[k] = d.rarity[k]; });
+    if (Object.keys(ws2).length) { const rar = pickWeighted(ws2, rnd), ps = left[rar]; r.x = ps[Math.floor(rnd() * ps.length)].id; r.xr = rar; }
+    else { r.fb = true; if (T.fallback.gems) r.g = T.fallback.gems; else r.c = T.fallback.coins; }
   }
-  T.extra.forEach(e => { if (rnd() < e.chance) { if (e.type === 'gems') r.g += rint(e.min, e.max); else r.c += rint(e.min, e.max); } });
   return r;
 }
 /* Server-Katalog (Firebase /catalog): Preise, Slot, Rarität, Quelle – nur lesbar, vom Admin eingespielt */
@@ -3684,12 +3843,12 @@ function normCos(c) {
 function normStats(st) { st = st && typeof st === 'object' ? st : {}; const o = {}; Object.keys(STAT_DEFS).forEach(k => { const v = num(st[k], 1e12); if (v) o[k] = v; }); return o; }
 function normCrates(c) {
   c = c && typeof c === 'object' ? c : {};
-  const n = {}; CRATE_TIERS.forEach(t => { n[t] = num(c.n && c.n[t], 1000); });
-  const l = {}; Object.keys(c.l || {}).forEach(id => { const e = c.l[id]; if (/^[a-z0-9]{4,24}$/.test(id) && e && CRATE_TIERS.includes(e.t)) l[id] = { t: e.t, s: String(e.s || '').slice(0, 12) }; });
-  return { n, h: num(c.h, 1e15), hk: num(c.hk, 1e9), kg: num(c.kg, 1e9), kb: num(c.kb, CRATE_LIMITS.grantCap), o: num(c.o, 1e9), hh: num(c.hh, CRATE_LIMITS.hourStack), l,
+  // Vorrat = einfacher Zähler k (alle Kisten gleich, Start Gewöhnlich). Frühere Form (Zähler je Stufe n + Liste l) wird umgestellt (mig).
+  const mig = typeof c.k !== 'number' && !!c.n && typeof c.n === 'object';
+  const k = mig ? CRATE_TIERS.reduce((a, t) => a + num(c.n[t], 1000), 0) : num(c.k, 100000);
+  return { k, mig, h: num(c.h, 1e15), hk: num(c.hk, 1e9), kg: num(c.kg, 1e9), kb: num(c.kb, CRATE_LIMITS.grantCap), o: num(c.o, 1e9), hh: num(c.hh, CRATE_LIMITS.hourStack),
     last: c.last && typeof c.last === 'object' ? c.last : null, log: c.log && typeof c.log === 'object' ? c.log : {} };
 }
-const crateCount = n => CRATE_TIERS.reduce((s, t) => s + (n[t] || 0), 0);
 const itemPrice = k => POWERUPS.find(p => p.id === k).price;
 /* Serverzeit (stündliche Kiste): Abstand zu performance.now() – Uhr-Umstellen am Gerät wirkt nicht */
 const SrvTime = {
@@ -3734,6 +3893,8 @@ const Wallet = {
       Q.eq = q.eq && typeof q.eq === 'object' ? q.eq : {};
       Q.st = q.st && typeof q.st === 'object' ? q.st : {};
       ['kq', 'hq', 'op'].forEach(f => { Q[f] = Array.isArray(q[f]) ? q[f].slice(0, 200) : []; });
+      Q.kq = Q.kq.map(x => ({ s: String((x && x.s) || '').slice(0, 12) }));
+      Q.op = Q.op.filter(o => o && o.res && typeof o.res.u === 'string' && CRATE_TIERS.includes(o.res.t));   // Öffnungen im früheren Format: nie gespeichert -> Kiste bleibt im Vorrat
       Q.hh = typeof q.hh === 'number' ? q.hh : null;
       this.q = Q;
     } else {
@@ -3776,7 +3937,7 @@ const Wallet = {
     if (this.legacy) return q.ec + q.eg + q.sc + q.sp + q.pg + PW_IDS.reduce((s, k) => s + q.buy[k] + q.use[k], 0) > 0;
     return q.ec + q.eg + q.sc + q.sp + q.pg + q.gsp + PW_IDS.reduce((s, k) => s + q.buy[k] + q.use[k], 0) > 0 || q.cos.length > 0
       || Object.keys(q.eq).length > 0 || Object.keys(q.st).length > 0 || q.kq.length + q.hq.length + q.op.length > 0 || q.hh !== null
-      || (cratesReady && Crates.claimDue());
+      || (cratesReady && Crates.claimDue()) || !!(this.srv && this.srv.cr && this.srv.cr.mig);   // frühere Kisten-Form: umstellen
   },
   /* ---- Cosmetics ---- */
   cosOwned() { const o = Object.assign({}, this.srv.cos.owned); this.q.cos.forEach(x => { o[x.id] = true; }); return o; },
@@ -3878,7 +4039,7 @@ const Wallet = {
   /* Geldbörse v2: Grundzustand der neuen Felder (h = Serverzeit beim Anlegen) */
   initV2(body) {
     body.v = 2; body.gs = 0;
-    body.crates = { n: { common: 0, rare: 0, epic: 0, legendary: 0, mythic: 0 }, h: { '.sv': 'timestamp' }, hk: 0, kg: 0, kb: CRATE_LIMITS.grantCap, o: 0, hh: 0 };
+    body.crates = { k: 0, h: { '.sv': 'timestamp' }, hk: 0, kg: 0, kb: CRATE_LIMITS.grantCap, o: 0, hh: 0 };
     return body;
   },
   /* Erster Abgleich: Geldbörse mit dem bisherigen Stand anlegen */
@@ -3950,7 +4111,7 @@ const Wallet = {
     // Öffnen abgelehnt: zweimal -> Kiste bleibt im Vorrat, Ergebnis verworfen
     if (!bad && sent.op && sent.op.length && !sent.opGone) { const o = this.q.op[0]; if (o && o.id === sent.op[0].id) { o.rj = (o.rj || 0) + 1; if (o.rj >= 2) { this.q.op.shift(); this.save(); if (cratesReady) Crates.failed(o); } } }
     // Kisten-Gutschrift abgelehnt (z. B. neue Regeln noch nicht veröffentlicht): ohne sie erneut, Kisten bleiben vorgemerkt
-    if (!bad && ((sent.kq && sent.kq.length) || (sent.claim && sent.claim.length)) && !this.crateOff) { this.crateOff = true; return this.run(); }
+    if (!bad && ((sent.kq && sent.kq.length) || sent.claim) && !this.crateOff) { this.crateOff = true; return this.run(); }
     // Erfolgsteil abgelehnt (z. B. Katalog /catalog noch nicht eingespielt): ohne Erfolge erneut, diese bleiben vorgemerkt
     if (!bad && sent.ach && (sent.ach.unlock.length || sent.ach.claim.length) && !this.achOff) { this.achOff = true; return this.run(); }
     // Abgelehnt (passt nicht zum Serverstand): einmal nur mit Ausgaben versuchen, sonst offene Änderungen verwerfen
@@ -3990,47 +4151,53 @@ const Wallet = {
     if (Object.keys(owned).length || Object.keys(eqp).length) body.cosmetics = { owned, equipped: eqp };
     return Object.keys(ex).length ? ex : null;
   },
-  /* Kisten im Schreibvorgang: entweder genau eine Kiste öffnen (Münzen/Juwelen/Item, last, Verlauf) –
-     oder Kisten aus Challenge/Erfolgen gutschreiben (Budget) und fällige stündliche Kisten anlegen (Serverzeit) */
+  /* Kisten im Schreibvorgang: entweder genau eine Kiste öffnen (Vorrat −1, genau eine Belohnung, last, Verlauf) –
+     oder Kisten aus Challenge/Erfolgen gutschreiben (Budget) und fällige stündliche Kisten anlegen (Serverzeit).
+     Frühere Form (Zähler je Stufe): zuerst nur umstellen (k = Summe), alles andere im nächsten Schreibvorgang. */
   buildCrates(s, q, sent, body, dt, lite) {
-    sent.kq = []; sent.hq = []; sent.op = []; sent.hh = null; sent.claim = []; sent.crateItem = null;
-    const c = s.cr, L = CRATE_LIMITS, out = { n: Object.assign({}, c.n), h: c.h, hk: c.hk, kg: c.kg, kb: c.kb, o: c.o, hh: c.hh };
-    const l = JSON.parse(JSON.stringify(c.l)), log = Object.assign({}, c.log);
+    sent.kq = []; sent.hq = []; sent.op = []; sent.hh = null; sent.claim = 0; sent.crateItem = null; sent.opRes = null;
+    const c = s.cr, L = CRATE_LIMITS, out = { k: c.k, h: c.h, hk: c.hk, kg: c.kg, kb: c.kb, o: c.o, hh: Math.min(c.hh, c.k) };
+    const log = Object.assign({}, c.log);
     let last = c.last;
-    const kAv = Math.min(L.grantCap, c.kb + Math.max(0, dt) * L.grantRate);
-    out.kb = Math.max(0, kAv);
-    const op = q.op[0];
-    if (op) {
-      sent.op = [op];
-      const e = l[op.id];
-      if (!e) sent.opGone = true;   // schon geöffnet (anderes Gerät)
-      else {
-        const r = op.res;
-        delete l[op.id]; out.n[e.t] = Math.max(0, out.n[e.t] - 1); out.o = c.o + 1;
-        if (e.s === 'hour') {
-          out.hh = Math.max(0, c.hh - 1);
-          // Stapel war voll: die Zeit stand – ab jetzt läuft die nächste Stunde (schon fällige bleiben fällig)
-          const est = SrvTime.now(), S = L.hourStack, H = L.hourMs;
-          if (est !== null) { const hEff = Math.max(c.h, est - (S - c.hh) * H), av = Math.max(0, Math.min(S - c.hh, Math.floor((est - hEff) / H))); if (c.hh + av >= S) out.h = Math.max(c.h, Math.min(est - 2000, est - av * H)); }
+    if (c.mig) {
+      this.partial = true;
+      if (q.op.length || q.kq.length) this.partial = true;
+    } else {
+      const kAv = Math.min(L.grantCap, c.kb + Math.max(0, dt) * L.grantRate);
+      out.kb = Math.max(0, kAv);
+      const op = q.op[0];
+      if (op) {
+        sent.op = [op];
+        if (c.k < 1) sent.opGone = true;   // Vorrat leer (z. B. auf anderem Gerät geöffnet)
+        else {
+          const r = Object.assign({}, op.res);
+          if (r.x && s.cos.owned[r.x]) {   // gleichzeitig auf zwei Geräten gefunden: Ersatz der Endstufe (genau eine Belohnung)
+            const fb = LOOT_TABLES[r.t].fallback; r.x = null; r.sp = false; r.fb = true; r.dup = true; r.c = fb.gems ? 0 : fb.coins; r.g = fb.gems || 0;
+          }
+          sent.opRes = r;
+          out.k = c.k - 1; out.o = c.o + 1;
+          if (c.hh > 0) {   // stündliche zuerst verbrauchen; Stapel war voll: die Zeit stand – ab jetzt läuft die nächste Stunde
+            out.hh = c.hh - 1;
+            const est = SrvTime.now(), S = L.hourStack, H = L.hourMs;
+            if (est !== null) { const hEff = Math.max(c.h, est - (S - c.hh) * H), av = Math.max(0, Math.min(S - c.hh, Math.floor((est - hEff) / H))); if (c.hh + av >= S) out.h = Math.max(c.h, Math.min(est - 2000, est - av * H)); }
+          }
+          body.c += r.c; body.g += r.g;
+          last = { t: r.t, o: out.o, u: r.u, c: r.c, g: r.g };
+          const le = { t: r.t, u: r.u, c: r.c, g: r.g };
+          if (r.x) { last.x = le.x = r.x; sent.crateItem = r.x; }
+          if (r.sp) last.sp = le.sp = true;
+          if (r.fb) last.fb = le.fb = true;
+          log['o' + out.o] = le; sent.opO = out.o;
         }
-        body.c += r.c; body.g += r.g;
-        last = { id: op.id, t: e.t, o: out.o, c: r.c, g: r.g };
-        const le = { t: e.t, c: r.c, g: r.g };
-        if (r.x) { last.x = le.x = r.x; sent.crateItem = r.x; if (s.cos.owned[r.x]) sent.dup = true; }
-        if (r.sp) last.sp = le.sp = true;
-        if (r.fb) last.fb = le.fb = true;
-        log['o' + out.o] = le; sent.opO = out.o;
+        if (q.op.length > 1 || q.kq.length) this.partial = true;
+      } else if (!lite && !this.crateOff) {
+        const k = Math.min(q.kq.length, Math.floor(kAv));
+        out.k += k; out.kg += k; out.kb = Math.max(0, kAv - k); sent.kq = q.kq.slice(0, k);
+        if (k < q.kq.length) this.partial = true;
+        const cl = cratesReady && !this.legacy ? Crates.claims(c, SrvTime.now()) : null;
+        if (cl) { out.k += cl.k; out.hk += cl.k; out.hh += cl.k; out.h = cl.h; sent.claim = cl.k; }
       }
-      if (q.op.length > 1 || q.kq.length) this.partial = true;
-    } else if (!lite && !this.crateOff) {
-      const k = Math.min(q.kq.length, Math.floor(kAv));
-      for (let i = 0; i < k; i++) { const g = q.kq[i], id = crateId() + i; l[id] = { t: g.t, s: g.s }; out.n[g.t]++; out.kg++; }
-      out.kb = Math.max(0, kAv - k); sent.kq = q.kq.slice(0, k);
-      if (k < q.kq.length) this.partial = true;
-      const cl = cratesReady && !this.legacy ? Crates.claims(c, SrvTime.now()) : null;
-      if (cl) { cl.tiers.forEach((t, i) => { const id = crateId() + 'h' + i; l[id] = { t, s: 'hour' }; out.n[t]++; sent.claim.push(id); }); out.hk += cl.k; out.hh += cl.k; out.h = cl.h; }
     }
-    if (Object.keys(l).length) out.l = l;
     if (last) out.last = last;
     const lk = Object.keys(log).filter(k => /^o[0-9]+$/.test(k)).sort((a, b) => +b.slice(1) - +a.slice(1)).slice(0, CRATE_CONF.logMax);
     if (lk.length) out.log = Object.fromEntries(lk.map(k => [k, log[k]]));
@@ -6224,7 +6391,7 @@ const Daily = {
       paid.push(d); changed = true;
       const c = rewardFor(i + 1, L.length), g0 = gemRewardFor(i + 1, L.length), crate = d >= DAILY_CRATE_DAY;
       const g = crate ? 0 : g0, kc = crate ? g0 : 0;   // gleiche Zählung, nur Kisten statt Juwelen
-      for (let j = 0; j < kc; j++) grantCrate(pickWeighted(CRATE_SOURCES.daily.weights, Math.random), 'daily');
+      if (kc > 0) grantCrate(kc, 'daily');
       if (c > 0 || g > 0 || kc > 0) { ec += c; eg += g; this.rewards.push({ d, place: i + 1, n: L.length, c, g, k: kc }); }
       if (i < 3) Stats.add('daily_top3', 1); if (i === 0) Stats.add('daily_wins', 1);
     });
@@ -6852,7 +7019,7 @@ const Ach = {
     const R = ERFOLG_REWARDS[a.tier] || {};
     this.pend.claim[id] = Date.now(); this.save();
     if (R.coins) Wallet.earn(R.coins, 0);
-    (R.crates || []).forEach(([t, n]) => { for (let i = 0; i < n; i++) grantCrate(t, 'ach'); });
+    if (R.crates) grantCrate(R.crates, 'ach');
     if (R.special && a.cosmetic) grantCosmetic(a.cosmetic, 'achievement');
     Wallet.schedule(300);
     updateAchBadge(); updateMenu();
@@ -6953,7 +7120,7 @@ const AchUi = {
     const d = document.createElement('div'); d.className = 'achRow t' + a.tier + ' ' + st; d.dataset.ach = a.id; d.setAttribute('role', 'listitem');
     let rew = '';
     if (R.coins) rew += '<span class="achRew"><svg class="ci"><use href="#coin"/></svg>' + fmt(R.coins) + '</span>';
-    (R.crates || []).forEach(([t, n]) => { rew += '<span class="achRew crate r-' + t + '"><i class="crIc"></i>' + n + '× ' + RARITIES[t].name + '</span>'; });
+    if (R.crates) rew += '<span class="achRew crate r-common"><i class="crIc"></i>' + R.crates + (R.crates === 1 ? ' Kiste' : ' Kisten') + '</span>';
     if (R.special && a.cosmetic && COS_BY_ID[a.cosmetic] && cosVisible(COS_BY_ID[a.cosmetic])) rew += '<button class="achRew special" data-prev="' + a.cosmetic + '"><svg aria-hidden="true"><use href="#ic-star"/></svg>' + escapeHtml(COS_BY_ID[a.cosmetic].name) + ' · Vorschau</button>';
     else if (R.special && a.cosmetic) rew += '<span class="achRew special soon"><svg aria-hidden="true"><use href="#ic-star"/></svg>Mythos-Special (folgt bald)</span>';
     const fmtv = v => (a.stat === 'playtime' ? (v >= 3600 ? fmt(Math.floor(v / 3600)) + ' h' : Math.floor(v / 60) + ' min') : a.stat === 'lb_top' ? (v > 0 ? 'Platz ' + (101 - v) : '–') : fmt(v));
@@ -6975,7 +7142,7 @@ const AchUi = {
       if (Ach.claim(a.id)) {
         Sound.achClaim(); Voice.say('achievement_claimed', 4, 2.5); haptic([14, 50, 22]);
         const R = ERFOLG_REWARDS[a.tier] || {};
-        showToast('Abgeholt: ' + [R.coins ? fmt(R.coins) + ' Münzen' : '', (R.crates || []).map(([tt, n]) => n + ' ' + RARITIES[tt].name + '-Kiste' + (n > 1 ? 'n' : '')).join(', '), R.special ? COS_BY_ID[a.cosmetic].name : ''].filter(Boolean).join(' · '), 2400);
+        showToast('Abgeholt: ' + [R.coins ? fmt(R.coins) + ' Münzen' : '', (R.crates ? R.crates + (R.crates === 1 ? ' Kiste' : ' Kisten') : ''), R.special ? COS_BY_ID[a.cosmetic].name : ''].filter(Boolean).join(' · '), 2400);
         this.render(); updateMenu();
       }
     }
@@ -7003,14 +7170,8 @@ Crates = {
   seen: null, waiters: {}, lastSay: 0, wasFull: false, tickTimer: 0, due: false,
   load() { const v = Store.get(KEY_CRATE_SEEN, ''); this.seen = v === '' ? null : (+v || 0); },
   markSeen(o) { if (this.seen === null || o > this.seen) { this.seen = o; Store.set(KEY_CRATE_SEEN, o); } },
-  /* Vorrat (ohne Kisten, die gerade geöffnet werden) */
-  stock() {
-    const l = Wallet.srv ? Wallet.srv.cr.l : {}, busy = {};
-    Wallet.q.op.forEach(o => { busy[o.id] = 1; });
-    return Object.keys(l).filter(id => !busy[id]).map(id => ({ id, t: l[id].t, s: l[id].s }))
-      .sort((a, b) => RARITIES[b.t].order - RARITIES[a.t].order || (a.s === 'hour') - (b.s === 'hour') || (a.id < b.id ? -1 : 1));
-  },
-  counts() { const c = {}; CRATE_TIERS.forEach(t => { c[t] = 0; }); this.stock().forEach(k => { c[k.t]++; }); return c; },
+  /* Vorrat: einfacher Zähler (ohne Kisten, die gerade geöffnet werden) */
+  count() { return Wallet.srv && Wallet.srv.cr ? Math.max(0, Wallet.srv.cr.k - Wallet.q.op.length) : 0; },
   pendingGrants() { return Wallet.q.kq.length; },
   /* Stündliche Kiste: Serverzeit, Stapel höchstens hourStack, voll -> Zeit steht */
   hour() {
@@ -7022,37 +7183,36 @@ Crates = {
     return { known: true, hh, avail, full, next: full ? null : hEff + (avail + 1) * H - est, frac: full ? 1 : ((est - hEff) % H) / H };
   },
   claimDue() { return !Wallet.legacy && !Wallet.crateOff && this.hour().avail > 0 && !Wallet.q.op.length; },
-  /* Für den Schreibvorgang: fällige stündliche Kisten (Stufe jetzt auswürfeln) */
+  /* Für den Schreibvorgang: fällige stündliche Kisten */
   claims(c, est) {
     const S = CRATE_LIMITS.hourStack, H = CRATE_LIMITS.hourMs;
     if (est === null) return null;
     const hEff = Math.max(c.h, est - (S - c.hh) * H), k = Math.max(0, Math.min(S - c.hh, Math.floor((est - hEff) / H)));
-    if (!k) return null;
-    const tiers = []; for (let i = 0; i < k; i++) tiers.push(pickWeighted(CRATE_SOURCES.hour.weights, Math.random));
-    return { k, h: hEff + k * H, tiers };
+    return k ? { k, h: hEff + k * H } : null;
   },
-  grant(t, s) { Wallet.q.kq.push({ t, s: String(s || '').slice(0, 12) }); Wallet.changed(); updateCrateBadge(); },
-  /* Öffnen: Ergebnis steht vor dem Schreiben fest (in der Warteschlange gespeichert), gezeigt wird es erst danach */
-  open(id) {
-    const k = this.stock().find(x => x.id === id);
-    if (!k) return Promise.reject(new Error('gone'));
-    if (!Rank.on || !Wallet.conf || Wallet.legacy || !navigator.onLine) return Promise.reject(new Error('offline'));
-    const res = rollCrate(k.t, x => Cosmetics.owned(x), Math.random, DEV);
-    Wallet.q.op.push({ id, t: k.t, s: k.s, res }); Wallet.save();
-    return this.waitFor(id);
+  grant(n, s) { for (let i = 0; i < n; i++) Wallet.q.kq.push({ s: String(s || '').slice(0, 12) }); Wallet.changed(); updateCrateBadge(); },
+  /* Öffnen: ALLES wird jetzt ausgewürfelt (4 Tipp-Schritte, Endstufe, Belohnung) und in der Warteschlange gespeichert;
+     gezeigt wird erst, wenn der Server es gespeichert hat (Kiste verbraucht + Belohnung gutgeschrieben in einem Schreibvorgang). */
+  open() {
+    if (this.count() < 1) return null;
+    if (!Rank.on || !Wallet.conf || Wallet.legacy || !navigator.onLine) return { err: 'offline' };
+    const res = rollCrate(x => Cosmetics.owned(x), Math.random, DEV, DEV ? CrateDev.force() : null);
+    const id = 'op' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+    Wallet.q.op.push({ id, res }); Wallet.save();
+    return { id, res, p: this.waitFor(id) };
   },
   waitFor(id) {
     const p = new Promise((ok, no) => { this.waiters[id] = { ok, no }; });
     Wallet.sync();
     return p;
   },
-  /* Noch offene Öffnungen aus einer früheren Sitzung (Neuladen während des Öffnens) */
-  resume() { const o = Wallet.q.op[0]; return o ? { id: o.id, t: o.t, p: this.waitFor(o.id) } : null; },
+  /* Noch offene Öffnung aus einer früheren Sitzung (Neuladen während des Öffnens) */
+  resume() { const o = Wallet.q.op[0]; return o ? { id: o.id, res: o.res, p: this.waitFor(o.id) } : null; },
   afterWrite(sent) {
-    if (sent.claim && sent.claim.length) {
+    if (sent.claim) {
       Sound.crateReady(); Voice.say('crate_ready', 3, 3);
       const h = this.hour();
-      if (h.full && !this.wasFull) { setTimeout(() => Voice.say('crate_stack_full', 3, 4), 1600); }
+      if (h.full && !this.wasFull) { setTimeout(() => { Sound.crateFull(); Voice.say('crate_stack_full', 3, 4); }, 1600); }
       this.wasFull = h.full;
     }
     const op = sent.op && sent.op[0];
@@ -7060,24 +7220,24 @@ Crates = {
       const w = this.waiters[op.id]; delete this.waiters[op.id];
       if (sent.opGone) { if (w) w.no(new Error('gone')); }
       else {
-        const r = op.res, it = r.x && COS_BY_ID[r.x];
+        const r = sent.opRes || op.res, it = r.x && COS_BY_ID[r.x];
         Stats.add('crates_opened', 1);
         if (it) { Stats.add('crate_cos', 1); Stats.add('cos_owned', 1); if (RARITIES[it.rarity].order >= 2) Stats.add('crate_rare', 1); }
-        if (sent.dup && it) Wallet.earn((it.price || COSMETIC_PRICING.base[it.rarity] || 100) * CRATE_CONF.dupCoinsPerGem, 0);
         Stats.flush();
-        if (w) w.ok({ res: r, dup: !!sent.dup, o: sent.opO }); else setTimeout(() => crateResume(), 300);   // ohne Anzeige gespeichert: aus dem Verlauf zeigen
+        if (w) w.ok({ res: r, o: sent.opO }); else setTimeout(() => crateResume(), 300);   // ohne Anzeige gespeichert: aus dem Verlauf zeigen
       }
     }
     updateCrateBadge(); CrateUi.refresh();
   },
   failed(op) { const w = this.waiters[op.id]; delete this.waiters[op.id]; if (w) w.no(new Error('rejected')); updateCrateBadge(); CrateUi.refresh(); },
+  logRes(e) { return { t: e.t, u: typeof e.u === 'string' && /^[0-4]{1,8}$/.test(e.u) ? e.u : String(CRATE_TIERS.indexOf(e.t)).repeat(CRATE_UPGRADE.taps), c: +e.c || 0, g: +e.g || 0, x: e.x || null, sp: !!e.sp, fb: !!e.fb }; },
   /* Funde aus dem Verlauf, die noch nicht gezeigt wurden (Abbruch nach dem Speichern) */
   unseen() {
     if (!Wallet.conf || !Wallet.srv || Wallet.srv.v !== 2) return [];
     const c = Wallet.srv.cr;
     if (this.seen === null) { this.markSeen(c.o); return []; }   // neues Gerät: alte Funde nicht wiederholen
     const out = [];
-    for (let o = this.seen + 1; o <= c.o; o++) { const e = c.log['o' + o]; if (e && CRATE_TIERS.includes(e.t)) out.push({ o, t: e.t, res: { t: e.t, c: +e.c || 0, g: +e.g || 0, x: e.x || null, sp: !!e.sp, fb: !!e.fb } }); }
+    for (let o = this.seen + 1; o <= c.o; o++) { const e = c.log['o' + o]; if (e && CRATE_TIERS.includes(e.t)) out.push({ o, res: this.logRes(e) }); }
     if (!out.length) this.markSeen(c.o);
     return out;
   },
@@ -7097,322 +7257,438 @@ Crates = {
   }
 };
 cratesReady = true;
-function grantCrate(rarity, source) {
-  if (!CRATE_TIERS.includes(rarity)) return false;
-  Crates.grant(rarity, source);
+/* Kisten vergeben (Challenge, Erfolge): nur die Anzahl – alle Kisten starten auf Gewöhnlich */
+function grantCrate(count, source) {
+  const n = Math.floor(+count);
+  if (!(n > 0) || n > 100) return false;
+  Crates.grant(n, source);
   return true;
 }
+/* Dev-Schalter (?dev=1): Endstufe, Belohnungsart und Aufwertungsweg erzwingen (nicht für normale Spieler) */
+const CrateDev = {
+  tier: '', kind: '', path: 'jump',
+  force() { return DEV && (this.tier || this.kind) ? { tier: this.tier || null, kind: this.kind || null, path: this.path } : null; }
+};
 const fmtDur = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0') : m + ':' + String(x).padStart(2, '0'); };
 function updateCrateBadge() {
   const b = $('crateBadge'), tm = $('crTimer'); if (!b) return;
-  const n = Crates.stock().length + Crates.pendingGrants(), h = Crates.hour(), ready = n + h.avail;
+  const n = Crates.count() + Crates.pendingGrants(), h = Crates.hour(), ready = n + h.avail;
   b.textContent = ready; b.classList.toggle('on', ready > 0);
   if (!h.known) tm.textContent = '';
   else tm.textContent = h.full ? 'voll' : fmtDur(h.next);
   tm.classList.toggle('full', h.full);
 }
 
-/* ---------- Kisten-Bild (Canvas, für Vorrat, Info und Animation) ---------- */
+/* ---------- Kisten-Bild: leuchtende Kristallkapsel (eigenes Design), Körper und Glühen in der Stufenfarbe ---------- */
+const CRATE_RAINBOW = ['#ff6b8a', '#ffb347', '#ffe66d', '#6bff95', '#6bd3ff', '#b46bff'];
 const CrateArt = {
-  cache: {},
-  draw(g, x, y, s, tier, time, crack, cracks) {
-    const R = RARITIES[tier], w = s, h = s * 0.82, x0 = x - w / 2, y0 = y - h / 2, lw = Math.max(2, s * 0.045), rr = s * 0.12;
-    const hue = R.rainbow ? (time * 60) % 360 : 0;
-    const col = (c) => (R.rainbow ? 'hsl(' + ((hue + c) % 360) + ',95%,' + (c ? 55 : 72) + '%)' : null);
-    const rect = (px, py, pw, ph, r) => { g.beginPath(); g.moveTo(px + r, py); g.arcTo(px + pw, py, px + pw, py + ph, r); g.arcTo(px + pw, py + ph, px, py + ph, r); g.arcTo(px, py + ph, px, py, r); g.arcTo(px, py, px + pw, py, r); g.closePath(); };
-    g.save();
-    // Schatten
-    g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(x, y0 + h + s * 0.06, w * 0.46, s * 0.07, 0, 0, Math.PI * 2); g.fill();
-    // Korpus
-    let gr = g.createLinearGradient(0, y0, 0, y0 + h); gr.addColorStop(0, col(0) || R.c1); gr.addColorStop(1, col(120) || R.c2);
-    rect(x0, y0, w, h, rr); g.fillStyle = gr; g.fill(); g.lineWidth = lw; g.strokeStyle = '#1f1446'; g.stroke();
-    // Bretter
-    g.strokeStyle = 'rgba(31,20,70,.28)'; g.lineWidth = lw * 0.55;
-    [0.55, 0.78].forEach(f => { g.beginPath(); g.moveTo(x0 + lw, y0 + h * f); g.lineTo(x0 + w - lw, y0 + h * f); g.stroke(); });
-    // Deckel
-    const lh = h * 0.36;
-    gr = g.createLinearGradient(0, y0, 0, y0 + lh); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.18, col(30) || R.c1); gr.addColorStop(1, col(200) || R.c2);
-    rect(x0 - s * 0.02, y0 - s * 0.02, w + s * 0.04, lh, rr); g.fillStyle = gr; g.fill(); g.lineWidth = lw; g.strokeStyle = '#1f1446'; g.stroke();
-    // Beschläge
-    g.fillStyle = '#ffd23f'; g.strokeStyle = '#1f1446'; g.lineWidth = lw * 0.6;
-    [[x0 + s * 0.06, y0 + h * 0.5], [x0 + w - s * 0.06, y0 + h * 0.5]].forEach(([px, py]) => { g.beginPath(); g.arc(px, py, s * 0.035, 0, Math.PI * 2); g.fill(); g.stroke(); });
-    // Schloss mit Stern
-    const ls = s * 0.2, lx = x - ls / 2, ly = y0 + lh - ls * 0.45;
-    gr = g.createLinearGradient(0, ly, 0, ly + ls); gr.addColorStop(0, '#fff3a8'); gr.addColorStop(1, '#e88a00');
-    rect(lx, ly, ls, ls, ls * 0.25); g.fillStyle = gr; g.fill(); g.lineWidth = lw * 0.8; g.stroke();
-    g.fillStyle = '#fff'; g.beginPath();
-    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? ls * 0.14 : ls * 0.32; g.lineTo(x + Math.cos(a) * rad, ly + ls / 2 + Math.sin(a) * rad); }
-    g.closePath(); g.fill();
-    // Glanz
-    g.globalAlpha = 0.35; g.fillStyle = '#fff'; rect(x0 + w * 0.08, y0 + lh + h * 0.06, w * 0.12, h * 0.4, s * 0.04); g.fill(); g.globalAlpha = 1;
-    // Risse
-    if (crack > 0 && cracks) {
-      g.save(); rect(x0, y0 - s * 0.02, w, h + s * 0.02, rr); g.clip();
-      g.strokeStyle = '#fff'; g.shadowColor = R.rainbow ? '#fff' : R.c1; g.shadowBlur = s * 0.08; g.lineWidth = lw * 0.7; g.lineCap = 'round';
-      cracks.slice(0, crack * 3).forEach(c => { g.beginPath(); c.forEach(([px, py], i) => { const X = x + px * s, Y = y + py * s; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }); g.stroke(); });
-      g.restore();
+  cache: {}, spr: {},
+  /* Kapsel: sechseckiger Kristall mit Facetten, innerer Lichtquelle, goldenem Band mit Frucht-Emblem; crack 0..4 = Rissstufe */
+  draw(g, x, y, s, tier, crack) {
+    const R = RARITIES[tier], w = s * 0.74, h = s, lw = Math.max(2, s * 0.042);
+    const P = [[x, y - h / 2], [x + w / 2, y - h * 0.24], [x + w / 2, y + h * 0.24], [x, y + h / 2], [x - w / 2, y + h * 0.24], [x - w / 2, y - h * 0.24]];
+    const path = () => { g.beginPath(); P.forEach(([px, py], i) => (i ? g.lineTo(px, py) : g.moveTo(px, py))); g.closePath(); };
+    const grad = (x0, y0, x1, y1, stops) => { const gr = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, c]) => gr.addColorStop(o, c)); return gr; };
+    g.save(); g.lineJoin = 'round';
+    // Schatten auf dem Boden
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + h * 0.62, w * 0.5, s * 0.06, 0, 0, Math.PI * 2); g.fill();
+    // Körper
+    path();
+    g.fillStyle = R.rainbow ? grad(x - w / 2, y - h / 2, x + w / 2, y + h / 2, CRATE_RAINBOW.map((c, i) => [i / (CRATE_RAINBOW.length - 1), c])) : grad(0, y - h / 2, 0, y + h / 2, [[0, R.c1], [1, R.c2]]);
+    g.fill();
+    // Facetten: links hell, rechts dunkel, Mitte als Grat
+    g.save(); path(); g.clip();
+    g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(P[0][0], P[0][1]); g.lineTo(P[5][0], P[5][1]); g.lineTo(P[4][0], P[4][1]); g.lineTo(x - w * 0.12, y + h * 0.12); g.lineTo(x - w * 0.12, y - h * 0.18); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(20,10,60,.22)'; g.beginPath(); g.moveTo(P[0][0], P[0][1]); g.lineTo(P[1][0], P[1][1]); g.lineTo(P[2][0], P[2][1]); g.lineTo(P[3][0], P[3][1]); g.lineTo(x + w * 0.14, y + h * 0.14); g.lineTo(x + w * 0.14, y - h * 0.16); g.closePath(); g.fill();
+    // innere Lichtquelle
+    const core = g.createRadialGradient(x, y, 0, x, y, w * 0.5);
+    core.addColorStop(0, 'rgba(255,255,255,.95)'); core.addColorStop(0.35, R.rainbow ? 'rgba(255,240,250,.55)' : hexA(R.c1, 0.6)); core.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = core; g.fillRect(x - w / 2, y - h / 2, w, h);
+    // Risse: Licht dringt nach außen
+    if (crack > 0) {
+      g.strokeStyle = '#fff'; g.lineCap = 'round'; g.shadowColor = R.rainbow ? '#fff' : R.c1; g.shadowBlur = s * 0.06;
+      const C = CrateArt.cracks;
+      for (let i = 0; i < Math.min(C.length, crack * 3); i++) {
+        g.lineWidth = lw * (0.45 + crack * 0.12); g.beginPath();
+        C[i].forEach(([px, py], k) => { const X = x + px * s, Y = y + py * s; if (k) g.lineTo(X, Y); else g.moveTo(X, Y); });
+        g.stroke();
+      }
+      g.shadowBlur = 0;
     }
     g.restore();
+    // Kontur und Grate
+    path(); g.lineWidth = lw; g.strokeStyle = '#1f1446'; g.stroke();
+    g.strokeStyle = 'rgba(31,20,70,.35)'; g.lineWidth = lw * 0.5;
+    g.beginPath(); g.moveTo(P[0][0], P[0][1]); g.lineTo(x - w * 0.12, y - h * 0.18); g.lineTo(x - w * 0.12, y + h * 0.12); g.lineTo(P[3][0], P[3][1]); g.stroke();
+    g.beginPath(); g.moveTo(P[0][0], P[0][1]); g.lineTo(x + w * 0.14, y - h * 0.16); g.lineTo(x + w * 0.14, y + h * 0.14); g.lineTo(P[3][0], P[3][1]); g.stroke();
+    // goldenes Band mit Nieten
+    const bh = h * 0.13;
+    g.fillStyle = grad(0, y - bh / 2, 0, y + bh / 2, [[0, '#fff3a8'], [0.5, '#ffc53d'], [1, '#d77f00']]);
+    g.beginPath(); g.moveTo(x - w / 2 - s * 0.02, y - bh / 2); g.lineTo(x + w / 2 + s * 0.02, y - bh / 2); g.lineTo(x + w / 2 + s * 0.02, y + bh / 2); g.lineTo(x - w / 2 - s * 0.02, y + bh / 2); g.closePath();
+    g.fill(); g.lineWidth = lw * 0.8; g.strokeStyle = '#1f1446'; g.stroke();
+    g.fillStyle = '#fff6c4'; [-0.38, -0.25, 0.25, 0.38].forEach(f => { g.beginPath(); g.arc(x + f * w, y, s * 0.016, 0, Math.PI * 2); g.fill(); });
+    // Emblem: Frucht im Kreis
+    const er = s * 0.12;
+    g.fillStyle = grad(0, y - er, 0, y + er, [[0, '#fffbe0'], [1, '#ffcf4d']]); g.beginPath(); g.arc(x, y, er, 0, Math.PI * 2); g.fill(); g.lineWidth = lw * 0.8; g.stroke();
+    g.fillStyle = R.rainbow ? '#ff4f8a' : R.c2; g.beginPath(); g.arc(x, y + er * 0.12, er * 0.52, 0, Math.PI * 2); g.fill(); g.lineWidth = lw * 0.5; g.stroke();
+    g.fillStyle = '#3fbf5a'; g.beginPath(); g.ellipse(x + er * 0.22, y - er * 0.45, er * 0.28, er * 0.13, -0.6, 0, Math.PI * 2); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(x - er * 0.18, y - er * 0.06, er * 0.13, 0, Math.PI * 2); g.fill();
+    // Glanzstreifen
+    g.globalAlpha = 0.55; g.fillStyle = '#fff';
+    g.beginPath(); g.moveTo(x - w * 0.36, y - h * 0.22); g.lineTo(x - w * 0.26, y - h * 0.3); g.lineTo(x - w * 0.26, y - h * 0.1); g.lineTo(x - w * 0.36, y - h * 0.04); g.closePath(); g.fill();
+    g.globalAlpha = 1;
+    g.restore();
   },
-  makeCracks() {
+  cracks: (() => {   // feste Rissmuster (vom Zentrum nach außen), gleich für alle Kisten
+    let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
     const out = [];
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * Math.PI * 2 + Math.random() * 0.5, pts = [[0, 0.02]]; let px = 0, py = 0.02;
-      for (let k = 0; k < 4; k++) { px += Math.cos(a + (Math.random() - 0.5) * 0.9) * 0.09; py += Math.sin(a + (Math.random() - 0.5) * 0.9) * 0.08; pts.push([px, py]); }
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + rnd() * 0.4, pts = [[Math.cos(a) * 0.05, Math.sin(a) * 0.05]]; let px = pts[0][0], py = pts[0][1];
+      for (let k = 0; k < 4; k++) { px += Math.cos(a + (rnd() - 0.5) * 1.1) * 0.08; py += Math.sin(a + (rnd() - 0.5) * 1.1) * 0.1; pts.push([px, py]); }
       out.push(pts);
     }
     return out;
-  },
-  /* Zwischenspeicher für die Animation: je Kiste, Rissstufe und (Mythisch) Farbschritt ein Bild */
-  sprite(c, S, time, dpr) {
-    const hs = RARITIES[c.t].rainbow ? Math.floor(time * 4) % 24 : 0, key = Math.round(S) + '|' + Math.min(3, c.taps) + '|' + hs;
-    c.spr = c.spr || {};
-    if (c.spr[key]) return c.spr[key];
-    const size = Math.ceil(S * 1.3), cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(size * dpr); cv.cssW = size;
+  })(),
+  /* vorgerenderte Bilder je Stufe und Rissstufe (Offscreen-Canvas), keine Zeichnung pro Bild */
+  sprite(tier, crack, S, dpr) {
+    const key = tier + '|' + crack + '|' + Math.round(S) + '|' + dpr;
+    if (this.spr[key]) return this.spr[key];
+    const size = Math.ceil(S * 1.5), cv = document.createElement('canvas'); cv.width = cv.height = Math.ceil(size * dpr); cv.cssW = size;
     const g = cv.getContext('2d'); g.scale(dpr, dpr);
-    this.draw(g, size / 2, size / 2, S, c.t, hs / 4, Math.min(3, c.taps), c.cracks);
-    if (Object.keys(c.spr).length > 80) c.spr = {};
-    return (c.spr[key] = cv);
+    this.draw(g, size / 2, size / 2 - S * 0.05, S, tier, crack);
+    if (Object.keys(this.spr).length > 60) this.spr = {};
+    return (this.spr[key] = cv);
   },
   url(tier) {
     if (this.cache[tier]) return this.cache[tier];
     const c = document.createElement('canvas'); c.width = c.height = 128;
-    this.draw(c.getContext('2d'), 64, 66, 92, tier, 0.6, 0, null);
+    this.draw(c.getContext('2d'), 64, 60, 96, tier, 0);
     return (this.cache[tier] = c.toDataURL());
   },
   img(tier, cls) { const i = new Image(); i.src = this.url(tier); i.alt = ''; i.className = cls || 'crImg'; i.decoding = 'async'; return i; }
 };
 
-/* ---------- Öffnungs-Animation (Vollbild) ---------- */
+/* ---------- Öffnen (Vollbild): Auftakt, 4 Tipps mit möglicher Aufwertung, Aufbruch, genau eine Belohnung ---------- */
 const scrCrateFx = $('scrCrateFx'), crCv = $('crCv');
+const CR_MAXP = 420;   // Partikel-Pool (feste Obergrenze, keine Allokation pro Bild)
 const CrateFx = {
-  on: false, queue: [], cur: null, parts: [], flash: 0, shakeT: 0, shakeA: 0, t0: 0, last: 0, raf: 0, bulk: null, total: 0, found: [],
-  /* ids: zu öffnende Kisten; preset: bereits feststehende Funde (Neuladen) */
+  on: false, cont: false, flashCrate: 0, queue: [], cur: null, flash: 0, flashCol: '#fff', shakeT: 0, shakeA: 0, last: 0, raf: 0, mode: 'one', found: [], slow: 0, ring: null,
+  pool: Array.from({ length: CR_MAXP }, () => ({ on: false, k: 0, x: 0, y: 0, vx: 0, vy: 0, r: 0, life: 0, max: 1, a: 0, col: '#fff' })),
+  /* items: [{ res, p, id, o, resume }]; mode: 'one' | 'quick' | 'all' */
   start(items, mode) {
-    this.queue = items.slice(); this.total = items.length; this.found = []; this.bulk = null;
+    this.queue = items.slice(); this.mode = mode || 'one'; this.found = [];
     if (!this.on) { this.on = true; showScreen(scrCrateFx); this.resize(); this.last = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); }
-    if (mode === 'all') this.runBulk(); else this.next();
+    $('crSum').className = 'crSum'; $('crSum').textContent = '';
+    this.next();
   },
   resize() {
     const d = Math.min(2, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
     crCv.width = Math.round(w * d); crCv.height = Math.round(h * d); crCv.style.width = w + 'px'; crCv.style.height = h + 'px'; this.dpr = d;
   },
+  /* nächste Kiste: aus der Warteschlange (Neuladen/Verlauf) oder frisch aus dem Vorrat */
   next() {
-    $('crCard').className = 'crCard'; $('crCard').textContent = ''; $('crSum').className = 'crSum'; $('crSum').textContent = ''; this.setBtns([]);
-    const it = this.queue.shift();
-    if (!it) { this.close(); return; }
-    const cur = this.cur = { id: it.id, t: it.t, o: it.o || 0, phase: 'drop', pt: 0, taps: 0, res: it.res || null, ready: !!it.res, cracks: CrateArt.makeCracks(), y: -0.6, vy: 0, items: [], idx: -1, skip: false, err: null };
-    scrCrateFx.dataset.tier = it.t; scrCrateFx.classList.remove('open');
-    $('crLeft').textContent = this.total > 1 ? 'Kiste ' + (this.total - this.queue.length) + ' von ' + this.total : '';
-    this.hint('');
-    $('crSkip').hidden = false;
-    if (!cur.ready) {
-      const p = cur.p = it.p || Crates.open(it.id);
-      p.then(r => { if (this.cur !== cur) return; cur.res = r.res; cur.o = r.o; cur.dup = r.dup; cur.ready = true; this.onReady(); })
-        .catch(e => { if (this.cur !== cur) return; cur.err = e.message; this.onReady(); });
+    const card = $('crCard'); card.className = 'crCard'; card.textContent = ''; this.setBtns([]); this.hand(false);
+    let it = this.queue.shift();
+    if (!it && (this.mode === 'all' || this.cont) && Crates.count() > 0) it = { fresh: true };
+    this.cont = false;
+    if (!it) { if (this.mode === 'all' && this.found.length > 1) this.summary(); else this.close(); return; }
+    if (it.fresh) {
+      const r = Crates.open();
+      if (!r) { this.close(); return; }
+      if (r.err) { this.fail(r.err); return; }
+      it = r;
     }
-    Sound.crateLand(it.t);
-  },
-  hint(t, low) { const h = $('crHint'); h.textContent = t; h.classList.toggle('on', !!t); h.classList.toggle('low', !!low); },
-  tap() {
-    const c = this.cur; if (!c) return;
-    if (c.phase === 'tap') {
-      c.taps++; c.pt = 0;
-      const lv = RARITIES[c.t].order;
-      this.shake(6 + lv * 3 + c.taps * 3, 0.25 + c.taps * 0.05);
-      Sound.crateTap(c.taps, c.t); haptic(c.taps >= 3 ? [20 + lv * 8, 30, 30 + lv * 10] : [10 + c.taps * 6 + lv * 3]);
-      this.spark(c, 8 + lv * 4 + c.taps * 4);
-      if (c.taps === 1) Voice.say('crate_open_start', 4, 2);
-      if (c.taps >= 3) { if (c.ready) this.burst(); else { c.phase = 'wait'; this.hint('Wird gespeichert …'); } }
-      else this.hint(c.taps === 1 ? 'Weiter tippen!' : 'Noch einmal!');
-    } else if (c.phase === 'reward') this.nextItem();
+    const auto = this.mode !== 'one' || !!it.resume;
+    const c = this.cur = { id: it.id, res: it.res, o: it.o || 0, ready: !it.p, err: null, phase: 'drop', pt: 0, tap: 0, lv: 0, shown: 0, from: 0, blend: 1, bump: 0, y: this.mode === 'all' ? -0.35 : -0.75, vy: 0, auto, resume: !!it.resume, wait: false, idle: 0 };
+    this.setTier(0); scrCrateFx.classList.remove('open', 'reward');
+    $('crLeft').textContent = this.mode === 'all' ? 'Noch ' + Crates.count() + ' im Vorrat' : '';
+    $('crSkip').hidden = auto; $('crSkip').textContent = 'Schnell';
+    this.ladder(); this.dots(); this.hint('');
+    if (it.p) {
+      it.p.then(r => { if (this.cur !== c) return; c.res = r.res; c.o = r.o || c.o; c.ready = true; this.onReady(); })
+        .catch(e => { if (this.cur !== c) return; c.err = e.message; this.onReady(); });
+    }
   },
   onReady() {
     const c = this.cur;
     if (c.err) { this.fail(c.err); return; }
-    if (c.skip) { this.showSummary(); return; }
-    if (c.phase === 'wait') this.burst();
+    if (c.wait) { c.wait = false; this.hint(''); if (c.auto) this.autoTap(); else this.doTap(); }
+  },
+  setTier(i) { scrCrateFx.dataset.tier = CRATE_TIERS[i]; },
+  hint(t, cls) { const h = $('crHint'); h.textContent = t; h.className = 'crHint' + (t ? ' on' : '') + (cls ? ' ' + cls : ''); },
+  hand(on) { $('crHand').classList.toggle('on', !!on); },
+  ladder(flash) {
+    const c = this.cur, box = $('crLadder');
+    if (!box.firstChild) CRATE_TIERS.forEach(t => { const i = document.createElement('i'); i.className = 't-' + t; i.title = RARITIES[t].name; i.appendChild(CrateArt.img(t, 'crLadImg')); box.appendChild(i); });
+    [...box.children].forEach((el, i) => { el.classList.toggle('on', c && i === c.shown); el.classList.toggle('past', c && i < c.shown); el.classList.remove('flash'); });
+    if (flash) flash.forEach((i, k) => setTimeout(() => { const el = box.children[i]; if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }, k * 110));
+    $('crTierName').textContent = c ? RARITIES[CRATE_TIERS[c.shown]].name : '';
+  },
+  dots() {
+    const c = this.cur, box = $('crTaps'), n = CRATE_UPGRADE.taps;
+    if (box.children.length !== n) { box.textContent = ''; for (let i = 0; i < n; i++) box.appendChild(document.createElement('i')); }
+    [...box.children].forEach((el, i) => el.classList.toggle('on', !!c && i < c.tap));
+  },
+  /* Tippen irgendwo: Tipp-Schritt, Inszenierung beschleunigen oder weiter */
+  tap() {
+    const c = this.cur; if (!c) return;
+    if (c.phase === 'idle' && !c.auto) { c.idle = 0; this.hand(false); this.doTap(); }
+    else if (c.phase === 'charge' || c.phase === 'burst') { c.pt = Math.max(c.pt, c.phase === 'charge' ? 0.45 : 0.6); this.slow = 0; }
+    else if (c.phase === 'reward') { if (!c.countDone && c.pt < 1.2) this.finishCount(); else if (c.pt > 0.5) this.done(true); }
+    else if (c.phase === 'resume') this.startResume();
+  },
+  /* ein Tipp-Schritt: Ergebnis steht fest (c.res.u), die Animation zeigt es nur */
+  doTap() {
+    const c = this.cur, n = CRATE_UPGRADE.taps;
+    if (c.tap >= n || c.phase !== 'idle') return;
+    if (!c.ready) {   // Speichern läuft noch: sofort reagieren, Ergebnis erst danach
+      c.wait = true; this.squash(0.6); Sound.crateTap(1); haptic(8); this.hint('Einen Moment …', 'low'); return;
+    }
+    const prev = c.tap ? +c.res.u[c.tap - 1] : 0, nx = +c.res.u[c.tap];
+    c.tap++; this.dots();
+    this.squash(1); Sound.crateTap(c.tap); Sound.crateCrack(c.tap);
+    const X = innerWidth / 2, Y = this.cy();
+    if (nx > prev) {   // Aufwertung (auch mehrere Stufen auf einmal)
+      const T = CRATE_TIERS[nx];
+      c.from = c.shown; c.shown = nx; c.lv = nx; c.blend = 0; c.bump = 0.05 * (nx - prev);
+      this.flashCrate = 1; this.shake(10 + (nx - prev) * 5, 0.32);
+      this.emit(CRATE_TIERS[nx], X, Y, 26 + nx * 8, 'spark', 260);
+      this.setTier(nx); this.ladder(Array.from({ length: nx - prev }, (_, k) => prev + k + 1));
+      haptic([22, 30, 34]); Sound.crateUpgrade(T); Voice.say('crate_upgrade_' + T, 5, 2.5);
+    } else {
+      this.shake(4 + c.tap * 1.5, 0.16); this.emit(CRATE_TIERS[c.shown], X, Y, 8 + c.tap * 3, 'spark', 160);
+      c.flick = 0.25; haptic(10 + c.tap * 3);
+    }
+    this.hint(c.tap < n && !c.auto ? ['Tippe!', 'Weiter!', 'Noch mal!', 'Ein letztes Mal!'][c.tap] : '');
+    if (c.tap >= n) { c.phase = 'charge'; c.pt = 0; $('crSkip').hidden = true; Sound.crateCharge(CRATE_TIERS[c.shown]); }
+  },
+  /* Schnellmodus: die 4 Tipps laufen automatisch und beschleunigt (Aufwertungen bleiben sichtbar) */
+  autoTap() {
+    const c = this.cur; if (!c || c.phase !== 'idle') return;
+    if (!c.ready) { c.wait = true; this.hint('Wird gespeichert …', 'low'); return; }
+    this.doTap();
+    if (c.tap < CRATE_UPGRADE.taps) setTimeout(() => { if (this.cur === c) this.autoTap(); }, this.mode === 'all' ? 170 : 240);
+  },
+  quick() { const c = this.cur; if (!c || c.phase !== 'idle' && c.phase !== 'drop') return; c.auto = true; $('crSkip').hidden = true; this.hand(false); if (c.phase === 'idle') this.autoTap(); },
+  /* Neuladen während des Öffnens: Ergebnis ist gespeichert, nur noch zeigen */
+  startResume() { const c = this.cur; c.phase = 'idle'; this.setBtns([]); this.hint(''); this.autoTap(); },
+  burst() {
+    const c = this.cur, T = c.res.t, lv = RARITIES[T].order, X = innerWidth / 2, Y = this.cy();
+    c.phase = 'burst'; c.pt = 0; this.hint(''); scrCrateFx.classList.add('open');
+    this.flash = REDUCED ? 0.35 : 1; this.flashCol = RARITIES[T].rainbow ? '#fff' : RARITIES[T].c1;
+    this.shake(14 + lv * 5, 0.5 + lv * 0.08); this.slow = REDUCED ? 0 : 0.15;
+    this.ring = { t: 0, col: RARITIES[T].rainbow ? '#fff' : RARITIES[T].c1 };
+    Sound.crateBurst(T); haptic([40 + lv * 15, 30, 60 + lv * 18]);
+    Voice.say('crate_reveal_' + T, 6, 3);
+    this.emit(T, X, Y, 60 + lv * 45, 'conf', 620);
+    if (c.o) Crates.markSeen(c.o);
+    this.found.push(c);
+  },
+  /* genau eine Belohnung: steigt auf, landet groß mit Banner der Endstufe */
+  reward() {
+    const c = this.cur, r = c.res, T = r.t, it = r.x && COS_BY_ID[r.x], card = $('crCard'), quick = this.mode === 'all';
+    c.phase = 'reward'; c.pt = 0; scrCrateFx.classList.add('reward'); this.hint('');
+    card.className = 'crCard'; void card.offsetWidth;
+    const banner = '<div class="crBanner t-' + T + '">' + RARITIES[T].name + '</div>';
+    const X = innerWidth / 2, Y = this.cy();
+    if (r.c > 0) {
+      card.innerHTML = banner + '<svg class="crBig"><use href="#coin"/></svg><b class="crNum" data-n="' + r.c + '">0</b><span>Münzen</span>' + (r.fb ? '<p class="crFb">Alles Passende gesammelt – dafür Münzen!</p>' : '');
+      for (let i = 0; i < Math.min(70, 16 + r.c / 30); i++) this.add('coin', X + (Math.random() - 0.5) * innerWidth * 0.9, -20 - Math.random() * innerHeight * 0.5, 0, 200 + Math.random() * 260, 7 + Math.random() * 6, 2.6, '#ffc53d');
+      Sound.coinRain(); Voice.say('crate_coins_found', 3, 2);
+      this.count(card.querySelector('.crNum'), r.c);
+    } else if (r.g > 0) {
+      card.innerHTML = banner + '<svg class="crBig gem"><use href="#gem"/></svg><b class="crNum" data-n="' + r.g + '">0</b><span>' + (r.g === 1 ? 'Juwel' : 'Juwelen') + '</span>' + (r.fb ? '<p class="crFb">Alles Passende gesammelt – dafür Juwelen!</p>' : '');
+      for (let i = 0; i < 30; i++) { const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260; this.add('gem', X, Y, Math.cos(a) * v, Math.sin(a) * v, 5 + Math.random() * 6, 1.4, '#3ee07f'); }
+      Sound.gemSparkle(); Voice.say('crate_gems_found', 3, 2);
+      this.count(card.querySelector('.crNum'), r.g);
+    } else if (it) {
+      const R = RARITIES[it.rarity];
+      card.innerHTML = banner + '<div class="crFlip"><div class="crBack t-' + T + '"></div><div class="crCos r-' + it.rarity + (r.sp ? ' sp' : '') + '"><small>' + (r.sp ? 'Special · ' : '') + R.name + '</small><div class="crThumb"></div><b>' + escapeHtml(it.name) + '</b><span>' + escapeHtml(SLOT_BY_ID[it.slot].name) + '</span></div></div>';
+      const th = cosThumb(it); if (th) card.querySelector('.crThumb').appendChild(th);
+      if (r.sp) { if (quick) Sound.specialFanfare(); Voice.say('crate_special_found', 7, 3); haptic([60, 40, 60, 40, 120]); }
+      else { Sound.cosCard(it.rarity); Voice.say('crate_cosmetic_found', 5, 2.5); haptic([20, 30, 30]); }
+    }
+    card.classList.add('show', r.sp ? 'k-special' : it ? 'k-cos' : r.c ? 'k-coins' : 'k-gems');
+    if (quick) { setTimeout(() => { if (this.cur === c) this.done(); }, it ? 850 : 600); return; }
+    const more = Crates.count() > 0, btns = [];
+    if (it && Cosmetics.owned(it.id) && Cosmetics.equippedId(it.slot) !== it.id) btns.push(['Jetzt ausrüsten', 'c-orange', b => { Cosmetics.equip(it.slot, it.id); b.disabled = true; b.innerHTML = '<span>Ausgerüstet</span>'; }, true]);
+    btns.push([more ? 'Weiter' : 'Fertig', 'c-green', () => this.done(true)]);
+    this.setBtns(btns);
+    $('crLeft').textContent = more ? 'Noch ' + Crates.count() + ' im Vorrat' : '';
+    $('crMore').hidden = !more;
+  },
+  /* Special: deutlich längere Inszenierung (Regenbogen-Licht, Fanfare), dann die Karte */
+  special() {
+    const c = this.cur; c.phase = 'special'; c.pt = 0; scrCrateFx.classList.add('special');
+    Sound.specialFanfare(); this.flash = REDUCED ? 0.3 : 1; this.flashCol = '#fff'; this.shake(18, 0.9); this.hint('Special!', 'big');
+    this.emit('mythic', innerWidth / 2, this.cy(), 160, 'conf', 900);
+  },
+  count(el, n) {
+    const t0 = performance.now(), dur = REDUCED ? 200 : Math.min(1100, 450 + n * 2), c = this.cur; let lastTick = 0;
+    const step = now => {
+      if (this.cur !== c || !el.isConnected) return;
+      const k = Math.min(1, (now - t0) / dur), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
+      el.textContent = '+' + fmt(v);
+      if (now - lastTick > 70 && k < 1) { lastTick = now; Sound.coinCount(); }
+      if (k < 1 && !c.countDone) requestAnimationFrame(step); else el.textContent = '+' + fmt(n);
+    };
+    c.countDone = false; requestAnimationFrame(step);
+  },
+  finishCount() { const c = this.cur; if (c) c.countDone = true; },
+  /* Abschluss: Kiste löst sich auf; nächste fällt (Vorrat) oder zurück */
+  done(manual) {
+    const c = this.cur; if (!c || c.phase === 'gone') return;
+    c.phase = 'gone'; $('crMore').hidden = true;
+    scrCrateFx.classList.remove('open', 'reward', 'special');
+    if (this.mode !== 'all' && manual) this.cont = true;
+    this.next();
+  },
+  summary() {
+    this.cur = null; this.setTier(0); scrCrateFx.classList.remove('open', 'reward', 'special'); scrCrateFx.classList.add('sum');
+    $('crCard').className = 'crCard'; this.hint(''); $('crLeft').textContent = ''; $('crSkip').hidden = true; $('crLadder').classList.add('off'); $('crTaps').textContent = '';
+    let sc = 0, sg = 0;
+    const cells = this.found.map(f => {
+      const r = f.res, it = r.x && COS_BY_ID[r.x]; sc += r.c; sg += r.g;
+      return '<div class="crGridCell t-' + r.t + (r.sp ? ' sp' : '') + '"><img src="' + CrateArt.url(r.t) + '" alt=""><b>' + RARITIES[r.t].name + '</b><span>' + (r.c ? '<svg class="ci"><use href="#coin"/></svg>' + fmt(r.c) : r.g ? '<svg class="ci"><use href="#gem"/></svg>' + fmt(r.g) : it ? escapeHtml(it.name) : '') + '</span></div>';
+    });
+    const s = $('crSum'); s.className = 'crSum show grid';
+    s.innerHTML = '<p class="crSumHead">' + this.found.length + ' Kisten geöffnet <span class="crTot"><span><svg class="ci"><use href="#coin"/></svg>' + fmt(sc) + '</span><span><svg class="ci"><use href="#gem"/></svg>' + fmt(sg) + '</span></span></p><div class="crGrid">' + cells.join('') + '</div>';
+    this.setBtns([['Fertig', 'c-green', () => this.close()]]);
   },
   fail(err) {
-    this.hint(''); $('crSkip').hidden = true;
+    this.hint(''); $('crSkip').hidden = true; this.hand(false);
     const msg = err === 'offline' ? 'Zum Öffnen brauchst du eine Internetverbindung. Die Kiste bleibt in deinem Vorrat.'
       : err === 'gone' ? 'Diese Kiste wurde schon auf einem anderen Gerät geöffnet.' : 'Die Kiste konnte gerade nicht geöffnet werden. Sie bleibt in deinem Vorrat.';
     const s = $('crSum'); s.className = 'crSum show'; s.innerHTML = '<p class="crErr">' + msg + '</p>';
-    this.cur.phase = 'done'; this.queue.length = 0;
+    if (this.cur) this.cur.phase = 'done';
+    this.queue.length = 0;
     Sound.error && Sound.error();
     this.setBtns([['Schließen', 'c-blue', () => this.close()]]);
   },
-  burst() {
-    const c = this.cur, lv = RARITIES[c.t].order;
-    c.phase = 'burst'; c.pt = 0; this.hint(''); this.flash = 1; scrCrateFx.classList.add('open');
-    this.shake(14 + lv * 5, 0.45 + lv * 0.08);
-    Sound.crateBurst(c.t); haptic([40 + lv * 15, 30, 60 + lv * 15]);
-    Voice.say('crate_reveal_' + c.t, 6, 3);
-    this.confetti(c, 40 + lv * 25);
-    const r = c.res, it = r.x && COS_BY_ID[r.x];
-    c.items = [];
-    if (r.c > 0) c.items.push({ k: 'coins', n: r.c });
-    if (r.g > 0) c.items.push({ k: 'gems', n: r.g });
-    if (it) c.items.push({ k: r.sp ? 'special' : 'cos', it });
-    if (c.o) Crates.markSeen(c.o);
-    this.found.push(c);
-    setTimeout(() => { if (this.cur === c && c.phase === 'burst') { c.phase = 'reward'; this.nextItem(); } }, 650);
-  },
-  nextItem() {
-    const c = this.cur; c.idx++;
-    if (c.idx >= c.items.length) { this.showSummary(); return; }
-    const x = c.items[c.idx], card = $('crCard');
-    card.className = 'crCard'; void card.offsetWidth;
-    const W = innerWidth / 2, H = innerHeight * 0.42;
-    if (x.k === 'coins') {
-      card.innerHTML = '<svg class="crBig"><use href="#coin"/></svg><b>+' + fmt(x.n) + '</b><span>Münzen</span>';
-      for (let i = 0; i < Math.min(60, 14 + x.n / 40); i++) this.parts.push({ k: 'coin', x: W + (Math.random() - 0.5) * innerWidth * 0.9, y: -20 - Math.random() * innerHeight * 0.5, vx: 0, vy: 200 + Math.random() * 260, r: 7 + Math.random() * 6, life: 2.6, a: Math.random() * 6 });
-      Sound.coinRain(); Voice.say('crate_coins_found', 3, 2);
-    } else if (x.k === 'gems') {
-      card.innerHTML = '<svg class="crBig"><use href="#gem"/></svg><b>+' + fmt(x.n) + '</b><span>' + (x.n === 1 ? 'Juwel' : 'Juwelen') + '</span>';
-      for (let i = 0; i < 26; i++) { const a = Math.random() * Math.PI * 2, v = 120 + Math.random() * 260; this.parts.push({ k: 'gem', x: W, y: H, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 5 + Math.random() * 6, life: 1.4, a }); }
-      Sound.gemSparkle(); Voice.say('crate_gems_found', 3, 2);
-    } else {
-      const it = x.it, R = RARITIES[it.rarity];
-      card.innerHTML = '<div class="crCos r-' + it.rarity + (x.k === 'special' ? ' sp' : '') + '"><small>' + (x.k === 'special' ? 'Special · ' : '') + R.name + '</small><div class="crThumb"></div><b>' + escapeHtml(it.name) + '</b><span>' + escapeHtml(SLOT_BY_ID[it.slot].name) + '</span>'
-        + (c.dup ? '<em>Schon im Besitz – umgewandelt in Münzen</em>' : '<button class="buy crEquip" data-eq="' + it.id + '"><span>Jetzt ausrüsten</span></button>') + '</div>';
-      const th = cosThumb(it); if (th) card.querySelector('.crThumb').appendChild(th);
-      if (x.k === 'special') { this.flash = 1; this.shake(18, 0.6); this.confetti(c, 120); Sound.specialFanfare(); Voice.say('crate_special_found', 7, 3); haptic([60, 40, 60, 40, 120]); }
-      else { Sound.cosCard(it.rarity); Voice.say('crate_cosmetic_found', 5, 2.5); haptic([20, 30, 30]); }
-    }
-    card.classList.add('show', 'k-' + x.k);
-    this.hint(c.idx < c.items.length - 1 ? 'Tippen für mehr' : '', true);
-    this.setBtns([[c.idx < c.items.length - 1 ? 'Weiter' : 'Weiter', 'c-green', () => this.nextItem()]]);
-  },
-  sumRow(r, t) {
-    const it = r.x && COS_BY_ID[r.x], parts = [];
-    if (r.c > 0) parts.push('<span><svg class="ci"><use href="#coin"/></svg>' + fmt(r.c) + '</span>');
-    if (r.g > 0) parts.push('<span><svg class="ci"><use href="#gem"/></svg>' + fmt(r.g) + '</span>');
-    if (it) parts.push('<span class="crSumCos r-' + it.rarity + (r.sp ? ' sp' : '') + '">' + escapeHtml(it.name) + '</span>');
-    return '<div class="crSumRow t-' + t + '"><i class="crSumIc" style="background-image:url(' + CrateArt.url(t) + ')"></i><b>' + RARITIES[t].name + '</b><div>' + parts.join('') + '</div></div>';
-  },
-  showSummary() {
-    const c = this.cur; if (!c) return;
-    if (!c.ready) { c.skip = true; this.hint('Wird gespeichert …'); return; }
-    if (c.phase !== 'burst' && c.phase !== 'reward' && c.phase !== 'sum') { if (c.o) Crates.markSeen(c.o); if (!this.found.includes(c)) this.found.push(c); }
-    c.phase = 'sum'; this.hint(''); $('crCard').className = 'crCard'; $('crSkip').hidden = true;
-    const s = $('crSum'); s.className = 'crSum show';
-    s.innerHTML = '<p class="crSumHead">Gefunden</p>' + this.sumRow(c.res, c.t) + (c.res.fb ? '<p class="crNote">Alle passenden Items besessen – dafür gab es mehr Münzen und Juwelen.</p>' : '');
-    const left = this.queue.length, btns = [];
-    if (left) { btns.push(['Nächste Kiste', 'c-green', () => this.next()]); if (left > 1) btns.push(['Alle öffnen (' + left + ')', 'c-orange', () => this.runBulk()]); }
-    else btns.push(['Fertig', 'c-green', () => this.close()]);
-    this.setBtns(btns);
-  },
-  /* Stapel: alle nacheinander speichern, ohne Einzel-Animation; Funde als Liste */
-  async runBulk() {
-    const items = this.queue.splice(0), k = this.cur;
-    if (k && k.id && k.phase !== 'sum' && k.phase !== 'done' && k.phase !== 'bulk' && !this.found.includes(k)) items.unshift({ id: k.id, t: k.t, res: k.res, o: k.o, p: k.p });
-    this.cur = { phase: 'bulk', t: 'common', cracks: [], y: 0 }; scrCrateFx.dataset.tier = 'bulk'; this.bulk = { n: items.length, done: 0, rows: [] };
-    $('crCard').className = 'crCard'; $('crSkip').hidden = true; this.hint(''); $('crLeft').textContent = '';
-    const s = $('crSum'); s.className = 'crSum show bulk'; s.innerHTML = '<p class="crSumHead" id="crBulkHead">Öffne ' + items.length + ' Kisten …</p><div class="crBulkList" id="crBulkList"></div>';
-    this.setBtns([]);
-    let sc = 0, sg = 0, err = null;
-    for (const it of items) {
-      let r;
-      try {
-        if (it.res) r = { res: it.res, o: it.o };
-        else r = await (it.p || Crates.open(it.id));
-      } catch (e) { err = e.message; break; }
-      if (r.o) Crates.markSeen(r.o);
-      sc += r.res.c; sg += r.res.g; this.bulk.done++;
-      $('crBulkList').insertAdjacentHTML('afterbegin', this.sumRow(r.res, r.res.t));
-      const lv = RARITIES[r.res.t].order; this.flash = 0.25 + lv * 0.1; Sound.crateBurst(r.res.t, true); haptic(10 + lv * 6);
-      if (r.res.sp) { Sound.specialFanfare(); Voice.say('crate_special_found', 7, 3); this.confetti({ t: 'mythic' }, 100); }
-      $('crBulkHead').textContent = 'Geöffnet: ' + this.bulk.done + ' von ' + this.bulk.n;
-    }
-    $('crBulkHead').innerHTML = err ? 'Geöffnet: ' + this.bulk.done + ' von ' + this.bulk.n + ' – ' + (err === 'offline' ? 'keine Verbindung' : 'Rest bleibt im Vorrat')
-      : 'Alle geöffnet! <span class="crTot"><span><svg class="ci"><use href="#coin"/></svg>' + fmt(sc) + '</span><span><svg class="ci"><use href="#gem"/></svg>' + fmt(sg) + '</span></span>';
-    this.setBtns([['Fertig', 'c-green', () => this.close()]]);
-  },
   setBtns(list) {
     const b = $('crBtns'); b.textContent = '';
-    list.forEach(([l, c, f]) => { const x = document.createElement('button'); x.className = 'cb ' + c; x.innerHTML = '<span>' + l + '</span>'; x.addEventListener('click', e => { e.stopPropagation(); Sound.click && Sound.click(); f(); }); b.appendChild(x); });
+    list.forEach(([l, c, f, keep]) => { const x = document.createElement('button'); x.className = 'cb ' + c; x.innerHTML = '<span>' + l + '</span>'; x.addEventListener('click', e => { e.stopPropagation(); Sound.click && Sound.click(); f(x); }); b.appendChild(x); });
   },
   close() {
-    this.on = false; cancelAnimationFrame(this.raf); this.cur = null; this.parts.length = 0; this.queue.length = 0;
-    hideScreen(scrCrateFx);
+    this.on = false; cancelAnimationFrame(this.raf); this.cur = null; this.queue.length = 0; this.pool.forEach(p => { p.on = false; });
+    $('crLadder').classList.remove('off'); $('crMore').hidden = true; this.hand(false);
+    hideScreen(scrCrateFx); scrCrateFx.classList.remove('open', 'reward', 'special', 'sum');
     updateCrateBadge(); CrateUi.refresh(); updateMenu();
     shownCoins = coins; setBarCoins(); shownGems = gems; setBarGems();
     Ach.flushPopups();
   },
-  shake(a, d) { this.shakeA = Math.max(this.shakeA, a); this.shakeT = Math.max(this.shakeT, d); },
-  spark(c, n) {
-    const R = RARITIES[c.t], X = innerWidth / 2, Y = innerHeight * 0.42;
-    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 180; this.parts.push({ k: 'spark', x: X + Math.cos(a) * 40, y: Y + Math.sin(a) * 30, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, r: 2 + Math.random() * 3, life: 0.6 + Math.random() * 0.4, col: R.rainbow ? 'hsl(' + (Math.random() * 360) + ',95%,65%)' : (Math.random() < 0.5 ? R.c1 : '#fff') }); }
+  cy() { return innerHeight * 0.47; },
+  squash(k) { const c = this.cur; if (c) { c.sq = 0.16 * k; c.sqT = 0; } },
+  shake(a, d) { if (REDUCED) return; this.shakeA = Math.max(this.shakeA, a); this.shakeT = Math.max(this.shakeT, d); },
+  add(k, x, y, vx, vy, r, life, col) {
+    for (let i = 0; i < CR_MAXP; i++) { const p = this.pool[i]; if (!p.on) { p.on = true; p.k = k; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.r = r; p.life = p.max = life; p.a = Math.random() * 6; p.col = col; return; } }
   },
-  confetti(c, n) {
-    const R = RARITIES[c.t], X = innerWidth / 2, Y = innerHeight * 0.42;
-    for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 200 + Math.random() * 520; this.parts.push({ k: 'conf', x: X, y: Y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 200, r: 4 + Math.random() * 5, life: 1.2 + Math.random() * 0.9, a: Math.random() * 6, col: R.rainbow || Math.random() < 0.3 ? 'hsl(' + (Math.random() * 360) + ',95%,62%)' : (Math.random() < 0.5 ? R.c1 : R.c2) }); }
-    if (this.parts.length > 600) this.parts.splice(0, this.parts.length - 600);
+  emit(tier, X, Y, n, kind, sp) {
+    const R = RARITIES[tier];
+    if (REDUCED) n = Math.ceil(n / 3);
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = sp * (0.35 + Math.random() * 0.8);
+      const col = R.rainbow ? CRATE_RAINBOW[(Math.random() * CRATE_RAINBOW.length) | 0] : Math.random() < 0.45 ? '#fff' : Math.random() < 0.5 ? R.c1 : R.c2;
+      if (kind === 'conf') this.add('conf', X, Y, Math.cos(a) * v, Math.sin(a) * v - sp * 0.3, 4 + Math.random() * 5, 1.2 + Math.random() * 0.9, col);
+      else this.add('spark', X + Math.cos(a) * 30, Y + Math.sin(a) * 30, Math.cos(a) * v, Math.sin(a) * v - 50, 2 + Math.random() * 3, 0.5 + Math.random() * 0.4, col);
+    }
   },
   frame(now) {
     if (!this.on) return;
-    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    let dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    if (this.slow > 0) { this.slow -= dt; dt *= 0.25; }   // kurze Zeitlupe beim Aufbruch
     const g = crCv.getContext('2d'), d = this.dpr, W = innerWidth, H = innerHeight, c = this.cur, time = now / 1000;
     if (crCv.width !== Math.round(W * d)) this.resize();
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
     let sx = 0, sy = 0;
-    if (this.shakeT > 0) { this.shakeT -= dt; sx = (Math.random() - 0.5) * this.shakeA; sy = (Math.random() - 0.5) * this.shakeA; this.shakeA *= 0.92; }
+    if (this.shakeT > 0) { this.shakeT -= dt; sx = (Math.random() - 0.5) * this.shakeA; sy = (Math.random() - 0.5) * this.shakeA; this.shakeA *= 0.9; }
     g.translate(sx, sy);
-    const X = W / 2, Y = H * 0.42, S = Math.min(W * 0.52, H * 0.3, 260);
-    if (c && c.phase !== 'bulk' && c.phase !== 'done') {
-      const lv = RARITIES[c.t].order;
+    const X = W / 2, Y = this.cy(), S = Math.min(W * 0.46, H * 0.3, 250);
+    if (c && c.phase !== 'gone' && c.phase !== 'done') {
       c.pt += dt;
-      scrCrateFx.style.setProperty('--tap', c.phase === 'tap' || c.phase === 'wait' ? c.taps : 0);
-      // Kiste: fällt, landet, wartet auf Tipps
-      if (c.phase === 'drop') {
-        c.vy += 2600 * dt; c.y += c.vy * dt / H;
-        if (c.y >= 0) { c.y = 0; if (c.vy > 300) { c.vy = -c.vy * 0.32; this.shake(8 + lv * 3, 0.2); haptic(14 + lv * 6); } else { c.vy = 0; c.phase = 'tap'; this.hint('Tippen zum Öffnen!'); } }
+      const T = CRATE_TIERS[c.shown], R = RARITIES[T];
+      if (c.phase === 'drop') {   // Auftakt: fällt mit leuchtender Spur, Wumms, Staubwelle
+        c.vy += 3000 * dt; c.y += c.vy * dt / H;
+        if (Math.random() < 0.9) this.add('spark', X + (Math.random() - 0.5) * S * 0.4, Y + c.y * H - S * 0.3, 0, -40, 3 + Math.random() * 3, 0.45, R.c1);
+        if (c.y >= 0) {
+          c.y = 0;
+          if (c.vy > 400) {
+            c.vy = -c.vy * 0.25; this.shake(10, 0.25); haptic(18); Sound.crateLand(); this.squash(1.2);
+            for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1; this.add('dust', X + s * S * 0.2, Y + S * 0.48, s * (120 + Math.random() * 240), -20 - Math.random() * 60, 6 + Math.random() * 8, 0.7, 'rgba(230,220,255,.5)'); }
+            Voice.say('crate_open_start', 4, 2);
+          } else {
+            c.vy = 0; c.phase = 'idle'; c.idle = 0;
+            if (c.resume) { c.phase = 'resume'; this.hint('Deine Kiste wurde schon geöffnet', 'low'); this.setBtns([['Ergebnis anzeigen', 'c-green', () => this.startResume()]]); }
+            else if (c.auto) this.autoTap();
+            else this.hint('Tippe!');
+          }
+        }
       }
-      if (c.phase !== 'burst' && c.phase !== 'reward' && c.phase !== 'sum') {
-        const wob = c.phase === 'tap' || c.phase === 'wait' ? Math.sin(time * (6 + c.taps * 4)) * (0.02 + c.taps * 0.025) * Math.max(0, 1 - c.pt * 1.5) + (c.phase === 'wait' ? Math.sin(time * 30) * 0.03 : 0) : 0;
-        const sq = c.phase === 'tap' ? 1 + Math.max(0, 0.12 - c.pt * 0.6) : 1;
-        g.save(); g.translate(X, Y + c.y * H); g.rotate(wob); g.scale(1 / sq, sq);
-        const sp = CrateArt.sprite(c, S, time, this.dpr); g.drawImage(sp, -sp.cssW / 2, -sp.cssW / 2, sp.cssW, sp.cssW);
+      if (c.phase === 'idle' && !c.auto) { c.idle += dt; if (c.idle > 8 && !$('crHand').classList.contains('on')) this.hand(true); }
+      if (c.phase === 'charge') {
+        if (c.pt > (c.auto ? 0.3 : 0.55)) this.burst();
+      } else if (c.phase === 'burst') {
+        if (c.pt > (this.mode === 'all' ? 0.25 : 0.5)) { if (c.res.sp && this.mode !== 'all') this.special(); else this.reward(); }
+      } else if (c.phase === 'special') {
+        if (c.pt > (REDUCED ? 0.4 : 1.4)) this.reward();
+      }
+      // Kiste zeichnen (bis zum Aufbruch)
+      if (c.phase === 'drop' || c.phase === 'idle' || c.phase === 'charge' || c.phase === 'resume' || (c.phase === 'burst' && c.pt < 0.35)) {
+        c.blend = Math.min(1, c.blend + dt * 3.5); c.bump = Math.max(0, c.bump - dt * 0.15);
+        if (c.sq) { c.sqT += dt; c.sq = Math.max(0, c.sq - dt * 0.9); }
+        const charge = c.phase === 'charge' ? Math.min(1, c.pt / 0.5) : 0;
+        const pulse = c.phase === 'idle' && !REDUCED ? Math.sin(time * 3.2) * 0.025 : 0;
+        const tremble = REDUCED ? 0 : charge * 0.06 * Math.sin(time * 70) + (c.phase === 'idle' ? Math.sin(time * 1.7) * 0.015 : 0);
+        const fl = c.phase === 'drop' ? 0 : Math.sin(time * 2) * S * 0.03;   // leichtes Schweben
+        const sq = c.sq || 0, sc = 1 + pulse + c.bump + charge * 0.08;
+        const crack = Math.min(4, c.tap + (c.phase === 'charge' ? 1 : 0));
+        g.save(); g.translate(X, Y + c.y * H + fl); g.rotate(tremble); g.scale(sc * (1 + sq * 0.6), sc * (1 - sq));
+        if (c.phase === 'burst') { const k = c.pt / 0.35; g.globalAlpha = 1 - k; g.scale(1 + k * 0.7, 1 + k * 0.7); }
+        if (c.blend < 1) { const o = CrateArt.sprite(CRATE_TIERS[c.from], crack, S, d); g.drawImage(o, -o.cssW / 2, -o.cssW / 2, o.cssW, o.cssW); g.globalAlpha *= c.blend; }
+        const sp = CrateArt.sprite(T, crack, S, d); g.drawImage(sp, -sp.cssW / 2, -sp.cssW / 2, sp.cssW, sp.cssW);
+        g.globalAlpha = 1;
+        // Licht aus den Rissen (Aufladen), weißer Flash bei Aufwertung, Flackern ohne Aufwertung
+        const glow = Math.max(this.flashCrate || 0, charge * 0.8, c.flick || 0);
+        if (glow > 0.01) {
+          g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, glow);
+          const rg = g.createRadialGradient(0, 0, 0, 0, 0, S * 0.65); rg.addColorStop(0, '#fff'); rg.addColorStop(0.5, R.rainbow ? 'rgba(255,200,240,.6)' : hexA(R.c1, 0.6)); rg.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = rg; g.fillRect(-S, -S, S * 2, S * 2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+        }
         g.restore();
-        if (Math.random() < dt * (4 + lv * 6)) this.spark(c, 1);
-      } else if (c.phase === 'burst' && c.pt < 0.5) {
-        // Bruchstücke
-        const k = c.pt / 0.5;
-        const sp = CrateArt.sprite(c, S, time, this.dpr);
-        g.save(); g.globalAlpha = 1 - k; g.translate(X, Y); g.scale(1 + k * 0.6, 1 + k * 0.6); g.drawImage(sp, -sp.cssW / 2, -sp.cssW / 2, sp.cssW, sp.cssW); g.restore();
+        this.flashCrate = Math.max(0, (this.flashCrate || 0) - dt * 3); c.flick = Math.max(0, (c.flick || 0) - dt * 2);
+        if (c.phase !== 'drop' && Math.random() < dt * (3 + c.shown * 5 + charge * 30)) this.add('spark', X + (Math.random() - 0.5) * S * 0.6, Y + (Math.random() - 0.5) * S * 0.7, (Math.random() - 0.5) * 60, -60 - Math.random() * 80, 2 + Math.random() * 2.5, 0.8, Math.random() < 0.5 ? '#fff' : R.rainbow ? CRATE_RAINBOW[(Math.random() * 6) | 0] : R.c1);
       }
     }
-    // Partikel
-    for (let i = this.parts.length - 1; i >= 0; i--) {
-      const p = this.parts[i]; p.life -= dt; if (p.life <= 0) { this.parts.splice(i, 1); continue; }
-      if (p.k === 'coin') { p.vy += 300 * dt; } else { p.vy += 520 * dt; p.vx *= 0.99; }
-      p.x += p.vx * dt; p.y += p.vy * dt; p.a = (p.a || 0) + dt * 6;
-      g.globalAlpha = Math.min(1, p.life * 2);
+    // Druckwelle
+    if (this.ring) { const r = this.ring; r.t += dt; const k = r.t / 0.6; if (k >= 1) this.ring = null; else { g.strokeStyle = r.col; g.globalAlpha = 1 - k; g.lineWidth = 18 * (1 - k) + 2; g.beginPath(); g.arc(X, Y, 30 + k * Math.max(W, H) * 0.7, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; } }
+    // Partikel (Pool)
+    for (let i = 0; i < CR_MAXP; i++) {
+      const p = this.pool[i]; if (!p.on) continue;
+      p.life -= dt; if (p.life <= 0) { p.on = false; continue; }
+      if (p.k === 'coin') p.vy += 300 * dt; else if (p.k === 'dust') { p.vx *= 0.9; p.vy *= 0.9; p.r += dt * 12; } else { p.vy += 480 * dt; p.vx *= 0.99; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.a += dt * 6;
+      g.globalAlpha = Math.min(1, p.life / p.max * 2);
       if (p.k === 'coin') {
         const sxw = Math.abs(Math.cos(p.a)) * p.r + 1;
         g.fillStyle = '#ffc53d'; g.strokeStyle = '#a35c00'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(p.x, p.y, sxw, p.r, 0, 0, Math.PI * 2); g.fill(); g.stroke();
-        g.fillStyle = '#fff3a8'; g.beginPath(); g.ellipse(p.x - sxw * 0.25, p.y - p.r * 0.3, sxw * 0.3, p.r * 0.3, 0, 0, Math.PI * 2); g.fill();
       } else if (p.k === 'gem') {
-        g.save(); g.translate(p.x, p.y); g.rotate(p.a * 0.3); g.fillStyle = '#3ee07f'; g.beginPath(); g.moveTo(0, -p.r); g.lineTo(p.r * 0.8, 0); g.lineTo(0, p.r); g.lineTo(-p.r * 0.8, 0); g.closePath(); g.fill();
-        g.fillStyle = '#d9ffe8'; g.fillRect(-p.r * 0.15, -p.r * 0.6, p.r * 0.3, p.r * 0.5); g.restore();
+        g.save(); g.translate(p.x, p.y); g.rotate(p.a * 0.3); g.fillStyle = p.col; g.beginPath(); g.moveTo(0, -p.r); g.lineTo(p.r * 0.8, 0); g.lineTo(0, p.r); g.lineTo(-p.r * 0.8, 0); g.closePath(); g.fill(); g.restore();
       } else if (p.k === 'conf') {
         g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.col; g.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9); g.restore();
       } else { g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); }
     }
     g.globalAlpha = 1;
     g.setTransform(d, 0, 0, d, 0, 0);
-    if (this.flash > 0) { g.fillStyle = 'rgba(255,255,255,' + Math.min(1, this.flash) + ')'; g.fillRect(0, 0, W, H); this.flash -= dt * 2.4; }
+    if (this.flash > 0) { g.globalAlpha = Math.min(1, this.flash); g.fillStyle = this.flashCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; this.flash -= dt * 2.2; }
     this.raf = requestAnimationFrame(t => this.frame(t));
   }
 };
-scrCrateFx.addEventListener('click', e => {
-  const t = e.target.closest('button');
-  if (t && t.dataset.eq) { const it = COS_BY_ID[t.dataset.eq]; if (it && Cosmetics.owned(it.id)) { Cosmetics.equip(it.slot, it.id); t.disabled = true; t.innerHTML = '<span>Ausgerüstet</span>'; } return; }
-  if (t) return;
+scrCrateFx.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
   CrateFx.tap();
 });
-$('crSkip').addEventListener('click', e => { e.stopPropagation(); if (CrateFx.queue.length && CrateFx.cur && !CrateFx.cur.ready) { CrateFx.runBulk(); return; } CrateFx.showSummary(); });
+$('crSkip').addEventListener('click', e => { e.stopPropagation(); CrateFx.quick(); });
+$('crMore').addEventListener('click', e => { e.stopPropagation(); Sound.click && Sound.click(); CrateFx.close(); });
 window.addEventListener('resize', () => { if (CrateFx.on) CrateFx.resize(); });
 
 /* ---------- Bildschirm „Kisten“ ---------- */
@@ -7420,21 +7696,19 @@ const scrCrates = $('scrCrates'), scrCrInfo = $('scrCrInfo');
 const CrateUi = {
   render() {
     this.renderHour();
-    const box = $('crStock'); box.textContent = '';
-    const cnt = Crates.counts(), pend = Crates.pendingGrants();
-    CRATE_TIERS.forEach(t => {
-      const b = document.createElement('button'); b.className = 'crTile t-' + t + (cnt[t] ? '' : ' empty'); b.dataset.open = t; b.disabled = !cnt[t];
-      b.setAttribute('aria-label', RARITIES[t].name + ': ' + cnt[t]);
-      b.appendChild(CrateArt.img(t)); b.insertAdjacentHTML('beforeend', '<b><span class="lf">' + RARITIES[t].name + '</span><span class="ls">' + (t === 'common' ? 'Gewöhnl.' : RARITIES[t].name) + '</span></b><span class="num">×' + cnt[t] + '</span>');
-      box.appendChild(b);
-    });
-    const total = Crates.stock().length;
+    const n = Crates.count(), pend = Crates.pendingGrants(), box = $('crStock');
+    box.innerHTML = '';
+    const b = document.createElement('div'); b.className = 'crStockBox' + (n ? '' : ' empty');
+    b.appendChild(CrateArt.img('common', 'crStockImg'));
+    b.insertAdjacentHTML('beforeend', '<div><b class="crStockNum">' + n + '</b><span>' + (n === 1 ? 'Kiste' : 'Kisten') + ' im Vorrat</span><small>Jede startet auf Gewöhnlich – tippe sie höher!</small></div>');
+    box.appendChild(b);
     $('crPend').textContent = pend ? pend + (pend === 1 ? ' Kiste wird' : ' Kisten werden') + ' noch gutgeschrieben …' : '';
-    $('btnCrOpen').disabled = !total; $('btnCrAll').disabled = total < 2;
-    $('btnCrAll').querySelector('span').textContent = 'Alle öffnen' + (total > 1 ? ' (' + total + ')' : '');
+    $('btnCrOpen').disabled = !n; $('btnCrAll').disabled = n < 2; $('btnCrQuick').disabled = !n;
+    $('btnCrAll').querySelector('span').textContent = 'Alle öffnen' + (n > 1 ? ' (' + n + ')' : '');
     const hs = Crates.history(), hb = $('crHist'); hb.textContent = '';
     if (!hs.length) hb.innerHTML = '<p class="rankEmpty">Noch nichts gefunden – öffne deine erste Kiste!</p>';
-    hs.slice(0, 12).forEach(e => { const it = e.x && COS_BY_ID[e.x]; const d = document.createElement('div'); d.className = 'crHistRow t-' + e.t; d.innerHTML = '<i class="crSumIc" style="background-image:url(' + CrateArt.url(e.t) + ')"></i>' + (e.c ? '<span><svg class="ci"><use href="#coin"/></svg>' + fmt(e.c) + '</span>' : '') + (e.g ? '<span><svg class="ci"><use href="#gem"/></svg>' + fmt(e.g) + '</span>' : '') + (it ? '<span class="crSumCos r-' + it.rarity + (e.sp ? ' sp' : '') + '">' + escapeHtml(it.name) + '</span>' : ''); hb.appendChild(d); });
+    hs.slice(0, 12).forEach(e => { const it = e.x && COS_BY_ID[e.x]; const d = document.createElement('div'); d.className = 'crHistRow t-' + e.t; d.innerHTML = '<i class="crSumIc" style="background-image:url(' + CrateArt.url(CRATE_TIERS.includes(e.t) ? e.t : 'common') + ')"></i><b class="crHistT">' + (RARITIES[e.t] ? RARITIES[e.t].name : '') + '</b>' + (e.c ? '<span><svg class="ci"><use href="#coin"/></svg>' + fmt(e.c) + '</span>' : '') + (e.g ? '<span><svg class="ci"><use href="#gem"/></svg>' + fmt(e.g) + '</span>' : '') + (it ? '<span class="crSumCos r-' + it.rarity + (e.sp ? ' sp' : '') + '">' + escapeHtml(it.name) + '</span>' : ''); hb.appendChild(d); });
+    this.renderDev();
   },
   renderHour() {
     const h = Crates.hour(), el = $('crHour'), S = CRATE_LIMITS.hourStack;
@@ -7442,32 +7716,42 @@ const CrateUi = {
     const txt = !h.known ? (Rank.on ? 'Verbinde …' : 'Nur mit Internetverbindung') : h.full ? 'Vorrat voll – öffne eine, dann läuft die Zeit weiter' : (h.avail ? 'Kiste bereit! ' : '') + 'Nächste in <b>' + fmtDur(h.next) + '</b>';
     el.innerHTML = '<div class="crHourTop"><span><svg aria-hidden="true"><use href="#ic-clock"/></svg>Stündliche Kiste</span><span class="crDots">' + dots + '</span></div><div class="crBar"><i style="width:' + Math.round((h.known ? h.frac : 0) * 100) + '%"></i></div><p>' + txt + '</p>';
   },
-  refresh() { if (scrCrates.classList.contains('show')) this.render(); },
-  open(tier) {
-    const st = Crates.stock(), k = tier ? st.find(x => x.t === tier) : st[0];
-    if (!k) return;
-    CrateFx.start([k], 'one');
+  renderDev() {
+    const box = $('crDev'); if (!DEV) { box.hidden = true; return; }
+    box.hidden = false;
+    const sel = (k, opts) => '<select data-dev="' + k + '">' + opts.map(([v, l]) => '<option value="' + v + '"' + (CrateDev[k] === v ? ' selected' : '') + '>' + l + '</option>').join('') + '</select>';
+    box.innerHTML = '<b>Dev</b>' + sel('tier', [['', 'Stufe: Zufall']].concat(CRATE_TIERS.map(t => [t, RARITIES[t].name]))) + sel('kind', [['', 'Fund: Zufall'], ['coins', 'Münzen'], ['gems', 'Juwelen'], ['cosmetic', 'Cosmetic'], ['special', 'Special']]) + sel('path', [['jump', 'Sprung'], ['steps', 'Stufenweise']])
+      + '<button data-dev="grant">+3 Kisten</button>';
   },
-  openAll() { const st = Crates.stock(); if (st.length) CrateFx.start(st, st.length > 1 ? 'all' : 'one'); },
+  refresh() { if (scrCrates.classList.contains('show')) this.render(); },
+  open(mode) { if (Crates.count() > 0) CrateFx.start([{ fresh: true }], mode || 'one'); },
+  openAll() { if (Crates.count() > 0) CrateFx.start([], 'all'); },
+  /* „Was kann drin sein?“ – alles aus CRATE_UPGRADE, crateTierDist() und LOOT_TABLES erzeugt */
   info() {
-    const pc = v => { const q = v * 100; return (q >= 1 ? Math.round(q * 10) / 10 : Math.round(q * 100) / 100).toLocaleString('de-DE') + ' %'; };
-    const shopLive = COSMETICS_CATALOG.some(it => it.obtain === 'shop' && cosVisible(it)), spLive = COSMETICS_CATALOG.some(it => it.obtain === 'crate' && cosVisible(it));
-    let h = '<p class="psub">Jede Kiste enthält genau einen Hauptfund. Die Chancen stehen fest und sind für alle gleich.</p>';
+    const pc = v => { const q = v * 100; return (q >= 10 ? Math.round(q * 10) / 10 : q >= 1 ? Math.round(q * 100) / 100 : Math.round(q * 1000) / 1000).toLocaleString('de-DE') + ' %'; };
+    const U = CRATE_UPGRADE, js = Object.keys(U.jump), jsum = js.reduce((a, j) => a + U.jump[j], 0), dist = crateTierDist();
+    const shopLive = COSMETICS_CATALOG.some(it => it.obtain === 'shop' && cosVisible(it)), spLive = COSMETICS_CATALOG.some(it => it.obtain === 'crate' && it.rarity === 'mythic' && cosVisible(it));
+    let h = '<p class="psub">Jede Kiste startet auf <b>Gewöhnlich</b>. Beim Öffnen tippst du ' + U.taps + '-mal – jeder Tipp kann die Kiste aufwerten. Am Ende gibt es <b>genau eine</b> Belohnung aus der Tabelle der erreichten Stufe. Das Ergebnis steht beim Öffnen fest; Tempo und Ort des Tippens ändern nichts.</p>';
+    h += '<div class="crInfoSrc"><b>Aufwertung je Tipp</b><table class="crUpTab">' + CRATE_TIERS.slice(0, -1).map(t => '<tr><td><span class="crRar r-' + t + '">' + RARITIES[t].name + '</span></td><td>' + pc(U.chance[t]) + '</td></tr>').join('') + '</table><p>Wird aufgewertet: ' + js.map(j => '+' + j + ' Stufe' + (j > 1 ? 'n' : '') + ' ' + pc(U.jump[j] / jsum)).join(' · ') + ' (höchstens Mythisch)</p></div>';
+    h += '<div class="crInfoSrc"><b>So enden die Kisten</b><div class="crDist">' + CRATE_TIERS.map(t => '<div class="crDistRow t-' + t + '"><img src="' + CrateArt.url(t) + '" alt=""><span>' + RARITIES[t].name + '</span><i style="--w:' + Math.max(1.5, dist[t] * 100) + '%"></i><b>' + pc(dist[t]) + '</b></div>').join('') + '</div></div>';
+    let pSp = 0, pCos = 0;
     CRATE_TIERS.forEach(t => {
       const T = LOOT_TABLES[t], sum = T.drops.reduce((a, d) => a + d.w, 0), rows = [];
+      pSp += dist[t] * T.special;
       T.drops.forEach(d => {
         const p = (d.w / sum) * (1 - T.special);
         if (d.type === 'coins') rows.push(['<svg class="ci"><use href="#coin"/></svg>Münzen', pc(p), fmt(d.min) + '–' + fmt(d.max)]);
         else if (d.type === 'gems') rows.push(['<svg class="ci"><use href="#gem"/></svg>Juwelen', pc(p), d.min === d.max ? fmt(d.min) : d.min + '–' + d.max]);
-        else { const rs = Object.keys(d.rarity), rsum = rs.reduce((a, r) => a + d.rarity[r], 0); rows.push(['<svg class="ci"><use href="#ic-star"/></svg>Cosmetic', pc(p), 'nach Rarität:']); rows.push([null, rs.map(r => '<span class="crRar r-' + r + '">' + RARITIES[r].name + ' ' + pc(p * d.rarity[r] / rsum) + '</span>').join(' ')]); }
+        else { pCos += dist[t] * p; const rs = Object.keys(d.rarity), rsum = rs.reduce((a, r) => a + d.rarity[r], 0); rows.push(['<svg class="ci"><use href="#ic-star"/></svg>Cosmetic', pc(p), 'nach Rarität:']); rows.push([null, rs.map(r => '<span class="crRar r-' + r + '">' + RARITIES[r].name + ' ' + pc(p * d.rarity[r] / rsum) + '</span>').join(' ')]); }
       });
-      if (T.special > 0) rows.push(['<svg class="ci"><use href="#ic-star"/></svg>Special (Mythisch)', pc(T.special), 'nur hier erhältlich']);
-      T.extra.forEach(e => rows.push(['+ ' + (e.type === 'gems' ? 'Juwelen' : 'Münzen'), e.chance >= 1 ? 'immer' : pc(e.chance), e.min + '–' + e.max]));
-      h += '<div class="crInfoTier t-' + t + '"><div class="crInfoHead"><img src="' + CrateArt.url(t) + '" alt=""><b>' + RARITIES[t].name + '</b></div><table>' + rows.map(r => (r[0] === null ? '<tr class="crSplit"><td colspan="3">' + r[1] + '</td></tr>' : '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>')).join('') + '</table>'
-        + '<p class="crInfoFb">Hast du schon alle passenden Items: stattdessen ' + fmt(T.fallback.coins) + ' Münzen und ' + T.fallback.gems + (T.fallback.gems === 1 ? ' Juwel' : ' Juwelen') + '.</p></div>';
+      if (T.special > 0) rows.push(['<svg class="ci"><use href="#ic-star"/></svg>Special (Mythisch)', pc(T.special), 'nur aus Kisten']);
+      const fb = T.fallback;
+      h += '<div class="crInfoTier t-' + t + '"><div class="crInfoHead"><img src="' + CrateArt.url(t) + '" alt=""><b>Endstufe ' + RARITIES[t].name + '</b><em>' + pc(dist[t]) + '</em></div><table>' + rows.map(r => (r[0] === null ? '<tr class="crSplit"><td colspan="3">' + r[1] + '</td></tr>' : '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + r[2] + '</td></tr>')).join('') + '</table>'
+        + '<p class="crInfoFb">Hast du schon alle passenden Items: stattdessen ' + (fb.gems ? fb.gems + (fb.gems === 1 ? ' Juwel' : ' Juwelen') : fmt(fb.coins) + ' Münzen') + '.</p></div>';
     });
-    const src = k => { const w = CRATE_SOURCES[k].weights, s = Object.keys(w).reduce((a, x) => a + w[x], 0); return Object.keys(w).map(x => RARITIES[x].name + ' ' + pc(w[x] / s)).join(' · '); };
-    h += '<div class="crInfoSrc"><b>Woher kommen Kisten?</b><p><b>Stündlich:</b> jede Stunde eine, höchstens ' + CRATE_LIMITS.hourStack + ' warten auf dich. ' + src('hour') + '</p><p><b>Tages-Challenge:</b> Platz 1–3 bekommen Kisten statt Juwelen. ' + src('daily') + '</p><p><b>Erfolge:</b> feste Kisten je Stufe (siehe Erfolge).</p></div>';
+    h += '<div class="crInfoSrc"><b>Insgesamt je Kiste</b><p>Cosmetic ' + pc(pCos) + ' · Special ' + pc(pSp) + '</p></div>';
+    const ach = [3, 4, 5, 6].map(t => ACH_TIERS[t].name + ' ' + ERFOLG_REWARDS[t].crates).join(' · ');
+    h += '<div class="crInfoSrc"><b>Woher kommen Kisten?</b><p><b>Stündlich:</b> jede Stunde eine, höchstens ' + CRATE_LIMITS.hourStack + ' warten auf dich.</p><p><b>Tages-Challenge:</b> Platz 1–3 bekommen ' + DAILY_GEM_REWARDS.join(' / ') + ' Kisten.</p><p><b>Erfolge:</b> ' + ach + ' Kisten.</p><p>Alle Kisten sind gleich – es zählt nur, wie hoch du sie tippst.</p></div>';
     if (!shopLive) h += '<p class="crNote">Zurzeit gibt es noch keine Cosmetics im Shop. Bis dahin gibt es bei einem Cosmetic-Fund die Ersatzbelohnung.</p>';
     else if (!spLive) h += '<p class="crNote">Specials kommen bald – bis dahin zählt ein Special-Treffer wie ein normaler Fund.</p>';
     $('crInfoBody').innerHTML = h;
@@ -7475,27 +7759,29 @@ const CrateUi = {
   }
 };
 function openCrates() {
-  hideScreen(scrStart); showScreen(scrCrates); CrateUi.render();
+  hideScreen(scrStart); showScreen(scrCrates); CrateUi.render(); CrateAudio.load();
   SrvTime.ping().then(() => CrateUi.refresh());
   const h = Crates.hour();
-  if (h.full && performance.now() - Crates.lastSay > 60000) { Crates.lastSay = performance.now(); Voice.say('crate_stack_full', 3, 3); }
+  if (h.full && performance.now() - Crates.lastSay > 60000) { Crates.lastSay = performance.now(); Sound.crateFull(); Voice.say('crate_stack_full', 3, 3); }
 }
 function closeCrates() { hideScreen(scrCrates); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
-scrCrates.addEventListener('click', e => { const t = e.target.closest('button[data-open]'); if (t) CrateUi.open(t.dataset.open); });
+scrCrates.addEventListener('change', e => { const t = e.target.closest('select[data-dev]'); if (t) CrateDev[t.dataset.dev] = t.value; });
+scrCrates.addEventListener('click', e => { const t = e.target.closest('button[data-dev]'); if (t && DEV) { grantCrate(3, 'dev'); Wallet.schedule(100); } });
 $('btnCrates').addEventListener('click', openCrates);
 $('btnCrBack').addEventListener('click', closeCrates);
-$('btnCrOpen').addEventListener('click', () => CrateUi.open(null));
+$('btnCrOpen').addEventListener('click', () => CrateUi.open('one'));
+$('btnCrQuick').addEventListener('click', () => CrateUi.open('quick'));
 $('btnCrAll').addEventListener('click', () => CrateUi.openAll());
 $('btnCrInfo').addEventListener('click', () => CrateUi.info());
 $('btnCrInfoClose').addEventListener('click', () => hideScreen(scrCrInfo));
 setInterval(() => Crates.tick(), 1000);
-/* Nach dem Abgleich: unterbrochenes Öffnen fortsetzen bzw. nicht gezeigte Funde zeigen */
+/* Nach dem Abgleich: unterbrochenes Öffnen fortsetzen bzw. nicht gezeigte Funde zeigen („Ergebnis anzeigen“) */
 function crateResume() {
   if (CrateFx.on || !inMainMenu()) return;
   const r = Crates.resume();
-  if (r) { CrateFx.start([{ id: r.id, t: r.t, p: r.p }], 'one'); return; }
+  if (r) { CrateFx.start([{ id: r.id, res: r.res, p: r.p, resume: true }], 'one'); return; }
   const un = Crates.unseen();
-  if (un.length) CrateFx.start(un.map(u => ({ id: 'o' + u.o, t: u.t, res: u.res, o: u.o })), 'one');
+  if (un.length) CrateFx.start(un.map(u => ({ id: 'o' + u.o, res: u.res, o: u.o, resume: true })), 'one');
 }
 
 

@@ -81,3 +81,5 @@ Pro Kategorie (außer UI) ein Mythos-Item mit Thema "mythos" und der Rarität my
 01 Frucht-Skins, 02 Glas, 03 Hintergründe, 04 Fusions-Effekte, 05 Drop-Trails, 06 UI-Designs, 07 Namensstile, 08 Rahmen, 09 Titel, 10 Musik, 11 Soundeffekte, 12 Stimmen. Audio zuletzt, weil es Guthaben verbraucht.
 
 > **Entscheidung (08.12.2026):** Alle neu zu erzeugenden Ansage-Sätze (Voice-Packs, neutrale Sätze, eigene Skin-Namenssets, neue Standard-Ansagen) haben **5 Varianten je Ansage** statt 10 (Kisten-Ansagen 1). Überall, wo oben „10 Varianten“ steht, gilt für neue Sätze 5. Die bestehenden Standard-Ansagen mit 10 Varianten bleiben.
+
+> **Zusatz 04 (Kisten, Vorrang):** Kisten starten immer auf Gewöhnlich und werden per Tipp aufgewertet; Kisten-Ansagen (fester Kisten-Ansager) und Kisten-Sounds sind fest und **nicht** Teil der Voice-Packs bzw. Soundeffekt-Packs. Die Soundeffekt-Packs umfassen daher 29 IDs (19 Kernspiel + 10 Menü/Shop/Erfolge), Voice-Packs 48 Ansagen ohne Kisten-Ansagen.

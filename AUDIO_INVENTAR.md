@@ -63,19 +63,6 @@ Erzeugt bzw. aktualisiert mit `node tools/voice-check.js` (Ansagen). Grundlage: 
 | `achievement_unlocked_hard` | Erfolg der Stufe „Sehr schwer“ | ach | 5 | – | „Wow – das war richtig schwer!“ · „Respekt, ganz großer Erfolg!“ · „Das schafft nicht jeder!“ · „Meisterleistung!“ · „Hut ab – sehr schwer und trotzdem geschafft!“ · „Unglaublich stark!“ · „Ein Erfolg für die Profis!“ · „Damit gehörst du zur Elite!“ · „Was für eine Leistung!“ · „Das war harte Arbeit – und sie hat sich gelohnt!“ |
 | `achievement_unlocked_extreme` | Extrem-Erfolg (mit Spezial-Cosmetic) | ach | 5 | – | „Legendär! Ein Extrem-Erfolg!“ · „Unfassbar – das ist Geschichte!“ · „Extrem geschafft! Wahnsinn!“ · „Das ist der Gipfel – absolut legendär!“ · „Fruchtfusion-Legende!“ · „So etwas sieht man fast nie!“ · „Extrem! Du bist eine Klasse für sich!“ · „Ganz, ganz oben angekommen!“ · „Unglaublich – Extrem-Erfolg freigeschaltet!“ · „Das ist reif für die Ruhmeshalle!“ |
 | `achievement_claimed` | Belohnung abgeholt | ach | 5 | – | „Belohnung abgeholt!“ · „Eingesackt!“ · „Gehört dir!“ · „Ab in die Tasche!“ · „Belohnung gesichert!“ · „Schön eingesammelt!“ · „Da ist deine Belohnung!“ · „Verdient ist verdient!“ · „Gut eingesammelt!“ · „Und schon eingelöst!“ |
-| `crate_ready` | Stündliche Kiste ist da | crate | 1 | – | „Eine neue Kiste wartet auf dich!“ |
-| `crate_open_start` | Erstes Tippen auf die Kiste | crate | 1 | – | „Na, was ist wohl drin?“ |
-| `crate_reveal_common` | Aufbruch Gewöhnlich | crate | 1 | – | „Gewöhnliche Kiste!“ |
-| `crate_reveal_rare` | Aufbruch Selten | crate | 1 | – | „Selten! Nicht schlecht!“ |
-| `crate_reveal_epic` | Aufbruch Episch | crate | 1 | – | „Episch! Jetzt wird’s spannend!“ |
-| `crate_reveal_legendary` | Aufbruch Legendär | crate | 1 | – | „Legendär!! Wahnsinn!“ |
-| `crate_reveal_mythic` | Aufbruch Mythisch | crate | 1 | – | „MYTHISCH! Unglaublich!“ |
-| `crate_special_found` | Special gefunden | crate | 1 | – | „Ein Special! Das hat kaum jemand!“ |
-| `crate_cosmetic_found` | Cosmetic gefunden | crate | 1 | – | „Ein neues Design für dich!“ |
-| `crate_gems_found` | Juwelen gefunden | crate | 1 | – | „Juwelen! Glänzend!“ |
-| `crate_coins_found` | Münzen gefunden | crate | 1 | – | „Münzen! Ab in die Tasche!“ |
-| `daily_crates_earned` | Challenge-Belohnung in Kisten (Belohnungs-Popup) | crate | 5 | – | „Deine Belohnung: Kisten!“ · „Für die Top-Plätze gibt’s Kisten!“ · „Kisten verdient – ab zum Öffnen!“ · „Starke Leistung, hier sind deine Kisten!“ · „Kisten-Zeit!“ · „Deine Challenge-Kisten sind da!“ · „Du hast Kisten gewonnen!“ · „Ganz vorne dabei – Kisten für dich!“ · „Belohnung abholen: Kisten!“ · „Na, was steckt wohl in deinen Kisten?“ |
-| `crate_stack_full` | Stapel der stündlichen Kisten voll (beim Füllen bzw. beim Öffnen des Kisten-Bildschirms, höchstens einmal pro Minute) | crate | 5 | – | „Dein Kistenvorrat ist voll!“ · „Drei Kisten warten – mach eine auf!“ · „Voll! Öffne eine Kiste, dann geht’s weiter.“ · „Kein Platz mehr – Zeit zum Öffnen!“ · „Die Uhr steht – dein Vorrat ist voll.“ · „Volles Lager!“ · „Öffnen, sonst verpasst du die nächste!“ · „Drei von drei – jetzt öffnen!“ · „Der Stapel ist voll!“ · „Mach Platz für neue Kisten!“ |
 <!-- voice-inv:end -->
 
 ## Prüfung (voice-check)
@@ -133,23 +120,10 @@ Erzeugt bzw. aktualisiert mit `node tools/voice-check.js` (Ansagen). Grundlage: 
 | `achievement_unlocked_hard` | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `achievement_unlocked_extreme` | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | `achievement_claimed` | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_ready` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_open_start` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_reveal_common` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_reveal_rare` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_reveal_epic` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_reveal_legendary` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_reveal_mythic` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_special_found` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_cosmetic_found` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_gems_found` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_coins_found` | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `daily_crates_earned` | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `crate_stack_full` | 5 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-Packs: Standard 200/261 · voice_zucker 0/261 · voice_retro 0/261 · voice_eis 0/261 · voice_dschungel 0/261 · voice_tiefsee 0/261 · voice_sakura 0/261 · voice_geister 0/261 · voice_neon 0/261 · voice_vulkan 0/261 · voice_weltall 0/261 · voice_gold 0/261 · voice_mythos 0/261
+Packs: Standard 200/240 · voice_zucker 0/240 · voice_retro 0/240 · voice_eis 0/240 · voice_dschungel 0/240 · voice_tiefsee 0/240 · voice_sakura 0/240 · voice_geister 0/240 · voice_neon 0/240 · voice_vulkan 0/240 · voice_weltall 0/240 · voice_gold 0/240 · voice_mythos 0/240
 
-Fehlend insgesamt: **3193** von 3393 Dateien.
+Fehlend insgesamt: **2920** von 3120 Dateien.
 
 ### Objektbezogene Ansagen (Zusatz 03): N = 19
 
@@ -209,24 +183,6 @@ Tatsächlich nötig, weil Skins mit gleichen Objektnamen die normalen Dateien te
 | `sfx_erfolg` | UI/Meta | Erfolg freigeschaltet | – | Synth |
 | `sfx_erfolg_extrem` | UI/Meta | Extrem-Erfolg | – | Synth |
 | `sfx_abholen` | UI/Meta | Belohnung abgeholt | – | Synth |
-| `sfx_kiste_tipp_1` | UI/Meta | Kiste antippen 1 | – | Synth |
-| `sfx_kiste_tipp_2` | UI/Meta | Kiste antippen 2 | – | Synth |
-| `sfx_kiste_tipp_3` | UI/Meta | Kiste antippen 3 | – | Synth |
-| `sfx_muenzregen` | UI/Meta | Münzregen | – | Synth |
-| `sfx_juwelen_funkeln` | UI/Meta | Juwelen gefunden | – | Synth |
-| `sfx_cos_karte` | UI/Meta | Cosmetic-Karte | – | Synth |
-| `sfx_special_fanfare` | UI/Meta | Special gefunden | – | Synth |
-| `sfx_kiste_bereit` | UI/Meta | Kiste bereit | – | Synth |
-| `sfx_kiste_landen_common` | UI/Meta | Kiste landet (Gewöhnlich) | – | Synth |
-| `sfx_kiste_auf_common` | UI/Meta | Kiste springt auf (Gewöhnlich) | – | Synth |
-| `sfx_kiste_landen_rare` | UI/Meta | Kiste landet (Selten) | – | Synth |
-| `sfx_kiste_auf_rare` | UI/Meta | Kiste springt auf (Selten) | – | Synth |
-| `sfx_kiste_landen_epic` | UI/Meta | Kiste landet (Episch) | – | Synth |
-| `sfx_kiste_auf_epic` | UI/Meta | Kiste springt auf (Episch) | – | Synth |
-| `sfx_kiste_landen_legendary` | UI/Meta | Kiste landet (Legendär) | – | Synth |
-| `sfx_kiste_auf_legendary` | UI/Meta | Kiste springt auf (Legendär) | – | Synth |
-| `sfx_kiste_landen_mythic` | UI/Meta | Kiste landet (Mythisch) | – | Synth |
-| `sfx_kiste_auf_mythic` | UI/Meta | Kiste springt auf (Mythisch) | – | Synth |
 <!-- sfx-inv:end -->
 
 ## Musik und Soundeffekt-Packs (Stand)
@@ -234,16 +190,16 @@ Tatsächlich nötig, weil Skins mit gleichen Objektnamen die normalen Dateien te
 <!-- audio-check:start -->
 | Thema | Musik | SFX Kernspiel | SFX UI/Meta | Musik bereit | SFX bereit |
 |---|---|---|---|---|---|
-| zucker | fehlt | 0/19 | 0/28 | – | – |
-| retro | fehlt | 0/19 | 0/28 | – | – |
-| eis | fehlt | 0/19 | 0/28 | – | – |
-| dschungel | fehlt | 0/19 | 0/28 | – | – |
-| tiefsee | fehlt | 0/19 | 0/28 | – | – |
-| sakura | fehlt | 0/19 | 0/28 | – | – |
-| geister | fehlt | 0/19 | 0/28 | – | – |
-| neon | fehlt | 0/19 | 0/28 | – | – |
-| vulkan | fehlt | 0/19 | 0/28 | – | – |
-| weltall | fehlt | 0/19 | 0/28 | – | – |
-| gold | fehlt | 0/19 | 0/28 | – | – |
-| mythos | fehlt | 0/19 | 0/28 | – | – |
+| zucker | fehlt | 0/19 | 0/10 | – | – |
+| retro | fehlt | 0/19 | 0/10 | – | – |
+| eis | fehlt | 0/19 | 0/10 | – | – |
+| dschungel | fehlt | 0/19 | 0/10 | – | – |
+| tiefsee | fehlt | 0/19 | 0/10 | – | – |
+| sakura | fehlt | 0/19 | 0/10 | – | – |
+| geister | fehlt | 0/19 | 0/10 | – | – |
+| neon | fehlt | 0/19 | 0/10 | – | – |
+| vulkan | fehlt | 0/19 | 0/10 | – | – |
+| weltall | fehlt | 0/19 | 0/10 | – | – |
+| gold | fehlt | 0/19 | 0/10 | – | – |
+| mythos | fehlt | 0/19 | 0/10 | – | – |
 <!-- audio-check:end -->

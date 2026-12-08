@@ -2,7 +2,7 @@
 
 Schema wie bei den bestehenden Dateien in `audio/`:
 
-- **Ansagen:** `audio/<id>_<n>.mp3` mit n = 1 … 10 (10 Varianten je Ansage, das Spiel wählt zufällig, nie zweimal direkt hintereinander dieselbe; Ausnahme Kisten-Ansagen: nur `<id>_1.mp3`). Gleiche Stimme und Lautheit wie die bisherigen Ansagen (ElevenLabs). „Orange“ wird „Orangsche“ geschrieben.
+- **Ansagen:** `audio/<id>_<n>.mp3` mit n = 1 … 10 (10 Varianten je Ansage, das Spiel wählt zufällig, nie zweimal direkt hintereinander dieselbe). Kisten-Ansagen: eigene feste Stimme, siehe Abschnitt „Kisten-Ansager (Zusatz 04)“. Gleiche Stimme und Lautheit wie die bisherigen Ansagen (ElevenLabs). „Orange“ wird „Orangsche“ geschrieben.
 - **Entscheidung 08.12.2026:** Neu zu erzeugende Sätze (neue Ansagen unten, Voice-Packs, neutrale Sätze) bekommen **5 Varianten** (`_1` … `_5`); die bereits vorhandenen Ansagen behalten ihre 10.
 - **Soundeffekte:** `audio/<name>.mp3`, eine Datei je Effekt (ElevenLabs), Lautheit wie die bestehenden `sfx_*`.
 - **Einbinden:** Sobald die Dateien in `audio/` liegen, den Namen in `index.html` eintragen: Ansagen in `VOICE_GROUPS_NEW`, Effekte in `AUDIO_FILES_NEW`. Vorher spielt bei Effekten der eingebaute Synth-Klang, Ansagen entfallen still. Alle Aufrufe sind schon eingebaut.
@@ -79,44 +79,32 @@ Freischalt-Ansagen laufen erst nach der Runde (zusammen mit dem Popup), nie mitt
 
 Nach dem Erzeugen: Dateinamen in `AUDIO_FILES_NEW` (Soundeffekte) bzw. `VOICE_GROUPS_NEW` (Ansagen) in `index.html` eintragen.
 
-## Prompt 03: Lootkisten
+## Kisten-Ansager (Zusatz 04)
 
-Ausnahme: Die Kisten-Ansagen haben bewusst nur **eine** Variante (wiedererkennbarer Ansager-Moment; in `VOICE_COUNTS` eingetragen). `daily_crates_earned` und `crate_stack_full` haben wie üblich 10.
+Alle Kisten-Ansagen spricht **eine feste, epische Stimme** („Kisten-Ansager“), unabhängig von Voice-Packs, Skins und Spracheinstellungen. Sie gehört nicht zum Voice-Slot und nicht zur Pflichtabdeckung der Voice-Packs (Zusatz 02/03, `voice-check`). Fehlt eine Datei, spielt nur der Soundeffekt.
 
-### Kisten-Ansagen (je 1 Variante)
+- **Steckbrief:** Tiefe, kraftvolle, trailerartige Männerstimme, ca. 45, sehr tief, langsam bis mittleres Tempo, episch und feierlich, mit Raumhall, klar verständlich, nie komisch; Deutsch.
+- **voiceId:** (offen – nach dem Voice Design in `CRATE_ANNOUNCER.voiceId` eintragen)
+- **Dateien:** `audio/crate/announcer/<id>.mp3`, je Ansage genau **1** Variante (auch `crate_ready`, `daily_crates_earned`, `crate_stack_full`). Vorhandene IDs in `CRATE_VOICE_AVAIL`.
 
-| ID | Anlass | Text (Vorschlag) | Anzahl | Zieldatei |
-|---|---|---|---|---|
-| `crate_ready` | Stündliche Kiste ist da | „Eine neue Kiste wartet auf dich!“ | 1 | `audio/crate_ready_1.mp3` |
-| `crate_open_start` | Erstes Tippen auf die Kiste | „Na, was ist wohl drin?“ | 1 | `audio/crate_open_start_1.mp3` |
-| `crate_reveal_common` | Aufbruch Gewöhnlich | „Gewöhnliche Kiste!“ | 1 | `audio/crate_reveal_common_1.mp3` |
-| `crate_reveal_rare` | Aufbruch Selten | „Selten! Nicht schlecht!“ | 1 | `audio/crate_reveal_rare_1.mp3` |
-| `crate_reveal_epic` | Aufbruch Episch | „Episch! Jetzt wird’s spannend!“ | 1 | `audio/crate_reveal_epic_1.mp3` |
-| `crate_reveal_legendary` | Aufbruch Legendär | „Legendär!! Wahnsinn!“ | 1 | `audio/crate_reveal_legendary_1.mp3` |
-| `crate_reveal_mythic` | Aufbruch Mythisch | „MYTHISCH! Unglaublich!“ | 1 | `audio/crate_reveal_mythic_1.mp3` |
-| `crate_special_found` | Special gefunden | „Ein Special! Das hat kaum jemand!“ | 1 | `audio/crate_special_found_1.mp3` |
-| `crate_cosmetic_found` | Cosmetic gefunden | „Ein neues Design für dich!“ | 1 | `audio/crate_cosmetic_found_1.mp3` |
-| `crate_gems_found` | Juwelen gefunden | „Juwelen! Glänzend!“ | 1 | `audio/crate_gems_found_1.mp3` |
-| `crate_coins_found` | Münzen gefunden | „Münzen! Ab in die Tasche!“ | 1 | `audio/crate_coins_found_1.mp3` |
+| ID | Anlass | Text |
+|---|---|---|
+| `crate_ready` | Stündliche Kiste ist da | „Eine Kiste wartet auf dich!“ |
+| `daily_crates_earned` | Challenge-Belohnung (Kisten) im Belohnungs-Popup | „Die Beute des Tages gehört dir!“ |
+| `crate_stack_full` | Vorrat der stündlichen Kisten voll | „Dein Vorrat ist voll!“ |
+| `crate_open_start` | Kiste landet zum Öffnen | „Öffne die Kiste!“ |
+| `crate_upgrade_rare` | Aufwertung auf Selten | „Aufgewertet: Selten!“ |
+| `crate_upgrade_epic` | Aufwertung auf Episch | „Aufgewertet: Episch!“ |
+| `crate_upgrade_legendary` | Aufwertung auf Legendär | „Aufgewertet: Legendär!“ |
+| `crate_upgrade_mythic` | Aufwertung auf Mythisch | „Aufgewertet: Mythisch!“ |
+| `crate_reveal_common` | Aufbruch, Endstufe Gewöhnlich | „Die Kiste bricht auf!“ |
+| `crate_reveal_rare` | Aufbruch, Endstufe Selten | „Selten! Die Kiste ist offen!“ |
+| `crate_reveal_epic` | Aufbruch, Endstufe Episch | „Episch! Spürst du diese Kraft?“ |
+| `crate_reveal_legendary` | Aufbruch, Endstufe Legendär | „Legendär! Ein Fund für die Ewigkeit!“ |
+| `crate_reveal_mythic` | Aufbruch, Endstufe Mythisch | „Mythisch! Die Legende wird wahr!“ |
+| `crate_coins_found` | Belohnung Münzen | „Münzen! Ein glänzender Schatz!“ |
+| `crate_gems_found` | Belohnung Juwelen | „Juwelen! Funkelnd und selten!“ |
+| `crate_cosmetic_found` | Belohnung Cosmetic | „Ein neues Design gehört dir!“ |
+| `crate_special_found` | Belohnung Special | „Ein Special! Nur die Glücklichsten finden es!“ |
 
-### Weitere Ansagen (je 10 Varianten)
-
-| ID | Anlass | Texte (Vorschlag) | Anzahl | Zieldateien |
-|---|---|---|---|---|
-| `daily_crates_earned` | Challenge-Belohnung in Kisten (Belohnungs-Popup) | „Deine Belohnung: Kisten!“ · „Für die Top-Plätze gibt’s Kisten!“ · „Kisten verdient – ab zum Öffnen!“ · „Starke Leistung, hier sind deine Kisten!“ · „Kisten-Zeit!“ · „Deine Challenge-Kisten sind da!“ · „Du hast Kisten gewonnen!“ · „Ganz vorne dabei – Kisten für dich!“ · „Belohnung abholen: Kisten!“ · „Na, was steckt wohl in deinen Kisten?“ | 10 | `audio/daily_crates_earned_1.mp3` … `_10.mp3` |
-| `crate_stack_full` | Stapel der stündlichen Kisten voll (beim Füllen bzw. beim Öffnen des Kisten-Bildschirms, höchstens einmal pro Minute) | „Dein Kistenvorrat ist voll!“ · „Drei Kisten warten – mach eine auf!“ · „Voll! Öffne eine Kiste, dann geht’s weiter.“ · „Kein Platz mehr – Zeit zum Öffnen!“ · „Die Uhr steht – dein Vorrat ist voll.“ · „Volles Lager!“ · „Öffnen, sonst verpasst du die nächste!“ · „Drei von drei – jetzt öffnen!“ · „Der Stapel ist voll!“ · „Mach Platz für neue Kisten!“ | 10 | `audio/crate_stack_full_1.mp3` … `_10.mp3` |
-
-### Soundeffekte (Synth-Ersatz eingebaut)
-
-| Name | Anlass | Beschreibung für ElevenLabs | Zieldatei |
-|---|---|---|---|
-| `sfx_kiste_landen_common` … `_mythic` (5 Dateien) | Kiste landet, je Stufe | Holzkiste plumpst auf den Boden, tiefer „Thump“ mit kurzem Nachfedern; je höher die Stufe, desto mehr Glitzer-Schimmer dazu (Mythisch: magisches Funkeln), 0,6 s | `audio/sfx_kiste_landen_<stufe>.mp3` |
-| `sfx_kiste_tipp_1` … `_3` | Tippen/Rissbildung (mehrstufig) | 1: leises Holzknacken; 2: stärkeres Knarzen mit Glas-Klirren; 3: lauter Riss mit aufsteigendem Energie-Summen, je 0,3 s | `audio/sfx_kiste_tipp_<n>.mp3` |
-| `sfx_kiste_auf_common` … `_mythic` (5 Dateien) | Aufbruch, gestaffelt | Kiste springt auf: Lichtblitz-„Whoosh“ und Fanfare; Gewöhnlich kurz und klein, Legendär groß mit Chor, Mythisch episch mit Harfe und Feuerwerk, 1–2,5 s | `audio/sfx_kiste_auf_<stufe>.mp3` |
-| `sfx_muenzregen` | Münzen fallen | Viele Münzen regnen klimpernd herab, 1,2 s | `audio/sfx_muenzregen.mp3` |
-| `sfx_juwelen_funkeln` | Juwelen | Helles, kristallines Funkeln mit Glockenspiel, 0,8 s | `audio/sfx_juwelen_funkeln.mp3` |
-| `sfx_cos_karte` | Cosmetic-Karte erscheint | Karte dreht sich auf: „Swish“ plus warmer Akkord, 0,8 s | `audio/sfx_cos_karte.mp3` |
-| `sfx_special_fanfare` | Special gefunden | Große Sieges-Fanfare mit Pauke, Chor und Glitzer-Explosion, 2,5 s | `audio/sfx_special_fanfare.mp3` |
-| `sfx_kiste_bereit` | Countdown fertig / Kiste bereit | Freundliches dreitöniges „Ding-ding-ding“ mit Schimmer, 0,6 s | `audio/sfx_kiste_bereit.mp3` |
-
-Nach dem Erzeugen: Soundeffekte in `AUDIO_FILES_NEW`, Ansagen in `VOICE_GROUPS_NEW` eintragen. Voice-Packs müssen die Kisten-Ansagen ebenfalls je einmal enthalten.
+Kisten-Sounds (fest, nicht Teil der Soundeffekt-Packs): siehe `AUDIO_AUFTRAEGE_KISTEN.md`.

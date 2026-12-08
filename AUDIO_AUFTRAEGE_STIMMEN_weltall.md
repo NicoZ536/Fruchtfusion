@@ -3,7 +3,7 @@
 Steckbrief: Bordcomputer: Ruhige Bordcomputer-/Kommandantenstimme, neutral-weiblich (ca. 35), klare mittlere Tonlage, gleichmäßiges Tempo, sachlich-freundlich mit leichtem Funkklang; Deutsch.
 voice_id: (nach Voice Design eintragen)
 Dateien: `audio/voice/voice_weltall/<id>_<n>.mp3`, neutral: `audio/voice/voice_weltall/neutral/<id>_<n>.mp3`
-5 Varianten je Ansage (Kisten-Ansagen 1). Alle 12 Frucht-Skins zeigen echte Früchte (Namensset `default`): objektbezogene Ansagen gelten für alle Skins.
+5 Varianten je Ansage. Kisten-Ansagen gehören nicht zum Pack (feste Kisten-Stimme, siehe AUDIO_AUFTRAEGE_KISTEN.md). Alle 12 Frucht-Skins zeigen echte Früchte (Namensset `default`): objektbezogene Ansagen gelten für alle Skins.
 
 ## Ansagen
 
@@ -342,55 +342,6 @@ Dateien: `audio/voice/voice_weltall/<id>_<n>.mp3`, neutral: `audio/voice/voice_w
 3. Gehört dir!
 4. Ab in die Tasche!
 5. Belohnung gesichert!
-
-### `crate_ready` – Stündliche Kiste ist da
-1. Eine neue Kiste wartet auf dich!
-
-### `crate_open_start` – Erstes Tippen auf die Kiste
-1. Na, was ist wohl drin?
-
-### `crate_reveal_common` – Aufbruch Gewöhnlich
-1. Gewöhnliche Kiste!
-
-### `crate_reveal_rare` – Aufbruch Selten
-1. Selten! Nicht schlecht!
-
-### `crate_reveal_epic` – Aufbruch Episch
-1. Episch! Jetzt wird's spannend!
-
-### `crate_reveal_legendary` – Aufbruch Legendär
-1. Legendär! Wahnsinn!
-
-### `crate_reveal_mythic` – Aufbruch Mythisch
-1. MYTHISCH! Unglaublich!
-
-### `crate_special_found` – Special gefunden
-1. Ein Special! Das hat kaum jemand!
-
-### `crate_cosmetic_found` – Cosmetic gefunden
-1. Ein neues Design für dich!
-
-### `crate_gems_found` – Juwelen gefunden
-1. Juwelen! Glänzend!
-
-### `crate_coins_found` – Münzen gefunden
-1. Münzen! Ab in die Tasche!
-
-### `daily_crates_earned` – Challenge-Belohnung in Kisten (Belohnungs-Popup)
-1. Deine Belohnung: Kisten!
-2. Für die Top-Plätze gibt's Kisten!
-3. Kisten verdient, ab zum Öffnen!
-4. Starke Leistung, hier sind deine Kisten!
-5. Kisten-Zeit!
-
-### `crate_stack_full` – Stapel der stündlichen Kisten voll
-1. Dein Kistenvorrat ist voll!
-2. Drei Kisten warten, mach eine auf!
-3. Voll! Öffne eine Kiste, dann geht's weiter.
-4. Kein Platz mehr, Zeit zum Öffnen!
-5. Die Uhr steht, dein Vorrat ist voll.
-
-## Neutrale Varianten
 
 ### `frucht_erdbeere` (neutral)
 1. Die nächste Stufe!
