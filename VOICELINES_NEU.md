@@ -59,3 +59,45 @@ Freischalt-Ansagen laufen erst nach der Runde (zusammen mit dem Popup), nie mitt
 | `sfx_abholen` | Belohnung abgeholt | Münz-Klimpern mit kurzem „Ka-Ching“ und Glitzer-Ausklang, 0,6 s | `audio/sfx_abholen.mp3` |
 
 Nach dem Erzeugen: Dateinamen in `AUDIO_FILES_NEW` (Soundeffekte) bzw. `VOICE_GROUPS_NEW` (Ansagen) in `index.html` eintragen.
+
+## Prompt 03: Lootkisten
+
+Ausnahme: Die Kisten-Ansagen haben bewusst nur **eine** Variante (wiedererkennbarer Ansager-Moment; in `VOICE_COUNTS` eingetragen). `daily_crates_earned` und `crate_stack_full` haben wie üblich 10.
+
+### Kisten-Ansagen (je 1 Variante)
+
+| ID | Anlass | Text (Vorschlag) | Anzahl | Zieldatei |
+|---|---|---|---|---|
+| `crate_ready` | Stündliche Kiste ist da | „Eine neue Kiste wartet auf dich!“ | 1 | `audio/crate_ready_1.mp3` |
+| `crate_open_start` | Erstes Tippen auf die Kiste | „Na, was ist wohl drin?“ | 1 | `audio/crate_open_start_1.mp3` |
+| `crate_reveal_common` | Aufbruch Gewöhnlich | „Gewöhnliche Kiste!“ | 1 | `audio/crate_reveal_common_1.mp3` |
+| `crate_reveal_rare` | Aufbruch Selten | „Selten! Nicht schlecht!“ | 1 | `audio/crate_reveal_rare_1.mp3` |
+| `crate_reveal_epic` | Aufbruch Episch | „Episch! Jetzt wird’s spannend!“ | 1 | `audio/crate_reveal_epic_1.mp3` |
+| `crate_reveal_legendary` | Aufbruch Legendär | „Legendär!! Wahnsinn!“ | 1 | `audio/crate_reveal_legendary_1.mp3` |
+| `crate_reveal_mythic` | Aufbruch Mythisch | „MYTHISCH! Unglaublich!“ | 1 | `audio/crate_reveal_mythic_1.mp3` |
+| `crate_special_found` | Special gefunden | „Ein Special! Das hat kaum jemand!“ | 1 | `audio/crate_special_found_1.mp3` |
+| `crate_cosmetic_found` | Cosmetic gefunden | „Ein neues Design für dich!“ | 1 | `audio/crate_cosmetic_found_1.mp3` |
+| `crate_gems_found` | Juwelen gefunden | „Juwelen! Glänzend!“ | 1 | `audio/crate_gems_found_1.mp3` |
+| `crate_coins_found` | Münzen gefunden | „Münzen! Ab in die Tasche!“ | 1 | `audio/crate_coins_found_1.mp3` |
+
+### Weitere Ansagen (je 10 Varianten)
+
+| ID | Anlass | Texte (Vorschlag) | Anzahl | Zieldateien |
+|---|---|---|---|---|
+| `daily_crates_earned` | Challenge-Belohnung in Kisten (Belohnungs-Popup) | „Deine Belohnung: Kisten!“ · „Für die Top-Plätze gibt’s Kisten!“ · „Kisten verdient – ab zum Öffnen!“ · „Starke Leistung, hier sind deine Kisten!“ · „Kisten-Zeit!“ · „Deine Challenge-Kisten sind da!“ · „Du hast Kisten gewonnen!“ · „Ganz vorne dabei – Kisten für dich!“ · „Belohnung abholen: Kisten!“ · „Na, was steckt wohl in deinen Kisten?“ | 10 | `audio/daily_crates_earned_1.mp3` … `_10.mp3` |
+| `crate_stack_full` | Stapel der stündlichen Kisten voll (beim Füllen bzw. beim Öffnen des Kisten-Bildschirms, höchstens einmal pro Minute) | „Dein Kistenvorrat ist voll!“ · „Drei Kisten warten – mach eine auf!“ · „Voll! Öffne eine Kiste, dann geht’s weiter.“ · „Kein Platz mehr – Zeit zum Öffnen!“ · „Die Uhr steht – dein Vorrat ist voll.“ · „Volles Lager!“ · „Öffnen, sonst verpasst du die nächste!“ · „Drei von drei – jetzt öffnen!“ · „Der Stapel ist voll!“ · „Mach Platz für neue Kisten!“ | 10 | `audio/crate_stack_full_1.mp3` … `_10.mp3` |
+
+### Soundeffekte (Synth-Ersatz eingebaut)
+
+| Name | Anlass | Beschreibung für ElevenLabs | Zieldatei |
+|---|---|---|---|
+| `sfx_kiste_landen_common` … `_mythic` (5 Dateien) | Kiste landet, je Stufe | Holzkiste plumpst auf den Boden, tiefer „Thump“ mit kurzem Nachfedern; je höher die Stufe, desto mehr Glitzer-Schimmer dazu (Mythisch: magisches Funkeln), 0,6 s | `audio/sfx_kiste_landen_<stufe>.mp3` |
+| `sfx_kiste_tipp_1` … `_3` | Tippen/Rissbildung (mehrstufig) | 1: leises Holzknacken; 2: stärkeres Knarzen mit Glas-Klirren; 3: lauter Riss mit aufsteigendem Energie-Summen, je 0,3 s | `audio/sfx_kiste_tipp_<n>.mp3` |
+| `sfx_kiste_auf_common` … `_mythic` (5 Dateien) | Aufbruch, gestaffelt | Kiste springt auf: Lichtblitz-„Whoosh“ und Fanfare; Gewöhnlich kurz und klein, Legendär groß mit Chor, Mythisch episch mit Harfe und Feuerwerk, 1–2,5 s | `audio/sfx_kiste_auf_<stufe>.mp3` |
+| `sfx_muenzregen` | Münzen fallen | Viele Münzen regnen klimpernd herab, 1,2 s | `audio/sfx_muenzregen.mp3` |
+| `sfx_juwelen_funkeln` | Juwelen | Helles, kristallines Funkeln mit Glockenspiel, 0,8 s | `audio/sfx_juwelen_funkeln.mp3` |
+| `sfx_cos_karte` | Cosmetic-Karte erscheint | Karte dreht sich auf: „Swish“ plus warmer Akkord, 0,8 s | `audio/sfx_cos_karte.mp3` |
+| `sfx_special_fanfare` | Special gefunden | Große Sieges-Fanfare mit Pauke, Chor und Glitzer-Explosion, 2,5 s | `audio/sfx_special_fanfare.mp3` |
+| `sfx_kiste_bereit` | Countdown fertig / Kiste bereit | Freundliches dreitöniges „Ding-ding-ding“ mit Schimmer, 0,6 s | `audio/sfx_kiste_bereit.mp3` |
+
+Nach dem Erzeugen: Soundeffekte in `AUDIO_FILES_NEW`, Ansagen in `VOICE_GROUPS_NEW` eintragen. Voice-Packs müssen die Kisten-Ansagen ebenfalls je einmal enthalten.

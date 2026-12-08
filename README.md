@@ -11,7 +11,7 @@ Ein Frucht-Merge-Puzzle für den Browser, optimiert für das iPhone. Lass Früch
 - Zwei Wassermelonen platzen und verschwinden.
 - Ragt eine Frucht über die Linie, bleibt noch ein letzter Zug, danach läuft ein Countdown. Fällt eine Frucht aus dem Glas, ist sofort Schluss.
 - Münzen gibt es für große Fusionen und Combos. Im Shop gibt es Power-ups (Tauschen, Schütteln, Hammer); bei Game Over lässt sich zweimal ein Extra-Leben kaufen (250 bzw. 500 Münzen). Das frühere Power-up „Aufwerten“ wurde entfernt; noch vorhandene werden beim Start mit je 90 Münzen erstattet.
-- **Juwelen** (grün) sind die seltene zweite Währung: 1 Juwel pro Fusion zur Melone, 5 pro Fusion zur Wassermelone, 10, wenn zwei Wassermelonen platzen (nicht in der Tages-Challenge). Im Shop-Tab „Juwelen“ lassen sie sich gegen Münzen tauschen: 1 für 1.000, 5 + 2 gratis für 5.000, 10 + 8 gratis für 10.000, 20 + 20 gratis für 20.000 (Kauf mit Bestätigungstipp; der Bonus steht als orangefarbenes Preisschild an der Karte, am PC schräg an der Ecke).
+- **Juwelen** (grün) sind die seltene zweite Währung: 1 Juwel pro Fusion zur Melone, 5 pro Fusion zur Wassermelone, 10, wenn zwei Wassermelonen platzen (nicht in der Tages-Challenge), dazu manchmal aus Kisten. Im Shop-Tab „Juwelen“ lassen sie sich gegen Münzen tauschen: 1 für 1.000, 5 + 2 gratis für 5.000, 10 + 8 gratis für 10.000, 20 + 20 gratis für 20.000 (Kauf mit Bestätigungstipp; der Bonus steht als orangefarbenes Preisschild an der Karte, am PC schräg an der Ecke).
 - Shop-Tab „Cosmetics“: noch leer, mit dauerhaftem Banner „Mehr kommt bald!“ (`COSMETICS` in `index.html`).
 
 ## Tages-Challenge
@@ -21,8 +21,8 @@ Solange die heutige Challenge noch nicht gespielt ist, leuchtet die Kachel im Ha
 Im Hauptmenü unter **Täglich · Challenge** gibt es jeden Tag ein anderes Minispiel (110 Modi, z. B. Mondschwerkraft, Wind, Pendel, Spiegelverkehrt, nur 25 Früchte, „Erschaffe so schnell wie möglich eine Ananas“).
 
 - Der Tag wechselt um Mitternacht deutscher Zeit. Die Reihenfolge ist zufällig, aber jeder Modus kommt genau einmal dran, bevor sich einer wiederholt; danach wird neu gemischt (nie zweimal derselbe Modus hintereinander).
-- Alle spielen denselben Modus mit derselben Fruchtfolge, höchstens 3 Versuche pro Tag (jeder begonnene Versuch zählt, auch ein Neustart) – der beste zählt. Die Power-ups aus dem Shop sind in der Challenge ausgeblendet und gesperrt (Modus-Effekte wie das Beben bleiben), Extra-Leben gibt es nicht, Münzen und Juwelen nur als Tagesbelohnung. Der Versuchszähler liegt im `localStorage` des Geräts.
-- Eigene Tages-Rangliste. Nach Tagesende (ab 00:20 Uhr endgültig) bekommen Platz 1/2/3 **500/250/125 Münzen und 4/2/1 Juwelen**; bei nur zwei Teilnehmern 250/125 Münzen und 2/1 Juwelen, bei nur einem 125 Münzen und 1 Juwel.
+- Alle spielen denselben Modus mit derselben Fruchtfolge, höchstens 3 Versuche pro Tag (jeder begonnene Versuch zählt, auch ein Neustart) – der beste zählt. Die Power-ups aus dem Shop sind in der Challenge ausgeblendet und gesperrt (Modus-Effekte wie das Beben bleiben), Extra-Leben gibt es nicht, Münzen und Kisten nur als Tagesbelohnung. Der Versuchszähler liegt im `localStorage` des Geräts.
+- Eigene Tages-Rangliste. Nach Tagesende (ab 00:20 Uhr endgültig) bekommen Platz 1/2/3 **500/250/125 Münzen und 4/2/1 Kisten** (bis zum 7.12.2026 waren es Juwelen; Belohnungen für diese Tage werden weiter in Juwelen ausgezahlt); bei nur zwei Teilnehmern 250/125 Münzen und 2/1 Kisten, bei nur einem 125 Münzen und 1 Kiste.
 - Tabs: **Heute**, **Gestern** (Top 3 des Vortags; beim ersten Öffnen eines neuen Tages automatisch) und **Siege** (wie oft wer schon Tagessieger war).
 - Daten: `daily/<tag>/<uid> = { n: Name, s: Wert, t: Serverzeit }` (Tag = Tage seit 1970 in deutscher Zeit; bei Zeit-Modi ist `s` = 10.000.000 − Millisekunden, höher ist also immer besser).
 - **Wichtig:** Die Regeln in [`database.rules.json`](database.rules.json) enthalten dafür den neuen Bereich `daily`. Einmal in der Firebase-Konsole unter **Realtime Database → Regeln** einfügen und veröffentlichen, sonst werden Tagesergebnisse abgelehnt.
@@ -66,6 +66,16 @@ Shop-Tab **Cosmetics**: 12 Kategorien (Spielwelt: Frucht-Skins, Glas, Hintergrun
 - **Zähler** (Runden, Fusionen, Früchte, Punkte, Power-ups, Challenges, Bestenlistenplatz …) liegen in der Geldbörse, steigen nur und werden pro Schreibvorgang gedeckelt. Freischaltung und Abholung prüft der Server im selben Schreibvorgang gegen das Ziel aus `/catalog/ach`.
 - Kisten aus Erfolgen werden vorgemerkt und gehen nicht verloren.
 - Nach Änderungen an Erfolgen `node tools/build-firebase.js` ausführen, `catalog.json` in der Firebase-Konsole unter `/catalog` importieren und `database.rules.json` veröffentlichen.
+
+## Lootkisten
+
+Kisten in fünf Stufen (Gewöhnlich bis Mythisch), geöffnet mit einer inszenierten Animation (landen, dreimal tippen, Aufbruch, Belohnungskarten), mit „Überspringen“ und „Alle öffnen“. Knopf mit Kiste oben im Hauptmenü (Zahl = verfügbare Kisten, darunter der Countdown).
+
+- **Inhalt:** meist Münzen, manchmal Juwelen, gelegentlich ein Cosmetic aus dem Shop, das man noch nicht hat; ab Episch ganz selten ein Special (unter 1 %). Der Dialog „Was ist drin?“ zeigt alle Chancen, direkt aus der Konfiguration `LOOT_TABLES` erzeugt. Sind alle passenden Items im Besitz, gibt es einen Ersatz aus Münzen und Juwelen.
+- **Quellen:** jede Stunde eine Kiste (Serverzeit, höchstens 3 warten, bei vollem Vorrat steht die Uhr), Tages-Challenge (Platz 1–3: so viele Kisten wie früher Juwelen – 4/2/1; Belohnungen für Tage vor der Umstellung bleiben Juwelen), Erfolge.
+- **Speichern:** Öffnen ist ein einziger Schreibvorgang (Kiste weg, Fund gutgeschrieben, Verlauf). Das Ergebnis steht vor dem Speichern fest und wird erst danach gezeigt; bricht die App ab, wird es beim nächsten Start gespeichert bzw. gezeigt. Ohne Verbindung lassen sich Kisten nicht öffnen.
+- **Ehrliche Grenzen:** Gewürfelt wird im Browser. Die Regeln begrenzen nur den Schaden: Münzen/Juwelen je geöffneter Kiste höchstens bis zur Obergrenze ihrer Stufe, höchstens ein Cosmetic je Öffnen (genau der gespeicherte Fund), Specials nur aus Episch aufwärts, stündliche Kisten nur nach Ablauf der Serverzeit und höchstens 3, weitere Kisten nur im Zeitbudget (10 auf einmal, dann 1 je 10 Minuten). Wer die App manipuliert, kann sich also innerhalb dieser Grenzen bessere Funde oder eine bessere Kistenstufe auswürfeln, aber nicht beliebig viel.
+- **Würfel-Prüfung:** `node tools/sim-crates.js` öffnet 100.000 Kisten je Stufe und vergleicht mit der Konfiguration.
 
 ## Smartphone und PC
 

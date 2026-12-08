@@ -36,3 +36,12 @@
 - **Anzeige:** Freischalt-Popups (`#achPop`) nur außerhalb der Runde (`Ach.flushPopups()`); Ansagen `achievement_unlocked`, `_hard` (Stufe 5), `_extreme` (Stufe 6), `achievement_claimed`.
 - **Bestenlisten-Erfolge** (`lb_top` = 101 − Platz) zählen erst ab 10 Einträgen in der Bestenliste.
 - **Unsichtbare Vibrations-Flächen** (`.hapHit`) liegen in jedem statischen Knopf; Knöpfe bekommen dafür automatisch `position: relative`. Neue statische Knopfgruppen daher auf dem iPhone-Profil testen (Klick landet auf dem richtigen Knopf).
+
+## Lootkisten (Prompt 03)
+
+- **Inhalt:** `LOOT_TABLES[stufe]` im Katalog-Block: `drops` (genau ein Hauptfund; `w` = Gewicht; `coins`/`gems` mit `min`/`max`; `cosmetic` mit `rarity`-Gewichten), `extra` (Zusatzfunde mit `chance`), `special` (Chance je Kiste auf ein mythisches Kisten-Special, nur ab Episch, < 1 %), `fallback` (Ersatz, wenn alle passenden Items besessen sind). Höchstwerte müssen in `CRATE_LIMITS.coins/gems` passen – `node tools/build-firebase.js` bricht sonst ab. Würfeln: `rollCrate()` (rein, im Katalog-Block).
+- **Kistentauglich:** Cosmetics mit `obtain: 'shop'` kommen als normaler Fund (passende Rarität, nur Nicht-Besessenes); Specials brauchen `rarity: 'mythic'` und `obtain: 'crate'`. Erfolgs-Specials (`obtain: 'achievement'`) kommen nie aus Kisten.
+- **Quellen:** stündlich (`CRATE_SOURCES.hour`, Stapel `CRATE_LIMITS.hourStack`), Tages-Challenge (`CRATE_SOURCES.daily`; ab `CRATE_CONF.dailyFrom` so viele Kisten wie früher Juwelen, ältere Tage weiter Juwelen), Erfolge (`ERFOLG_REWARDS`). Vergabe immer über `grantCrate(stufe, quelle)` (Budget `grantCap`/`grantRate`).
+- **Zeitlogik:** nur Serverzeit (`SrvTime`: Firebase-Zeitstempel + `performance.now()`), nie `Date.now()`. Anker `crates/h`: fällig sind `floor((jetzt − max(h, jetzt − (Stapel − hh)·1 h)) / 1 h)`, höchstens bis der Stapel voll ist; voller Stapel = Zeit steht (beim Öffnen einer stündlichen Kiste aus vollem Stapel rückt `h` nach). Regeln: `Δh ≥ Δhk · 1 h`, `h ≤ now`, beim Anlegen `h ≥ now − (Stapel − hh) · 1 h − Toleranz`.
+- **Öffnen:** je Schreibvorgang genau eine Kiste, ohne Gutschriften im selben Schreibvorgang (Regel: Freibetrag nur dann). Ergebnis wird vor dem Schreiben in `Wallet.q.op` festgelegt (übersteht Neuladen), gezeigt erst nach dem Speichern; Gespeichertes, aber nicht Gezeigtes kommt aus `crates/log` (Merker `fruchtfusion.crateSeen`).
+- **Prüfen:** `node tools/sim-crates.js` (100.000 Kisten je Stufe, Vergleich mit der Konfiguration) nach jeder Änderung an `LOOT_TABLES`.

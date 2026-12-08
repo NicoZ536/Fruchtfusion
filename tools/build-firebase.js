@@ -9,7 +9,18 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const m = html.match(/\/\* CATALOG-START \*\/([\s\S]*?)\/\* CATALOG-END \*\//);
 if (!m) throw new Error('Katalog-Block nicht gefunden');
-const C = new Function(m[1] + '\nreturn { COSMETICS_CATALOG, COSMETIC_SLOTS, STAT_DEFS, CRATE_TIERS, CRATE_LIMITS, buildServerCatalog, ACHIEVEMENTS: typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : null };')();
+const C = new Function(m[1] + '\nreturn { COSMETICS_CATALOG, COSMETIC_SLOTS, STAT_DEFS, CRATE_TIERS, CRATE_LIMITS, LOOT_TABLES, CRATE_CONF, buildServerCatalog, ACHIEVEMENTS: typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : null };')();
+/* Lootkisten: jeder mögliche Fund muss in die Obergrenzen der Regeln passen, Specials erst ab Episch */
+C.CRATE_TIERS.forEach(t => {
+  const T = C.LOOT_TABLES[t]; if (!T) throw new Error('LOOT_TABLES.' + t + ' fehlt');
+  const ex = k => T.extra.filter(e => e.type === k).reduce((a, e) => a + e.max, 0);
+  const maxC = Math.max(...T.drops.map(d => (d.type === 'coins' ? d.max : d.type === 'cosmetic' ? T.fallback.coins : 0)), 0) + ex('coins');
+  const maxG = Math.max(...T.drops.map(d => (d.type === 'gems' ? d.max : d.type === 'cosmetic' ? T.fallback.gems : 0)), 0) + ex('gems');
+  if (maxC > C.CRATE_LIMITS.coins[t]) throw new Error('Kiste ' + t + ': bis zu ' + maxC + ' Münzen > CRATE_LIMITS.coins ' + C.CRATE_LIMITS.coins[t]);
+  if (maxG > C.CRATE_LIMITS.gems[t]) throw new Error('Kiste ' + t + ': bis zu ' + maxG + ' Juwelen > CRATE_LIMITS.gems ' + C.CRATE_LIMITS.gems[t]);
+  if (T.special > 0 && (t === 'common' || t === 'rare')) throw new Error('Specials erst ab Episch (' + t + ')');
+  if (T.special >= 0.01) throw new Error('Special-Chance ' + t + ' muss deutlich unter 1 % liegen');
+});
 // Power-up-Preise aus POWERUPS
 const PW = {}; for (const x of html.matchAll(/\{ id: '(swap|shake|hammer)',[^}]*?price: (\d+)/g)) PW[x[1]] = +x[2];
 if (Object.keys(PW).length !== 3) throw new Error('Power-up-Preise nicht gefunden');
@@ -36,12 +47,16 @@ const base = (Ex, Gx) => [
   Gx + ' + ' + n('gb') + ' <= ' + o('gb') + ' + ' + dtms + ' / 60000', Gx + ' + ' + n('gb') + ' <= 40',
   d('pg') + ' * 500 <= ' + d('sp'), d('sp') + ' >= 0', d('pg') + ' >= 0', pwRules].join(' && ');
 const v2update = [
-  o('v') + ' === 2', n('v') + ' === 2', base('(' + E + ' - ' + CA + ')', '(' + G2 + ' - ' + GA + ')'), d('gs') + ' >= 0',
+  o('v') + ' === 2', n('v') + ' === 2',
+  // ohne Öffnen: normales Budget; mit Öffnen (dann keine Gutschrift im selben Schreibvorgang): Freibetrag je geöffneter Kiste ihrer Stufe
+  '((' + d('crates/o') + ' === 0 && ' + base(E, G2) + ') || (' + d('crates/o') + ' > 0 && ' + d('crates/kg') + ' === 0 && ' + d('crates/hk') + ' === 0 && ' + base('(' + E + ' - ' + CA + ')', '(' + G2 + ' - ' + GA + ')') + '))',
+  d('gs') + ' >= 0',
   sumN(n) + ' - ' + sumN(o) + ' === ' + d('crates/hk') + ' + ' + d('crates/kg') + ' - ' + d('crates/o'),
   d('crates/o') + ' >= 0', d('crates/hk') + ' >= 0', d('crates/kg') + ' >= 0',
   d('crates/kg') + ' + ' + n('crates/kb') + ' <= ' + o('crates/kb') + ' + ' + dtms + ' * ' + L.grantRate / 1000,
   n('crates/h') + ' >= ' + o('crates/h'), n('crates/h') + ' <= now', d('crates/h') + ' >= ' + d('crates/hk') + ' * ' + L.hourMs,
-  d('crates/hh') + ' <= ' + d('crates/hk')
+  d('crates/hh') + ' <= ' + d('crates/hk'), d('crates/hh') + ' >= ' + d('crates/hk') + ' - ' + d('crates/o'),
+  '(' + d('crates/hk') + ' === 0 || ' + n('crates/h') + ' >= now - (' + L.hourStack + ' - ' + n('crates/hh') + ') * ' + L.hourMs + ' - ' + C.CRATE_CONF.hourSlackMs + ')'
 ].join(' && ');
 const v1upgrade = ['!data.child(\'v\').exists()', crateInit, base(E, G1)].join(' && ');
 const create = "!data.exists() && newData.child('sp').val() == 0 && newData.child('pg').val() == 0 && " + crateInit +
@@ -55,7 +70,7 @@ const NR = 'newData.parent().parent().parent().parent().parent()';
 const hiTier = ['epic', 'legendary', 'mythic'].map(t => '(' + Wo + ch('crates/n/' + t) + '.val() - ' + W + ch('crates/n/' + t) + '.val())').join(' + ');
 const ownedRule = "$id.matches(/^[a-z0-9_]{1,40}$/) && newData.val() === true && (data.exists() || (" + R + ".child('p').isNumber() && (" + W + ".child('gs').val() - " + Wo + ".child('gs').val()) * 1.25 >= " + R + ".child('p').val())" +
   " || (" + R + ".child('a').exists() && " + NR + ".child('achievements').child($uid).child(" + R + ".child('a').val()).child('c').val() === true && root.child('achievements').child($uid).child(" + R + ".child('a').val()).child('c').val() !== true)" +
-  " || (" + R + ".child('k').val() === true && " + W + ".child('crates').child('o').val() > " + Wo + ".child('crates').child('o').val() && (" + R + ".child('r').val() !== 'mythic' || " + hiTier + ' > 0)))';
+  " || (" + R + ".child('k').val() === true && " + W + ".child('crates').child('o').val() > " + Wo + ".child('crates').child('o').val() && " + W + ".child('crates').child('last').child('x').val() === $id && (" + R + ".child('r').val() !== 'mythic' || " + hiTier + ' > 0)))';
 const slots = C.COSMETIC_SLOTS.map(s => s.id);
 const eqRule = '(' + slots.map(sl => "$slot === '" + sl + "'").join(' || ') + ") && newData.isString() && (newData.val() === 'default' || (newData.parent().parent().child('owned').child(newData.val()).val() === true && root.child('catalog').child('items').child(newData.val()).child('s').val() === $slot))";
 const stats = { $other: { '.validate': false } };
@@ -70,7 +85,10 @@ const crates = {
   h: { '.validate': 'newData.isNumber() && newData.val() <= now' }, hk: num(1000000000), kg: num(1000000000), o: num(1000000000),
   kb: num(L.grantCap), hh: num(L.hourStack),
   l: { $id: { '.validate': "$id.matches(/^[a-z0-9]{4,24}$/) && newData.hasChildren(['t', 's'])", t: { '.validate': tierRe }, s: { '.validate': 'newData.isString() && newData.val().length <= 12' }, $other: { '.validate': false } } },
-  last: { '.validate': "newData.hasChildren(['id', 't'])" }, log: { $i: { '.validate': "newData.hasChildren(['t'])" } },
+  last: { '.validate': "newData.hasChildren(['id', 't', 'o']) && newData.child('o').val() === newData.parent().child('o').val()",
+    id: { '.validate': "newData.isString() && newData.val().matches(/^[a-z0-9]{4,24}$/)" }, t: { '.validate': tierRe }, o: { '.validate': 'newData.isNumber()' },
+    c: num(1000000), g: num(1000), x: { '.validate': "newData.isString() && newData.val().matches(/^[a-z0-9_]{1,40}$/)" }, sp: { '.validate': 'newData.isBoolean()' }, fb: { '.validate': 'newData.isBoolean()' }, $other: { '.validate': false } },
+  log: { $i: { '.validate': "$i.matches(/^o[0-9]{1,10}$/) && newData.hasChildren(['t'])" } },
   $other: { '.validate': false }
 };
 const wallet = {
