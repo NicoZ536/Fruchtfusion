@@ -407,6 +407,379 @@
    "r": "mythic",
    "o": "crate",
    "k": true
+  },
+  "ach_title_fruchtgott": {
+   "s": "title",
+   "r": "mythic",
+   "o": "achievement",
+   "a": "score_50000"
+  },
+  "ach_fx_feuerwerk": {
+   "s": "fusionFx",
+   "r": "mythic",
+   "o": "achievement",
+   "a": "bursts_300"
+  },
+  "ach_bg_regenbogen": {
+   "s": "background",
+   "r": "mythic",
+   "o": "achievement",
+   "a": "daily_modes_110"
+  },
+  "ach_frame_flamme": {
+   "s": "frame",
+   "r": "mythic",
+   "o": "achievement",
+   "a": "daily_streak_100"
+  },
+  "ach_skin_gold": {
+   "s": "fruitSkin",
+   "r": "mythic",
+   "o": "achievement",
+   "a": "merges_100000"
+  },
+  "ach_name_champion": {
+   "s": "nameStyle",
+   "r": "mythic",
+   "o": "achievement",
+   "a": "lb_top1"
+  }
+ },
+ "ach": {
+  "first_game": {
+   "k": "games",
+   "n": 1,
+   "l": 1
+  },
+  "first_merge": {
+   "k": "merges",
+   "n": 1,
+   "l": 1
+  },
+  "merges_10": {
+   "k": "merges",
+   "n": 10,
+   "l": 1
+  },
+  "first_orange": {
+   "k": "m3",
+   "n": 1,
+   "l": 1
+  },
+  "games_3": {
+   "k": "games",
+   "n": 3,
+   "l": 1
+  },
+  "score_500": {
+   "k": "score_best",
+   "n": 500,
+   "l": 1
+  },
+  "first_pear": {
+   "k": "m5",
+   "n": 1,
+   "l": 1
+  },
+  "pw_swap_1": {
+   "k": "pw_swap",
+   "n": 1,
+   "l": 1
+  },
+  "daily_first": {
+   "k": "daily_played",
+   "n": 1,
+   "l": 1
+  },
+  "playtime_5m": {
+   "k": "playtime",
+   "n": 300,
+   "l": 1
+  },
+  "merges_100": {
+   "k": "merges",
+   "n": 100,
+   "l": 2
+  },
+  "games_10": {
+   "k": "games",
+   "n": 10,
+   "l": 2
+  },
+  "score_2000": {
+   "k": "score_best",
+   "n": 2000,
+   "l": 2
+  },
+  "first_pineapple": {
+   "k": "m7",
+   "n": 1,
+   "l": 2
+  },
+  "oranges_25": {
+   "k": "m3",
+   "n": 25,
+   "l": 2
+  },
+  "pears_10": {
+   "k": "m5",
+   "n": 10,
+   "l": 2
+  },
+  "combo_3": {
+   "k": "combo_max",
+   "n": 3,
+   "l": 2
+  },
+  "pw_shake_1": {
+   "k": "pw_shake",
+   "n": 1,
+   "l": 2
+  },
+  "pw_hammer_1": {
+   "k": "pw_hammer",
+   "n": 1,
+   "l": 2
+  },
+  "playtime_30m": {
+   "k": "playtime",
+   "n": 1800,
+   "l": 2
+  },
+  "daily_3": {
+   "k": "daily_played",
+   "n": 3,
+   "l": 2
+  },
+  "cos_1": {
+   "k": "cos_owned",
+   "n": 1,
+   "l": 2
+  },
+  "records_3": {
+   "k": "records",
+   "n": 3,
+   "l": 2
+  },
+  "score_total_20k": {
+   "k": "score_total",
+   "n": 20000,
+   "l": 2
+  },
+  "merges_1000": {
+   "k": "merges",
+   "n": 1000,
+   "l": 3
+  },
+  "games_50": {
+   "k": "games",
+   "n": 50,
+   "l": 3
+  },
+  "score_5000": {
+   "k": "score_best",
+   "n": 5000,
+   "l": 3
+  },
+  "first_melon": {
+   "k": "m8",
+   "n": 1,
+   "l": 3
+  },
+  "pineapples_10": {
+   "k": "m7",
+   "n": 10,
+   "l": 3
+  },
+  "combo_5": {
+   "k": "combo_max",
+   "n": 5,
+   "l": 3
+  },
+  "combos5_10": {
+   "k": "combos5",
+   "n": 10,
+   "l": 3
+  },
+  "lastmove_5": {
+   "k": "lastmove",
+   "n": 5,
+   "l": 3
+  },
+  "playtime_5h": {
+   "k": "playtime",
+   "n": 18000,
+   "l": 3
+  },
+  "daily_10": {
+   "k": "daily_played",
+   "n": 10,
+   "l": 3
+  },
+  "daily_streak_3": {
+   "k": "daily_streak",
+   "n": 3,
+   "l": 3
+  },
+  "revives_3": {
+   "k": "revives",
+   "n": 3,
+   "l": 3
+  },
+  "pw_swap_10": {
+   "k": "pw_swap",
+   "n": 10,
+   "l": 3
+  },
+  "cos_5": {
+   "k": "cos_owned",
+   "n": 5,
+   "l": 3
+  },
+  "crates_10": {
+   "k": "crates_opened",
+   "n": 10,
+   "l": 3
+  },
+  "merges_5000": {
+   "k": "merges",
+   "n": 5000,
+   "l": 4
+  },
+  "games_200": {
+   "k": "games",
+   "n": 200,
+   "l": 4
+  },
+  "score_10000": {
+   "k": "score_best",
+   "n": 10000,
+   "l": 4
+  },
+  "first_watermelon": {
+   "k": "m9",
+   "n": 1,
+   "l": 4
+  },
+  "melons_10": {
+   "k": "m8",
+   "n": 10,
+   "l": 4
+  },
+  "combo_7": {
+   "k": "combo_max",
+   "n": 7,
+   "l": 4
+  },
+  "daily_top3_1": {
+   "k": "daily_top3",
+   "n": 1,
+   "l": 4
+  },
+  "daily_streak_7": {
+   "k": "daily_streak",
+   "n": 7,
+   "l": 4
+  },
+  "daily_modes_20": {
+   "k": "daily_modes",
+   "n": 20,
+   "l": 4
+  },
+  "lb_top10": {
+   "k": "lb_top",
+   "n": 91,
+   "l": 4
+  },
+  "playtime_20h": {
+   "k": "playtime",
+   "n": 72000,
+   "l": 4
+  },
+  "packs_1": {
+   "k": "packs_done",
+   "n": 1,
+   "l": 4
+  },
+  "crate_rare_3": {
+   "k": "crate_rare",
+   "n": 3,
+   "l": 4
+  },
+  "merges_25000": {
+   "k": "merges",
+   "n": 25000,
+   "l": 5
+  },
+  "score_20000": {
+   "k": "score_best",
+   "n": 20000,
+   "l": 5
+  },
+  "watermelons_10": {
+   "k": "m9",
+   "n": 10,
+   "l": 5
+  },
+  "bursts_10": {
+   "k": "bursts",
+   "n": 10,
+   "l": 5
+  },
+  "daily_wins_5": {
+   "k": "daily_wins",
+   "n": 5,
+   "l": 5
+  },
+  "daily_streak_30": {
+   "k": "daily_streak",
+   "n": 30,
+   "l": 5
+  },
+  "lb_top3": {
+   "k": "lb_top",
+   "n": 98,
+   "l": 5
+  },
+  "cos_30": {
+   "k": "cos_owned",
+   "n": 30,
+   "l": 5
+  },
+  "crates_100": {
+   "k": "crates_opened",
+   "n": 100,
+   "l": 5
+  },
+  "score_50000": {
+   "k": "score_best",
+   "n": 50000,
+   "l": 6
+  },
+  "bursts_300": {
+   "k": "bursts",
+   "n": 300,
+   "l": 6
+  },
+  "daily_modes_110": {
+   "k": "daily_modes",
+   "n": 110,
+   "l": 6
+  },
+  "daily_streak_100": {
+   "k": "daily_streak",
+   "n": 100,
+   "l": 6
+  },
+  "merges_100000": {
+   "k": "merges",
+   "n": 100000,
+   "l": 6
+  },
+  "lb_top1": {
+   "k": "lb_top",
+   "n": 100,
+   "l": 6
   }
  }
 }

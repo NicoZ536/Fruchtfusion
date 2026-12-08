@@ -58,6 +58,15 @@ Shop-Tab **Cosmetics**: 12 Kategorien (Spielwelt: Frucht-Skins, Glas, Hintergrun
 
 **Grenzen der Sicherheit (ehrlich):** Die Regeln prüfen jeden Kauf gegen den Katalogpreis (Juwelen-Ausgabe mindestens 80 % des Preises, damit Pack-Rabatte gehen), verhindern Juwelen aus dem Nichts (Zeitbudget), Ausrüsten fremder Items und fremde Profil-Items in der Bestenliste. Weil ein Pack-Kauf mehrere Items in einem Schreibvorgang setzt und Firebase-Regeln nicht summieren können, könnte jemand mit umgeschriebenem Spielcode mehrere Items zum Preis des teuersten kaufen; und eigene Items kann man sich selbst wieder wegnehmen (nur eigener Schaden). Ein eigener Server, der jeden Kauf prüft, wäre die wasserdichte Lösung.
 
+## Erfolge
+
+67 Erfolge in sechs Stufen (Trivial, Leicht, Mittel, Schwer, Sehr schwer, Extrem), erreichbar über die Kachel „Erfolge“ im Hauptmenü (rote Zahl = abholbare Belohnungen). Filter nach Stufe und Status (offen, freigeschaltet, abgeholt), Fortschrittsbalken je Erfolg. Neue Erfolge erscheinen nach der Runde als kurzes Popup, nie mitten im Spiel.
+
+- **Belohnungen je Stufe:** Trivial 50 Münzen, Leicht 150, Mittel 400 Münzen + gewöhnliche Kiste, Schwer seltene Kiste, Sehr schwer 2 epische Kisten, Extrem legendäre Kiste + ein mythisches Spezial-Cosmetic, das es nur über diesen Erfolg gibt.
+- **Zähler** (Runden, Fusionen, Früchte, Punkte, Power-ups, Challenges, Bestenlistenplatz …) liegen in der Geldbörse, steigen nur und werden pro Schreibvorgang gedeckelt. Freischaltung und Abholung prüft der Server im selben Schreibvorgang gegen das Ziel aus `/catalog/ach`.
+- Kisten aus Erfolgen werden vorgemerkt und gehen nicht verloren.
+- Nach Änderungen an Erfolgen `node tools/build-firebase.js` ausführen, `catalog.json` in der Firebase-Konsole unter `/catalog` importieren und `database.rules.json` veröffentlichen.
+
 ## Smartphone und PC
 
 Das Spiel hat zwei Oberflächen im selben Stil:

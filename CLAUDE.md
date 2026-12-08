@@ -26,3 +26,13 @@
 3. **Dokumentieren:** `voiceId` und `voiceProfile` (Steckbrief) in `data` des Katalogeintrags und im Abschnitt „Stimmen“ von `VOICELINES_NEU.md`.
 4. **Standard bleibt:** „default“ behält den bestehenden Ansager (`rOi4r8sg9KTzLguyHKEs`, „FruchtFusion Ansager“).
 5. **Vollständig:** Jedes Pack deckt alle Ansage-IDs ab (10 Varianten je Ansage, Kisten-Ansagen je 1). Dateien unter `audio/voice/<itemId>/<id>_<n>.mp3`; `data.dir = 'voice/<itemId>/'`, `data.lines = '*'` (alle) oder eine Liste der vorhandenen IDs. Fehlende Zeilen kommen automatisch von der Standardstimme (`VoicePack`), ohne Fehler und ohne Stille.
+
+## Erfolge (Prompt 02)
+
+- **Neuer Erfolg:** Eintrag in `ACHIEVEMENTS` (Katalog-Block) mit `id` (eindeutig, `[a-z0-9_]`), `tier` (1 Trivial … 6 Extrem), `name`, `desc`, `stat` (Schlüssel aus `STAT_DEFS`), `goal` (Zielwert). Extrem-Erfolge (Stufe 6) brauchen `cosmetic` = ID eines mythischen Items mit `obtain: 'achievement'` und `achievement: '<erfolgs-id>'`. Danach `node tools/build-firebase.js` (Ziele landen in `catalog.json` unter `ach`).
+- **Belohnungen** kommen nur aus `ERFOLG_REWARDS[tier]` (`coins`, `crates: [[seltenheit, anzahl]]`, `special` = Spezial-Cosmetic), nie pro Erfolg von Hand. Kisten gehen über `grantCrate(seltenheit, quelle)`.
+- **Neuer Zähler:** Eintrag in `STAT_DEFS` (`cap` = größter Zuwachs pro Schreibvorgang, `rate` = zusätzlicher Zuwachs pro Sekunde seit dem letzten Schreiben, `max: true` für Bestwerte statt Summen), an der Spielstelle `Stats.add(k, n)` bzw. `Stats.max(k, v)`. Zähler werden gebündelt übertragen (`Stats.flush()` am Rundenende, bei Käufen, beim Wechsel in den Hintergrund) und vom Server nur steigend und gedeckelt angenommen.
+- **Speicherung:** `wallets/<uid>/stats/<k>` (Zähler) und `achievements/<uid>/<id> = { t, c }` (t = Serverzeit der Freischaltung, c = abgeholt). Freischalten, Abholen, Münzen und Spezial-Cosmetic gehen im selben Mehrfach-Update wie die Geldbörse; die Regeln prüfen den Zählerstand im selben Schreibvorgang gegen das Ziel aus `/catalog/ach`, `c` kann nie von true zurück.
+- **Anzeige:** Freischalt-Popups (`#achPop`) nur außerhalb der Runde (`Ach.flushPopups()`); Ansagen `achievement_unlocked`, `_hard` (Stufe 5), `_extreme` (Stufe 6), `achievement_claimed`.
+- **Bestenlisten-Erfolge** (`lb_top` = 101 − Platz) zählen erst ab 10 Einträgen in der Bestenliste.
+- **Unsichtbare Vibrations-Flächen** (`.hapHit`) liegen in jedem statischen Knopf; Knöpfe bekommen dafür automatisch `position: relative`. Neue statische Knopfgruppen daher auf dem iPhone-Profil testen (Klick landet auf dem richtigen Knopf).

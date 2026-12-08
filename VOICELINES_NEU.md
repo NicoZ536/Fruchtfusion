@@ -36,3 +36,26 @@ Echte Voice-Packs folgen mit den Inhalten; dann je Pack: Steckbrief, Stimme (Voi
 | `sfx_pack_kauf` | Pack-Kauf | Größere Fanfare aus Glöckchen und Funkeln, aufsteigend, 1,2 s | `audio/sfx_pack_kauf.mp3` |
 | `sfx_ausruesten` | Item ausrüsten | Weiches „Klick-Wusch“, wie ein Kleidungsstück, das einrastet, 0,3 s | `audio/sfx_ausruesten.mp3` |
 | `sfx_gesperrt` | Fehler/gesperrt (zu wenig Juwelen) | Dumpfes, freundliches Doppel-„Bonk“, 0,4 s, nicht schrill | `audio/sfx_gesperrt.mp3` |
+
+## Prompt 02: Erfolgssystem
+
+Freischalt-Ansagen laufen erst nach der Runde (zusammen mit dem Popup), nie mitten im Spiel. Stufe 1–4 nutzt `achievement_unlocked`, Stufe 5 (Sehr schwer) `achievement_unlocked_hard`, Stufe 6 (Extrem) `achievement_unlocked_extreme`.
+
+### Ansagen (je 10 Varianten)
+
+| ID | Anlass | Texte (Vorschlag) | Anzahl | Zieldateien |
+|---|---|---|---|---|
+| `achievement_unlocked` | Erfolg freigeschaltet (Trivial bis Schwer) | „Erfolg freigeschaltet!“ · „Geschafft – ein neuer Erfolg!“ · „Abgehakt!“ · „Da ist er, dein Erfolg!“ · „Erfolg erreicht!“ · „Weiter so – Erfolg!“ · „Neuer Erfolg in der Sammlung!“ · „Stark gemacht!“ · „Erfolg verdient!“ · „Und wieder einer!“ | 10 | `audio/achievement_unlocked_1.mp3` … `_10.mp3` |
+| `achievement_unlocked_hard` | Erfolg der Stufe „Sehr schwer“ | „Wow – das war richtig schwer!“ · „Respekt, ganz großer Erfolg!“ · „Das schafft nicht jeder!“ · „Meisterleistung!“ · „Hut ab – sehr schwer und trotzdem geschafft!“ · „Unglaublich stark!“ · „Ein Erfolg für die Profis!“ · „Damit gehörst du zur Elite!“ · „Was für eine Leistung!“ · „Das war harte Arbeit – und sie hat sich gelohnt!“ | 10 | `audio/achievement_unlocked_hard_1.mp3` … `_10.mp3` |
+| `achievement_unlocked_extreme` | Extrem-Erfolg (mit Spezial-Cosmetic) | „Legendär! Ein Extrem-Erfolg!“ · „Unfassbar – das ist Geschichte!“ · „Extrem geschafft! Wahnsinn!“ · „Das ist der Gipfel – absolut legendär!“ · „Fruchtfusion-Legende!“ · „So etwas sieht man fast nie!“ · „Extrem! Du bist eine Klasse für sich!“ · „Ganz, ganz oben angekommen!“ · „Unglaublich – Extrem-Erfolg freigeschaltet!“ · „Das ist reif für die Ruhmeshalle!“ | 10 | `audio/achievement_unlocked_extreme_1.mp3` … `_10.mp3` |
+| `achievement_claimed` | Belohnung abgeholt | „Belohnung abgeholt!“ · „Eingesackt!“ · „Gehört dir!“ · „Ab in die Tasche!“ · „Belohnung gesichert!“ · „Schön eingesammelt!“ · „Da ist deine Belohnung!“ · „Verdient ist verdient!“ · „Gut eingesammelt!“ · „Und schon eingelöst!“ | 10 | `audio/achievement_claimed_1.mp3` … `_10.mp3` |
+
+### Soundeffekte (je 1 Datei, Synth-Ersatz eingebaut)
+
+| Name | Anlass | Beschreibung für ElevenLabs | Zieldatei |
+|---|---|---|---|
+| `sfx_erfolg` | Erfolg freigeschaltet (Stufe 1–5; Tonhöhe steigt mit der Stufe) | Helle, kurze Trophäen-Fanfare aus Glockenspiel und Funkeln, aufsteigend, 1 s, feierlich aber verspielt | `audio/sfx_erfolg.mp3` |
+| `sfx_erfolg_extrem` | Extrem-Erfolg | Große, glitzernde Fanfare mit Chor-Pad und Feuerwerk-Knistern, 2 s, episch und fröhlich | `audio/sfx_erfolg_extrem.mp3` |
+| `sfx_abholen` | Belohnung abgeholt | Münz-Klimpern mit kurzem „Ka-Ching“ und Glitzer-Ausklang, 0,6 s | `audio/sfx_abholen.mp3` |
+
+Nach dem Erzeugen: Dateinamen in `AUDIO_FILES_NEW` (Soundeffekte) bzw. `VOICE_GROUPS_NEW` (Ansagen) in `index.html` eintragen.

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-38">
+<meta name="app-version" content="2026.12.08-39">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -591,6 +591,57 @@ canvas.cthumb{width:54px;height:54px}
 .cosPackCalc span{display:inline-flex;align-items:center;gap:4px}
 @media (max-width:370px){.cosGrid{gap:9px}.cosName{font-size:14px}.cosChip{padding:0 10px 2px;font-size:13.5px}.cosSeg button{padding:0 6px 1px;font-size:12px}}
 @media (max-height:700px){.cosScene{height:170px}.cosTitleH{font-size:21px}}
+
+/* ---------- Erfolge ---------- */
+.playRec{position:absolute;top:-14px;right:18px;z-index:2;display:flex;align-items:center;gap:5px;padding:3px 11px 4px 8px;border-radius:13px;background:linear-gradient(#4b2fa8,#2c1a6e);border:3px solid var(--ink);
+  font-size:13px;font-weight:700;letter-spacing:.02em;line-height:1;color:#fff;text-shadow:0 1.5px 0 var(--ink);box-shadow:0 2px 0 var(--ink);pointer-events:none}
+#btnPlay .playRec svg{width:15px;height:15px;margin:0;color:var(--gold);filter:none}
+.playRec b{font-variant-numeric:tabular-nums}
+.tileBtn .badge.num{min-width:26px;text-align:center;animation:none}
+.t1{--a1:#e9e6f5;--a2:#a9a3c4}.t2{--a1:#a6f08a;--a2:#2fa34a}.t3{--a1:#8fd3ff;--a2:#2f7be8}.t4{--a1:#dcb0ff;--a2:#8b3ff0}.t5{--a1:#ffd08a;--a2:#f07a00}.t6{--a1:#ff8fb0;--a2:#ff2f5f}
+.cosChip.tc1.on,.cosChip.tc2.on,.cosChip.tc3.on,.cosChip.tc4.on,.cosChip.tc5.on,.cosChip.tc6.on{color:#fff}
+.cosChip.tc1.on{background:linear-gradient(180deg,#e9e6f5,#a9a3c4)}.cosChip.tc2.on{background:linear-gradient(180deg,#a6f08a,#2fa34a)}.cosChip.tc3.on{background:linear-gradient(180deg,#8fd3ff,#2f7be8)}
+.cosChip.tc4.on{background:linear-gradient(180deg,#dcb0ff,#8b3ff0)}.cosChip.tc5.on{background:linear-gradient(180deg,#ffd08a,#f07a00)}.cosChip.tc6.on{background:linear-gradient(100deg,#ff6b8a,#ffb347,#6bd3ff,#b46bff)}
+.achPanel{display:flex;flex-direction:column;padding:44px 16px 18px}
+.achSum{flex:none;margin:0 0 8px;font-size:14.5px;font-weight:600;color:#e6dcff}
+.achSum b{color:#fff;font-size:17px;text-shadow:0 1.5px 0 var(--ink)}
+.achOpen{color:var(--gold);font-weight:700}
+.achTiers{flex:none;margin-bottom:6px}
+.achStatus{flex:none;align-self:center;margin-bottom:4px}
+.achList{flex:1 1 auto;gap:10px}
+.achRow{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 10px 10px 8px;border-radius:18px;text-align:left;color:var(--ink);
+  background:var(--cream);border:3px solid var(--ink);box-shadow:inset 5px 0 0 var(--a2),inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 var(--ink)}
+.achRow.claimed{opacity:.72}
+.achRow.unlocked{box-shadow:inset 5px 0 0 var(--a2),inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 var(--ink),0 0 0 3px var(--gold)}
+.achRow.t6{background:linear-gradient(160deg,#fff6e6 60%,#ffe0ea)}
+.achRow.t6 .achMedal{background:linear-gradient(120deg,#ff6b8a,#ffb347,#ffe66d,#6bff95,#6bd3ff,#b46bff);background-size:300% 100%;animation:mythShift 4s linear infinite}
+.achRow.flash{animation:achFlash 1.2s ease 2}
+@keyframes achFlash{50%{box-shadow:inset 5px 0 0 var(--a2),0 3px 0 var(--ink),0 0 0 5px #fff,0 0 20px 6px rgba(255,210,63,.8)}}
+.achMedal{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--a1),var(--a2));border:3px solid var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.achMedal svg{width:22px;height:22px;color:#fff;filter:drop-shadow(0 1.5px 0 var(--ink))}
+.achRow.open .achMedal{filter:grayscale(.55) brightness(.95)}
+.achTx{display:flex;flex-direction:column;min-width:0;gap:1px}
+.achTier{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a2);filter:brightness(.8)}
+.achTx b{font-size:16px;line-height:1.15}
+.achTx small{font-size:12.5px;font-weight:600;line-height:1.25;color:#6b5a99}
+.achBar{position:relative;height:16px;margin:5px 0 3px;border-radius:9px;background:#e6dcff;border:2px solid var(--ink);overflow:hidden}
+.achBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,var(--a1),var(--a2))}
+.achBar span{position:relative;display:block;text-align:center;font-size:11px;font-weight:700;line-height:12px;color:var(--ink);font-variant-numeric:tabular-nums}
+.achRews{display:flex;flex-wrap:wrap;gap:4px}
+.achRew{display:inline-flex;align-items:center;gap:3px;padding:1px 7px 2px 4px;border-radius:8px;background:#efe8ff;font-size:11.5px;font-weight:700;color:#4a3a80;border:0;font-family:var(--font)}
+.achRew .ci{width:15px;height:15px}
+.achRew.crate .crIc{width:13px;height:11px;border-radius:3px;background:linear-gradient(180deg,var(--c1),var(--c2));border:1.5px solid var(--ink)}
+.achRew.special{background:linear-gradient(100deg,#ffd6e2,#ffe9c2,#d7f1ff);color:#7a0f2a;cursor:pointer;text-decoration:underline}
+.achRew.special svg{width:13px;height:13px;color:#ff2f5f}
+.achClaim{min-height:42px;padding:0 12px 2px;font-size:16px}
+.achDone{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#178a3a}.achDone svg{width:15px;height:15px}
+.achPop{position:fixed;z-index:31;left:50%;top:calc(env(safe-area-inset-top) + 14px);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:9px 16px 10px 9px;
+  border-radius:20px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:inset 5px 0 0 var(--a2),0 4px 0 var(--ink),0 14px 30px rgba(0,0,0,.45);
+  transform:translate(-50%,-140%);opacity:0;transition:transform .45s cubic-bezier(.2,1.5,.4,1),opacity .25s;pointer-events:none}
+.achPop.show{transform:translate(-50%,0);opacity:1}
+.achPop span{display:flex;flex-direction:column}.achPop small{font-size:11.5px;font-weight:700;color:#7a6aa8;text-transform:uppercase;letter-spacing:.06em}.achPop b{font-size:18px}
+.achPop.t6{box-shadow:inset 5px 0 0 #ff2f5f,0 4px 0 var(--ink),0 0 30px 8px rgba(255,80,140,.6)}
+@media (max-width:370px){.achRow{grid-template-columns:38px minmax(0,1fr);}.achRow .achClaim,.achRow .achDone{grid-column:2;justify-self:start}.achMedal{width:36px;height:36px}}
 /* ---------- Geräte verbinden ---------- */
 #scrLink{z-index:23}
 .nameLink{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:8px 6px;border:0;background:none;color:#e6dcff;
@@ -917,6 +968,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .lkView[data-v=join] .cb:not(.small),.pc .lkView[data-v=confirm] .cb:not(.small){width:min(100%,380px);margin-left:auto;margin-right:auto}
 .pc .linkPanel>.cb.small{width:min(100%,300px);align-self:center}
 .pc .setAcc .cb.small{min-height:42px}
+
+/* Erfolge am PC */
+.pc .achPanel{width:min(100%,860px);height:min(100%,700px);padding:52px 28px 26px}
+.pc .achList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:12px}
+.pc .achList .rankEmpty{grid-column:1/-1}
+.pc #btnAchBack{width:min(100%,340px);align-self:center}
+.pc .achPop{zoom:var(--k,1)}
 /* Cosmetics am PC: breiteres Raster, größere Vorschau */
 .pc #cosmList{display:flex;flex-direction:column;gap:12px}
 .pc #cosmList[hidden]{display:none}
@@ -1023,11 +1081,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     </button>
   </div>
   <div class="mBottom">
-    <button class="cb big c-green" id="btnPlay"><svg><use href="#ic-play"/></svg><span>SPIELEN</span></button>
+    <button class="cb big c-green" id="btnPlay"><svg><use href="#ic-play"/></svg><span>SPIELEN</span><small class="playRec"><svg aria-hidden="true"><use href="#ic-crown"/></svg>Rekord <b id="bestStart">0</b></small></button>
     <div class="mTiles three">
       <button class="tileBtn c-orange" id="btnShop"><svg><use href="#ic-bag"/></svg><span>Shop</span></button>
       <button class="tileBtn c-purple" id="btnDaily" aria-label="Tages-Challenge"><svg><use href="#ic-cal"/></svg><small>Täglich</small><span>Challenge</span><i class="badge" id="dailyBadge">NEU</i></button>
-      <div class="tileBtn c-blue" aria-label="Rekord"><svg><use href="#ic-trophy"/></svg><small>Rekord</small><b id="bestStart">0</b></div>
+      <button class="tileBtn c-blue" id="btnAch" aria-label="Erfolge"><svg><use href="#ic-trophy"/></svg><span>Erfolge</span><i class="badge num" id="achBadge">0</i></button>
     </div>
   </div>
 </section>
@@ -1135,6 +1193,19 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <button class="nameLink" id="btnNameLink" type="button"><svg aria-hidden="true"><use href="#ic-link"/></svg><span>Schon ein Konto auf einem anderen Gerät? <b>Verbinden</b></span></button>
   </div>
 </section>
+
+<!-- Erfolge -->
+<section class="screen" id="scrAch" aria-hidden="true">
+  <div class="panel achPanel">
+    <div class="ribbon c-orange">Erfolge</div>
+    <p class="achSum" id="achSum"></p>
+    <div class="cosNav achTiers" id="achTiers"></div>
+    <div class="cosSeg achStatus" id="achStatus" role="group" aria-label="Status"><button data-st="all" class="on">Alle</button><button data-st="open">Offen</button><button data-st="unlocked">Freigeschaltet</button><button data-st="claimed">Abgeholt</button></div>
+    <div class="rankList achList" id="achList" role="list"></div>
+    <button class="cb c-blue" id="btnAchBack"><svg><use href="#ic-back"/></svg><span>Zurück</span></button>
+  </div>
+</section>
+<div class="achPop" id="achPop" role="status" aria-live="polite"></div>
 
 <!-- Cosmetics: Vorschau, Kauf, Ausrüsten (ändert nie den echten Stand, bis man kauft/ausrüstet) -->
 <section class="screen" id="scrCos" aria-hidden="true" role="dialog" aria-labelledby="cosTitle">
@@ -1539,6 +1610,13 @@ const Sound = {
   cosBuy() { if (this.sample('sfx_cos_kauf', 0.8)) return; [660, 880, 1320].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.22, i * 0.07)); },
   packBuy() { if (this.sample('sfx_pack_kauf', 0.85)) return; [523, 659, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.22, i * 0.06)); this.tone(1568, 0.45, 'sine', 0.12, 0.3); },
   cosEquip() { if (this.sample('sfx_ausruesten', 0.7)) return; this.tone(520, 0.08, 'square', 0.12, 0, 780); this.tone(1040, 0.12, 'triangle', 0.14, 0.06); },
+  achUnlock(tier) {
+    if (this.sample(tier >= 6 ? 'sfx_erfolg_extrem' : 'sfx_erfolg', 0.55 + tier * 0.06, tier >= 6 ? 1 : 0.92 + tier * 0.03)) return;
+    const base = [523, 659, 784, 1047, 1319, 1568];
+    base.slice(0, Math.min(6, 2 + tier)).forEach((f, i) => this.tone(f, 0.18 + (tier >= 6 ? 0.1 : 0), 'triangle', 0.16 + tier * 0.015, i * 0.07));
+    if (tier >= 5) this.tone(2093, 0.6, 'sine', 0.1, 0.45);
+  },
+  achClaim() { if (this.sample('sfx_abholen', 0.8)) return; this.coin && this.coin(); [784, 1175].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.18, 0.05 + i * 0.08)); },
   cosLocked() { if (this.sample('sfx_gesperrt', 0.7)) return; this.tone(220, 0.14, 'square', 0.16, 0, 160); this.tone(160, 0.18, 'square', 0.14, 0.1); },
   burst() {
     if (this.sample('sfx_platzen', 0.95)) return;
@@ -1920,6 +1998,7 @@ const Haptics = {
     document.querySelectorAll('button:not([type=submit])').forEach(b => {
       if (b.closest('label')) return;
       const l = document.createElement('label'); l.className = 'hapHit'; l.setAttribute('aria-hidden', 'true');
+      if (getComputedStyle(b).position === 'static') b.style.position = 'relative';   // Fläche bleibt im eigenen Knopf
       b.appendChild(l); this.hits.push(l);
     });
     this.wire();
@@ -2461,7 +2540,8 @@ for (let i = 0; i < 40; i++) AMB.push({ x: Math.random(), y: Math.random(), z: 0
 let state = 'menu';            // menu | playing | paused | ending | over
 let score = 0, shownScore = 0, shownBest = -1, best = parseInt(Store.get(KEY_BEST, '0'), 10) || 0, bestAtStart = 0, hsSaid = false;
 let current = 0, next = 1, maxTier = 0;
-let hudChainTier = -1;          // PC-Fusionskette: zuletzt angezeigte höchste Frucht
+let hudChainTier = -1;
+let roundClock0 = 0;            // Spielzeit der Runde (Erfolge)          // PC-Fusionskette: zuletzt angezeigte höchste Frucht
 const tierMade = new Int32Array(10); // wie oft jede Stufe in der Runde entstanden ist
 function noteTier(t) { tierMade[t]++; if (t > maxTier) maxTier = t; }
 let cooldown = 0, heldVisible = true, aimX = W / 2, aiming = false, pointerId = -1;
@@ -2591,6 +2671,104 @@ const COSMETIC_PACKS = [];
   COSMETIC_PACKS.push({ id: 'dev_pack_mix', name: 'Dev-Mischpack', dev: true,
     itemIds: ['dev_fruitskin_common', 'dev_trail_epic', 'dev_title_legendary', 'dev_frame_mythic'] });
 })();
+
+/* =====================================================================
+   ERFOLGE: Stufen 1 (Trivial) bis 6 (Extrem). Bedingung = Statistik-Zähler (STAT_DEFS) ≥ Ziel.
+   Neuer Erfolg: Eintrag in ACHIEVEMENTS { id, name, desc, tier, stat, goal, cosmetic? } (cosmetic nur bei Extrem).
+   Belohnung je Stufe aus ERFOLG_REWARDS (Juwelen nie direkt, nur über Kisten).
+   ===================================================================== */
+const ACH_TIERS = [null,
+  { name: 'Trivial', c1: '#e9e6f5', c2: '#a9a3c4' }, { name: 'Leicht', c1: '#a6f08a', c2: '#2fa34a' },
+  { name: 'Mittel', c1: '#8fd3ff', c2: '#2f7be8' }, { name: 'Schwer', c1: '#dcb0ff', c2: '#8b3ff0' },
+  { name: 'Sehr schwer', c1: '#ffd08a', c2: '#f07a00' }, { name: 'Extrem', c1: '#ff8fb0', c2: '#ff2f5f', rainbow: true }];
+const ERFOLG_REWARDS = {
+  1: { coins: 50 }, 2: { coins: 150 }, 3: { coins: 400, crates: [['common', 1]] },
+  4: { crates: [['rare', 1]] }, 5: { crates: [['epic', 2]] }, 6: { crates: [['legendary', 1]], special: true }
+};
+const ACHIEVEMENTS = [
+  // 1 Trivial
+  { id: 'first_game', tier: 1, name: 'Los geht’s', desc: 'Spiele deine erste Runde.', stat: 'games', goal: 1 },
+  { id: 'first_merge', tier: 1, name: 'Erste Fusion', desc: 'Verschmelze zwei gleiche Früchte.', stat: 'merges', goal: 1 },
+  { id: 'merges_10', tier: 1, name: 'Warm geworden', desc: 'Schaffe 10 Fusionen.', stat: 'merges', goal: 10 },
+  { id: 'first_orange', tier: 1, name: 'Orangen-Zeit', desc: 'Erschaffe eine Orange.', stat: 'm3', goal: 1 },
+  { id: 'games_3', tier: 1, name: 'Dreierpack', desc: 'Spiele 3 Runden.', stat: 'games', goal: 3 },
+  { id: 'score_500', tier: 1, name: 'Fünfhundert', desc: 'Erreiche 500 Punkte in einer Runde.', stat: 'score_best', goal: 500 },
+  { id: 'first_pear', tier: 1, name: 'Birnenstark', desc: 'Erschaffe eine Birne.', stat: 'm5', goal: 1 },
+  { id: 'pw_swap_1', tier: 1, name: 'Tauschbörse', desc: 'Benutze das Power-up Tauschen.', stat: 'pw_swap', goal: 1 },
+  { id: 'daily_first', tier: 1, name: 'Tagesgast', desc: 'Spiele eine Tages-Challenge.', stat: 'daily_played', goal: 1 },
+  { id: 'playtime_5m', tier: 1, name: 'Kurze Pause', desc: 'Spiele insgesamt 5 Minuten.', stat: 'playtime', goal: 300 },
+  // 2 Leicht
+  { id: 'merges_100', tier: 2, name: 'Fusions-Fan', desc: 'Schaffe 100 Fusionen.', stat: 'merges', goal: 100 },
+  { id: 'games_10', tier: 2, name: 'Stammgast', desc: 'Spiele 10 Runden.', stat: 'games', goal: 10 },
+  { id: 'score_2000', tier: 2, name: 'Zweitausender', desc: 'Erreiche 2.000 Punkte in einer Runde.', stat: 'score_best', goal: 2000 },
+  { id: 'first_pineapple', tier: 2, name: 'Ananas-Alarm', desc: 'Erschaffe eine Ananas.', stat: 'm7', goal: 1 },
+  { id: 'oranges_25', tier: 2, name: 'Orangen-Plantage', desc: 'Erschaffe 25 Orangen.', stat: 'm3', goal: 25 },
+  { id: 'pears_10', tier: 2, name: 'Birnenbaum', desc: 'Erschaffe 10 Birnen.', stat: 'm5', goal: 10 },
+  { id: 'combo_3', tier: 2, name: 'Kettenreaktion', desc: 'Schaffe eine 3er-Combo.', stat: 'combo_max', goal: 3 },
+  { id: 'pw_shake_1', tier: 2, name: 'Durchgeschüttelt', desc: 'Benutze das Power-up Schütteln.', stat: 'pw_shake', goal: 1 },
+  { id: 'pw_hammer_1', tier: 2, name: 'Zuschlagen', desc: 'Benutze den Hammer.', stat: 'pw_hammer', goal: 1 },
+  { id: 'playtime_30m', tier: 2, name: 'Eingespielt', desc: 'Spiele insgesamt 30 Minuten.', stat: 'playtime', goal: 1800 },
+  { id: 'daily_3', tier: 2, name: 'Dranbleiber', desc: 'Spiele an 3 Tagen die Tages-Challenge.', stat: 'daily_played', goal: 3 },
+  { id: 'cos_1', tier: 2, name: 'Neuer Look', desc: 'Besitze dein erstes Cosmetic.', stat: 'cos_owned', goal: 1 },
+  { id: 'records_3', tier: 2, name: 'Rekordjäger', desc: 'Stelle 3 Mal einen neuen Rekord auf.', stat: 'records', goal: 3 },
+  { id: 'score_total_20k', tier: 2, name: 'Punktesammler', desc: 'Sammle insgesamt 20.000 Punkte.', stat: 'score_total', goal: 20000 },
+  // 3 Mittel
+  { id: 'merges_1000', tier: 3, name: 'Fusions-Meister', desc: 'Schaffe 1.000 Fusionen.', stat: 'merges', goal: 1000 },
+  { id: 'games_50', tier: 3, name: 'Dauergast', desc: 'Spiele 50 Runden.', stat: 'games', goal: 50 },
+  { id: 'score_5000', tier: 3, name: 'Fünftausender', desc: 'Erreiche 5.000 Punkte in einer Runde.', stat: 'score_best', goal: 5000 },
+  { id: 'first_melon', tier: 3, name: 'Melonen-Moment', desc: 'Erschaffe eine Melone.', stat: 'm8', goal: 1 },
+  { id: 'pineapples_10', tier: 3, name: 'Ananas-Farm', desc: 'Erschaffe 10 Ananas.', stat: 'm7', goal: 10 },
+  { id: 'combo_5', tier: 3, name: 'Combo-König', desc: 'Schaffe eine 5er-Combo.', stat: 'combo_max', goal: 5 },
+  { id: 'combos5_10', tier: 3, name: 'Kettenprofi', desc: 'Schaffe 10 Mal eine 5er-Combo.', stat: 'combos5', goal: 10 },
+  { id: 'lastmove_5', tier: 3, name: 'Gerade noch!', desc: 'Rette dich 5 Mal beim letzten Zug.', stat: 'lastmove', goal: 5 },
+  { id: 'playtime_5h', tier: 3, name: 'Fruchtiger Nachmittag', desc: 'Spiele insgesamt 5 Stunden.', stat: 'playtime', goal: 18000 },
+  { id: 'daily_10', tier: 3, name: 'Challenge-Fan', desc: 'Spiele an 10 Tagen die Tages-Challenge.', stat: 'daily_played', goal: 10 },
+  { id: 'daily_streak_3', tier: 3, name: 'Drei am Stück', desc: 'Spiele die Tages-Challenge 3 Tage hintereinander.', stat: 'daily_streak', goal: 3 },
+  { id: 'revives_3', tier: 3, name: 'Stehaufmännchen', desc: 'Nutze 3 Mal ein Extra-Leben.', stat: 'revives', goal: 3 },
+  { id: 'pw_swap_10', tier: 3, name: 'Tauschprofi', desc: 'Benutze 10 Mal Tauschen.', stat: 'pw_swap', goal: 10 },
+  { id: 'cos_5', tier: 3, name: 'Sammler', desc: 'Besitze 5 Cosmetics.', stat: 'cos_owned', goal: 5 },
+  { id: 'crates_10', tier: 3, name: 'Kistenknacker', desc: 'Öffne 10 Kisten.', stat: 'crates_opened', goal: 10 },
+  // 4 Schwer
+  { id: 'merges_5000', tier: 4, name: 'Fusions-Großmeister', desc: 'Schaffe 5.000 Fusionen.', stat: 'merges', goal: 5000 },
+  { id: 'games_200', tier: 4, name: 'Glas-Veteran', desc: 'Spiele 200 Runden.', stat: 'games', goal: 200 },
+  { id: 'score_10000', tier: 4, name: 'Zehntausender', desc: 'Erreiche 10.000 Punkte in einer Runde.', stat: 'score_best', goal: 10000 },
+  { id: 'first_watermelon', tier: 4, name: 'Wassermelone!', desc: 'Erschaffe eine Wassermelone.', stat: 'm9', goal: 1 },
+  { id: 'melons_10', tier: 4, name: 'Melonenfeld', desc: 'Erschaffe 10 Melonen.', stat: 'm8', goal: 10 },
+  { id: 'combo_7', tier: 4, name: 'Siebener-Kette', desc: 'Schaffe eine 7er-Combo.', stat: 'combo_max', goal: 7 },
+  { id: 'daily_top3_1', tier: 4, name: 'Aufs Treppchen', desc: 'Lande in einer Tages-Challenge unter den Top 3.', stat: 'daily_top3', goal: 1 },
+  { id: 'daily_streak_7', tier: 4, name: 'Eine ganze Woche', desc: 'Spiele die Tages-Challenge 7 Tage hintereinander.', stat: 'daily_streak', goal: 7 },
+  { id: 'daily_modes_20', tier: 4, name: 'Vielseitig', desc: 'Spiele 20 verschiedene Challenge-Modi.', stat: 'daily_modes', goal: 20 },
+  { id: 'lb_top10', tier: 4, name: 'Top Ten', desc: 'Erreiche einen Platz unter den Top 10 der Bestenliste.', stat: 'lb_top', goal: 91 },
+  { id: 'playtime_20h', tier: 4, name: 'Glas-Bewohner', desc: 'Spiele insgesamt 20 Stunden.', stat: 'playtime', goal: 72000 },
+  { id: 'packs_1', tier: 4, name: 'Komplett-Set', desc: 'Vervollständige ein Cosmetic-Pack.', stat: 'packs_done', goal: 1 },
+  { id: 'crate_rare_3', tier: 4, name: 'Glückspilz', desc: 'Finde 3 seltene Schätze in Kisten (Episch oder besser).', stat: 'crate_rare', goal: 3 },
+  // 5 Sehr schwer
+  { id: 'merges_25000', tier: 5, name: 'Fusions-Legende', desc: 'Schaffe 25.000 Fusionen.', stat: 'merges', goal: 25000 },
+  { id: 'score_20000', tier: 5, name: 'Zwanzigtausender', desc: 'Erreiche 20.000 Punkte in einer Runde.', stat: 'score_best', goal: 20000 },
+  { id: 'watermelons_10', tier: 5, name: 'Melonen-Magnat', desc: 'Erschaffe 10 Wassermelonen.', stat: 'm9', goal: 10 },
+  { id: 'bursts_10', tier: 5, name: 'Platzregen', desc: 'Lass 10 Mal zwei Wassermelonen platzen.', stat: 'bursts', goal: 10 },
+  { id: 'daily_wins_5', tier: 5, name: 'Tagessieger', desc: 'Gewinne 5 Tages-Challenges (Platz 1).', stat: 'daily_wins', goal: 5 },
+  { id: 'daily_streak_30', tier: 5, name: 'Ein ganzer Monat', desc: 'Spiele die Tages-Challenge 30 Tage hintereinander.', stat: 'daily_streak', goal: 30 },
+  { id: 'lb_top3', tier: 5, name: 'Podium', desc: 'Erreiche die Top 3 der Bestenliste.', stat: 'lb_top', goal: 98 },
+  { id: 'cos_30', tier: 5, name: 'Modeikone', desc: 'Besitze 30 Cosmetics.', stat: 'cos_owned', goal: 30 },
+  { id: 'crates_100', tier: 5, name: 'Kistenkönig', desc: 'Öffne 100 Kisten.', stat: 'crates_opened', goal: 100 },
+  // 6 Extrem (je ein Special-Cosmetic)
+  { id: 'score_50000', tier: 6, name: 'Fruchtgott', desc: 'Erreiche 50.000 Punkte in einer Runde.', stat: 'score_best', goal: 50000, cosmetic: 'ach_title_fruchtgott' },
+  { id: 'bursts_300', tier: 6, name: 'Melonen-Feuerwerk', desc: 'Lass 300 Mal zwei Wassermelonen platzen.', stat: 'bursts', goal: 300, cosmetic: 'ach_fx_feuerwerk' },
+  { id: 'daily_modes_110', tier: 6, name: 'Alle Modi', desc: 'Spiele alle 110 Challenge-Modi.', stat: 'daily_modes', goal: 110, cosmetic: 'ach_bg_regenbogen' },
+  { id: 'daily_streak_100', tier: 6, name: 'Hundert Tage', desc: 'Spiele die Tages-Challenge 100 Tage hintereinander.', stat: 'daily_streak', goal: 100, cosmetic: 'ach_frame_flamme' },
+  { id: 'merges_100000', tier: 6, name: 'Unendliche Fusion', desc: 'Schaffe 100.000 Fusionen.', stat: 'merges', goal: 100000, cosmetic: 'ach_skin_gold' },
+  { id: 'lb_top1', tier: 6, name: 'Champion', desc: 'Stehe auf Platz 1 der Bestenliste.', stat: 'lb_top', goal: 100, cosmetic: 'ach_name_champion' }
+];
+/* Special-Cosmetics der Extrem-Erfolge (Mythisch, nur über den Erfolg) – PLATZHALTER: echte Inhalte folgen mit den Kategorie-Prompts */
+[
+  ['ach_title_fruchtgott', 'title', 'Titel „Fruchtgott“', 'score_50000', { text: 'Fruchtgott', color: '#ff5f8f' }],
+  ['ach_fx_feuerwerk', 'fusionFx', 'Melonen-Feuerwerk', 'bursts_300', { color: '#ff3b6b', sparkle: 18 }],
+  ['ach_bg_regenbogen', 'background', 'Regenbogenwelt', 'daily_modes_110', { c1: '#3b0a5e', c2: '#d6336c', c3: '#0b3d6e' }],
+  ['ach_frame_flamme', 'frame', 'Ewige Flamme', 'daily_streak_100', { color: '#ff6a1f', width: 6, glow: true }],
+  ['ach_skin_gold', 'fruitSkin', 'Goldene Früchte', 'merges_100000', { tint: '#ffcf3f', alpha: 0.45 }],
+  ['ach_name_champion', 'nameStyle', 'Champion-Glanz', 'lb_top1', { color: '#ffe066', glow: true }]
+].forEach(([id, slot, name, ach, data]) => COSMETICS_CATALOG.push({ id, slot, name, rarity: 'mythic', obtain: 'achievement', achievement: ach, data, placeholder: true }));
 COSMETICS_CATALOG.forEach(it => { it.price = cosPrice(it); });
 
 /* Statistik-Zähler für Erfolge (wallets/<uid>/stats/<key>): nur steigend, Zuwachs je Schreibvorgang gedeckelt:
@@ -3093,7 +3271,7 @@ const Wallet = {
     const q = this.q;
     ['ec', 'eg', 'sc', 'sp', 'pg', 'gsp'].forEach(f => { q[f] = Math.max(0, q[f] - (sent[f] || 0)); });
     PW_IDS.forEach(k => { q.buy[k] = Math.max(0, q.buy[k] - sent.buy[k]); q.use[k] = Math.max(0, q.use[k] - sent.use[k]); });
-    q.cos = q.cos.slice((sent.cos || []).length);
+    const sc = (sent.cos || []).slice(); q.cos = q.cos.filter(x => { const i = sc.findIndex(y => y.id === x.id && y.how === x.how); if (i < 0) return true; sc.splice(i, 1); return false; });
     Object.keys(sent.eq || {}).forEach(sl => { if (q.eq[sl] === sent.eq[sl]) delete q.eq[sl]; });
     Object.keys(sent.st || {}).forEach(k => {
       if (STAT_DEFS[k] && STAT_DEFS[k].max) { if ((q.st[k] || 0) <= sent.st[k]) delete q.st[k]; }
@@ -3107,7 +3285,7 @@ const Wallet = {
     const upd = Object.assign({ ['wallets/' + Rank.uid]: body }, extra || {});
     const r = await fetch(FB_DB_URL + '/.json?auth=' + encodeURIComponent(tok), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(upd) });
     const st = await this.check(r);
-    if (st === 'ok') { const j = await r.json().catch(() => null); this.lastPut = j && j['wallets/' + Rank.uid]; }
+    if (st === 'ok') { const j = await r.json().catch(() => null); this.lastRes = j; this.lastPut = j && j['wallets/' + Rank.uid]; }
     return st;
   },
   /* Geldbörse v2: Grundzustand der neuen Felder (h = Serverzeit beim Anlegen) */
@@ -3172,6 +3350,7 @@ const Wallet = {
       const n = this.norm(this.lastPut || body);
       this.srv = n; this.fp = this.fprint(n); this.at = Date.now();
       this.apply(); this.save();
+      Ach.afterWrite(sent, this.lastRes);
       this.afterPut(sent);
       if (up && this.pending()) { this.schedule(200); return; }
       if (this.pending() && (ec < q.ec || eg < q.eg || this.partial)) this.schedule(30000);   // Budget erschöpft: später weiter
@@ -3179,6 +3358,8 @@ const Wallet = {
     }
     // Umstellung auf v2 abgelehnt: Server hat noch die alten Regeln -> im alten Format weiterschreiben, nichts verwerfen
     if (up && !bad) { this.legacy = true; return this.run(); }
+    // Erfolgsteil abgelehnt (z. B. Katalog /catalog noch nicht eingespielt): ohne Erfolge erneut, diese bleiben vorgemerkt
+    if (!bad && sent.ach && (sent.ach.unlock.length || sent.ach.claim.length) && !this.achOff) { this.achOff = true; return this.run(); }
     // Abgelehnt (passt nicht zum Serverstand): einmal nur mit Ausgaben versuchen, sonst offene Änderungen verwerfen
     if (++this.rejects >= 2 || bad) { this.q = emptyQ(); this.rejects = 0; this.apply(); this.save(); walletShown(); return; }
     return this.run();
@@ -3189,11 +3370,6 @@ const Wallet = {
     this.partial = false;
     if (lite) { ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh'].forEach(f => { delete sent[f]; }); }
     const L = lite ? emptyQ() : q;
-    // Cosmetics: Juwelen ausgeben, Besitz und Ausrüstung
-    body.gs = s.gs + L.gsp; body.g -= L.gsp;
-    const owned = Object.assign({}, s.cos.owned); L.cos.forEach(x => { owned[x.id] = true; });
-    const eqp = Object.assign({}, s.cos.equipped, L.eq);
-    if (Object.keys(owned).length || Object.keys(eqp).length) body.cosmetics = { owned, equipped: eqp };
     // Statistik: nur steigend, Zuwachs gedeckelt (Rest folgt im nächsten Abgleich)
     const st = Object.assign({}, s.stats), sst = {};
     Object.keys(L.st).forEach(k => {
@@ -3208,10 +3384,20 @@ const Wallet = {
     const ex = {};
     body.crates = this.buildCrates(s, L, sent, body, dt, ex);
     // Erfolge: Freischaltungen und abgeholte Belohnungen im selben Schreibvorgang
-    if (!lite && typeof Ach !== 'undefined') Ach.buildWrite(ex, sent);
+    if (!lite && !this.achOff) Ach.buildWrite(ex, sent, st); else sent.ach = { unlock: [], claim: [] };
+    // Cosmetics: Juwelen ausgeben, Besitz und Ausrüstung (Erfolgs-Cosmetics nur zusammen mit der Abholung)
+    body.gs = s.gs + L.gsp; body.g -= L.gsp;
+    const cosIn = L.cos.filter(x => Ach.cosAllowed(x, sent)), owned = Object.assign({}, s.cos.owned);
+    cosIn.forEach(x => { owned[x.id] = true; });
+    if (!lite) sent.cos = cosIn;
+    const eqp = Object.assign({}, s.cos.equipped, L.eq);
+    Object.keys(eqp).forEach(sl => { if (eqp[sl] !== 'default' && !owned[eqp[sl]]) delete eqp[sl]; });   // noch nicht übertragener Besitz: Ausrüsten folgt
+    if (!lite) sent.eq = Object.fromEntries(Object.entries(L.eq).filter(([sl, v]) => eqp[sl] === v));
+    if (Object.keys(owned).length || Object.keys(eqp).length) body.cosmetics = { owned, equipped: eqp };
     return Object.keys(ex).length ? ex : null;
   },
   buildCrates(s, q, sent, body) {
+    sent.kq = []; sent.hq = []; sent.op = []; sent.hh = null;   // Kisten-Warteschlange bleibt vorgemerkt (Verarbeitung folgt mit den Lootkisten)
     const c = s.cr, out = { n: Object.assign({}, c.n), h: c.h, hk: c.hk, kg: c.kg, kb: c.kb, o: c.o, hh: c.hh };
     if (Object.keys(c.l).length) out.l = JSON.parse(JSON.stringify(c.l));
     if (c.last) out.last = c.last;
@@ -3496,7 +3682,7 @@ function step(dt) {
     if (grace === 0 && aboveT >= LAST_MOVE_DELAY) { grace = 1; graceT = 0; Sound.lastMove(); Voice.say('letzter_zug', 4, 1.5); haptic([20, 40, 20]); }
   } else {
     if (aboveT > 0) { aboveGap += dt; if (aboveGap > LINE_GAP_TOL) { aboveT = 0; aboveGap = 0; } }
-    if (grace !== 0) { lineClearT += dt; if (lineClearT > 0.5) grace = 0; }
+    if (grace !== 0) { lineClearT += dt; if (lineClearT > 0.5) { if (grace === 2) Stats.add('lastmove', 1); grace = 0; } }   // letzter Zug überlebt
   }
   if (grace === 1) graceT += dt;
   const target = maxOver > 0 ? 0.55 + 0.45 * Math.min(1, maxOver / Mx.over) : (grace === 1 ? 0 : near * 0.45);
@@ -3576,12 +3762,16 @@ function finishMerge(m) {
     recoil([[m.ax, m.ay, RADII[t]], [m.bx, m.by, RADII[t]], [x, y, RADII[nt]]], nt, nb);
     pts = POINTS[nt] * cmb;
     noteTier(nt); announceFruit(nt);
+    Stats.add('merges', 1); if (nt === 3 || nt === 5 || nt === 7 || nt === 8 || nt === 9) Stats.add('m' + nt, 1);
+    if (cmb === 5) Stats.add('combos5', 1);
+    Stats.max('combo_max', cmb);
     fxMerge(x, y, nt, cmb);
     Sound.merge(nt, cmb);
     Haptics.merge(nt, cmb);
     if (nt === 9) fxFinale(x, y, 'Wassermelone!');
   } else {
     nt = 9; pts = 100 * cmb;
+    Stats.add('merges', 1); Stats.add('bursts', 1); Stats.max('combo_max', cmb);
     fxMelonBurst(m.ax, m.ay); fxMelonBurst(m.bx, m.by);
     recoil([[m.ax, m.ay, RADII[9] * 1.15], [m.bx, m.by, RADII[9] * 1.15]], 9, null);
     fxMelonFinale(x, y);
@@ -4235,6 +4425,7 @@ function clearBoard() {
 }
 function reset() {
   clearBoard();
+  roundClock0 = clock;
   score = 0; shownScore = 0; setHudScore(0); bestAtStart = best; hsSaid = false; roundCoins = 0; roundGems = 0; maxTier = 0; tierMade.fill(0); announced.fill(0); cancelFruitSay();
   heldVisible = true; held.appear = 0; held.x = aimX = W / 2;
   countUp.on = false; goRecord.classList.remove('show');
@@ -4265,7 +4456,8 @@ function goToMenu(quiet) {
   updateMenu(); showScreen(scrStart);
   if (!quiet) { maybeShowUpdate(); checkForUpdate(); }
 }
-function updateMenu() { $('bestStart').textContent = fmt(best); $('menuCoins').textContent = fmt(coins); $('menuGems').textContent = fmt(gems); }
+function updateMenu() { $('bestStart').textContent = fmt(best); $('menuCoins').textContent = fmt(coins); $('menuGems').textContent = fmt(gems); if (achReady) updateAchBadge(); }
+var achReady = false;   // Erfolgs-Modul geladen (Menü wird schon vorher aktualisiert)
 function tryDrop() {
   if (state !== 'playing' || targetMode || cooldown > 0 || !heldVisible || held.appear < 0.6) return;
   if (daily && (daily.done || daily.left === 0)) return;
@@ -4349,6 +4541,14 @@ function showGameOver() {
   countUp.on = true; countUp.t = -0.4; countUp.dur = 1.3; countUp.target = score; countUp.shown = -1; countUp.record = isRecord;
   countUp.coins = roundCoins; countUp.coinsShown = -1;
   showScreen(scrOver);
+  roundStats(isRecord);
+}
+/* Rundenende: Statistik gebündelt in die Geldbörse, Erfolge prüfen, Popups nach kurzer Pause */
+function roundStats(isRecord) {
+  Stats.add('games', 1); Stats.add('playtime', Math.max(0, Math.round(clock - roundClock0)));
+  if (!daily) { Stats.add('score_total', score); Stats.max('score_best', score); if (isRecord) Stats.add('records', 1); }
+  Stats.flush();
+  setTimeout(() => Ach.flushPopups(), 1400);
 }
 /* Eigenen Rekord mit Datum lokal speichern und an die Bestenliste schicken */
 function saveBest() {
@@ -4486,6 +4686,7 @@ const Rank = {
     this.list = out; this.dirty = true;
     try { Store.set(KEY_RANK_CACHE, JSON.stringify(this.map)); } catch (e) { /* zu groß: egal */ }
     this.adoptMine();
+    if (this.uid && this.list.length >= 10) { const pl = this.list.findIndex(e => e.id === this.uid); if (pl >= 0 && pl < 100) Stats.max('lb_top', 100 - pl); }   // Platz zählt erst bei gefüllter Liste
     this.renderTop3(); this.renderList();
   },
   /* Gleiches Konto auf mehreren Geräten: höheren Rekord und neueren Namen vom Server übernehmen */
@@ -5110,8 +5311,19 @@ function laneX(x) {
 }
 
 /* ---------- Ergebnis-Bildschirm der Challenge ---------- */
+const KEY_DAILY_DAYS = 'fruchtfusion.dailyDays', KEY_DAILY_MODESET = 'fruchtfusion.dailyModes';
+function dailyStats(D) {
+  const days = readJson(KEY_DAILY_DAYS) || [];
+  if (days.indexOf(D.day) < 0) { days.push(D.day); days.sort((a, b) => a - b); while (days.length > 400) days.shift(); Store.set(KEY_DAILY_DAYS, JSON.stringify(days)); Stats.add('daily_played', 1); }
+  let streak = 0; for (let d = D.day; days.indexOf(d) >= 0; d--) streak++;
+  Stats.max('daily_streak', streak);
+  const ms = readJson(KEY_DAILY_MODESET) || [];
+  if (ms.indexOf(D.mode.title) < 0) { ms.push(D.mode.title); Store.set(KEY_DAILY_MODESET, JSON.stringify(ms)); }
+  Stats.max('daily_modes', ms.length);
+}
 function showDailyOver() {
   const D = daily, kind = D.goal.kind, v = dailyValue(), ok = v > 0;
+  dailyStats(D);
   const prev = D.best, isRecord = ok && v > prev, bestNow = Math.max(prev, v);
   if (ok) Daily.submit(v);
   scrOver.classList.add('daily');
@@ -5138,6 +5350,7 @@ function showDailyOver() {
   if (!ok && kind === 'time') { countUp.on = false; goScore.textContent = '–'; }
   else { countUp.on = true; countUp.t = -0.4; countUp.dur = 1.3; countUp.shown = -1; }
   countUp.record = isRecord; countUp.coins = 0; countUp.coinsShown = -1;
+  roundStats(false);
   Daily.updateTile();
   showScreen(scrOver);
 }
@@ -5344,12 +5557,13 @@ const Daily = {
       paid.push(d); changed = true;
       const c = rewardFor(i + 1, L.length), g = gemRewardFor(i + 1, L.length);
       if (c > 0 || g > 0) { ec += c; eg += g; this.rewards.push({ d, place: i + 1, n: L.length, c, g }); }
+      if (i < 3) Stats.add('daily_top3', 1); if (i === 0) Stats.add('daily_wins', 1);
     });
     if (!changed) return;
     paid.sort((a, b) => a - b);
     while (paid.length > 60) paid.shift();
     Store.set(KEY_DAILY_PAID, JSON.stringify(paid));
-    Wallet.earn(ec, eg); updateMenu();
+    Wallet.earn(ec, eg); updateMenu(); Stats.flush();
     if (state !== 'playing' && state !== 'paused') { shownCoins = coins; setBarCoins(); shownGems = gems; setBarGems(); }
     maybeShowUpdate();
   },
@@ -5669,7 +5883,7 @@ const CosUi = {
       grid.appendChild(h);
     }
     list.forEach(it => grid.appendChild(this.card(it)));
-    if (!COSMETICS_CATALOG.some(it => it.slot === this.slot && cosVisible(it)) && !pick) grid.appendChild(this.soon());
+    if (!COSMETICS_CATALOG.some(it => it.slot === this.slot && cosVisible(it) && it.obtain === 'shop') && !pick) grid.appendChild(this.soon());   // nichts Kaufbares: Hinweis
   },
   soon() {
     const d = document.createElement('div'); d.className = 'soon'; d.setAttribute('role', 'note');
@@ -5923,6 +6137,187 @@ const CosPreview = {
   }
 };
 scrCos.addEventListener('click', e => CosPreview.click(e));
+/* =====================================================================
+   ERFOLGE: Freischalten, Abholen, Anzeige
+   Freischaltungen und Abholungen gehen im selben Schreibvorgang wie die Geldbörse an /achievements/<uid>/<id> = { t, c }.
+   Die Regeln prüfen den Zählerstand (stats) im selben Schreibvorgang gegen das Ziel aus /catalog/ach.
+   ===================================================================== */
+const KEY_ACH = 'fruchtfusion.ach';
+const ACH_BY_ID = {}; ACHIEVEMENTS.forEach(a => { ACH_BY_ID[a.id] = a; });
+const Ach = {
+  srv: {}, pend: { unlock: {}, claim: {} }, shown: {}, queue: [], showing: false,
+  load() {
+    const j = readJson(KEY_ACH) || {};
+    this.srv = j.srv && typeof j.srv === 'object' ? j.srv : {};
+    this.pend = j.pend && j.pend.unlock ? j.pend : { unlock: {}, claim: {} };
+    this.shown = j.shown || {};
+    if (j.uid && j.uid !== Rank.uid) { this.srv = {}; this.pend = { unlock: {}, claim: {} }; this.shown = {}; }   // anderes Konto
+  },
+  save() { Store.set(KEY_ACH, JSON.stringify({ uid: Rank.uid, srv: this.srv, pend: this.pend, shown: this.shown })); },
+  unlocked(id) { return !!(this.srv[id] || this.pend.unlock[id]); },
+  claimed(id) { return !!((this.srv[id] && this.srv[id].c) || this.pend.claim[id]); },
+  progress(a) { return Math.min(a.goal, Math.floor(Stats.get(a.stat))); },
+  claimable() { return ACHIEVEMENTS.filter(a => this.unlocked(a.id) && !this.claimed(a.id)); },
+  /* Nach jedem Statistik-Abgleich: neu erreichte Erfolge freischalten */
+  check() {
+    const fresh = [];
+    ACHIEVEMENTS.forEach(a => { if (!this.unlocked(a.id) && Stats.get(a.stat) >= a.goal) { this.pend.unlock[a.id] = Date.now(); fresh.push(a); } });
+    if (!fresh.length) return;
+    this.save(); updateAchBadge(); Wallet.schedule();
+    fresh.forEach(a => { if (!this.shown[a.id]) { this.shown[a.id] = 1; this.queue.push(a); } });
+    this.save(); this.flushPopups();
+  },
+  claim(id) {
+    const a = ACH_BY_ID[id];
+    if (!a || !this.unlocked(id) || this.claimed(id)) return false;
+    const R = ERFOLG_REWARDS[a.tier] || {};
+    this.pend.claim[id] = Date.now(); this.save();
+    if (R.coins) Wallet.earn(R.coins, 0);
+    (R.crates || []).forEach(([t, n]) => { for (let i = 0; i < n; i++) grantCrate(t, 'ach'); });
+    if (R.special && a.cosmetic) grantCosmetic(a.cosmetic, 'achievement');
+    Wallet.schedule(300);
+    updateAchBadge(); updateMenu();
+    return true;
+  },
+  /* Teil des Mehrfach-Updates: Freischaltung nur, wenn der Zählerstand nach diesem Schreiben reicht (sonst später) */
+  buildWrite(ex, sent, stats) {
+    if (!Rank.uid) return;
+    const A = { unlock: [], claim: [] };
+    Object.keys(this.pend.unlock).forEach(id => {
+      const a = ACH_BY_ID[id]; if (!a || this.srv[id]) return;
+      if ((stats[a.stat] || 0) < a.goal) return;
+      const c = !!this.pend.claim[id];
+      ex['achievements/' + Rank.uid + '/' + id] = { t: { '.sv': 'timestamp' }, c };
+      A.unlock.push(id); if (c) A.claim.push(id);
+    });
+    Object.keys(this.pend.claim).forEach(id => {
+      const s = this.srv[id];
+      if (A.claim.includes(id) || !s || s.c) return;
+      ex['achievements/' + Rank.uid + '/' + id] = { t: s.t, c: true }; A.claim.push(id);
+    });
+    sent.ach = A;
+  },
+  afterWrite(sent, res) {
+    const A = sent && sent.ach; if (!A) return;
+    A.unlock.forEach(id => {
+      const r = res && res['achievements/' + Rank.uid + '/' + id];
+      this.srv[id] = { t: (r && r.t) || Date.now(), c: A.claim.includes(id) }; delete this.pend.unlock[id];
+    });
+    A.claim.forEach(id => { if (this.srv[id]) this.srv[id].c = true; delete this.pend.claim[id]; });
+    this.save();
+  },
+  /* Ist ein Erfolgs-Cosmetic in diesem Schreibvorgang erlaubt? (Abholung muss mitgehen) */
+  cosAllowed(x, sent) {
+    if (x.how !== 'achievement') return true;
+    const it = COS_BY_ID[x.id]; if (!it || !it.achievement) return false;
+    const a = sent.ach || { claim: [] };
+    return a.claim.includes(it.achievement) || !!(this.srv[it.achievement] && this.srv[it.achievement].c && !this.pend.claim[it.achievement] && Wallet.srv.cos.owned[x.id]);
+  },
+  /* Stand vom Server holen (anderes Gerät, Neuinstallation) */
+  fetch() {
+    if (!Rank.on || !Rank.uid) return;
+    Rank.token().then(tok => fetch(FB_DB_URL + '/achievements/' + encodeURIComponent(Rank.uid) + '.json?auth=' + encodeURIComponent(tok), { cache: 'no-store' }))
+      .then(r => (r.ok ? r.json() : null))
+      .then(j => {
+        if (!j || typeof j !== 'object') return;
+        Object.keys(j).forEach(id => {
+          if (!ACH_BY_ID[id] || !j[id]) return;
+          this.srv[id] = { t: Number(j[id].t) || 0, c: j[id].c === true };
+          delete this.pend.unlock[id]; if (j[id].c === true) delete this.pend.claim[id];
+          this.shown[id] = 1;
+        });
+        this.save(); updateAchBadge(); AchUi.refresh();
+      }).catch(() => { /* offline */ });
+  },
+  /* ---- Freischalt-Popup: gebündelt nach der Runde, nie mitten im Spiel ---- */
+  flushPopups() {
+    if (this.showing || !this.queue.length) return;
+    if (state === 'playing' || state === 'ending' || state === 'revive' || state === 'paused') return;
+    this.showing = true;
+    const a = this.queue.shift(), el = $('achPop'), T = ACH_TIERS[a.tier];
+    el.className = 'achPop t' + a.tier;
+    el.innerHTML = '<i class="achMedal"><svg aria-hidden="true"><use href="#ic-trophy"/></svg></i><span><small>Erfolg freigeschaltet · ' + T.name + '</small><b>' + escapeHtml(a.name) + '</b></span>';
+    requestAnimationFrame(() => el.classList.add('show'));
+    Sound.achUnlock(a.tier); haptic(a.tier >= 6 ? [30, 40, 30, 40, 90] : a.tier >= 5 ? [20, 30, 40] : [14, 40, 20]);
+    Voice.say(a.tier >= 6 ? 'achievement_unlocked_extreme' : a.tier >= 5 ? 'achievement_unlocked_hard' : 'achievement_unlocked', a.tier >= 5 ? 6 : 4, 4);
+    setTimeout(() => { el.classList.remove('show'); setTimeout(() => { this.showing = false; this.flushPopups(); }, 380); }, a.tier >= 6 ? 3600 : 2400);
+  }
+};
+/* Kisten vormerken (Prompt 03 ersetzt die Verarbeitung; vorgemerkte Kisten gehen nicht verloren) */
+function grantCrate(rarity, source) {
+  if (!CRATE_TIERS.includes(rarity)) return false;
+  Wallet.q.kq.push({ t: rarity, s: String(source || '').slice(0, 12) }); Wallet.changed();
+  return true;
+}
+achReady = true;
+function updateAchBadge() {
+  const n = Ach.claimable().length, b = $('achBadge');
+  if (b) { b.textContent = n; b.classList.toggle('on', n > 0); }
+}
+
+/* ---------- Bildschirm „Erfolge“ ---------- */
+const scrAch = $('scrAch');
+const AchUi = {
+  tier: 0, status: 'all', focus: null,
+  render() {
+    const total = ACHIEVEMENTS.length, done = ACHIEVEMENTS.filter(a => Ach.unlocked(a.id)).length, open = Ach.claimable().length;
+    $('achSum').innerHTML = '<b>' + done + '</b> von ' + total + ' freigeschaltet' + (open ? ' · <span class="achOpen">' + open + ' Belohnung' + (open > 1 ? 'en' : '') + ' abholbar</span>' : '');
+    const tb = $('achTiers'); tb.textContent = '';
+    [0, 1, 2, 3, 4, 5, 6].forEach(t => { const b = document.createElement('button'); b.className = 'cosChip' + (this.tier === t ? ' on' : '') + (t ? ' tc' + t : ''); b.dataset.tier = t; b.textContent = t ? ACH_TIERS[t].name : 'Alle'; tb.appendChild(b); });
+    $('achStatus').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.st === this.status));
+    const box = $('achList'); box.textContent = '';
+    let list = ACHIEVEMENTS.filter(a => !this.tier || a.tier === this.tier);
+    const st = a => (Ach.claimed(a.id) ? 'claimed' : Ach.unlocked(a.id) ? 'unlocked' : 'open');
+    if (this.status !== 'all') list = list.filter(a => st(a) === this.status);
+    const ord = { unlocked: 0, open: 1, claimed: 2 };
+    list.sort((a, b) => ord[st(a)] - ord[st(b)] || a.tier - b.tier || (Ach.progress(b) / b.goal) - (Ach.progress(a) / a.goal));
+    if (!list.length) { const p = document.createElement('p'); p.className = 'rankEmpty'; p.textContent = 'Keine Erfolge in dieser Auswahl.'; box.appendChild(p); }
+    list.forEach(a => box.appendChild(this.row(a, st(a))));
+    if (this.focus) { const el = box.querySelector('[data-ach="' + this.focus + '"]'); this.focus = null; if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); } }
+  },
+  row(a, st) {
+    const R = ERFOLG_REWARDS[a.tier] || {}, cur = Ach.progress(a), pct = Math.round(cur / a.goal * 100);
+    const d = document.createElement('div'); d.className = 'achRow t' + a.tier + ' ' + st; d.dataset.ach = a.id; d.setAttribute('role', 'listitem');
+    let rew = '';
+    if (R.coins) rew += '<span class="achRew"><svg class="ci"><use href="#coin"/></svg>' + fmt(R.coins) + '</span>';
+    (R.crates || []).forEach(([t, n]) => { rew += '<span class="achRew crate r-' + t + '"><i class="crIc"></i>' + n + '× ' + RARITIES[t].name + '</span>'; });
+    if (R.special && a.cosmetic && COS_BY_ID[a.cosmetic]) rew += '<button class="achRew special" data-prev="' + a.cosmetic + '"><svg aria-hidden="true"><use href="#ic-star"/></svg>' + escapeHtml(COS_BY_ID[a.cosmetic].name) + ' · Vorschau</button>';
+    const fmtv = v => (a.stat === 'playtime' ? (v >= 3600 ? fmt(Math.floor(v / 3600)) + ' h' : Math.floor(v / 60) + ' min') : a.stat === 'lb_top' ? (v > 0 ? 'Platz ' + (101 - v) : '–') : fmt(v));
+    const goalTxt = a.stat === 'lb_top' ? 'Platz ' + (101 - a.goal) : fmtv(a.goal);
+    d.innerHTML = '<i class="achMedal"><svg aria-hidden="true"><use href="#' + (st === 'open' ? 'ic-trophy' : 'ic-check') + '"/></svg></i>'
+      + '<div class="achTx"><span class="achTier">' + ACH_TIERS[a.tier].name + '</span><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(a.desc) + '</small>'
+      + '<div class="achBar"><i style="width:' + pct + '%"></i><span>' + (st === 'open' ? fmtv(cur) + ' / ' + goalTxt : 'Geschafft') + '</span></div>'
+      + '<div class="achRews">' + rew + '</div></div>'
+      + (st === 'unlocked' ? '<button class="buy achClaim" data-claim="' + a.id + '"><span>Abholen</span></button>' : st === 'claimed' ? '<span class="achDone"><svg aria-hidden="true"><use href="#ic-check"/></svg>Abgeholt</span>' : '');
+    return d;
+  },
+  click(e) {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.tier !== undefined) { this.tier = +t.dataset.tier; haptic(8, 'ui'); this.render(); $('achList').scrollTop = 0; return; }
+    if (t.dataset.st) { this.status = t.dataset.st; haptic(8, 'ui'); this.render(); return; }
+    if (t.dataset.prev) { CosPreview.openItem(COS_BY_ID[t.dataset.prev]); return; }
+    if (t.dataset.claim) {
+      const a = ACH_BY_ID[t.dataset.claim];
+      if (Ach.claim(a.id)) {
+        Sound.achClaim(); Voice.say('achievement_claimed', 4, 2.5); haptic([14, 50, 22]);
+        const R = ERFOLG_REWARDS[a.tier] || {};
+        showToast('Abgeholt: ' + [R.coins ? fmt(R.coins) + ' Münzen' : '', (R.crates || []).map(([tt, n]) => n + ' ' + RARITIES[tt].name + '-Kiste' + (n > 1 ? 'n' : '')).join(', '), R.special ? COS_BY_ID[a.cosmetic].name : ''].filter(Boolean).join(' · '), 2400);
+        this.render(); updateMenu();
+      }
+    }
+  },
+  refresh() { if (scrAch.classList.contains('show')) { const y = $('achList').scrollTop; this.render(); $('achList').scrollTop = y; } }
+};
+function openAchievements(focus) {
+  Ach.fetch();
+  hideScreen(scrStart); AchUi.focus = focus || null; AchUi.tier = 0; AchUi.status = 'all';
+  showScreen(scrAch); AchUi.render();
+}
+function closeAchievements() { hideScreen(scrAch); updateMenu(); showScreen(scrStart); }
+scrAch.addEventListener('click', e => AchUi.click(e));
+$('btnAch').addEventListener('click', () => openAchievements());
+$('btnAchBack').addEventListener('click', closeAchievements);
+
 
 /* Gezeichnet wird beim Öffnen des Tabs (Vorschaubilder brauchen die Fruchtsprites) */
 const SHOP_SUB = {
@@ -6053,7 +6448,7 @@ function doRevive() {
   const price = REVIVE_PRICES[revives];
   if (!Wallet.spend(price)) { payFail(price, btnRevive); return; }
   shownCoins = coins; setBarCoins(); coinBump(); updateMenu();
-  revives++;
+  revives++; Stats.add('revives', 1);
   hideScreen(scrRevive); hideToast();
   state = 'playing'; acc = 0;
   Voice.cut('extraleben_popup');
@@ -6139,8 +6534,8 @@ function applyUpdate() {
   location.replace(location.pathname + '?v=' + encodeURIComponent(newVersion) + location.hash);
 }
 function openShop() { hideScreen(scrStart); setShopTab('power'); updateShop(); showScreen(scrShop); }
-function closeShop() { resetConfirm(); hideScreen(scrShop); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
-function consume(id) { Wallet.useItem(id); updateBar(); }
+function closeShop() { resetConfirm(); hideScreen(scrShop); updateMenu(); showScreen(scrStart); maybeShowUpdate(); Ach.flushPopups(); }
+function consume(id) { Wallet.useItem(id); updateBar(); Stats.add('pw_' + id, 1); }
 function setTarget(id) { if (daily) return; targetMode = id; pwBtns.forEach(b => b.classList.toggle('active', b.dataset.id === id)); aiming = false; }
 function cancelTarget() {
   if (!targetMode) return;
@@ -6787,6 +7182,7 @@ elBest.textContent = fmt(best);
 layout();
 Sound.prefetch(); Music.init();
 cosStyleSheet(); Cosmetics.applyAll(true);
+Ach.load(); updateAchBadge(); Ach.fetch();
 requestAnimationFrame(frame);
 }
 </script>
