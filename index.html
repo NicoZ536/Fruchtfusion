@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-29">
+<meta name="app-version" content="2026.12.08-30">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1516,7 +1516,7 @@ const REST = 0.22, WALL_REST = 0.28, FRICTION = 0.31, WALL_FRICTION = 0.27, SLOP
 const AIR_DRAG = 0.996;        // Luftwiderstand pro Schritt (weicheres Fallen)
 const ROLL_DAMP = 0.965;       // Rollwiderstand bei Kontakt (je Schritt; höher = Früchte rollen weiter)
 const MERGE_REACH = 0.02;      // gleiche Früchte verschmelzen schon bei einem winzigen Spalt (Anteil der Radiensumme)
-const PULL_TIME = 0.3, PULL_RANGE = 0.4, PULL_ACC = 300;   // nach einer Fusion: kurze, sanfte Anziehung zu gleichen Früchten in der Nähe
+const PULL_TIME = 0.22, PULL_RANGE = 0.4, PULL_ACC = 220;   // nach einer Fusion: kurze, sanfte Anziehung der neuen Frucht zu Früchten derselben Art in der Nähe
 const SQ_K = 520, SQ_C = 13;   // Feder für Squash & Stretch
 const DT = 1 / 60;
 const MELON_DUR = 0.45;        // Aufblähen vor dem Platzen
