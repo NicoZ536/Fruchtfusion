@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-54">
+<meta name="app-version" content="2026.12.08-55">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3865,7 +3865,7 @@ function normCrates(c) {
   // Vorrat = einfacher Zähler k (alle Kisten gleich, Start Gewöhnlich). Frühere Form (Zähler je Stufe n + Liste l) wird umgestellt (mig).
   const mig = typeof c.k !== 'number' && !!c.n && typeof c.n === 'object';
   const k = mig ? CRATE_TIERS.reduce((a, t) => a + num(c.n[t], 1000), 0) : num(c.k, 100000);
-  return { k, mig, h: num(c.h, 1e15), hk: num(c.hk, 1e9), kg: num(c.kg, 1e9), kb: num(c.kb, CRATE_LIMITS.grantCap), o: num(c.o, 1e9), hh: num(c.hh, CRATE_LIMITS.hourStack),
+  return { k, mig, raw: mig ? JSON.parse(JSON.stringify(c)) : null, h: num(c.h, 1e15), hk: num(c.hk, 1e9), kg: num(c.kg, 1e9), kb: num(c.kb, CRATE_LIMITS.grantCap), o: num(c.o, 1e9), hh: num(c.hh, CRATE_LIMITS.hourStack),
     last: c.last && typeof c.last === 'object' ? c.last : null, log: c.log && typeof c.log === 'object' ? c.log : {} };
 }
 const itemPrice = k => POWERUPS.find(p => p.id === k).price;
@@ -3883,7 +3883,7 @@ const SrvTime = {
 var Crates = null, cratesReady = false;   // Kisten-Modul (weiter unten)
 const crateId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 20);
 const Wallet = {
-  srv: null, at: 0, fp: '', q: emptyQ(), conf: false,
+  srv: null, at: 0, fp: '', q: emptyQ(), conf: false, legacy: false, crateLegacy: false,
   state: '', ready: false, busy: null, again: false, timer: 0, fails: 0, rejects: 0,
 
   /* Serverstand vereinheitlichen (fehlende/ungültige Werte -> 0) */
@@ -4056,9 +4056,11 @@ const Wallet = {
     return st;
   },
   /* Geldbörse v2: Grundzustand der neuen Felder (h = Serverzeit beim Anlegen) */
-  initV2(body) {
+  initV2(body, oldCrates) {
     body.v = 2; body.gs = 0;
-    body.crates = { k: 0, h: { '.sv': 'timestamp' }, hk: 0, kg: 0, kb: CRATE_LIMITS.grantCap, o: 0, hh: 0 };
+    body.crates = oldCrates   // Server noch mit Regeln vor Zusatz 04: Kisten im früheren Format anlegen (wird später umgestellt)
+      ? { n: { common: 0, rare: 0, epic: 0, legendary: 0, mythic: 0 }, h: { '.sv': 'timestamp' }, hk: 0, kg: 0, kb: CRATE_LIMITS.grantCap, o: 0, hh: 0 }
+      : { k: 0, h: { '.sv': 'timestamp' }, hk: 0, kg: 0, kb: CRATE_LIMITS.grantCap, o: 0, hh: 0 };
     return body;
   },
   /* Erster Abgleich: Geldbörse mit dem bisherigen Stand anlegen */
@@ -4066,17 +4068,20 @@ const Wallet = {
     const sent = JSON.parse(JSON.stringify(this.q));
     if (this.conf) this.srv = this.norm({ c: 0, g: 0 });          // Server-Geldbörse fehlt (z. B. zurückgesetzt): neu beginnen
     this.apply();
-    const mk = (c, g, i) => this.initV2({ c, g, cb: WAL.CB_CAP, gb: WAL.GB_CAP, sp: 0, pg: 0, b: i, i, dp: this.dpMerged(), t: { '.sv': 'timestamp' } });
+    const mk = (c, g, i, old) => { const b = this.initV2({ c, g, cb: WAL.CB_CAP, gb: WAL.GB_CAP, sp: 0, pg: 0, b: i, i, dp: this.dpMerged(), t: { '.sv': 'timestamp' } }, old); if (old) b.oldCr = true; return b; };
     const tries = [
       mk(Math.min(coins, WAL.MIG_C), Math.min(gems, WAL.MIG_G), pwMap(k => Math.min(inv[k], WAL.MIG_I))),
-      mk(Math.min(coins, WAL.NEW_C), 0, pwMap(() => 0))
+      mk(Math.min(coins, WAL.NEW_C), 0, pwMap(() => 0)),
+      // Server noch mit Regeln vor Zusatz 04: Kisten im früheren Format
+      mk(Math.min(coins, WAL.MIG_C), Math.min(gems, WAL.MIG_G), pwMap(k => Math.min(inv[k], WAL.MIG_I)), true),
+      mk(Math.min(coins, WAL.NEW_C), 0, pwMap(() => 0), true)
     ];
     // Server noch mit alten Regeln (ohne v2): Geldbörse im alten Format anlegen
-    tries.push(...tries.map(b => { const o = Object.assign({}, b); ['v', 'gs', 'crates'].forEach(f => { delete o[f]; }); o.legacy = true; return o; }));
+    tries.push(...tries.slice(0, 2).map(b => { const o = Object.assign({}, b); ['v', 'gs', 'crates'].forEach(f => { delete o[f]; }); o.legacy = true; return o; }));
     for (const body of tries) {
-      const legacy = body.legacy; delete body.legacy;
+      const legacy = body.legacy, oldCr = body.oldCr; delete body.legacy; delete body.oldCr;
       if ((await this.put(tok, body)) !== 'ok') continue;
-      this.legacy = !!legacy;
+      this.legacy = !!legacy; this.crateLegacy = !!oldCr;
       ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh'].forEach(f => { delete sent[f]; });   // neue Felder folgen im nächsten Abgleich
       this.sub(sent);
       const n = this.norm(this.lastPut || body);
@@ -4108,7 +4113,7 @@ const Wallet = {
       dp: this.dpMerged(), t: { '.sv': 'timestamp' }
     };
     let extra = null;
-    if (up) { this.initV2(body); ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh'].forEach(f => { delete sent[f]; }); }
+    if (up) { this.initV2(body, this.crateLegacy); ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh'].forEach(f => { delete sent[f]; }); }
     else if (this.legacy || s.v !== 2) { ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh'].forEach(f => { delete sent[f]; }); }   // nur alte Felder; Neues bleibt vorgemerkt
     else extra = this.buildV2(body, s, q, sent, lite, dt);
     const bad = body.c < 0 || PW_IDS.some(k => body.i[k] < 0) || body.g < 0;
@@ -4126,7 +4131,10 @@ const Wallet = {
       return;
     }
     // Umstellung auf v2 abgelehnt: Server hat noch die alten Regeln -> im alten Format weiterschreiben, nichts verwerfen
+    if (up && !bad && !this.crateLegacy) { this.crateLegacy = true; return this.run(); }   // Server-Regeln vor Zusatz 04: Kisten im früheren Format
     if (up && !bad) { this.legacy = true; return this.run(); }
+    // Umstellung der Kisten (frühere Form -> Zähler) abgelehnt: Server hat noch die Regeln vor Zusatz 04 -> Kisten unverändert lassen, alles andere speichern
+    if (!bad && sent.crateMig && !this.crateLegacy) { this.crateLegacy = true; return this.run(); }
     // Öffnen abgelehnt: zweimal -> Kiste bleibt im Vorrat, Ergebnis verworfen
     if (!bad && sent.op && sent.op.length && !sent.opGone) { const o = this.q.op[0]; if (o && o.id === sent.op[0].id) { o.rj = (o.rj || 0) + 1; if (o.rj >= 2) { this.q.op.shift(); this.save(); if (cratesReady) Crates.failed(o); } } }
     // Kisten-Gutschrift abgelehnt (z. B. neue Regeln noch nicht veröffentlicht): ohne sie erneut, Kisten bleiben vorgemerkt
@@ -4174,12 +4182,14 @@ const Wallet = {
      oder Kisten aus Challenge/Erfolgen gutschreiben (Budget) und fällige stündliche Kisten anlegen (Serverzeit).
      Frühere Form (Zähler je Stufe): zuerst nur umstellen (k = Summe), alles andere im nächsten Schreibvorgang. */
   buildCrates(s, q, sent, body, dt, lite) {
-    sent.kq = []; sent.hq = []; sent.op = []; sent.hh = null; sent.claim = 0; sent.crateItem = null; sent.opRes = null;
-    const c = s.cr, L = CRATE_LIMITS, out = { k: c.k, h: c.h, hk: c.hk, kg: c.kg, kb: c.kb, o: c.o, hh: Math.min(c.hh, c.k) };
+    sent.kq = []; sent.hq = []; sent.op = []; sent.hh = null; sent.claim = 0; sent.crateItem = null; sent.opRes = null; sent.crateMig = false;
+    const c = s.cr, L = CRATE_LIMITS;
+    if (c.mig && this.crateLegacy && c.raw) return JSON.parse(JSON.stringify(c.raw));   // Regeln vor Zusatz 04: Kisten unverändert (Gutschriften bleiben vorgemerkt)
+    const out = { k: c.k, h: c.h, hk: c.hk, kg: c.kg, kb: c.kb, o: c.o, hh: Math.min(c.hh, c.k) };
     const log = Object.assign({}, c.log);
     let last = c.last;
     if (c.mig) {
-      this.partial = true;
+      sent.crateMig = true; this.partial = true;
       if (q.op.length || q.kq.length) this.partial = true;
     } else {
       const kAv = Math.min(L.grantCap, c.kb + Math.max(0, dt) * L.grantRate);
@@ -7191,6 +7201,9 @@ Crates = {
   markSeen(o) { if (this.seen === null || o > this.seen) { this.seen = o; Store.set(KEY_CRATE_SEEN, o); } },
   /* Vorrat: einfacher Zähler (ohne Kisten, die gerade geöffnet werden) */
   count() { return Wallet.srv && Wallet.srv.cr ? Math.max(0, Wallet.srv.cr.k - Wallet.q.op.length) : 0; },
+  /* Server hat noch Regeln vor Zusatz 04 (bzw. keine v2-Regeln): Kisten ruhen, alles andere läuft; neuer Versuch alle 3 Minuten */
+  blocked() { return !!(Wallet.legacy || Wallet.crateLegacy || Wallet.state === 'norules'); },
+  retryT: Date.now(), pingT: 0,
   pendingGrants() { return Wallet.q.kq.length; },
   /* Stündliche Kiste: Serverzeit, Stapel höchstens hourStack, voll -> Zeit steht */
   hour() {
@@ -7201,7 +7214,7 @@ Crates = {
     const full = hh + avail >= S;
     return { known: true, hh, avail, full, next: full ? null : hEff + (avail + 1) * H - est, frac: full ? 1 : ((est - hEff) % H) / H };
   },
-  claimDue() { return !Wallet.legacy && !Wallet.crateOff && this.hour().avail > 0 && !Wallet.q.op.length; },
+  claimDue() { return !this.blocked() && !Wallet.crateOff && this.hour().avail > 0 && !Wallet.q.op.length; },
   /* Für den Schreibvorgang: fällige stündliche Kisten */
   claims(c, est) {
     const S = CRATE_LIMITS.hourStack, H = CRATE_LIMITS.hourMs;
@@ -7214,7 +7227,8 @@ Crates = {
      gezeigt wird erst, wenn der Server es gespeichert hat (Kiste verbraucht + Belohnung gutgeschrieben in einem Schreibvorgang). */
   open() {
     if (this.count() < 1) return null;
-    if (!Rank.on || !Wallet.conf || Wallet.legacy || !navigator.onLine) return { err: 'offline' };
+    if (!Rank.on || !Wallet.conf || !navigator.onLine) return { err: 'offline' };
+    if (this.blocked()) return { err: 'server' };
     const res = rollCrate(x => Cosmetics.owned(x), Math.random, DEV, DEV ? CrateDev.force() : null);
     const id = 'op' + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
     Wallet.q.op.push({ id, res }); Wallet.save();
@@ -7268,6 +7282,11 @@ Crates = {
   tick() {
     const vis = scrStart.classList.contains('show') || scrCrates.classList.contains('show');
     if (!vis) return;
+    const nowT = Date.now();
+    // Server-Regeln vor Zusatz 04: alle 3 Minuten erneut versuchen (sobald die neuen Regeln veröffentlicht sind, stellt sich alles von selbst um)
+    if (this.blocked() && Wallet.state !== 'norules' && nowT - this.retryT > 180000) { this.retryT = nowT; Wallet.legacy = false; Wallet.crateLegacy = false; Wallet.schedule(300); }
+    // Serverzeit noch unbekannt (z. B. Netz kurz weg): alle 10 Sekunden nachfragen
+    if (SrvTime.off === null && Rank.on && nowT - this.pingT > 10000) { this.pingT = nowT; SrvTime.ping().then(() => { updateCrateBadge(); CrateUi.refresh(); }); }
     updateCrateBadge();
     if (scrCrates.classList.contains('show')) CrateUi.renderHour();
     const due = this.claimDue();
@@ -7291,7 +7310,7 @@ const CrateDev = {
 const fmtDur = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0') : m + ':' + String(x).padStart(2, '0'); };
 function updateCrateBadge() {
   const b = $('crateBadge'), tm = $('crTimer'); if (!b) return;
-  const n = Crates.count() + Crates.pendingGrants(), h = Crates.hour(), ready = n + h.avail;
+  const n = Crates.count() + Crates.pendingGrants(), h = Crates.blocked() ? { known: false, avail: 0 } : Crates.hour(), ready = n + h.avail;
   b.textContent = ready; b.classList.toggle('on', ready > 0);
   if (!h.known) tm.textContent = '';
   else tm.textContent = h.full ? 'voll' : fmtDur(h.next);
@@ -7577,6 +7596,7 @@ const CrateFx = {
   fail(err) {
     this.hint(''); $('crSkip').hidden = true; this.hand(false);
     const msg = err === 'offline' ? 'Zum Öffnen brauchst du eine Internetverbindung. Die Kiste bleibt in deinem Vorrat.'
+      : err === 'server' ? 'Kisten werden gerade eingerichtet – bitte später nochmal. Die Kiste bleibt in deinem Vorrat.'
       : err === 'gone' ? 'Diese Kiste wurde schon auf einem anderen Gerät geöffnet.' : 'Die Kiste konnte gerade nicht geöffnet werden. Sie bleibt in deinem Vorrat.';
     const s = $('crSum'); s.className = 'crSum show'; s.innerHTML = '<p class="crErr">' + msg + '</p>';
     if (this.cur) this.cur.phase = 'done';
@@ -7722,7 +7742,8 @@ const CrateUi = {
     b.insertAdjacentHTML('beforeend', '<div><b class="crStockNum">' + n + '</b><span>' + (n === 1 ? 'Kiste' : 'Kisten') + ' im Vorrat</span><small>Jede startet auf Gewöhnlich – tippe sie höher!</small></div>');
     box.appendChild(b);
     $('crPend').textContent = pend ? pend + (pend === 1 ? ' Kiste wird' : ' Kisten werden') + ' noch gutgeschrieben …' : '';
-    $('btnCrOpen').disabled = !n; $('btnCrAll').disabled = n < 2; $('btnCrQuick').disabled = !n;
+    const off = Crates.blocked();
+    $('btnCrOpen').disabled = !n || off; $('btnCrAll').disabled = n < 2 || off; $('btnCrQuick').disabled = !n || off;
     $('btnCrAll').querySelector('span').textContent = 'Alle öffnen' + (n > 1 ? ' (' + n + ')' : '');
     const hs = Crates.history(), hb = $('crHist'); hb.textContent = '';
     if (!hs.length) hb.innerHTML = '<p class="rankEmpty">Noch nichts gefunden – öffne deine erste Kiste!</p>';
@@ -7732,7 +7753,7 @@ const CrateUi = {
   renderHour() {
     const h = Crates.hour(), el = $('crHour'), S = CRATE_LIMITS.hourStack;
     const dots = Array.from({ length: S }, (_, i) => '<i class="' + (i < h.hh + h.avail ? 'on' : '') + '"></i>').join('');
-    const txt = !h.known ? (Rank.on ? 'Verbinde …' : 'Nur mit Internetverbindung') : h.full ? 'Vorrat voll – öffne eine, dann läuft die Zeit weiter' : (h.avail ? 'Kiste bereit! ' : '') + 'Nächste in <b>' + fmtDur(h.next) + '</b>';
+    const txt = !Rank.on || !navigator.onLine ? 'Nur mit Internetverbindung' : Crates.blocked() ? 'Kisten werden gerade eingerichtet – bitte später nochmal. Deine Kisten bleiben erhalten.' : !h.known ? 'Verbinde …' : h.full ? 'Vorrat voll – öffne eine, dann läuft die Zeit weiter' : (h.avail ? 'Kiste bereit! ' : '') + 'Nächste in <b>' + fmtDur(h.next) + '</b>';
     el.innerHTML = '<div class="crHourTop"><span><svg aria-hidden="true"><use href="#ic-clock"/></svg>Stündliche Kiste</span><span class="crDots">' + dots + '</span></div><div class="crBar"><i style="width:' + Math.round((h.known ? h.frac : 0) * 100) + '%"></i></div><p>' + txt + '</p>';
   },
   renderDev() {
