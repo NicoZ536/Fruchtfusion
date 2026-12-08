@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-28">
+<meta name="app-version" content="2026.12.08-29">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -147,6 +147,9 @@ button{font-family:var(--font)}
 .nextBox .tag{position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);padding:1px 9px 3px;border-radius:10px;background:linear-gradient(#ff92b6,#e6366a);
   border:2.5px solid var(--ink);font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;white-space:nowrap;text-shadow:0 1.5px 0 var(--ink);text-transform:uppercase}
 .iconCol{display:flex;gap:8px}
+/* Nur am PC sichtbar: linke Spalte als Rahmen, Fusionskette, Beschriftung der Power-ups */
+.hudL{display:contents}
+.hudChain,.pwTxt{display:none}
 
 /* ---------- Power-up-Leiste ---------- */
 #bar{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:10px;
@@ -205,7 +208,7 @@ button{font-family:var(--font)}
 .panel .cb.small{margin-top:12px}
 
 /* ---------- Hauptmenü ---------- */
-#scrStart{background:radial-gradient(130% 75% at 50% 32%,#7c49f2 0%,#4a26b8 44%,#22105c 100%);flex-direction:column;justify-content:space-between;align-items:stretch;overflow:hidden}
+#scrStart{background:radial-gradient(130% 75% at 50% 32%,#7c49f2 0%,#4a26b8 44%,#22105c 100%);flex-direction:column;justify-content:space-between;align-items:stretch;overflow:hidden;overflow:clip}
 .rays{position:absolute;left:50%;top:36%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;pointer-events:none;
   background:repeating-conic-gradient(rgba(255,255,255,.085) 0deg 9deg,transparent 9deg 18deg);
   -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 52%);mask-image:radial-gradient(circle,#000 0%,transparent 52%);animation:spin 70s linear infinite}
@@ -511,6 +514,164 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 #scrShop.show ~ #toast,#scrRevive.show ~ #toast{top:auto;bottom:calc(env(safe-area-inset-bottom) + 110px)}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* =====================================================================
+   PC-VARIANTE (html.pc: Maus und Fenster ab 1000 × 600)
+   Eigene Layouts statt hochskalierter Handy-Oberfläche. Glas und Früchte
+   haben dieselben Größenverhältnisse wie am Smartphone (siehe PC_H).
+   ===================================================================== */
+.pc body{cursor:default}
+/* Große Bildschirme: alles Gezeichnete wächst mit (Faktor --k aus layout(), 1 bis 1,45) */
+.pc .screen,.pc #hud,.pc #bar,.pc #toast,.pc .sndPop{zoom:var(--k,1)}
+.pc #toast{top:28px}
+.pc #scrShop.show ~ #toast,.pc #scrRevive.show ~ #toast{top:28px;bottom:auto}
+
+/* ---------- Spiel: Seitenleisten links und rechts vom Glas ---------- */
+.pc #hud{bottom:0;padding:0;display:block}
+.pc #hud.off{transform:translateX(-24px)}
+.pc .hudL{position:absolute;top:var(--pcT);left:var(--pcLx);width:var(--pcW);display:flex;flex-direction:column;align-items:stretch;gap:26px;pointer-events:auto}
+.pc .scoreBox{flex:none;padding:12px 20px 15px;transform-origin:center}
+.pc .scoreBox .lbl{font-size:14px}
+.pc #score{font-size:50px;margin:2px 0 5px}
+.pc .bestRow{font-size:17px}.pc .bestRow svg{width:20px;height:20px}
+.pc .nextRow,.pc .modeRow{font-size:15px;margin-top:5px}
+.pc .nextBox{align-self:center;width:124px;height:124px;margin:0 0 6px}
+.pc #nextCv{margin-top:-6px}
+.pc .nextBox .tag{bottom:-15px;padding:2px 14px 4px;font-size:13px}
+.pc .nextBox.blind::after{font-size:58px}
+.pc .hudChain{display:block;padding:10px 12px 12px;text-align:center}
+.pc .hudChain .lbl{display:block;margin-bottom:6px}
+.pc .hcGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;justify-items:center;padding:6px 4px;border-radius:14px;background:rgba(20,8,70,.32);box-shadow:inset 0 2px 0 rgba(0,0,0,.18)}
+.pc .hcGrid canvas{display:block;opacity:.32;filter:grayscale(.6);transition:opacity .3s,filter .3s,transform .4s cubic-bezier(.2,1.6,.4,1)}
+.pc .hcGrid canvas.got{opacity:1;filter:none}
+.pc .hcGrid canvas.got:last-of-type,.pc .hcGrid canvas.got:has(+ canvas:not(.got)){transform:scale(1.12)}
+.pc .iconCol{position:absolute;top:var(--pcT);left:var(--pcR);gap:12px}
+.pc .iconCol .rb{width:56px;height:56px}
+.pc .iconCol .rb svg{width:27px;height:27px}
+/* Rechte Leiste: Münzen, Juwelen, Power-ups mit Namen */
+.pc #bar{top:calc(var(--pcT) + 90px);left:var(--pcR);right:auto;bottom:auto;width:var(--pcW);padding:0;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:26px}
+.pc #bar.off{transform:translateX(24px)}
+.pc #bar .cur{flex-direction:row;gap:12px}
+.pc #bar .cur .coins{flex:1 1 0}
+.pc #bar .coins{height:42px;margin-left:20px;font-size:22px;--pl:34px;padding-right:12px}
+.pc #bar .coins>.ci{left:-20px;width:48px;height:48px;margin-top:-24px}
+.pc #bar .coins.gems{--pl:32px}
+.pc #bar .coins.gems>.ci{left:-18px;width:44px;height:44px;margin-top:-22px}
+.pc .pws{flex-direction:column;gap:16px}
+.pc #bar .pw{width:100%;height:78px;border-radius:22px;display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:0 16px 4px}
+.pc #bar .pw svg{flex:none;width:38px;height:38px}
+.pc .pwTxt{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;text-align:left}
+.pc .pwTxt b{font-size:21px;font-weight:700;line-height:1.05;text-shadow:var(--ts-s);white-space:nowrap}
+.pc .pwTxt small{font-size:13px;font-weight:600;line-height:1.2;color:rgba(255,255,255,.92);text-shadow:0 1.5px 0 rgba(27,15,74,.7)}
+.pc .pw .cnt{top:-11px;right:-9px;min-width:30px;height:30px;font-size:15px}
+.pc .pw.empty .pwTxt{opacity:.8}
+.pc .pw.active{animation:pwPulsePc .9s ease-in-out infinite}
+@keyframes pwPulsePc{50%{transform:scale(1.05)}}
+
+/* ---------- Bausteine am PC: Hover statt nur Antippen ---------- */
+@media (hover:hover){
+  .pc .cb,.pc .rb,.pc .pw,.pc .buy,.pc .tileBtn,.pc .top3,.pc .tab,.pc .sndX{transition:transform .1s ease,box-shadow .1s ease,filter .15s ease,background .15s}
+  .pc .cb:not(:disabled):hover,.pc .rb:hover,.pc .pw:hover,.pc .buy:hover,.pc button.tileBtn:hover,.pc .top3:hover,.pc .sndX:hover{filter:brightness(1.09) saturate(1.05)}
+  .pc .tab:not(.on):hover{background:rgba(255,255,255,.1);color:#fff}
+  .pc .item{transition:transform .15s ease,box-shadow .15s ease}
+  .pc .item:hover{transform:translateY(-3px);box-shadow:inset 0 -4px 0 rgba(140,90,40,.14),0 7px 0 var(--ink),0 16px 24px rgba(0,0,0,.25)}
+}
+
+/* ---------- Dialoge allgemein ---------- */
+.pc .screen{padding:28px}
+.pc .panel{width:min(100%,440px);padding:50px 28px 28px}
+.pc .psub{font-size:18px}
+
+/* ---------- Hauptmenü: Logo links, Spielen und Kacheln rechts ---------- */
+.pc #scrStart{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,600px) minmax(0,440px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:72px;align-items:center;padding:28px 40px 40px}
+.pc .mTop{grid-column:1/-1;grid-row:1}
+.pc .mTop .coins{height:46px;font-size:24px;padding:0 18px 0 38px;margin-left:22px}
+.pc .mTop .coins>.ci{left:-22px;width:54px;height:54px;margin-top:-27px}
+.pc .mTop .coins.gems>.ci{left:-20px;width:50px;height:50px;margin-top:-25px}
+.pc .mTop .wallet{gap:18px}
+.pc .mTop .rb{width:56px;height:56px}
+.pc .mCenter{grid-column:2;grid-row:2;gap:20px;padding-bottom:30px}
+.pc .mBottom{grid-column:3;grid-row:2;width:100%;gap:24px;padding-bottom:30px}
+.pc .rays{left:42%;top:52%}
+.pc .logoFruits{height:104px}
+.pc .logo{font-size:110px}
+.pc .chain{height:60px;padding:0 16px}
+.pc .top3{width:min(100%,460px);padding:20px 14px 12px}
+.pc .t3 .who b{font-size:18px}.pc .t3 .sc{font-size:17px}
+.pc .cb.big{min-height:96px;font-size:42px;border-radius:30px}
+.pc .cb.big svg{width:42px;height:42px}
+.pc .mTiles.three{gap:16px}
+.pc .mTiles.three .tileBtn{min-height:118px;font-size:20px;border-radius:24px}
+.pc .tileBtn svg{width:42px;height:42px}
+.pc .tileBtn b{font-size:24px}
+.pc .tileBtn small{font-size:14px}
+@media (max-height:720px){.pc.rankOn .chain{display:flex}}
+
+/* ---------- Spielende: Ergebnis links, Werte rechts, Knöpfe nebeneinander ---------- */
+.pc #scrOver .panel{width:min(100%,720px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:center;padding:56px 32px 30px}
+.pc #scrOver .lbl2{grid-column:1;grid-row:1;align-self:end}
+.pc #scrOver .bigScore{grid-column:1;grid-row:2;font-size:92px}
+.pc #scrOver .recordWrap{grid-column:1;grid-row:3;margin-top:4px}
+.pc #scrOver .stats{grid-column:2;grid-row:1/3;margin:0;align-self:center}
+.pc #scrOver .gains,.pc #scrOver .dNote{grid-column:2;grid-row:3;margin:10px 0 0}
+.pc #scrOver .cb{grid-row:4;margin-top:24px}
+.pc #btnAgain{grid-column:1}.pc #btnHome2{grid-column:2}
+.pc #scrOver .stat{padding:14px 10px}
+.pc #scrOver .stat b{font-size:28px}
+.pc #scrOver .stat .fr b{font-size:19px}
+
+/* ---------- Pause: Weiter groß, darunter zwei Knöpfe nebeneinander ---------- */
+.pc #scrPause .panel{width:min(100%,560px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:52px 30px 30px}
+.pc #scrPause .psub,.pc #btnResume,.pc #btnSound2{grid-column:1/-1}
+.pc #scrPause .psub{margin:0 0 4px}
+.pc #scrPause .cb{margin:0}
+.pc #btnResume{min-height:72px;font-size:28px}
+
+/* ---------- Shop: Karten im Raster ---------- */
+.pc .shopPanel{width:min(100%,900px);min-height:min(100%,560px);padding:52px 32px 28px}
+.pc .shopPanel .wallet{margin:0 0 2px 22px;gap:18px}
+.pc .shopPanel .tabs{width:min(100%,520px);align-self:center;margin:16px 0 6px}
+.pc .shopPanel .tab{font-size:16px;height:40px}
+.pc .shopPanel .psub{font-size:16px;margin-bottom:6px}
+.pc .shopList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:20px;margin:0 -10px;padding:14px 10px 18px}
+.pc #gemList{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pc .shopList[hidden]{display:none}
+.pc .shopList .soon,.pc .shopList .rankEmpty{grid-column:1/-1}
+.pc .item{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:12px;padding:22px 16px 18px;text-align:center;border-radius:24px}
+.pc .item .pwIcon{width:76px;height:76px;border-radius:22px}
+.pc .item .pwIcon svg{width:40px;height:40px}
+.pc .item .info b{font-size:22px}
+.pc .item .info span{font-size:14.5px;min-height:2.7em}
+.pc .item[data-pack] .info span:not(.bonus){min-height:0}
+.pc .item .buy{min-height:50px;min-width:120px;justify-content:center;font-size:20px;align-self:end}
+.pc .item[data-pack] .info b{font-size:28px}
+.pc .shopPanel>.cb{width:min(100%,360px);align-self:center}
+
+/* ---------- Tages-Challenge: Aufgabe links, Ranglisten rechts ---------- */
+.pc .dailyPanel{width:min(100%,940px);height:min(100%,640px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:28px;padding:52px 30px 28px}
+.pc .dCard{grid-column:1;grid-row:1/4;align-self:stretch;display:flex;flex-direction:column;padding:16px 20px 16px}
+.pc .dTitle{font-size:32px;margin:4px 0 8px}
+.pc .dGoal{font-size:18px}
+.pc .dRules{margin-top:10px;gap:6px}
+.pc .dRules li{font-size:15.5px;padding-left:18px}
+.pc .dTimer{margin-top:auto;padding-top:12px;font-size:15px}
+.pc .dRules{margin-bottom:14px}
+.pc .dailyPanel .tabs{grid-column:2;grid-row:1;margin:0 0 4px}
+.pc .dailyPanel .tab{font-size:16px;height:40px}
+.pc .dInfo{grid-column:2;grid-row:2;font-size:14.5px}
+.pc .dailyPanel .rankList{grid-column:2;grid-row:3/5;min-height:0}
+.pc .dBtns{grid-column:1;grid-row:4;margin-top:16px}
+.pc .dailyPanel .rRow{padding:8px 12px 8px 10px}
+@media (max-height:740px){.pc .dTitle{font-size:26px}.pc .dGoal{font-size:16px}.pc .dRules li{font-size:14px}}
+
+/* ---------- Bestenliste, Belohnung, Name, Update, Extra-Leben ---------- */
+.pc .rankPanel{width:min(100%,600px);height:min(100%,720px)}
+.pc .rRow .nm b{font-size:19px}.pc .rRow .sc{font-size:20px}
+.pc #scrRank .rankPanel>.cb{width:auto}
+.pc #scrReward .panel{width:min(100%,520px)}
+.pc #scrName .panel{width:min(100%,480px)}
+.pc #scrName{align-items:center;padding-top:28px}
+.pc .revPanel{width:min(100%,480px)}
+
 @media (prefers-reduced-motion:reduce){.bg i,.logoFruits canvas,.logo .w canvas,.revHeart,.updIcon svg,.rays,.cb.big{animation:none}}
 </style>
 </head>
@@ -556,6 +717,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 <!-- HUD -->
 <header id="hud" class="off">
+  <!-- Linke Spalte: am Handy unsichtbarer Rahmen (display:contents), am PC eigene Seitenleiste -->
+  <div class="hudL">
   <div class="chip scoreBox" id="scoreBox">
     <span class="lbl" id="scoreLbl">Punkte</span>
     <span id="score">0</span>
@@ -564,6 +727,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <span class="modeRow" id="modeRow" aria-live="off"><svg aria-hidden="true"><use id="modeIc" href="#ic-clock"/></svg><b id="modeTxt"></b></span>
   </div>
   <div class="nextBox" id="nextBox"><canvas id="nextCv"></canvas><span class="tag">Nächste</span></div>
+  <div class="chip hudChain" aria-hidden="true"><span class="lbl">Fusionskette</span><div class="hcGrid" id="hudChain"></div></div>
+  </div>
   <div class="iconCol">
     <button class="rb c-purple snd" id="btnSound" aria-label="Ton-Einstellungen" aria-haspopup="dialog"><svg class="on"><use href="#ic-snd"/></svg><svg class="off"><use href="#ic-mute"/></svg></button>
     <button class="rb c-blue" id="btnPause" aria-label="Pause"><svg><use href="#ic-pause"/></svg></button>
@@ -786,6 +951,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <script>
 {
 'use strict';
+
+/* PC-Variante: Maus und großes Fenster bekommen eigene Layouts (Klasse html.pc).
+   Die Spielmechanik bleibt gleich; nur die Oberfläche ändert sich. */
+const PC_MQ = window.matchMedia ? window.matchMedia('(hover:hover) and (pointer:fine) and (min-width:1000px) and (min-height:600px)') : null;
+let isPc = false;
+function applyPc() { isPc = !!(PC_MQ && PC_MQ.matches); document.documentElement.classList.toggle('pc', isPc); }
+applyPc();
 
 /* =====================================================================
    1. HILFSFUNKTIONEN UND EASING
@@ -1312,6 +1484,8 @@ const haptic = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch
 const W = 400;                 // Innenbreite des Gefäßes (Welteinheiten)
 let H = 620;                   // Innenhöhe, passt sich dem Bildschirm an
 let prefH = 620;
+let uiK = 1;                   // PC: Zoomfaktor der Oberfläche (layout)
+const PC_H = 520;              // PC: feste Innenhöhe wie auf einem typischen Smartphone (iPhone 13–15: etwa 515–525)
 const WARN_BASE = 72;          // Warnlinie (von oben)
 let WARN_Y = WARN_BASE;         // Challenges können sie tiefer legen oder sinken lassen
 const RIM_Y = -20;             // Oberkante der Glaswände: darüber kann eine Frucht über den Rand kippen
@@ -1805,6 +1979,7 @@ for (let i = 0; i < 40; i++) AMB.push({ x: Math.random(), y: Math.random(), z: 0
 let state = 'menu';            // menu | playing | paused | ending | over
 let score = 0, shownScore = 0, shownBest = -1, best = parseInt(Store.get(KEY_BEST, '0'), 10) || 0, bestAtStart = 0, hsSaid = false;
 let current = 0, next = 1, maxTier = 0;
+let hudChainTier = -1;          // PC-Fusionskette: zuletzt angezeigte höchste Frucht
 const tierMade = new Int32Array(10); // wie oft jede Stufe in der Runde entstanden ist
 function noteTier(t) { tierMade[t]++; if (t > maxTier) maxTier = t; }
 let cooldown = 0, heldVisible = true, aimX = W / 2, aiming = false, pointerId = -1;
@@ -1826,9 +2001,9 @@ const countUp = { on: false, t: 0, dur: 1.2, target: 0, shown: -1, record: false
 
 /* Münzen und Power-ups (dauerhaft gespeichert) */
 const POWERUPS = [
-  { id: 'swap', name: 'Tauschen', desc: 'Tauscht die aktuelle mit der nächsten Frucht.', price: 25, c1: '#45e6d3', c2: '#13809a' },
-  { id: 'shake', name: 'Schütteln', desc: 'Rüttelt das Glas kräftig durch.', price: 40, c1: '#b48cff', c2: '#5b2fd0' },
-  { id: 'hammer', name: 'Hammer', desc: 'Zerschlägt eine Frucht deiner Wahl.', price: 60, c1: '#ff8a8a', c2: '#d12f5a' }
+  { id: 'swap', name: 'Tauschen', hint: 'Aktuelle und nächste Frucht', desc: 'Tauscht die aktuelle mit der nächsten Frucht.', price: 25, c1: '#45e6d3', c2: '#13809a' },
+  { id: 'shake', name: 'Schütteln', hint: 'Glas kräftig durchrütteln', desc: 'Rüttelt das Glas kräftig durch.', price: 40, c1: '#b48cff', c2: '#5b2fd0' },
+  { id: 'hammer', name: 'Hammer', hint: 'Eine Frucht zerschlagen', desc: 'Zerschlägt eine Frucht deiner Wahl.', price: 60, c1: '#ff8a8a', c2: '#d12f5a' }
 ];
 const UPGRADE_REFUND = 90;      // das frühere Power-up „Aufwerten“: gekaufte werden in Münzen erstattet
 /* Juwelen: seltene zweite Währung (Melonen, Wassermelonen, Tages-Challenge, Tausch gegen Münzen) */
@@ -2758,14 +2933,36 @@ function layout() {
   cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr);
   const cs = getComputedStyle(safeEl);
   const sB = parseFloat(cs.paddingBottom) || 0, sL = parseFloat(cs.paddingLeft) || 0, sR = parseFloat(cs.paddingRight) || 0;
-  const top = hudEl.getBoundingClientRect().bottom + 6, bottom = vh - barEl.offsetHeight - 4;
-  const left = sL + 10, right = vw - sR - 10, aw = right - left, ah = Math.max(200, bottom - top);
   const EXT_X = 448, EXT_TOP = 106, EXT_BOT = 30;
-  prefH = clamp(Math.round(ah / aw * EXT_X - EXT_TOP - EXT_BOT), 500, 720);
-  if (state === 'menu' || state === 'over' || bodies.length === 0) H = prefH;
-  scale = Math.min(aw / EXT_X, ah / (H + EXT_TOP + EXT_BOT));
-  offX = left + (aw - W * scale) / 2;
-  offY = top + (ah - (H + EXT_TOP + EXT_BOT) * scale) / 2 + EXT_TOP * scale;
+  if (isPc) {
+    // PC: Glas mittig über die volle Höhe, links und rechts Seitenleisten.
+    // Glashöhe fest wie auf dem Smartphone, damit die Chancen gleich bleiben.
+    // Große Bildschirme: Oberfläche wächst proportional mit (CSS zoom, Faktor uiK)
+    uiK = clamp(Math.min(vw / 1440, vh / 860), 1, 1.45);
+    const PAD = 28 * uiK, GAP = 40 * uiK, ah = vh - PAD * 2;
+    prefH = PC_H;
+    if (state === 'menu' || state === 'over' || bodies.length === 0) H = prefH;
+    const ext = H + EXT_TOP + EXT_BOT;
+    scale = Math.min((vw - 2 * (250 * uiK + GAP + PAD)) / EXT_X, ah / ext);
+    const side = clamp((vw - EXT_X * scale) / 2 - GAP - PAD, 230 * uiK, 300 * uiK);
+    offX = (vw - W * scale) / 2;
+    offY = PAD + (ah - ext * scale) / 2 + EXT_TOP * scale;
+    // Positionen der Seitenleisten in gezoomten CSS-Pixeln (geteilt durch uiK)
+    const rs = document.documentElement.style, edge = (EXT_X - W) / 2 * scale, px = v => (v / uiK).toFixed(1) + 'px';
+    rs.setProperty('--k', uiK.toFixed(3));
+    rs.setProperty('--pcLx', px(offX - edge - GAP - side));
+    rs.setProperty('--pcR', px(offX + W * scale + edge + GAP));
+    rs.setProperty('--pcT', px(offY - EXT_TOP * scale + 6));
+    rs.setProperty('--pcW', px(side));
+  } else {
+    const top = hudEl.getBoundingClientRect().bottom + 6, bottom = vh - barEl.offsetHeight - 4;
+    const left = sL + 10, right = vw - sR - 10, aw = right - left, ah = Math.max(200, bottom - top);
+    prefH = clamp(Math.round(ah / aw * EXT_X - EXT_TOP - EXT_BOT), 500, 720);
+    if (state === 'menu' || state === 'over' || bodies.length === 0) H = prefH;
+    scale = Math.min(aw / EXT_X, ah / (H + EXT_TOP + EXT_BOT));
+    offX = left + (aw - W * scale) / 2;
+    offY = top + (ah - (H + EXT_TOP + EXT_BOT) * scale) / 2 + EXT_TOP * scale;
+  }
   const k = scale * dpr;
   if (!coinSp || coinSp.d !== dpr) { coinSp = buildCoinSprite(dpr); gemSp = buildGemSprite(dpr); }
   if (!spriteK || Math.abs(k - spriteK) / k > 0.02) { buildSprites(k); glassKey = ''; drawStaticPreviews(); }
@@ -2794,7 +2991,8 @@ function drawPreview(canvas, tier, css, rad) {
 }
 function drawNext(animate) {
   if (!sprites.length || Mx.blind) return;
-  drawPreview(nextCv, next, 46, 11 + next * 2.2);
+  const k = isPc ? 1.75 : 1;
+  drawPreview(nextCv, next, Math.round(46 * k), (11 + next * 2.2) * k);
   if (animate && nextCv.animate) nextCv.animate([{ transform: 'scale(.2) rotate(-40deg)', opacity: 0 }, { transform: 'scale(1.18) rotate(6deg)', opacity: 1, offset: 0.65 }, { transform: 'scale(1) rotate(0)' }], { duration: 480, easing: 'ease-out' });
 }
 function drawStaticPreviews() {
@@ -2802,16 +3000,20 @@ function drawStaticPreviews() {
   if (!lf.childElementCount) {
     [0, 2, 9, 4, 6].forEach((t, i) => { const c = document.createElement('canvas'); c.dataset.t = t; c.style.setProperty('--i', i); lf.appendChild(c); });
     for (let t = 0; t < 10; t++) { const c = document.createElement('canvas'); c.dataset.t = t; $('chain').appendChild(c); }
+    for (let t = 0; t < 10; t++) { const c = document.createElement('canvas'); c.dataset.t = t; $('hudChain').appendChild(c); }
   }
-  lf.querySelectorAll('canvas').forEach(c => { const t = +c.dataset.t; drawPreview(c, t, t === 9 ? 74 : 52, t === 9 ? 26 : 13 + t * 0.9); });
-  $('chain').querySelectorAll('canvas').forEach(c => { const t = +c.dataset.t; drawPreview(c, t, 18 + t * 2.2, 6 + t * 0.85); });
+  const k = isPc ? 1.3 : 1;
+  lf.querySelectorAll('canvas').forEach(c => { const t = +c.dataset.t; drawPreview(c, t, Math.round((t === 9 ? 74 : 52) * k), (t === 9 ? 26 : 13 + t * 0.9) * k); });
+  $('chain').querySelectorAll('canvas').forEach(c => { const t = +c.dataset.t; drawPreview(c, t, Math.round((18 + t * 2.2) * k), (6 + t * 0.85) * k); });
+  if (isPc) $('hudChain').querySelectorAll('canvas').forEach(c => { const t = +c.dataset.t; drawPreview(c, t, 40, 7.5 + t * 1.15); });
+  hudChainTier = -1;
 }
 /* Logo: jeder Buchstabe als Canvas mit Verlauf, dicker Kontur und 3D-Kante.
    Gleiches Bild in jedem Browser (Safari zeichnet Verlaufstext mit animierten Buchstaben fehlerhaft). */
 const LOGO_GRAD = [[[0.35, '#ffffff'], [1, '#cdeeff']], [[0, '#fff27a'], [0.55, '#ffb21f'], [1, '#ff6a3d']]];
 let logoKey = '';
 function buildLogo() {
-  const fs = Math.round(clamp(window.innerWidth * 0.175, 58, 78));
+  const fs = isPc ? Math.round(clamp(window.innerHeight * 0.12, 88, 116)) : Math.round(clamp(window.innerWidth * 0.175, 58, 78));
   const key = fs + '|' + dpr + '|' + (document.fonts && document.fonts.check ? document.fonts.check('700 40px Fredoka') : 0);
   if (key === logoKey) return;
   logoKey = key;
@@ -2881,17 +3083,18 @@ function openSndPop(btn) {
 }
 function placeSndPop() {
   if (!sndOpen || !sndFrom) return;
-  const r = sndFrom.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
-  const w = sndCard.offsetWidth, h = sndCard.offsetHeight, gap = 16, m = 12;
+  // Rechnung in Bildschirmpixeln; am PC ist das Popup gezoomt (uiK), Ausgabe dann in gezoomten Pixeln
+  const k = isPc ? uiK : 1, r = sndFrom.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight;
+  const w = sndCard.offsetWidth * k, h = sndCard.offsetHeight * k, gap = 16 * k, m = 12 * k;
   const cx = r.left + r.width / 2;
   // runde Knöpfe: Karte rechtsbündig; breite Knöpfe: mittig darüber/darunter
   let left = r.width > 80 ? cx - w / 2 : r.right + 6 - w;
   left = Math.max(m, Math.min(vw - w - m, left));
   const up = vh - r.bottom < h + gap + m && r.top > h + gap + m;
   sndCard.classList.toggle('up', up);
-  sndCard.style.left = left + 'px';
-  sndCard.style.top = (up ? r.top - gap - h : Math.min(vh - h - m, r.bottom + gap)) + 'px';
-  sndCard.style.setProperty('--ax', Math.max(24, Math.min(w - 24, cx - left)) + 'px');
+  sndCard.style.left = left / k + 'px';
+  sndCard.style.top = (up ? r.top - gap - h : Math.min(vh - h - m, r.bottom + gap)) / k + 'px';
+  sndCard.style.setProperty('--ax', Math.max(24, Math.min(w / k - 24, (cx - left) / k)) + 'px');
 }
 function closeSndPop() {
   if (!sndOpen) return;
@@ -2954,6 +3157,10 @@ function updateUi(dt) {
     const cv2 = Math.round(countUp.coins * Ease.outCubic(t));
     if (cv2 !== countUp.coinsShown) { countUp.coinsShown = cv2; goCoins.textContent = '+' + fmt(cv2); }
     if (t >= 1) { countUp.on = false; if (countUp.record) celebrateRecord(); }
+  }
+  if (isPc && hudChainTier !== maxTier) {   // PC-Fusionskette: in dieser Runde erreichte Früchte leuchten
+    hudChainTier = maxTier;
+    $('hudChain').querySelectorAll('canvas').forEach(c => c.classList.toggle('got', +c.dataset.t <= maxTier));
   }
   // Parallax des Hintergrunds
   const par = (held.x - W / 2) * scale * -0.05;
@@ -4295,7 +4502,7 @@ function earnCoins(n, wx, wy) {
 const powerById = {};
 POWERUPS.forEach(p => { powerById[p.id] = p; });
 const pwsEl = $('pws'), shopList = $('shopList'), gemList = $('gemList'), cosmList = $('cosmList');
-pwsEl.innerHTML = POWERUPS.map(p => '<button class="pw" data-id="' + p.id + '" aria-label="' + p.name + '" style="--top:' + p.c1 + ';--bot:' + p.c2 + '"><svg><use href="#ic-' + p.id + '"/></svg><span class="cnt">0</span></button>').join('');
+pwsEl.innerHTML = POWERUPS.map(p => '<button class="pw" data-id="' + p.id + '" aria-label="' + p.name + '" style="--top:' + p.c1 + ';--bot:' + p.c2 + '"><svg><use href="#ic-' + p.id + '"/></svg><span class="pwTxt" aria-hidden="true"><b>' + p.name + '</b><small>' + p.hint + '</small></span><span class="cnt">0</span></button>').join('');
 shopList.innerHTML = POWERUPS.map(p => '<div class="item" data-id="' + p.id + '"><div class="pwIcon" style="--top:' + p.c1 + ';--bot:' + p.c2 + '"><svg><use href="#ic-' + p.id + '"/></svg><span class="own zero">x0</span></div>' +
   '<div class="info"><b>' + p.name + '</b><span>' + p.desc + '</span></div>' +
   '<button class="buy" data-id="' + p.id + '" aria-label="' + p.name + ' für ' + p.price + ' Münzen kaufen"><svg class="ci"><use href="#coin"/></svg><span>' + p.price + '</span></button></div>').join('');
@@ -4685,6 +4892,10 @@ document.addEventListener('visibilitychange', () => {
   last = 0;
 });
 window.addEventListener('resize', () => { layout(); placeSndPop(); });
+if (PC_MQ) {
+  const onPcChange = () => { const was = isPc; applyPc(); if (was !== isPc) { logoKey = ''; spriteK = 0; layout(); drawStaticPreviews(); placeSndPop(); } };
+  if (PC_MQ.addEventListener) PC_MQ.addEventListener('change', onPcChange); else if (PC_MQ.addListener) PC_MQ.addListener(onPcChange);
+}
 if (document.fonts && document.fonts.load) document.fonts.load('700 40px Fredoka').then(() => { logoKey = ''; buildLogo(); }, () => {});
 if (window.visualViewport) window.visualViewport.addEventListener('resize', layout);
 window.addEventListener('orientationchange', () => setTimeout(layout, 250));

@@ -29,6 +29,15 @@ Im Hauptmenü unter **Täglich · Challenge** gibt es jeden Tag ein anderes Mini
 
 Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Physik, Web-Audio-Sounds. Rekord und Einstellungen liegen im `localStorage` des Browsers; Münzen, Juwelen und Power-ups in der Datenbank (siehe unten), lokal nur zwischengespeichert.
 
+## Smartphone und PC
+
+Das Spiel hat zwei Oberflächen im selben Stil:
+
+- **Smartphone** (Touch oder kleines Fenster): HUD oben, Power-up-Leiste unten, Dialoge im Hochformat.
+- **PC** (Maus und Fenster ab 1000 × 600 Pixel, Klasse `html.pc`): Glas mittig über die volle Höhe, links Punkte, nächste Frucht und Fusionskette, rechts Ton, Pause, Münzen, Juwelen und beschriftete Power-ups. Hauptmenü, Shop, Challenge, Spielende und Pause haben eigene Breitbild-Layouts, Knöpfe reagieren auf Hover, auf großen Bildschirmen wächst die Oberfläche mit (Faktor 1 bis 1,45). Zielen folgt der Maus ohne Klicken.
+- **Gleiche Chancen:** Glas und Früchte haben am PC dieselben Größenverhältnisse wie am Smartphone. Die Glashöhe ist am PC fest auf 520 Einheiten (`PC_H`, Wert eines iPhone 13–15); nur die Darstellung wird größer oder kleiner.
+- Jede Änderung an der Oberfläche wird für beide Varianten umgesetzt und geprüft.
+
 ## Audio
 
 Ansager und Soundeffekte liegen als MP3 im Ordner `audio/` (erstellt mit ElevenLabs) und werden über Web Audio abgespielt. Fehlt eine Datei, spielt das Spiel automatisch den eingebauten Synth-Klang.
