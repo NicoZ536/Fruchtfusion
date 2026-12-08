@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-62">
+<meta name="app-version" content="2026.12.08-63">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3437,6 +3437,12 @@ const LOOT_TABLES = {
     special: 0.04, fallback: { gems: 40 }
   }
 };
+/* Einmalige Kisten-Gutschriften für einzelne Spieler (Ersatz für durch ein Update Verlorenes): id (eindeutig, [a-z0-9_]),
+   uid (Konto), crates (Anzahl). Geht über das normale Kisten-Budget, sobald es reicht; Merker wallets/<uid>/gifts/<id> = true
+   verhindert doppelte Gutschrift (auch auf verbundenen Geräten). */
+const CRATE_GIFTS = [
+  { id: 'nico_ach8', uid: 'ONIYhwEtMheN2CRLqrpTrx9anb62', crates: 8 }   // 08.12.2026: 8 Erfolgs-Kisten durch Update verloren
+];
 /* Kistenquellen: alle vergeben gleichartige Kisten (Start Gewöhnlich), nur die Anzahl unterscheidet sich */
 const CRATE_SOURCES = {
   hour: { name: 'Stündliche Kiste' },
@@ -3972,10 +3978,11 @@ const Wallet = {
       b: pwMap(k => num(b[k], 1e9)), i: pwMap(k => num(i[k], 1e6)),
       dp: w.dp && typeof w.dp === 'object' ? w.dp : {},
       v: w.v === 2 ? 2 : 1, gs: num(w.gs, 1e9), t: num(w.t, 1e15),
-      cos: normCos(w.cosmetics), stats: normStats(w.stats), cr: normCrates(w.crates)
+      cos: normCos(w.cosmetics), stats: normStats(w.stats), cr: normCrates(w.crates),
+      gifts: w.gifts && typeof w.gifts === 'object' ? Object.fromEntries(Object.keys(w.gifts).filter(k => /^[a-z0-9_]{1,40}$/.test(k) && w.gifts[k] === true).map(k => [k, true])) : {}
     };
   },
-  fprint(w) { return JSON.stringify([w.c, w.g, w.cb, w.gb, w.sp, w.pg, w.b, w.i, w.v, w.gs, w.cos, w.stats, w.cr]); },
+  fprint(w) { return JSON.stringify([w.c, w.g, w.cb, w.gb, w.sp, w.pg, w.b, w.i, w.v, w.gs, w.cos, w.stats, w.cr, w.gifts]); },
   load() {
     const w = readJson(KEY_WALLET);
     if (w && w.srv) {
@@ -4089,7 +4096,16 @@ const Wallet = {
     if (!cur || typeof cur !== 'object') return this.create(tok);
     this.adopt(cur, got);
     this.state = 'ok'; this.setReady();
-    if (this.pending() || this.dpMissing() || this.needsUp()) await this.push(tok);
+    if (this.pending() || this.dpMissing() || this.needsUp() || this.giftDue(true)) await this.push(tok);
+  },
+  /* Offene einmalige Gutschrift für dieses Konto (nur neues Kistenformat, nicht während Kisten ruhen); budget: nur wenn das Kisten-Budget schon reicht */
+  giftDue(budget) {
+    const s = this.srv;
+    if (!s || !Rank.uid || s.v !== 2 || this.legacy || this.crateLegacy || this.crateOff || s.cr.mig) return null;
+    const g = CRATE_GIFTS.find(x => x.uid === Rank.uid && !s.gifts[x.id]);
+    if (!g) return null;
+    if (budget) { const dt = Math.max(0, (Date.now() - this.at) / 1000 - 1); if (Math.min(CRATE_LIMITS.grantCap, s.cr.kb + dt * CRATE_LIMITS.grantRate) < g.crates + this.q.kq.length) return null; }
+    return g;
   },
   /* Alte Geldbörse (v1) bzw. Kisten in früherer Form: sofort umstellen, auch wenn nichts anderes zu speichern ist
      (sonst bleibt das Kisten-Menü bei „Verbinde …“, bis der Spieler zufällig etwas verdient) */
@@ -4219,7 +4235,7 @@ const Wallet = {
     // Öffnen abgelehnt: zweimal -> Kiste bleibt im Vorrat, Ergebnis verworfen
     if (!bad && sent.op && sent.op.length && !sent.opGone) { const o = this.q.op[0]; if (o && o.id === sent.op[0].id) { o.rj = (o.rj || 0) + 1; if (o.rj >= 2) { this.q.op.shift(); this.save(); if (cratesReady) Crates.failed(o); } } }
     // Kisten-Gutschrift abgelehnt (z. B. neue Regeln noch nicht veröffentlicht): ohne sie erneut, Kisten bleiben vorgemerkt
-    if (!bad && ((sent.kq && sent.kq.length) || sent.claim) && !this.crateOff) { this.crateOff = true; return this.run(); }
+    if (!bad && ((sent.kq && sent.kq.length) || sent.claim || sent.gift) && !this.crateOff) { this.crateOff = true; return this.run(); }
     // Erfolgsteil abgelehnt (z. B. Katalog /catalog noch nicht eingespielt): ohne Erfolge erneut, diese bleiben vorgemerkt
     if (!bad && sent.ach && (sent.ach.unlock.length || sent.ach.claim.length) && !this.achOff) { this.achOff = true; return this.run(); }
     // Abgelehnt (passt nicht zum Serverstand): einmal nur mit Ausgaben versuchen, sonst offene Änderungen verwerfen
@@ -4245,6 +4261,8 @@ const Wallet = {
     // Kisten (Vorrat, stündliche Kiste, Öffnen)
     const ex = {};
     body.crates = this.buildCrates(s, L, sent, body, dt, lite);
+    const gifts = Object.assign({}, s.gifts, sent.gift ? { [sent.gift.id]: true } : {});
+    if (Object.keys(gifts).length) body.gifts = gifts;
     // Erfolge: Freischaltungen und abgeholte Belohnungen im selben Schreibvorgang
     if (!lite && !this.achOff) Ach.buildWrite(ex, sent, st); else sent.ach = { unlock: [], claim: [] };
     // Cosmetics: Juwelen ausgeben, Besitz und Ausrüstung (Erfolgs-Cosmetics nur zusammen mit der Abholung)
@@ -4304,6 +4322,10 @@ const Wallet = {
         const k = Math.min(q.kq.length, Math.floor(kAv));
         out.k += k; out.kg += k; out.kb = Math.max(0, kAv - k); sent.kq = q.kq.slice(0, k);
         if (k < q.kq.length) this.partial = true;
+        // einmalige Gutschrift: komplett in einem Schreibvorgang (mit Merker), sonst später
+        const gf = this.giftDue(false);
+        if (gf && out.kb >= gf.crates) { out.k += gf.crates; out.kg += gf.crates; out.kb = Math.max(0, out.kb - gf.crates); sent.gift = gf; }
+        else if (gf) this.partial = true;
         const cl = cratesReady && !this.legacy ? Crates.claims(c, SrvTime.now()) : null;
         if (cl) { out.k += cl.k; out.hk += cl.k; out.hh += cl.k; out.h = cl.h; sent.claim = cl.k; }
       }
@@ -4314,6 +4336,10 @@ const Wallet = {
     return out;
   },
   afterPut(sent) {
+    if (sent.gift) {
+      const n = sent.gift.crates;
+      setTimeout(() => { showToast(n + ' Kisten gutgeschrieben – als Ersatz für verlorene Erfolgs-Kisten', 3200); Sound.crateReady(); haptic([14, 60, 22]); updateCrateBadge(); if (cratesReady) CrateUi.refresh(); }, 600);
+    }
     if (this.rejectsLite && (this.q.cos.length || this.q.gsp)) {   // Kauf vom Server abgelehnt: zurücknehmen
       this.q.cos = []; this.q.gsp = 0; this.q.eq = {}; this.rejectsLite = false;
       showToast('Kauf nicht möglich – der Server lehnt ihn ab', 2600);
@@ -8241,7 +8267,18 @@ window.addEventListener('pointerup', endPointer);
 window.addEventListener('pointercancel', endPointer);
 
 // Kein Scrollen, Zoomen, Kontextmenü
-document.addEventListener('touchmove', e => { if (e.target.closest && e.target.closest('.shopList, .rankList, .dCard, .rewList')) return; e.preventDefault(); }, { passive: false });
+/* Wischen: Seite und Spielfeld bleiben fest – außer in Bereichen, die wirklich scrollen können (beim Aufsetzen bestimmt) */
+function scrollableAncestor(el) {
+  for (let n = el; n && n.nodeType === 1 && n !== document.body; n = n.parentElement) {
+    const cs = getComputedStyle(n);
+    if ((cs.overflowY === 'auto' || cs.overflowY === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n;
+    if ((cs.overflowX === 'auto' || cs.overflowX === 'scroll') && n.scrollWidth > n.clientWidth + 1) return n;
+  }
+  return null;
+}
+let touchScroll = null;
+document.addEventListener('touchstart', e => { touchScroll = scrollableAncestor(e.target); }, { passive: true, capture: true });
+document.addEventListener('touchmove', e => { if (touchScroll || (e.target.closest && e.target.closest('.shopList, .rankList, .dCard, .rewList'))) return; e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('dblclick', e => e.preventDefault());

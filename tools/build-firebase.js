@@ -133,6 +133,7 @@ const wallet = {
   t: { '.validate': 'newData.val() === now' }, v: { '.validate': 'newData.val() === 2' },
   b: pw, i: pw, dp: { $d: { '.validate': '$d.matches(/^[0-9]{5}$/) && newData.isBoolean()' } },
   cosmetics: { owned: { $id: { '.validate': ownedRule } }, equipped: { $slot: { '.validate': eqRule } }, $other: { '.validate': false } },
+  gifts: { $g: { '.validate': "$g.matches(/^[a-z0-9_]{1,40}$/) && newData.val() === true" } },   // einmalige Gutschriften (Merker)
   stats, crates, $other: { '.validate': false }
 };
 const achievements = {
