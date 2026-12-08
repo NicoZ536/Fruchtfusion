@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-24">
+<meta name="app-version" content="2026.12.08-25">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -153,9 +153,16 @@ button{font-family:var(--font)}
   padding:10px calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px);
   transition:opacity .45s ease,transform .6s cubic-bezier(.2,1.3,.35,1)}
 #bar.off{opacity:0;transform:translateY(28px);pointer-events:none}
-#bar .coins{margin-right:2px}
-#bar .coins.gems{padding-right:12px}
-.pws{display:flex;gap:9px}
+/* Münzen und Juwelen untereinander, Zahl mittig im Bereich rechts vom Symbol */
+#bar .cur{display:flex;flex-direction:column;align-items:stretch;gap:7px;flex:none}
+#bar .coins{height:32px;margin-left:15px;padding:0 10px 0 var(--pl,32.5px);font-size:19px}
+#bar .coins>b{flex:1 0 auto;text-align:center;line-height:1;margin-top:-3px}
+#bar .coins>.ci{left:-15px;width:38px;height:38px;margin-top:-19px}
+#bar .coins.gems{--pl:30px}
+#bar .coins.gems>.ci{left:-14px;width:36px;height:36px;margin-top:-18px}
+.pws{display:flex;gap:11px}
+#bar .pw{width:68px;height:68px;border-radius:21px}
+#bar .pw svg{width:36px;height:36px}
 .pw,.pwIcon{--top:#cbc6df;--bot:#857ea6;appearance:none;position:relative;width:58px;height:58px;border-radius:18px;border:3px solid var(--ink);display:grid;place-items:center;color:#fff;
   background:linear-gradient(180deg,var(--top),var(--bot));box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 5px 0 var(--ink),0 10px 16px rgba(0,0,0,.3)}
 .pw{cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s}
@@ -168,7 +175,8 @@ button{font-family:var(--font)}
 .pw:active,.pw.pressed{transform:translateY(4px);box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 1px 0 var(--ink),0 4px 8px rgba(0,0,0,.3)}
 .pw.active{box-shadow:inset 0 -5px 0 rgba(0,0,0,.2),0 5px 0 var(--ink),0 0 0 4px #fff,0 0 28px 6px rgba(255,255,255,.55);animation:pwPulse .9s ease-in-out infinite}
 @keyframes pwPulse{50%{transform:scale(1.1) rotate(-4deg)}}
-@media (max-width:370px){.pw,.pwIcon{width:50px;height:50px;border-radius:16px}.pw svg{width:26px;height:26px}.pws{gap:7px}#bar{gap:6px}#bar .coins{font-size:18px;padding-right:10px}
+@media (max-width:370px){.pw,.pwIcon{width:50px;height:50px;border-radius:16px}.pw svg{width:26px;height:26px}.pws{gap:8px}#bar{gap:8px}
+  #bar .pw{width:58px;height:58px;border-radius:18px}#bar .pw svg{width:30px;height:30px}#bar .coins{height:30px;font-size:17px;padding-right:8px}
   .wallet .coins{font-size:18px;padding-right:10px}}
 
 /* ---------- Screens und Popups ---------- */
@@ -765,8 +773,10 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 <!-- Power-up-Leiste -->
 <nav id="bar" class="off" aria-label="Power-ups">
-  <div class="coins" id="barCoinPill" aria-label="Münzen"><svg class="ci" id="barCoinIcon"><use href="#coin"/></svg><b id="barCoins">0</b></div>
-  <div class="coins gems" id="barGemPill" aria-label="Juwelen"><svg class="ci" id="barGemIcon"><use href="#gem"/></svg><b id="barGems">0</b></div>
+  <div class="cur">
+    <div class="coins" id="barCoinPill" aria-label="Münzen"><svg class="ci" id="barCoinIcon"><use href="#coin"/></svg><b id="barCoins">0</b></div>
+    <div class="coins gems" id="barGemPill" aria-label="Juwelen"><svg class="ci" id="barGemIcon"><use href="#gem"/></svg><b id="barGems">0</b></div>
+  </div>
   <div class="pws" id="pws"></div>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
