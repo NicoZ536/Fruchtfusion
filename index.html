@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-58">
+<meta name="app-version" content="2026.12.08-59">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3396,8 +3396,8 @@ const CRATE_UPGRADE = {
 };
 /* Serverseitige Obergrenzen je geöffneter Kiste nach Endstufe (Regeln) und Budget für Kisten aus Challenge/Erfolgen */
 const CRATE_LIMITS = {
-  coins: { common: 200, rare: 300, epic: 300, legendary: 600, mythic: 1500 },     // höchstens so viele Münzen je Kiste (inkl. Ersatz)
-  gems: { common: 1, rare: 1, epic: 3, legendary: 6, mythic: 12 },                // höchstens so viele Juwelen je Kiste
+  coins: { common: 120, rare: 300, epic: 750, legendary: 1900, mythic: 5000 },    // höchstens so viele Münzen je Kiste (inkl. Ersatz)
+  gems: { common: 1, rare: 3, epic: 7, legendary: 16, mythic: 40 },               // höchstens so viele Juwelen je Kiste
   hourMs: 3600000, hourStack: 3,                                                   // stündliche Kiste
   grantCap: 10, grantRate: 1 / 600                                                 // weitere Kisten: 10 auf einmal, 1 je 10 Minuten
 };
@@ -3407,24 +3407,24 @@ const CRATE_LIMITS = {
    Höchstwerte müssen in CRATE_LIMITS passen, Specials insgesamt deutlich unter 1 % je Kiste (prüft tools/build-firebase.js). */
 const LOOT_TABLES = {
   common: {
-    drops: [{ type: 'coins', w: 955, min: 25, max: 70 }, { type: 'gems', w: 30, min: 1, max: 1 }, { type: 'cosmetic', w: 15, rarity: { common: 85, rare: 15 } }],
-    special: 0, fallback: { coins: 200 }
+    drops: [{ type: 'coins', w: 955, min: 80, max: 120 }, { type: 'gems', w: 30, min: 1, max: 1 }, { type: 'cosmetic', w: 15, rarity: { common: 85, rare: 15 } }],
+    special: 0, fallback: { coins: 120 }
   },
   rare: {
-    drops: [{ type: 'coins', w: 930, min: 55, max: 120 }, { type: 'gems', w: 50, min: 1, max: 1 }, { type: 'cosmetic', w: 20, rarity: { common: 60, rare: 35, epic: 5 } }],
+    drops: [{ type: 'coins', w: 930, min: 200, max: 300 }, { type: 'gems', w: 50, min: 2, max: 3 }, { type: 'cosmetic', w: 20, rarity: { common: 60, rare: 35, epic: 5 } }],
     special: 0, fallback: { coins: 300 }
   },
   epic: {
-    drops: [{ type: 'coins', w: 860, min: 110, max: 260 }, { type: 'gems', w: 90, min: 1, max: 2 }, { type: 'cosmetic', w: 50, rarity: { common: 25, rare: 45, epic: 25, legendary: 5 } }],
-    special: 0.001, fallback: { gems: 3 }
+    drops: [{ type: 'coins', w: 860, min: 500, max: 750 }, { type: 'gems', w: 90, min: 5, max: 7 }, { type: 'cosmetic', w: 50, rarity: { common: 25, rare: 45, epic: 25, legendary: 5 } }],
+    special: 0.001, fallback: { gems: 7 }
   },
   legendary: {
-    drops: [{ type: 'coins', w: 700, min: 250, max: 600 }, { type: 'gems', w: 180, min: 2, max: 4 }, { type: 'cosmetic', w: 120, rarity: { rare: 30, epic: 45, legendary: 25 } }],
-    special: 0.008, fallback: { gems: 6 }
+    drops: [{ type: 'coins', w: 700, min: 1300, max: 1900 }, { type: 'gems', w: 180, min: 12, max: 16 }, { type: 'cosmetic', w: 120, rarity: { rare: 30, epic: 45, legendary: 25 } }],
+    special: 0.008, fallback: { gems: 16 }
   },
   mythic: {
-    drops: [{ type: 'coins', w: 350, min: 700, max: 1500 }, { type: 'gems', w: 300, min: 5, max: 10 }, { type: 'cosmetic', w: 350, rarity: { epic: 40, legendary: 60 } }],
-    special: 0.04, fallback: { gems: 12 }
+    drops: [{ type: 'coins', w: 350, min: 3500, max: 5000 }, { type: 'gems', w: 300, min: 30, max: 40 }, { type: 'cosmetic', w: 350, rarity: { epic: 40, legendary: 60 } }],
+    special: 0.04, fallback: { gems: 40 }
   }
 };
 /* Kistenquellen: alle vergeben gleichartige Kisten (Start Gewöhnlich), nur die Anzahl unterscheidet sich */
@@ -7623,7 +7623,7 @@ const CrateFx = {
     this.emit('mythic', innerWidth / 2, this.cy(), 160, 'conf', 900);
   },
   count(el, n) {
-    const t0 = performance.now(), dur = REDUCED ? 200 : Math.min(1100, 450 + n * 2), c = this.cur; let lastTick = 0;
+    const t0 = performance.now(), dur = REDUCED ? 200 : Math.min(1800, 450 + 300 * Math.log10(Math.max(1, n))), c = this.cur; let lastTick = 0;
     const step = now => {
       if (this.cur !== c || !el.isConnected) return;
       const k = Math.min(1, (now - t0) / dur), v = Math.round(n * (1 - Math.pow(1 - k, 3)));

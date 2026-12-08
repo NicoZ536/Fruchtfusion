@@ -28,6 +28,14 @@ C.CRATE_TIERS.forEach(t => {
 });
 if (pSpecial >= 0.005) throw new Error('Special-Chance je Kiste ' + (pSpecial * 100).toFixed(3) + ' % – muss deutlich unter 1 % liegen (Grenze 0,5 %)');
 if (C.CRATE_UPGRADE.chance.mythic) throw new Error('Mythisch ist das Maximum (chance.mythic = 0)');
+// Münzen/Juwelen steigen je Stufe exponentiell: die kleinste Menge einer Stufe liegt deutlich (≥ 1,5×) über der größten der Stufe darunter
+C.CRATE_TIERS.slice(1).forEach((t, i) => {
+  const lo = C.LOOT_TABLES[C.CRATE_TIERS[i]], hi = C.LOOT_TABLES[t];
+  ['coins', 'gems'].forEach(k => {
+    const a = lo.drops.find(d => d.type === k), b = hi.drops.find(d => d.type === k);
+    if (a && b && b.min < Math.max(a.max * 1.5, a.max + 1)) throw new Error(k + ': ' + t + ' (ab ' + b.min + ') muss deutlich über ' + C.CRATE_TIERS[i] + ' (bis ' + a.max + ') liegen');
+  });
+});
 // Power-up-Preise aus POWERUPS
 const PW = {}; for (const x of html.matchAll(/\{ id: '(swap|shake|hammer)',[^}]*?price: (\d+)/g)) PW[x[1]] = +x[2];
 if (Object.keys(PW).length !== 3) throw new Error('Power-up-Preise nicht gefunden');
