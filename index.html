@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-25">
+<meta name="app-version" content="2026.12.08-26">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4595,6 +4595,11 @@ cv.addEventListener('pointerdown', e => {
   e.preventDefault();
 });
 window.addEventListener('pointermove', e => { if (aiming && e.pointerId === pointerId) setAim(e.clientX); }, { passive: true });
+// Maus (und Stift): Zielen schon beim Darüberfahren übers Glas, ohne gedrückt zu halten
+cv.addEventListener('pointermove', e => {
+  if (aiming || e.pointerType === 'touch' || state !== 'playing' || targetMode) return;
+  setAim(e.clientX);
+}, { passive: true });
 const endPointer = e => {
   if (!aiming || e.pointerId !== pointerId) return;
   aiming = false;
