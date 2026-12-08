@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path');
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const m = html.match(/\/\* CATALOG-START \*\/([\s\S]*?)\/\* CATALOG-END \*\//);
-const C = new Function(m[1] + '\nreturn { LOOT_TABLES, CRATE_TIERS, CRATE_LIMITS, CRATE_UPGRADE, rollCrate, crateTierDist, COSMETICS_CATALOG, ERFOLG_REWARDS, ACHIEVEMENTS };')();
+const C = new Function(m[1] + '\nreturn { LOOT_TABLES, CRATE_TIERS, CRATE_LIMITS, CRATE_UPGRADE, rollCrate, crateTierDist, crateMaxTaps, COSMETICS_CATALOG, ERFOLG_REWARDS, ACHIEVEMENTS };')();
 const N = +process.argv[2] || 1000000;
 let seed = 12345;   // reproduzierbar (Mulberry32)
 const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -20,7 +20,7 @@ const NAME = { common: 'Gewöhnlich', rare: 'Selten', epic: 'Episch', legendary:
 
 const dist = C.crateTierDist();
 const per = {}; C.CRATE_TIERS.forEach(t => { per[t] = { n: 0, coins: 0, gems: 0, cos: 0, sp: 0, fb: 0, sc: 0, sg: 0, mc: 0, mg: 0 }; });
-let jumps = { 1: 0, 2: 0, 3: 0 }, ups = 0, bad = 0;
+let jumps = { 1: 0, 2: 0, 3: 0 }, ups = 0, bad = 0, badPath = 0, tapSum = 0, tapMax = 0;
 for (let i = 0; i < N; i++) {
   const r = C.rollCrate(() => false, rnd, false);
   const k = per[r.t]; k.n++;
@@ -29,9 +29,22 @@ for (let i = 0; i < N; i++) {
   if (r.sp) k.sp++; else if (r.x) k.cos++; else if (r.c) k.coins++; else k.gems++;
   if (r.fb) k.fb++;
   k.sc += r.c; k.sg += r.g; k.mc = Math.max(k.mc, r.c); k.mg = Math.max(k.mg, r.g);
-  let prev = 0; for (const ch of r.u) { const v = +ch; if (v > prev) { ups++; jumps[v - prev]++; } prev = v; }
+  let prev = 0, run = 0, okPath = true; const U = C.CRATE_UPGRADE, top = C.CRATE_TIERS.length - 1;
+  for (let i = 0; i < r.u.length; i++) {
+    const v = +r.u[i];
+    if (v < prev) okPath = false;
+    if (v > prev) { ups++; jumps[v - prev]++; run = 0; } else run++;
+    // vor dem letzten Tipp darf die Kiste nicht schon offen sein
+    if (i < r.u.length - 1 && ((v === top && run >= U.topTaps && i > 0 && +r.u[i - 1] === top) || (v < top && run >= U.taps))) okPath = false;
+    prev = v;
+  }
+  const last = +r.u[r.u.length - 1], need = last === top ? U.topTaps : U.taps;
+  if (run !== need || C.CRATE_TIERS[last] !== r.t || r.u.length > C.crateMaxTaps()) okPath = false;
+  if (!okPath) badPath++;
+  tapSum += r.u.length; tapMax = Math.max(tapMax, r.u.length);
 }
-console.log('Kisten-Simulation: ' + N.toLocaleString('de-DE') + ' Öffnungen ab Gewöhnlich, ' + C.CRATE_UPGRADE.taps + ' Tipps');
+console.log('Kisten-Simulation: ' + N.toLocaleString('de-DE') + ' Öffnungen ab Gewöhnlich; geht auf nach ' + C.CRATE_UPGRADE.taps + ' Tipps ohne Aufwertung (jede Aufwertung: von vorn), auf Mythisch nach ' + C.CRATE_UPGRADE.topTaps);
+console.log('Tipps je Kiste: Ø ' + (tapSum / N).toFixed(2).replace('.', ',') + ', höchstens ' + tapMax + ' (Regel erlaubt ' + C.crateMaxTaps() + ')' + (badPath ? '   FEHLER: ' + badPath + ' Wege passen nicht zur Regel' : '   (alle Wege regelkonform)'));
 console.log('Aufwertung je Tipp: ' + C.CRATE_TIERS.slice(0, -1).map(t => NAME[t] + ' ' + pct(C.CRATE_UPGRADE.chance[t])).join(', ') + '; Sprünge (Gewichte) ' + JSON.stringify(C.CRATE_UPGRADE.jump));
 console.log('Gemessene Sprünge: ' + Object.keys(jumps).map(j => '+' + j + ': ' + pct(jumps[j] / ups)).join(', ') + (bad ? '   FEHLER: ' + bad + ' Kisten ohne genau eine Belohnung' : '   (jede Kiste genau eine Belohnung)'));
 console.log('\n' + pad('Endstufe', 11) + '| ' + lp('gemessen', 9) + ' | ' + lp('exakt', 9) + ' | ' + ['Münzen', 'Juwelen', 'Cosmetic', 'Special', 'Ersatz'].map(h => lp(h, 9)).join(' | ') + ' | ' + lp('Ø Münzen', 9) + ' | ' + lp('Ø Juwelen', 9) + ' | max M/J (Grenze)');

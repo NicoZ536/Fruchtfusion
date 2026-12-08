@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const m = html.match(/\/\* CATALOG-START \*\/([\s\S]*?)\/\* CATALOG-END \*\//);
 if (!m) throw new Error('Katalog-Block nicht gefunden');
-const C = new Function(m[1] + '\nreturn { COSMETICS_CATALOG, COSMETIC_SLOTS, STAT_DEFS, CRATE_TIERS, CRATE_LIMITS, LOOT_TABLES, CRATE_CONF, CRATE_UPGRADE, crateTierDist, buildServerCatalog, ACHIEVEMENTS: typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : null };')();
+const C = new Function(m[1] + '\nreturn { COSMETICS_CATALOG, COSMETIC_SLOTS, STAT_DEFS, CRATE_TIERS, CRATE_LIMITS, LOOT_TABLES, CRATE_CONF, CRATE_UPGRADE, crateTierDist, crateMaxTaps, crateUpgradePath, buildServerCatalog, ACHIEVEMENTS: typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : null };')();
 /* Lootkisten (Zusatz 04): jede mögliche Belohnung muss in die Obergrenzen der Endstufe passen, Specials erst ab Episch,
    Specials insgesamt (ab Gewöhnlich mit Aufwertung) deutlich unter 1 % je Kiste */
 const DIST = C.crateTierDist();
@@ -116,9 +116,9 @@ const crates = {
   // letzte Öffnung: Endstufe passt zum Aufwertungsweg u (Stufe nach jedem Tipp), genau eine Belohnung, Cosmetic nur Nicht-Besessenes
   last: { '.validate': "newData.hasChildren(['t', 'o']) && newData.child('o').val() === newData.parent().child('o').val() && ((data.exists() && newData.child('o').val() === data.child('o').val()) || (newData.child('c').isNumber() && newData.child('g').isNumber() && (("
       + "newData.child('c').val() === 0 && newData.child('g').val() === 0 && newData.child('x').exists()) || (newData.child('c').val() > 0 && newData.child('g').val() === 0 && !newData.child('x').exists()) || (newData.child('c').val() === 0 && newData.child('g').val() > 0 && !newData.child('x').exists())) && ("
-      + T.map(t => "(newData.child('t').val() === '" + t + "' && newData.child('u').val().matches(/^[0-4]{" + (C.CRATE_UPGRADE.taps - 1) + '}' + tierIdx(t) + '$/))').join(' || ') + ')))',
+      + T.map(t => "(newData.child('t').val() === '" + t + "' && newData.child('u').val().matches(/^[0-4]{0," + (C.crateMaxTaps() - 1) + '}' + tierIdx(t) + '$/))').join(' || ') + ')))',
     id: { '.validate': "newData.isString() && newData.val().matches(/^[a-z0-9]{4,24}$/)" }, t: { '.validate': tierRe }, o: { '.validate': 'newData.isNumber()' },
-    u: { '.validate': "newData.isString() && newData.val().matches(/^[0-4]{1,8}$/)" },
+    u: { '.validate': "newData.isString() && newData.val().matches(/^[0-4]{1," + C.crateMaxTaps() + "}$/)" },
     c: num(1000000), g: num(1000),
     x: { '.validate': "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{1,40}$/) && (" + lastSame + " || root.child('wallets').child($uid).child('cosmetics').child('owned').child(newData.val()).val() !== true)" },
     sp: { '.validate': 'newData.isBoolean()' }, fb: { '.validate': 'newData.isBoolean()' }, $other: { '.validate': false } },

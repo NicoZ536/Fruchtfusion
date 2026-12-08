@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-59">
+<meta name="app-version" content="2026.12.08-60">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -735,12 +735,6 @@ canvas.cthumb{width:54px;height:54px}
 .crInfoPanel{display:flex;flex-direction:column;width:min(100%,400px);padding:44px 12px 14px}
 .crInfoBody{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin:0 -2px 12px;padding:2px 4px;text-align:left;color:#fff;display:flex;flex-direction:column;gap:8px}
 .crInfoBody>*{flex:none}
-.crInfoMini{margin:0;font-size:12px;font-weight:600;line-height:1.35;color:#cfc3ff}
-.crInfoLead{text-align:center;margin:-2px 6px 2px}
-.crSteps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.crSteps li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 5px 9px;border-radius:14px;background:rgba(20,8,60,.3);text-align:center;font-size:12.5px;font-weight:600;line-height:1.25;color:#e6dcff}
-.crSteps li>b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:linear-gradient(#ffe98a,#f0a000);border:2px solid var(--ink);color:var(--ink);font-size:13px}
-.crSteps em{font-style:normal;font-weight:700;color:#fff}
 .crInfoSec,.crInfoTier{padding:9px 10px 10px;border-radius:14px;background:rgba(20,8,60,.3)}
 .crInfoSec>h3{margin:0 0 7px;font-size:15px;font-weight:700;color:#fff}
 .crUpGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
@@ -779,9 +773,6 @@ canvas.cthumb{width:54px;height:54px}
 .crLootSplit{display:flex;flex-wrap:wrap;gap:4px;padding:1px 0 7px 21px}
 .crRar{display:inline-block;padding:1px 7px 2px;border-radius:8px;background:linear-gradient(180deg,var(--c1),var(--c2));color:var(--ri);font-size:11.5px;font-weight:700;white-space:nowrap;line-height:1.3}
 .crRar b{font-variant-numeric:tabular-nums}
-.crInfoFb{display:flex;align-items:flex-start;gap:6px;margin:7px 10px 0;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.07);font-size:11.5px;font-weight:600;line-height:1.3;color:#d9ccff}
-.crInfoFb .ci{flex:none;width:14px;height:14px;margin-top:1px}
-.crInfoFb b{color:#fff}
 .crTotGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:6px}
 .crTotTile{display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:auto auto;column-gap:7px;align-items:center;padding:6px 9px;border-radius:12px;background:rgba(255,255,255,.08)}
 .crTotTile .ci{grid-row:1/3;width:22px;height:22px}
@@ -794,7 +785,6 @@ canvas.cthumb{width:54px;height:54px}
 .crSrcRow span{display:flex;flex-direction:column;min-width:0}
 .crSrcRow b{font-size:13.5px}
 .crSrcRow small{font-size:12px;font-weight:600;line-height:1.3;color:#d9ccff}
-.crNote{margin:0;font-size:12.5px;font-weight:600;color:#ffe08a;text-align:center}
 @media (max-height:700px){.crStockBox{padding:3px 12px 3px 4px;gap:8px;background:radial-gradient(circle at 34px 50%,rgba(255,236,170,.3),rgba(255,236,170,0) 44px),linear-gradient(180deg,rgba(255,255,255,.1),rgba(20,8,60,.38))}.crStockArt{width:60px;height:60px}.crStockImg{width:54px;height:54px}.crStockNum{font-size:30px}.crStockLine>span{font-size:16px}.crStockTxt small{display:none}.crHistRow{min-height:34px}.crHour{padding:6px 11px 6px}.crBar{margin:4px 0 3px}
   .crHist{min-height:0}.crHistHead{margin:8px 0 4px}
   .crDev{flex-wrap:nowrap;gap:3px;padding:4px;margin-top:4px}.crDev select,.crDev button{font-size:10.5px;padding:2px 1px;min-width:0}.crDev b{display:none}}
@@ -869,9 +859,6 @@ canvas.cthumb{width:54px;height:54px}
 @keyframes crLadF{40%{transform:scale(1.35);opacity:1;filter:brightness(1.8)}}
 .crLadImg{width:36px;height:36px}
 .crTierName{margin:0;font-size:19px;font-weight:700;color:#fff;text-shadow:0 2px 0 var(--ink)}
-.crTaps{display:flex;gap:9px}
-.crTaps i{width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.55);transition:background .15s,transform .15s}
-.crTaps i.on{background:#fff;transform:scale(1.15);border-color:#fff}
 .crHand{position:absolute;z-index:2;left:calc(50% + 40px);top:calc(47% + 30px);width:58px;height:58px;opacity:0;pointer-events:none;transition:opacity .3s}
 .crHand.on{opacity:1;animation:crHandT 1s ease-in-out infinite}
 .crHand svg{width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
@@ -1262,8 +1249,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc #btnCrBack{width:min(100%,320px);align-self:center}
 .pc .crInfoPanel{width:min(100%,720px);height:min(100%,760px);padding:52px 24px 22px}
 .pc .crInfoBody{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
-.pc .crInfoBody>.crSteps,.pc .crInfoBody>.crInfoLead,.pc .crInfoBody>.crInfoFrom,.pc .crInfoBody>.crNote{grid-column:1/-1}
-.pc .crSteps li{flex-direction:row;justify-content:center;font-size:13.5px;text-align:left}.pc .crSteps li>b{flex:none}
+.pc .crInfoBody>.crInfoFrom{grid-column:1/-1}
 .pc .crTotGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pc .crInfoTot{align-self:start}
 .pc .crTop,.pc .crSum,.pc .crBtns,.pc .crLadWrap,.pc .crHand{zoom:var(--k,1)}
@@ -1540,7 +1526,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="crGlow" aria-hidden="true"></div><div class="crRays" aria-hidden="true"></div>
   <canvas id="crCv" aria-hidden="true"></canvas>
   <div class="crTop"><span class="crLeft" id="crLeft"></span><button class="crSkip" id="crSkip">Schnell</button><button class="crSkip" id="crMore" hidden>Fertig</button></div>
-  <div class="crLadWrap"><div class="crLadder" id="crLadder" aria-hidden="true"></div><p class="crTierName" id="crTierName" aria-live="polite"></p><div class="crTaps" id="crTaps" aria-hidden="true"></div></div>
+  <div class="crLadWrap"><div class="crLadder" id="crLadder" aria-hidden="true"></div><p class="crTierName" id="crTierName" aria-live="polite"></p></div>
   <p class="crHint" id="crHint" aria-live="polite"></p>
   <div class="crHand" id="crHand" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M26 30V12a5 5 0 0 1 10 0v14l11 2a7 7 0 0 1 6 8l-3 14a10 10 0 0 1-10 8H31a10 10 0 0 1-8-4l-11-14a5 5 0 0 1 8-6l6 6z" fill="#fff" stroke="#1f1446" stroke-width="4" stroke-linejoin="round"/></svg></div>
   <div class="crCard" id="crCard" aria-live="polite"></div>
@@ -1984,7 +1970,7 @@ const Sound = {
     return this.playBuf(b, vol, rate || 1);
   },
   crateLand() { if (this.crs('kiste_landen', 0.85)) return; this.tone(110, 0.34, 'sine', 0.55, 0, 42); this.tone(70, 0.4, 'triangle', 0.25, 0.01, 40); this.tone(700, 0.08, 'triangle', 0.07, 0.03); },
-  crateTap(step) {   // eine Datei, Tonhöhe steigt je Tipp
+  crateTap(step) {   // eine Datei, Tonhöhe nach Stufe (1 = Gewöhnlich … 5 = Mythisch)
     const r = Math.pow(2, (Math.max(1, step) - 1) * 3 / 12);
     if (this.crs('kiste_tipp', 0.8, r)) return;
     this.tone(420 * r, 0.08, 'square', 0.12, 0, 260 * r); this.tone(1900 * r, 0.05, 'triangle', 0.08, 0.015);
@@ -3385,13 +3371,16 @@ const STAT_DEFS = {
   cos_owned: { cap: 40, rate: 0.1 }, packs_done: { cap: 5, rate: 0.01 },
   crates_opened: { cap: 30, rate: 0.1 }, crate_rare: { cap: 10, rate: 0.05 }, crate_cos: { cap: 10, rate: 0.05 }
 };
-/* Kisten (Zusatz 04, Prinzip wie ein Überraschungs-Drop): Jede Kiste startet auf Gewöhnlich. Beim Öffnen gibt es genau
-   CRATE_UPGRADE.taps Tipps; jeder Tipp kann die Stufe um 1–3 erhöhen (höchstens Mythisch). Die Endstufe wählt die Tabelle,
-   daraus gibt es GENAU EINE Belohnung. Alles wird beim Start des Öffnens ausgewürfelt (rollCrate), die Animation zeigt es nur. */
+/* Kisten (Zusatz 04, Prinzip wie ein Überraschungs-Drop): Jede Kiste startet auf Gewöhnlich. Jeder Tipp kann die Stufe um 1–3
+   erhöhen (höchstens Mythisch). Die Kiste geht auf, wenn CRATE_UPGRADE.taps Tipps in Folge OHNE Aufwertung kamen; jede Aufwertung
+   setzt diese Zählung wieder auf taps zurück. Auf Mythisch geht sie nach topTaps weiterem Tipp auf. Die Endstufe wählt die Tabelle,
+   daraus gibt es GENAU EINE Belohnung. Alles wird beim Start des Öffnens ausgewürfelt (rollCrate), die Animation zeigt es nur.
+   Im Spiel wird die Zahl der Tipps nirgends angezeigt (Entscheidung 08.12.2026). */
 const CRATE_TIERS = ['common', 'rare', 'epic', 'legendary', 'mythic'];
 const CRATE_UPGRADE = {
-  taps: 4,                                                                            // Tipps je Kiste
-  chance: { common: 0.30, rare: 0.24, epic: 0.18, legendary: 0.12, mythic: 0 },       // Chance je Tipp, dass aufgewertet wird (nach aktueller Stufe)
+  taps: 5,                                                                            // so viele Tipps ohne Aufwertung, dann geht die Kiste auf (jede Aufwertung: wieder von vorn)
+  topTaps: 1,                                                                         // auf der höchsten Stufe: noch so viele Tipps
+  chance: { common: 0.25, rare: 0.092, epic: 0.042, legendary: 0.022, mythic: 0 },    // Chance je Tipp, dass aufgewertet wird (nach aktueller Stufe; Endstufen wie zuvor)
   jump: { 1: 85, 2: 12, 3: 3 }                                                        // falls aufgewertet: um so viele Stufen (Gewichte)
 };
 /* Serverseitige Obergrenzen je geöffneter Kiste nach Endstufe (Regeln) und Budget für Kisten aus Challenge/Erfolgen */
@@ -3445,38 +3434,46 @@ function pickWeighted(map, rnd) {
   for (const k of ks) { r -= map[k]; if (r < 0) return k; }
   return ks[ks.length - 1];
 }
-/* Aufwertungsweg: Stufe (Index) nach jedem Tipp, z. B. [0, 1, 1, 3] */
+/* Höchstzahl Tipps je Kiste (jede Aufwertung erst beim letzten Tipp der Folge, dann noch topTaps auf Mythisch) – für die Regeln */
+const crateMaxTaps = () => CRATE_UPGRADE.taps * (CRATE_TIERS.length - 1) + CRATE_UPGRADE.topTaps;
+/* Aufwertungsweg: Stufe (Index) nach jedem Tipp, z. B. [0, 0, 1, 1, 1, 1, 1] */
 function crateUpgradePath(rnd) {
   const U = CRATE_UPGRADE, top = CRATE_TIERS.length - 1, out = [];
-  let i = 0;
-  for (let k = 0; k < U.taps; k++) {
-    if (i < top && rnd() < U.chance[CRATE_TIERS[i]]) i = Math.min(top, i + +pickWeighted(U.jump, rnd));
+  let i = 0, left = U.taps;
+  while (left > 0) {
+    if (i < top && rnd() < U.chance[CRATE_TIERS[i]]) { i = Math.min(top, i + +pickWeighted(U.jump, rnd)); left = i === top ? U.topTaps : U.taps; }
+    else left--;
     out.push(i);
   }
+  return out;
+}
+/* Weg zu einer vorgegebenen Endstufe (nur ?dev=1): Sprung beim ersten Tipp oder stufenweise, danach die Folge ohne Aufwertung */
+function crateForcedPath(ti, steps) {
+  const U = CRATE_UPGRADE, top = CRATE_TIERS.length - 1, out = [];
+  let i = 0;
+  while (i < ti) { i = steps ? i + 1 : ti; out.push(i); }
+  for (let k = 0; k < (ti === top ? U.topTaps : U.taps); k++) out.push(ti);
   return out;
 }
 /* Exakte Verteilung der Endstufen ab Gewöhnlich (für Info-Dialog, Simulation, Prüfung) */
 function crateTierDist() {
   const U = CRATE_UPGRADE, n = CRATE_TIERS.length, js = Object.keys(U.jump), jsum = js.reduce((a, j) => a + U.jump[j], 0);
-  let p = CRATE_TIERS.map((_, i) => (i ? 0 : 1));
-  for (let k = 0; k < U.taps; k++) {
-    const q = p.map(() => 0);
-    p.forEach((v, i) => {
-      const c = i < n - 1 ? U.chance[CRATE_TIERS[i]] : 0;
-      q[i] += v * (1 - c);
-      js.forEach(j => { q[Math.min(n - 1, i + +j)] += v * c * U.jump[j] / jsum; });
-    });
-    p = q;
+  // Auf jeder Stufe: bleibt sie taps Tipps in Folge ohne Aufwertung, endet die Kiste dort; sonst Sprung nach oben (Stufen nur aufwärts)
+  const inflow = CRATE_TIERS.map((_, i) => (i ? 0 : 1)), end = inflow.map(() => 0);
+  for (let i = 0; i < n; i++) {
+    if (i === n - 1) { end[i] = inflow[i]; break; }
+    const stay = Math.pow(1 - U.chance[CRATE_TIERS[i]], U.taps);
+    end[i] = inflow[i] * stay;
+    js.forEach(j => { inflow[Math.min(n - 1, i + +j)] += inflow[i] * (1 - stay) * U.jump[j] / jsum; });
   }
-  return Object.fromEntries(CRATE_TIERS.map((t, i) => [t, p[i]]));
+  return Object.fromEntries(CRATE_TIERS.map((t, i) => [t, end[i]]));
 }
-/* Kiste auswürfeln: { t (Endstufe), u (Stufe nach jedem Tipp, z. B. '0113'), c, g, x (Item-ID), sp (Special), fb (Ersatz), xr } – rein.
+/* Kiste auswürfeln: { t (Endstufe), u (Stufe nach jedem Tipp, z. B. '0011111'), c, g, x (Item-ID), sp (Special), fb (Ersatz), xr } – rein.
    Genau eine Belohnung: c ODER g ODER x. force (nur ?dev=1): { tier, kind: coins|gems|cosmetic|special, path: jump|steps } */
 function rollCrate(isOwned, rnd, devOk, force) {
   let path = crateUpgradePath(rnd);
   if (force && force.tier) {
-    const ti = CRATE_TIERS.indexOf(force.tier), n = CRATE_UPGRADE.taps;
-    path = Array.from({ length: n }, (_, k) => (force.path === 'steps' ? Math.min(ti, Math.round(ti * (k + 1) / n)) : k >= 1 ? ti : 0));
+    path = crateForcedPath(CRATE_TIERS.indexOf(force.tier), force.path === 'steps');
   }
   const tier = CRATE_TIERS[path[path.length - 1]], T = LOOT_TABLES[tier];
   const r = { t: tier, u: path.join(''), c: 0, g: 0, x: null, sp: false, fb: false, xr: null };
@@ -7324,7 +7321,7 @@ Crates = {
     updateCrateBadge(); CrateUi.refresh();
   },
   failed(op) { const w = this.waiters[op.id]; delete this.waiters[op.id]; if (w) w.no(new Error('rejected')); updateCrateBadge(); CrateUi.refresh(); },
-  logRes(e) { return { t: e.t, u: typeof e.u === 'string' && /^[0-4]{1,8}$/.test(e.u) ? e.u : String(CRATE_TIERS.indexOf(e.t)).repeat(CRATE_UPGRADE.taps), c: +e.c || 0, g: +e.g || 0, x: e.x || null, sp: !!e.sp, fb: !!e.fb }; },
+  logRes(e) { return { t: e.t, u: typeof e.u === 'string' && /^[0-4]{1,40}$/.test(e.u) ? e.u : String(CRATE_TIERS.indexOf(e.t)).repeat(CRATE_UPGRADE.taps), c: +e.c || 0, g: +e.g || 0, x: e.x || null, sp: !!e.sp, fb: !!e.fb }; },
   /* Funde aus dem Verlauf, die noch nicht gezeigt wurden (Abbruch nach dem Speichern) */
   unseen() {
     if (!Wallet.conf || !Wallet.srv || Wallet.srv.v !== 2) return [];
@@ -7502,7 +7499,7 @@ const CrateFx = {
     this.setTier(0); scrCrateFx.classList.remove('open', 'reward');
     $('crLeft').textContent = this.mode === 'all' ? 'Noch ' + Crates.count() + ' im Vorrat' : '';
     $('crSkip').hidden = auto; $('crSkip').textContent = 'Schnell';
-    this.ladder(); this.dots(); this.hint('');
+    this.ladder(); this.hint('');
     if (it.p) {
       it.p.then(r => { if (this.cur !== c) return; c.res = r.res; c.o = r.o || c.o; c.ready = true; this.onReady(); })
         .catch(e => { if (this.cur !== c) return; c.err = e.message; this.onReady(); });
@@ -7523,11 +7520,6 @@ const CrateFx = {
     if (flash) flash.forEach((i, k) => setTimeout(() => { const el = box.children[i]; if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }, k * 110));
     $('crTierName').textContent = c ? RARITIES[CRATE_TIERS[c.shown]].name : '';
   },
-  dots() {
-    const c = this.cur, box = $('crTaps'), n = CRATE_UPGRADE.taps;
-    if (box.children.length !== n) { box.textContent = ''; for (let i = 0; i < n; i++) box.appendChild(document.createElement('i')); }
-    [...box.children].forEach((el, i) => el.classList.toggle('on', !!c && i < c.tap));
-  },
   /* Tippen irgendwo: Tipp-Schritt, Inszenierung beschleunigen oder weiter */
   tap() {
     const c = this.cur; if (!c) return;
@@ -7536,16 +7528,17 @@ const CrateFx = {
     else if (c.phase === 'reward') { if (!c.countDone && c.pt < 1.2) this.finishCount(); else if (c.pt > 0.5) this.done(true); }
     else if (c.phase === 'resume') this.startResume();
   },
-  /* ein Tipp-Schritt: Ergebnis steht fest (c.res.u), die Animation zeigt es nur */
+  /* ein Tipp-Schritt: Ergebnis steht fest (c.res.u = Stufe nach jedem Tipp; Länge = Zahl der Tipps), die Animation zeigt es nur.
+     Keine Anzeige, wie oft noch getippt werden muss. */
   doTap() {
-    const c = this.cur, n = CRATE_UPGRADE.taps;
+    const c = this.cur, n = c.res.u.length;
     if (c.tap >= n || c.phase !== 'idle') return;
     if (!c.ready) {   // Speichern läuft noch: sofort reagieren, Ergebnis erst danach
       c.wait = true; this.squash(0.6); Sound.crateTap(1); haptic(8); this.hint('Einen Moment …', 'low'); return;
     }
     const prev = c.tap ? +c.res.u[c.tap - 1] : 0, nx = +c.res.u[c.tap];
-    c.tap++; this.dots();
-    this.squash(1); Sound.crateTap(c.tap); Sound.crateCrack(c.tap);
+    c.tap++;
+    this.squash(1); Sound.crateTap(1 + prev); Sound.crateCrack(this.crack(c));
     const X = innerWidth / 2, Y = this.cy();
     if (nx > prev) {   // Aufwertung (auch mehrere Stufen auf einmal)
       const T = CRATE_TIERS[nx];
@@ -7555,18 +7548,21 @@ const CrateFx = {
       this.setTier(nx); this.ladder(Array.from({ length: nx - prev }, (_, k) => prev + k + 1));
       haptic([22, 30, 34]); Sound.crateUpgrade(T); Voice.say('crate_upgrade_' + T, 5, 2.5);
     } else {
-      this.shake(4 + c.tap * 1.5, 0.16); this.emit(CRATE_TIERS[c.shown], X, Y, 8 + c.tap * 3, 'spark', 160);
-      c.flick = 0.25; haptic(10 + c.tap * 3);
+      const k = this.crack(c);
+      this.shake(4 + k * 1.5, 0.16); this.emit(CRATE_TIERS[c.shown], X, Y, 8 + k * 3, 'spark', 160);
+      c.flick = 0.25; haptic(10 + k * 3);
     }
-    this.hint(c.tap < n && !c.auto ? ['Tippe!', 'Weiter!', 'Noch mal!', 'Ein letztes Mal!'][c.tap] : '');
+    this.hint('');
     if (c.tap >= n) { c.phase = 'charge'; c.pt = 0; $('crSkip').hidden = true; Sound.crateCharge(CRATE_TIERS[c.shown]); }
   },
-  /* Schnellmodus: die 4 Tipps laufen automatisch und beschleunigt (Aufwertungen bleiben sichtbar) */
+  /* Risse: wachsen mit den Tipps insgesamt (nicht mit der Folge bis zum Öffnen), höchstens 3; beim Aufladen 4 */
+  crack(c) { return Math.min(3, Math.floor(c.tap * 0.6)); },
+  /* Schnellmodus: die Tipps laufen automatisch und beschleunigt (Aufwertungen bleiben sichtbar) */
   autoTap() {
     const c = this.cur; if (!c || c.phase !== 'idle') return;
     if (!c.ready) { c.wait = true; this.hint('Wird gespeichert …', 'low'); return; }
     this.doTap();
-    if (c.tap < CRATE_UPGRADE.taps) setTimeout(() => { if (this.cur === c) this.autoTap(); }, this.mode === 'all' ? 170 : 240);
+    if (c.tap < c.res.u.length) setTimeout(() => { if (this.cur === c) this.autoTap(); }, this.mode === 'all' ? 110 : 180);
   },
   quick() { const c = this.cur; if (!c || c.phase !== 'idle' && c.phase !== 'drop') return; c.auto = true; $('crSkip').hidden = true; this.hand(false); if (c.phase === 'idle') this.autoTap(); },
   /* Neuladen während des Öffnens: Ergebnis ist gespeichert, nur noch zeigen */
@@ -7644,7 +7640,7 @@ const CrateFx = {
   },
   summary() {
     this.cur = null; this.setTier(0); scrCrateFx.classList.remove('open', 'reward', 'special'); scrCrateFx.classList.add('sum');
-    $('crCard').className = 'crCard'; this.hint(''); $('crLeft').textContent = ''; $('crSkip').hidden = true; $('crLadder').classList.add('off'); $('crTaps').textContent = '';
+    $('crCard').className = 'crCard'; this.hint(''); $('crLeft').textContent = ''; $('crSkip').hidden = true; $('crLadder').classList.add('off');
     let sc = 0, sg = 0;
     const cells = this.found.map(f => {
       const r = f.res, it = r.x && COS_BY_ID[r.x]; sc += r.c; sg += r.g;
@@ -7741,7 +7737,7 @@ const CrateFx = {
         const tremble = REDUCED ? 0 : charge * 0.06 * Math.sin(time * 70) + (c.phase === 'idle' ? Math.sin(time * 1.7) * 0.015 : 0);
         const fl = c.phase === 'drop' ? 0 : Math.sin(time * 2) * S * 0.03;   // leichtes Schweben
         const sq = c.sq || 0, sc = 1 + pulse + c.bump + charge * 0.08;
-        const crack = Math.min(4, c.tap + (c.phase === 'charge' ? 1 : 0));
+        const crack = c.phase === 'charge' || c.phase === 'burst' ? 4 : this.crack(c);
         g.save(); g.translate(X, Y + c.y * H + fl); g.rotate(tremble); g.scale(sc * (1 + sq * 0.6), sc * (1 - sq));
         if (c.phase === 'burst') { const k = c.pt / 0.35; g.globalAlpha = 1 - k; g.scale(1 + k * 0.7, 1 + k * 0.7); }
         if (c.blend < 1) { const o = CrateArt.sprite(CRATE_TIERS[c.from], crack, S, d); g.drawImage(o, -o.cssW / 2, -o.cssW / 2, o.cssW, o.cssW); g.globalAlpha *= c.blend; }
@@ -7840,17 +7836,15 @@ const CrateUi = {
   info() {
     const pc = v => { const q = v * 100; return (q >= 10 ? Math.round(q * 10) / 10 : q >= 1 ? Math.round(q * 100) / 100 : Math.round(q * 1000) / 1000).toLocaleString('de-DE') + ' %'; };
     const U = CRATE_UPGRADE, js = Object.keys(U.jump), jsum = js.reduce((a, j) => a + U.jump[j], 0), dist = crateTierDist();
-    const shopLive = COSMETICS_CATALOG.some(it => it.obtain === 'shop' && cosVisible(it)), spLive = COSMETICS_CATALOG.some(it => it.obtain === 'crate' && it.rarity === 'mythic' && cosVisible(it));
     const img = t => '<img src="' + CrateArt.url(t) + '" alt="">', ic = id => '<svg class="ci" aria-hidden="true"><use href="#' + id + '"/></svg>';
     const nm = t => RARITIES[t].name;
-    let h = '<ol class="crSteps"><li><b>1</b><span>Jede Kiste startet auf <em>Gewöhnlich</em></span></li><li><b>2</b><span>' + U.taps + ' Tipps – jeder kann sie <em>aufwerten</em></span></li><li><b>3</b><span><em>Eine</em> Belohnung aus der Endstufe</span></li></ol>'
-      + '<p class="crInfoMini crInfoLead">Das Ergebnis steht beim Öffnen fest – Tempo und Ort des Tippens ändern nichts.</p>';
+    let h = '';
     h += '<section class="crInfoSec crInfoUp"><h3>Aufwertung je Tipp</h3><div class="crUpGrid">' + CRATE_TIERS.slice(0, -1).map(t => '<div class="crUpTile t-' + t + '">' + img(t) + '<span>' + nm(t) + '</span><b>' + pc(U.chance[t]) + '</b></div>').join('') + '</div>'
-      + '<div class="crJumps"><span>Wenn aufgewertet:</span>' + js.map(j => '<i>+' + j + ' ' + (j > 1 ? 'Stufen' : 'Stufe') + ' <b>' + pc(U.jump[j] / jsum) + '</b></i>').join('') + '</div><p class="crInfoMini">Höchste Stufe ist ' + nm(CRATE_TIERS[CRATE_TIERS.length - 1]) + '.</p></section>';
+      + '<div class="crJumps"><span>Wenn aufgewertet:</span>' + js.map(j => '<i>+' + j + ' ' + (j > 1 ? 'Stufen' : 'Stufe') + ' <b>' + pc(U.jump[j] / jsum) + '</b></i>').join('') + '</div></section>';
     h += '<section class="crInfoSec crInfoEnd"><h3>So enden die Kisten</h3><div class="crDist">' + CRATE_TIERS.map(t => '<div class="crDistRow t-' + t + '">' + img(t) + '<span>' + nm(t) + '</span><div class="crTrack"><i style="width:' + Math.max(1.5, dist[t] * 100) + '%"></i></div><b>' + pc(dist[t]) + '</b></div>').join('') + '</div></section>';
     let pSp = 0, pCos = 0, eCoins = 0, eGems = 0;
     CRATE_TIERS.forEach(t => {
-      const T = LOOT_TABLES[t], sum = T.drops.reduce((a, d) => a + d.w, 0), fb = T.fallback;
+      const T = LOOT_TABLES[t], sum = T.drops.reduce((a, d) => a + d.w, 0);
       let rows = '';
       const row = (cls, label, amt, p) => '<div class="crLootRow' + cls + '"><span class="crLootL">' + label + '</span><span class="crLootA">' + amt + '</span><b>' + pc(p) + '</b></div>';
       pSp += dist[t] * T.special;
@@ -7866,19 +7860,16 @@ const CrateUi = {
       });
       if (T.special > 0) rows += row(' sp', ic('ic-star') + 'Special', '<span class="crRar r-mythic">' + nm('mythic') + '</span>', T.special);
       h += '<section class="crInfoTier t-' + t + '"><header class="crInfoHead">' + img(t) + '<div><small>Endstufe</small><b>' + nm(t) + '</b></div><em>' + pc(dist[t]) + '</em></header>'
-        + '<div class="crLoot"><div class="crLootRow hd"><span>Belohnung</span><span>Menge</span><span>Chance</span></div>' + rows + '</div>'
-        + '<p class="crInfoFb">' + ic('ic-swap') + '<span>Alle passenden Items schon gesammelt? Dann <b>' + (fb.gems ? fb.gems + (fb.gems === 1 ? ' Juwel' : ' Juwelen') : fmt(fb.coins) + ' Münzen') + '</b>.</span></p></section>';
+        + '<div class="crLoot"><div class="crLootRow hd"><span>Belohnung</span><span>Menge</span><span>Chance</span></div>' + rows + '</div></section>';
     });
     const tot = (icn, v, l) => '<div class="crTotTile">' + icn + '<b>' + v + '</b><span>' + l + '</span></div>';
     h += '<section class="crInfoSec crInfoTot"><h3>Im Schnitt je Kiste</h3><div class="crTotGrid">' + tot(ic('coin'), 'Ø ' + fmt(Math.round(eCoins)), 'Münzen') + tot(ic('gem'), 'Ø ' + (Math.round(eGems * 100) / 100).toLocaleString('de-DE'), 'Juwelen')
-      + tot(ic('ic-star'), pc(pCos), 'Cosmetic') + tot('<svg class="ci crTotSp" aria-hidden="true"><use href="#ic-star"/></svg>', pc(pSp), 'Special') + '</div><p class="crInfoMini">Ohne Ersatzbelohnungen gerechnet.</p></section>';
+      + tot(ic('ic-star'), pc(pCos), 'Cosmetic') + tot('<svg class="ci crTotSp" aria-hidden="true"><use href="#ic-star"/></svg>', pc(pSp), 'Special') + '</div></section>';
     const ach = [3, 4, 5, 6].map(t => ACH_TIERS[t].name + ' ' + ERFOLG_REWARDS[t].crates).join(' · ');
     const src = (id, t, d) => '<div class="crSrcRow"><svg aria-hidden="true"><use href="#' + id + '"/></svg><span><b>' + t + '</b><small>' + d + '</small></span></div>';
     h += '<section class="crInfoSec crInfoFrom"><h3>Woher kommen Kisten?</h3>' + src('ic-clock', 'Stündlich', 'Jede Stunde eine – höchstens ' + CRATE_LIMITS.hourStack + ' warten auf dich.')
       + src('ic-cal', 'Tages-Challenge', 'Platz 1–3: ' + DAILY_GEM_REWARDS.join(' / ') + ' Kisten.') + src('ic-trophy', 'Erfolge', ach + ' Kisten.')
-      + '<p class="crInfoMini">Alle Kisten sind gleich – es zählt nur, wie hoch du sie tippst.</p></section>';
-    if (!shopLive) h += '<p class="crNote">Zurzeit gibt es noch keine Cosmetics im Shop. Bis dahin gibt es bei einem Cosmetic-Fund die Ersatzbelohnung.</p>';
-    else if (!spLive) h += '<p class="crNote">Specials kommen bald – bis dahin zählt ein Special-Treffer wie ein normaler Fund.</p>';
+      + '</section>';
     $('crInfoBody').innerHTML = h;
     showScreen(scrCrInfo); $('crInfoBody').scrollTop = 0; crInfoFade();
   }

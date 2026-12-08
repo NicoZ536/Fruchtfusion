@@ -240,7 +240,7 @@
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3"
           },
           "last": {
-            ".validate": "newData.hasChildren(['t', 'o']) && newData.child('o').val() === newData.parent().child('o').val() && ((data.exists() && newData.child('o').val() === data.child('o').val()) || (newData.child('c').isNumber() && newData.child('g').isNumber() && ((newData.child('c').val() === 0 && newData.child('g').val() === 0 && newData.child('x').exists()) || (newData.child('c').val() > 0 && newData.child('g').val() === 0 && !newData.child('x').exists()) || (newData.child('c').val() === 0 && newData.child('g').val() > 0 && !newData.child('x').exists())) && ((newData.child('t').val() === 'common' && newData.child('u').val().matches(/^[0-4]{3}0$/)) || (newData.child('t').val() === 'rare' && newData.child('u').val().matches(/^[0-4]{3}1$/)) || (newData.child('t').val() === 'epic' && newData.child('u').val().matches(/^[0-4]{3}2$/)) || (newData.child('t').val() === 'legendary' && newData.child('u').val().matches(/^[0-4]{3}3$/)) || (newData.child('t').val() === 'mythic' && newData.child('u').val().matches(/^[0-4]{3}4$/)))))",
+            ".validate": "newData.hasChildren(['t', 'o']) && newData.child('o').val() === newData.parent().child('o').val() && ((data.exists() && newData.child('o').val() === data.child('o').val()) || (newData.child('c').isNumber() && newData.child('g').isNumber() && ((newData.child('c').val() === 0 && newData.child('g').val() === 0 && newData.child('x').exists()) || (newData.child('c').val() > 0 && newData.child('g').val() === 0 && !newData.child('x').exists()) || (newData.child('c').val() === 0 && newData.child('g').val() > 0 && !newData.child('x').exists())) && ((newData.child('t').val() === 'common' && newData.child('u').val().matches(/^[0-4]{0,20}0$/)) || (newData.child('t').val() === 'rare' && newData.child('u').val().matches(/^[0-4]{0,20}1$/)) || (newData.child('t').val() === 'epic' && newData.child('u').val().matches(/^[0-4]{0,20}2$/)) || (newData.child('t').val() === 'legendary' && newData.child('u').val().matches(/^[0-4]{0,20}3$/)) || (newData.child('t').val() === 'mythic' && newData.child('u').val().matches(/^[0-4]{0,20}4$/)))))",
             "id": {
               ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{4,24}$/)"
             },
@@ -251,7 +251,7 @@
               ".validate": "newData.isNumber()"
             },
             "u": {
-              ".validate": "newData.isString() && newData.val().matches(/^[0-4]{1,8}$/)"
+              ".validate": "newData.isString() && newData.val().matches(/^[0-4]{1,21}$/)"
             },
             "c": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000"
