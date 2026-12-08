@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-64">
+<meta name="app-version" content="2026.12.08-65">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3448,9 +3448,7 @@ const LOOT_TABLES = {
 /* Einmalige Kisten-Gutschriften für einzelne Spieler (Ersatz für durch ein Update Verlorenes): id (eindeutig, [a-z0-9_]),
    uid (Konto), crates (Anzahl). Geht über das normale Kisten-Budget, sobald es reicht; Merker wallets/<uid>/gifts/<id> = true
    verhindert doppelte Gutschrift (auch auf verbundenen Geräten). */
-const CRATE_GIFTS = [
-  { id: 'nico_ach8', uid: 'ONIYhwEtMheN2CRLqrpTrx9anb62', crates: 8 }   // 08.12.2026: 8 Erfolgs-Kisten durch Update verloren
-];
+const CRATE_GIFTS = [];   // zurzeit keine (die Gutschrift „nico_ach8“ wurde am 08.12.2026 wieder entfernt)
 /* Kistenquellen: alle vergeben gleichartige Kisten (Start Gewöhnlich), nur die Anzahl unterscheidet sich */
 const CRATE_SOURCES = {
   hour: { name: 'Stündliche Kiste' },
@@ -4109,7 +4107,7 @@ const Wallet = {
   /* Offene einmalige Gutschrift für dieses Konto (nur neues Kistenformat, nicht während Kisten ruhen); budget: nur wenn das Kisten-Budget schon reicht */
   giftDue(budget) {
     const s = this.srv;
-    if (!s || !Rank.uid || s.v !== 2 || this.legacy || this.crateLegacy || this.crateOff || s.cr.mig) return null;
+    if (!s || !Rank.uid || s.v !== 2 || this.legacy || this.crateLegacy || this.crateOff || this.giftOff || s.cr.mig) return null;
     const g = CRATE_GIFTS.find(x => x.uid === Rank.uid && !s.gifts[x.id]);
     if (!g) return null;
     if (budget) { const dt = Math.max(0, (Date.now() - this.at) / 1000 - 1); if (Math.min(CRATE_LIMITS.grantCap, s.cr.kb + dt * CRATE_LIMITS.grantRate) < g.crates + this.q.kq.length) return null; }
@@ -4243,7 +4241,9 @@ const Wallet = {
     // Öffnen abgelehnt: zweimal -> Kiste bleibt im Vorrat, Ergebnis verworfen
     if (!bad && sent.op && sent.op.length && !sent.opGone) { const o = this.q.op[0]; if (o && o.id === sent.op[0].id) { o.rj = (o.rj || 0) + 1; if (o.rj >= 2) { this.q.op.shift(); this.save(); if (cratesReady) Crates.failed(o); } } }
     // Kisten-Gutschrift abgelehnt (z. B. neue Regeln noch nicht veröffentlicht): ohne sie erneut, Kisten bleiben vorgemerkt
-    if (!bad && ((sent.kq && sent.kq.length) || sent.claim || sent.gift) && !this.crateOff) { this.crateOff = true; return this.run(); }
+    // Gutschrift abgelehnt (z. B. Regel für den Merker noch nicht veröffentlicht): nur sie zurückstellen – stündliche Kisten und andere Gutschriften laufen weiter
+    if (!bad && sent.gift && !this.giftOff) { this.giftOff = Date.now(); return this.run(); }
+    if (!bad && ((sent.kq && sent.kq.length) || sent.claim) && !this.crateOff) { this.crateOff = Date.now(); return this.run(); }
     // Erfolgsteil abgelehnt (z. B. Katalog /catalog noch nicht eingespielt): ohne Erfolge erneut, diese bleiben vorgemerkt
     if (!bad && sent.ach && (sent.ach.unlock.length || sent.ach.claim.length) && !this.achOff) { this.achOff = true; return this.run(); }
     // Abgelehnt (passt nicht zum Serverstand): einmal nur mit Ausgaben versuchen, sonst offene Änderungen verwerfen
@@ -7425,6 +7425,9 @@ Crates = {
     const nowT = Date.now();
     // Server-Regeln vor Zusatz 04: alle 3 Minuten erneut versuchen (sobald die neuen Regeln veröffentlicht sind, stellt sich alles von selbst um)
     if (this.blocked() && Wallet.state !== 'norules' && nowT - this.retryT > 180000) { this.retryT = nowT; Wallet.legacy = false; Wallet.crateLegacy = false; Wallet.schedule(300); }
+    // abgelehnte Kisten-Gutschrift bzw. einmalige Gutschrift: alle 3 Minuten neu versuchen (nicht für die ganze Sitzung abschalten)
+    if (Wallet.crateOff && nowT - Wallet.crateOff > 180000) { Wallet.crateOff = 0; Wallet.schedule(300); }
+    if (Wallet.giftOff && nowT - Wallet.giftOff > 180000) { Wallet.giftOff = 0; Wallet.schedule(300); }
     // Serverzeit noch unbekannt (z. B. Netz kurz weg): alle 10 Sekunden nachfragen
     if (SrvTime.off === null && Rank.on && nowT - this.pingT > 10000) { this.pingT = nowT; SrvTime.ping().then(() => { updateCrateBadge(); CrateUi.refresh(); }); }
     updateCrateBadge();
