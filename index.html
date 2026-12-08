@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.07-22">
+<meta name="app-version" content="2026.12.08-23">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1820,7 +1820,7 @@ const POWERUPS = [
 ];
 const UPGRADE_REFUND = 90;      // das frühere Power-up „Aufwerten“: gekaufte werden in Münzen erstattet
 /* Juwelen: seltene zweite Währung (Melonen, Wassermelonen, Tages-Challenge, Tausch gegen Münzen) */
-const GEM_PACKS = [{ g: 1, price: 1000 }, { g: 7, price: 5000 }, { g: 18, price: 10000 }, { g: 30, price: 20000 }];
+const GEM_PACKS = [{ g: 1, price: 1000 }, { g: 7, price: 5000 }, { g: 18, price: 10000 }, { g: 40, price: 20000 }];
 const COSMETICS = [];           // kommt später; der „Mehr kommt bald“-Banner bleibt trotzdem stehen
 /* Anzeigewerte; geändert wird nur über die Geldbörse (Wallet) */
 let coins = 0, gems = 0, roundCoins = 0, roundGems = 0;
@@ -4288,10 +4288,11 @@ shopList.innerHTML = POWERUPS.map(p => '<div class="item" data-id="' + p.id + '"
   '<div class="info"><b>' + p.name + '</b><span>' + p.desc + '</span></div>' +
   '<button class="buy" data-id="' + p.id + '" aria-label="' + p.name + ' für ' + p.price + ' Münzen kaufen"><svg class="ci"><use href="#coin"/></svg><span>' + p.price + '</span></button></div>').join('');
 gemList.innerHTML = GEM_PACKS.map((k, i) => {
-  const bonus = k.g - k.price / 1000;   // gegenüber dem Einzelpreis von 1.000 Münzen je Juwel
+  // Angezeigt wird der Normalbetrag (1 Juwel je 1.000 Münzen) plus Bonus; zusammen ergibt das k.g
+  const base = k.price / 1000, bonus = k.g - base;
   return '<div class="item" data-pack="' + i + '"><div class="pwIcon gemPack"><svg><use href="#gem"/></svg></div>' +
-    '<div class="info"><b><svg class="gi" aria-hidden="true"><use href="#gem"/></svg>' + k.g + '<small>' + (k.g === 1 ? 'Juwel' : 'Juwelen') + '</small></b>' + (bonus > 0 ? '<span class="bonus">+' + bonus + ' gratis</span>' : '<span>Einzelkauf</span>') + '</div>' +
-    '<button class="buy" data-pack="' + i + '" aria-label="' + k.g + (k.g === 1 ? ' Juwel' : ' Juwelen') + ' für ' + fmt(k.price) + ' Münzen kaufen"><svg class="ci"><use href="#coin"/></svg><span>' + fmt(k.price) + '</span></button></div>';
+    '<div class="info"><b><svg class="gi" aria-hidden="true"><use href="#gem"/></svg>' + base + '<small>' + (base === 1 ? 'Juwel' : 'Juwelen') + '</small></b>' + (bonus > 0 ? '<span class="bonus">+' + bonus + ' gratis</span>' : '<span>Einzelkauf</span>') + '</div>' +
+    '<button class="buy" data-pack="' + i + '" aria-label="' + k.g + (k.g === 1 ? ' Juwel' : ' Juwelen') + (bonus > 0 ? ' (' + base + ' plus ' + bonus + ' gratis)' : '') + ' für ' + fmt(k.price) + ' Münzen kaufen"><svg class="ci"><use href="#coin"/></svg><span>' + fmt(k.price) + '</span></button></div>';
 }).join('');
 function renderCosmetics() {
   cosmList.innerHTML = '<div class="soon" role="note"><svg aria-hidden="true"><use href="#ic-star"/></svg><b>Mehr kommt bald!</b><span>Neue Cosmetics sind schon in Arbeit.</span></div>' +

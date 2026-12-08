@@ -11,7 +11,7 @@ Ein Frucht-Merge-Puzzle für den Browser, optimiert für das iPhone. Lass Früch
 - Zwei Wassermelonen platzen und verschwinden.
 - Ragt eine Frucht über die Linie, bleibt noch ein letzter Zug, danach läuft ein Countdown. Fällt eine Frucht aus dem Glas, ist sofort Schluss.
 - Münzen gibt es für große Fusionen und Combos. Im Shop gibt es Power-ups (Tauschen, Schütteln, Hammer); bei Game Over lässt sich zweimal ein Extra-Leben kaufen (250 bzw. 500 Münzen). Das frühere Power-up „Aufwerten“ wurde entfernt; noch vorhandene werden beim Start mit je 90 Münzen erstattet.
-- **Juwelen** (grün) sind die seltene zweite Währung: 1 Juwel pro Fusion zur Melone, 5 pro Fusion zur Wassermelone, 10, wenn zwei Wassermelonen platzen (nicht in der Tages-Challenge). Im Shop-Tab „Juwelen“ lassen sie sich gegen Münzen tauschen: 1 für 1.000, 7 für 5.000, 18 für 10.000, 30 für 20.000 (Kauf mit Bestätigungstipp).
+- **Juwelen** (grün) sind die seltene zweite Währung: 1 Juwel pro Fusion zur Melone, 5 pro Fusion zur Wassermelone, 10, wenn zwei Wassermelonen platzen (nicht in der Tages-Challenge). Im Shop-Tab „Juwelen“ lassen sie sich gegen Münzen tauschen: 1 für 1.000, 5 + 2 gratis für 5.000, 10 + 8 gratis für 10.000, 20 + 20 gratis für 20.000 (Kauf mit Bestätigungstipp).
 - Shop-Tab „Cosmetics“: noch leer, mit dauerhaftem Banner „Mehr kommt bald!“ (`COSMETICS` in `index.html`).
 
 ## Tages-Challenge
@@ -59,7 +59,7 @@ Wird er verändert, überschreibt der nächste Abgleich ihn mit dem Serverstand.
   Juwelen höchstens 40 auf einmal, Nachschub 1 pro Minute. Was darüber hinaus verdient wird, bleibt vorgemerkt
   und wird später übertragen.
 - Power-ups nur gegen ihren Münzpreis (Zähler `b` = je Sorte insgesamt gekauft), Juwelen-Pakete höchstens zum
-  besten Paketkurs (18 Juwelen je 10.000 Münzen, Summen `sp`/`pg`).
+  besten Paketkurs (40 Juwelen je 20.000 Münzen, Summen `sp`/`pg`).
 - Ausgegeben werden kann nur vom Server bestätigtes Guthaben; ausgezahlte Tagesbelohnungen stehen in `dp`.
 - Neue Geldbörse: 50 Münzen. Bis 31.01.2027 werden bestehende Spielstände übernommen (höchstens 25.000 Münzen,
   100 Juwelen, 20 je Power-up).
