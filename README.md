@@ -27,6 +27,10 @@ Im Hauptmenü unter **Täglich · Challenge** gibt es jeden Tag ein anderes Mini
 - Daten: `daily/<tag>/<uid> = { n: Name, s: Wert, t: Serverzeit }` (Tag = Tage seit 1970 in deutscher Zeit; bei Zeit-Modi ist `s` = 10.000.000 − Millisekunden, höher ist also immer besser).
 - **Wichtig:** Die Regeln in [`database.rules.json`](database.rules.json) enthalten dafür den neuen Bereich `daily`. Einmal in der Firebase-Konsole unter **Realtime Database → Regeln** einfügen und veröffentlichen, sonst werden Tagesergebnisse abgelehnt.
 
+## Logo
+
+Tab-Logo und App-Symbol (`favicon.ico`, `favicon-32.png`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png` für den iPhone-Homescreen): der Pfirsich aus dem Spiel auf einer lila Kachel mit Tintenrand und Strahlen wie im Hauptmenü. Gerendert aus den echten Spielgrafiken; für 16 und 32 Pixel mit größerer Frucht und schmalerem Rand.
+
 ## Technik
 
 Eine einzige Datei (`index.html`) ohne Build-Schritt: Canvas-Grafik, eigene Physik, Web-Audio-Sounds. Rekord und Einstellungen liegen im `localStorage` des Browsers; Münzen, Juwelen und Power-ups in der Datenbank (siehe unten), lokal nur zwischengespeichert.
