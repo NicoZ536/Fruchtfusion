@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-27">
+<meta name="app-version" content="2026.12.08-28">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -444,7 +444,9 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .updText b{display:block;margin-bottom:6px;font-size:20px;color:#fff;text-shadow:0 2px 0 var(--ink)}
 .updIcon{width:96px;height:96px;margin:4px auto 16px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#9be7ff,#2a82ec 65%,#1a5bb5);
   border:4px solid var(--ink);box-shadow:inset 0 -6px 0 rgba(0,0,0,.2),0 5px 0 var(--ink)}
-.updIcon svg{width:50px;height:50px;color:#fff;filter:drop-shadow(0 3px 0 var(--ink));animation:spin 2.4s cubic-bezier(.5,0,.3,1) infinite}
+/* Schatten am feststehenden Rahmen, nur der Pfeil dreht sich: der Schatten bleibt unten */
+.updSpin{display:block;width:50px;height:50px;filter:drop-shadow(0 3px 0 var(--ink))}
+.updIcon svg{display:block;width:50px;height:50px;color:#fff;animation:spin 2.4s cubic-bezier(.5,0,.3,1) infinite}
 
 /* ---------- Extra-Leben ---------- */
 .revTimer{position:relative;width:132px;height:132px;margin:4px auto 14px}
@@ -626,7 +628,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <section class="screen" id="scrUpdate" aria-hidden="true" role="dialog" aria-labelledby="updTitle">
   <div class="panel">
     <div class="ribbon c-blue" id="updTitle">Update</div>
-    <div class="updIcon"><svg aria-hidden="true"><use href="#ic-restart"/></svg></div>
+    <div class="updIcon"><span class="updSpin"><svg aria-hidden="true"><use href="#ic-restart"/></svg></span></div>
     <p class="psub updText"><b>Eine neue Version ist da!</b>Rekord, Münzen und Power-ups bleiben erhalten.</p>
     <button class="cb c-green" id="btnUpdate"><svg><use href="#ic-restart"/></svg><span>Aktualisieren</span></button>
   </div>
