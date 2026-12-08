@@ -68,7 +68,7 @@ const pw = { '.validate': "newData.hasChildren(['swap', 'shake', 'hammer'])", $k
 const W = 'newData.parent().parent().parent()', Wo = 'data.parent().parent().parent()', R = "root.child('catalog').child('items').child($id)";
 const NR = 'newData.parent().parent().parent().parent().parent()';
 const hiTier = ['epic', 'legendary', 'mythic'].map(t => '(' + Wo + ch('crates/n/' + t) + '.val() - ' + W + ch('crates/n/' + t) + '.val())').join(' + ');
-const ownedRule = "$id.matches(/^[a-z0-9_]{1,40}$/) && newData.val() === true && (data.exists() || (" + R + ".child('p').isNumber() && (" + W + ".child('gs').val() - " + Wo + ".child('gs').val()) * 1.25 >= " + R + ".child('p').val())" +
+const ownedRule = "$id.matches(/^[A-Za-z0-9_]{1,40}$/) && newData.val() === true && (data.exists() || (" + R + ".child('p').isNumber() && (" + W + ".child('gs').val() - " + Wo + ".child('gs').val()) * 1.25 >= " + R + ".child('p').val())" +
   " || (" + R + ".child('a').exists() && " + NR + ".child('achievements').child($uid).child(" + R + ".child('a').val()).child('c').val() === true && root.child('achievements').child($uid).child(" + R + ".child('a').val()).child('c').val() !== true)" +
   " || (" + R + ".child('k').val() === true && " + W + ".child('crates').child('o').val() > " + Wo + ".child('crates').child('o').val() && " + W + ".child('crates').child('last').child('x').val() === $id && (" + R + ".child('r').val() !== 'mythic' || " + hiTier + ' > 0)))';
 const slots = C.COSMETIC_SLOTS.map(s => s.id);
@@ -87,7 +87,7 @@ const crates = {
   l: { $id: { '.validate': "$id.matches(/^[a-z0-9]{4,24}$/) && newData.hasChildren(['t', 's'])", t: { '.validate': tierRe }, s: { '.validate': 'newData.isString() && newData.val().length <= 12' }, $other: { '.validate': false } } },
   last: { '.validate': "newData.hasChildren(['id', 't', 'o']) && newData.child('o').val() === newData.parent().child('o').val()",
     id: { '.validate': "newData.isString() && newData.val().matches(/^[a-z0-9]{4,24}$/)" }, t: { '.validate': tierRe }, o: { '.validate': 'newData.isNumber()' },
-    c: num(1000000), g: num(1000), x: { '.validate': "newData.isString() && newData.val().matches(/^[a-z0-9_]{1,40}$/)" }, sp: { '.validate': 'newData.isBoolean()' }, fb: { '.validate': 'newData.isBoolean()' }, $other: { '.validate': false } },
+    c: num(1000000), g: num(1000), x: { '.validate': "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{1,40}$/)" }, sp: { '.validate': 'newData.isBoolean()' }, fb: { '.validate': 'newData.isBoolean()' }, $other: { '.validate': false } },
   log: { $i: { '.validate': "$i.matches(/^o[0-9]{1,10}$/) && newData.hasChildren(['t'])" } },
   $other: { '.validate': false }
 };

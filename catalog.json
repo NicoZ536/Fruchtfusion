@@ -407,42 +407,6 @@
    "r": "mythic",
    "o": "crate",
    "k": true
-  },
-  "ach_title_fruchtgott": {
-   "s": "title",
-   "r": "mythic",
-   "o": "achievement",
-   "a": "score_50000"
-  },
-  "ach_fx_feuerwerk": {
-   "s": "fusionFx",
-   "r": "mythic",
-   "o": "achievement",
-   "a": "bursts_300"
-  },
-  "ach_bg_regenbogen": {
-   "s": "background",
-   "r": "mythic",
-   "o": "achievement",
-   "a": "daily_modes_110"
-  },
-  "ach_frame_flamme": {
-   "s": "frame",
-   "r": "mythic",
-   "o": "achievement",
-   "a": "daily_streak_100"
-  },
-  "ach_skin_gold": {
-   "s": "fruitSkin",
-   "r": "mythic",
-   "o": "achievement",
-   "a": "merges_100000"
-  },
-  "ach_name_champion": {
-   "s": "nameStyle",
-   "r": "mythic",
-   "o": "achievement",
-   "a": "lb_top1"
   }
  },
  "ach": {

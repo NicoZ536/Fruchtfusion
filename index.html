@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-40">
+<meta name="app-version" content="2026.12.08-41">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -523,6 +523,8 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .cosFoot .gi,.cosConfirm .gi,.cosPackCalc .gi,.cb .price .gi{width:18px;height:18px;filter:drop-shadow(0 1px 0 var(--ink))}
 .cosFoot.eq{color:#178a3a}.cosFoot.eq svg{width:16px;height:16px}
 .cosFoot.src{font-size:12px;color:#7a6aa8;line-height:1.2}
+.cthumb.loading{background:linear-gradient(110deg,rgba(255,255,255,.08) 30%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.08) 70%) 0 0/200% 100%;animation:cosLoad 1.2s linear infinite}
+@keyframes cosLoad{to{background-position:-200% 0}}
 .cthumb{display:block}
 canvas.cthumb{width:54px;height:54px}
 .cthumb.ic{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--tc,#7d45ea);border:3px solid var(--ink)}
@@ -633,6 +635,8 @@ canvas.cthumb{width:54px;height:54px}
 .achRew.crate .crIc{width:13px;height:11px;border-radius:3px;background:linear-gradient(180deg,var(--c1),var(--c2));border:1.5px solid var(--ink)}
 .achRew.special{background:linear-gradient(100deg,#ffd6e2,#ffe9c2,#d7f1ff);color:#7a0f2a;cursor:pointer;text-decoration:underline}
 .achRew.special svg{width:13px;height:13px;color:#ff2f5f}
+.achRew.special.soon{cursor:default;text-decoration:none;opacity:.8}
+.achDone.soon{color:#9a6a00;font-size:11.5px;text-align:center;max-width:70px;line-height:1.15}
 .achClaim{min-height:42px;padding:0 12px 2px;font-size:16px}
 .achDone{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#178a3a}.achDone svg{width:15px;height:15px}
 .achPop{position:fixed;z-index:31;left:50%;top:calc(env(safe-area-inset-top) + 14px);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:9px 16px 10px 9px;
@@ -2873,11 +2877,45 @@ const COSMETIC_PACKS = [];
         obtain: r === 'mythic' ? 'crate' : 'shop', data: data(slot, r, i), dev: true, packId: r === 'rare' ? 'dev_pack_rare' : undefined });
     });
   });
-  COSMETIC_PACKS.push({ id: 'dev_pack_rare', name: 'Dev-Testpack (Selten)', dev: true,
-    itemIds: COSMETICS_CATALOG.filter(it => it.packId === 'dev_pack_rare').map(it => it.id) });
-  COSMETIC_PACKS.push({ id: 'dev_pack_mix', name: 'Dev-Mischpack', dev: true,
-    itemIds: ['dev_fruitskin_common', 'dev_trail_epic', 'dev_title_legendary', 'dev_frame_mythic'] });
+  COSMETIC_PACKS.push({ id: 'dev_pack_rare', name: 'Dev-Testpack (Selten)', rarity: 'rare', dev: true });
 })();
+
+/* --- COSMETICS WELLE 1 (Bauplan und Regeln: COSMETICS_WELLE1.md) ---
+   Themen mit Rarität; Item-ID = <slot>_<key>; Pack-Mitgliedschaft nur über packId der Items (PACK_SLOTS legt fest, welche Slots im Pack sind). */
+const COSMETIC_THEMES = {
+  zucker: { name: 'Zuckerwatte', rarity: 'common' }, retro: { name: 'Retro-Arcade', rarity: 'common' },
+  eis: { name: 'Eiskristall', rarity: 'common' }, dschungel: { name: 'Dschungel', rarity: 'common' },
+  tiefsee: { name: 'Tiefsee', rarity: 'rare' }, sakura: { name: 'Sakura-Garten', rarity: 'rare' }, geister: { name: 'Geisterstunde', rarity: 'rare' },
+  neon: { name: 'Neon-Nacht', rarity: 'epic' }, vulkan: { name: 'Vulkanglut', rarity: 'epic' },
+  weltall: { name: 'Weltall', rarity: 'legendary' }, gold: { name: 'Gold und Luxus', rarity: 'legendary' },
+  mythos: { name: 'Mythos', rarity: 'mythic' }
+};
+const THEME_KEYS = Object.keys(COSMETIC_THEMES);
+const PACK_SLOTS = {
+  zucker: ['fruitSkin', 'glass', 'background', 'fusionFx', 'ui', 'sfx', 'title'],
+  retro: ['fruitSkin', 'glass', 'fusionFx', 'ui', 'music', 'sfx', 'voice', 'nameStyle'],
+  tiefsee: ['fruitSkin', 'glass', 'background', 'trail', 'music', 'sfx', 'frame', 'title'],
+  sakura: ['fruitSkin', 'background', 'fusionFx', 'trail', 'music', 'voice', 'frame', 'title'],
+  neon: ['fruitSkin', 'glass', 'background', 'fusionFx', 'trail', 'ui', 'music', 'nameStyle', 'frame'],
+  vulkan: ['fruitSkin', 'glass', 'background', 'fusionFx', 'trail', 'voice', 'nameStyle'],
+  weltall: ['fruitSkin', 'glass', 'background', 'fusionFx', 'trail', 'music', 'voice', 'nameStyle', 'frame', 'title']
+};
+/* Mythos-Specials: Quelle je Slot (achievement = Extrem-Erfolg, crate = Kisten-Special-Pool) */
+const MYTHOS_OBTAIN = { fruitSkin: 'achievement', fusionFx: 'achievement', nameStyle: 'achievement', frame: 'achievement', title: 'achievement', voice: 'achievement',
+  glass: 'crate', background: 'crate', trail: 'crate', music: 'crate', sfx: 'crate' };
+Object.keys(PACK_SLOTS).forEach(k => COSMETIC_PACKS.push({ id: 'pack_' + k, name: COSMETIC_THEMES[k].name + '-Pack', rarity: COSMETIC_THEMES[k].rarity, theme: k }));
+/* Eine Kategorie anlegen: names = { themeKey: 'Name' }, data = { themeKey: {…} } (optional, z. B. stageNames).
+   Renderer kommen aus cosmetics/<slot>.js (mod: true). Das Dev-Testitem des Slots entfällt. */
+function addWelle1(slot, names, data) {
+  for (let i = COSMETICS_CATALOG.length - 1; i >= 0; i--) if (COSMETICS_CATALOG[i].dev && COSMETICS_CATALOG[i].slot === slot) COSMETICS_CATALOG.splice(i, 1);
+  Object.keys(names).forEach(k => {
+    const T = COSMETIC_THEMES[k], it = { id: slot + '_' + k, slot, name: names[k], rarity: T.rarity, theme: k, mod: true,
+      obtain: k === 'mythos' ? MYTHOS_OBTAIN[slot] : 'shop', data: (data && data[k]) || {} };
+    if ((PACK_SLOTS[k] || []).includes(slot)) it.packId = 'pack_' + k;
+    COSMETICS_CATALOG.push(it);
+  });
+}
+const packItems = p => COSMETICS_CATALOG.filter(it => it.packId === p.id);
 
 /* =====================================================================
    ERFOLGE: Stufen 1 (Trivial) bis 6 (Extrem). Bedingung = Statistik-Zähler (STAT_DEFS) ≥ Ziel.
@@ -2960,22 +2998,15 @@ const ACHIEVEMENTS = [
   { id: 'cos_30', tier: 5, name: 'Modeikone', desc: 'Besitze 30 Cosmetics.', stat: 'cos_owned', goal: 30 },
   { id: 'crates_100', tier: 5, name: 'Kistenkönig', desc: 'Öffne 100 Kisten.', stat: 'crates_opened', goal: 100 },
   // 6 Extrem (je ein Special-Cosmetic)
-  { id: 'score_50000', tier: 6, name: 'Fruchtgott', desc: 'Erreiche 50.000 Punkte in einer Runde.', stat: 'score_best', goal: 50000, cosmetic: 'ach_title_fruchtgott' },
-  { id: 'bursts_300', tier: 6, name: 'Melonen-Feuerwerk', desc: 'Lass 300 Mal zwei Wassermelonen platzen.', stat: 'bursts', goal: 300, cosmetic: 'ach_fx_feuerwerk' },
-  { id: 'daily_modes_110', tier: 6, name: 'Alle Modi', desc: 'Spiele alle 110 Challenge-Modi.', stat: 'daily_modes', goal: 110, cosmetic: 'ach_bg_regenbogen' },
-  { id: 'daily_streak_100', tier: 6, name: 'Hundert Tage', desc: 'Spiele die Tages-Challenge 100 Tage hintereinander.', stat: 'daily_streak', goal: 100, cosmetic: 'ach_frame_flamme' },
-  { id: 'merges_100000', tier: 6, name: 'Unendliche Fusion', desc: 'Schaffe 100.000 Fusionen.', stat: 'merges', goal: 100000, cosmetic: 'ach_skin_gold' },
-  { id: 'lb_top1', tier: 6, name: 'Champion', desc: 'Stehe auf Platz 1 der Bestenliste.', stat: 'lb_top', goal: 100, cosmetic: 'ach_name_champion' }
+  { id: 'score_50000', tier: 6, name: 'Fruchtgott', desc: 'Erreiche 50.000 Punkte in einer Runde.', stat: 'score_best', goal: 50000, cosmetic: 'title_mythos' },
+  { id: 'bursts_300', tier: 6, name: 'Melonen-Feuerwerk', desc: 'Lass 300 Mal zwei Wassermelonen platzen.', stat: 'bursts', goal: 300, cosmetic: 'fusionFx_mythos' },
+  { id: 'daily_modes_110', tier: 6, name: 'Alle Modi', desc: 'Spiele alle 110 Challenge-Modi.', stat: 'daily_modes', goal: 110, cosmetic: 'voice_mythos' },
+  { id: 'daily_streak_100', tier: 6, name: 'Hundert Tage', desc: 'Spiele die Tages-Challenge 100 Tage hintereinander.', stat: 'daily_streak', goal: 100, cosmetic: 'frame_mythos' },
+  { id: 'merges_100000', tier: 6, name: 'Unendliche Fusion', desc: 'Schaffe 100.000 Fusionen.', stat: 'merges', goal: 100000, cosmetic: 'fruitSkin_mythos' },
+  { id: 'lb_top1', tier: 6, name: 'Champion', desc: 'Stehe auf Platz 1 der Bestenliste.', stat: 'lb_top', goal: 100, cosmetic: 'nameStyle_mythos' }
 ];
-/* Special-Cosmetics der Extrem-Erfolge (Mythisch, nur über den Erfolg) – PLATZHALTER: echte Inhalte folgen mit den Kategorie-Prompts */
-[
-  ['ach_title_fruchtgott', 'title', 'Titel „Fruchtgott“', 'score_50000', { text: 'Fruchtgott', color: '#ff5f8f' }],
-  ['ach_fx_feuerwerk', 'fusionFx', 'Melonen-Feuerwerk', 'bursts_300', { color: '#ff3b6b', sparkle: 18 }],
-  ['ach_bg_regenbogen', 'background', 'Regenbogenwelt', 'daily_modes_110', { c1: '#3b0a5e', c2: '#d6336c', c3: '#0b3d6e' }],
-  ['ach_frame_flamme', 'frame', 'Ewige Flamme', 'daily_streak_100', { color: '#ff6a1f', width: 6, glow: true }],
-  ['ach_skin_gold', 'fruitSkin', 'Goldene Früchte', 'merges_100000', { tint: '#ffcf3f', alpha: 0.45 }],
-  ['ach_name_champion', 'nameStyle', 'Champion-Glanz', 'lb_top1', { color: '#ffe066', glow: true }]
-].forEach(([id, slot, name, ach, data]) => COSMETICS_CATALOG.push({ id, slot, name, rarity: 'mythic', obtain: 'achievement', achievement: ach, data, placeholder: true }));
+/* Mythos-Specials der Extrem-Erfolge: Verknüpfung über ACHIEVEMENTS[].cosmetic; das Item bekommt hier seinen Erfolg (it.achievement) */
+COSMETICS_CATALOG.forEach(it => { if (it.obtain === 'achievement' && !it.achievement) { const a = ACHIEVEMENTS.find(x => x.cosmetic === it.id); if (a) it.achievement = a.id; } });
 COSMETICS_CATALOG.forEach(it => { it.price = cosPrice(it); });
 
 /* Statistik-Zähler für Erfolge (wallets/<uid>/stats/<key>): nur steigend, Zuwachs je Schreibvorgang gedeckelt:
@@ -3101,10 +3132,46 @@ COSMETIC_SLOTS.forEach(s => { COS_DEFAULT[s.id] = { id: 'default', slot: s.id, n
 /* Standard-Stimme (bestehender Ansager, ElevenLabs Voice Design) – Voice-Packs nutzen eigene, klar andere Stimmen */
 COS_DEFAULT.voice.data = { voiceId: 'rOi4r8sg9KTzLguyHKEs', voiceProfile: 'FruchtFusion Ansager: energiegeladener, freundlicher deutscher Gameshow-Ansager, erwachsen, mittlere Tonlage, zügig, fröhlich-aufgedreht, Deutsch.' };
 const cosItem = (id, slot) => (id && id !== 'default' && COS_BY_ID[id] && COS_BY_ID[id].slot === slot ? COS_BY_ID[id] : COS_DEFAULT[slot]);
-const cosVisible = it => !!it && (!it.dev || DEV);
+const cosVisible = it => !!it && (!it.dev || DEV) && !it.hidden;   // hidden: noch unvollständig (z. B. Voice-Pack ohne alle Ansagen)
 const hexA = (hex, a) => { const h = hex.replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
 /* Aktuell angewendete Cosmetic-Parameter (vom Spiel gelesen) */
 const CosFx = { skin: null, glass: null, fx: null, trail: null, sfxRate: 1, voiceRate: 1 };
+/* Cosmetics-Module (Welle 1+): Renderer und Darstellungsdaten liegen in cosmetics/<slot>.js und werden erst bei Bedarf geladen
+   (ausgerüstet, Shop-Kategorie geöffnet, Vorschau). Jede Datei ruft CosMods.def(slot, { apply(it), off(), thumb(it), stage?(box, it, set), css? }).
+   Fehlt eine Datei oder wirft sie einen Fehler, bleibt der Standard (kein Absturz). Versionsparameter = app-version (Update-Popup lädt neu). */
+const COS_VER = (document.querySelector('meta[name="app-version"]') || {}).content || '';
+const CosMods = {
+  mods: {}, wait: {},
+  def(slot, m) {
+    if (m.css) { const st = document.createElement('style'); st.textContent = m.css; st.dataset.cos = slot; document.head.appendChild(st); }
+    try { if (m.init) m.init(); } catch (e) { /* Modul ohne Initialisierung nutzbar */ }
+    this.mods[slot] = m;
+    const w = this.wait[slot]; if (w) w.ok(m);
+  },
+  get(slot) { return this.mods[slot] || null; },
+  load(slot) {
+    if (this.mods[slot]) return Promise.resolve(this.mods[slot]);
+    if (this.wait[slot]) return this.wait[slot].p;
+    const w = {}; w.p = new Promise(ok => { w.ok = ok; }); this.wait[slot] = w;
+    const sc = document.createElement('script');
+    sc.src = 'cosmetics/' + slot + '.js' + (COS_VER ? '?v=' + encodeURIComponent(COS_VER) : '');
+    const fail = () => { if (!this.mods[slot]) { delete this.wait[slot]; sc.remove(); w.ok(null); } };
+    sc.onerror = fail; sc.onload = fail;   // onload ohne def(): Datei fehlerhaft -> Standard
+    document.head.appendChild(sc);
+    return w.p;
+  },
+  ready(list) { return Promise.all(list.filter(it => it && it.mod).map(it => this.load(it.slot))); }
+};
+/* Vorschaubild: Modul-Items laden ihr Modul nach (bis dahin Platzhalter) */
+function cosThumb(it) {
+  const base = COSMETIC_RENDERERS[it.slot];
+  if (!it.mod) return base.thumb(it);
+  const m = CosMods.get(it.slot);
+  if (m) { try { return m.thumb(it); } catch (e) { return base.thumb(COS_DEFAULT[it.slot]); } }
+  const ph = document.createElement('div'); ph.className = 'cthumb loading';
+  CosMods.load(it.slot).then(m2 => { if (m2 && ph.isConnected) { try { ph.replaceWith(m2.thumb(it)); } catch (e) { /* Platzhalter bleibt */ } } });
+  return ph;
+}
 
 const Cosmetics = {
   applied: {},
@@ -3118,8 +3185,18 @@ const Cosmetics = {
     const it = this.equipped(slot);
     if (!force && this.applied[slot] === it.id) return;
     this.applied[slot] = it.id;
-    const r = COSMETIC_RENDERERS[slot];
-    try { r.apply(it); } catch (e) { try { r.apply(COS_DEFAULT[slot]); } catch (e2) { /* Standard bleibt */ } }
+    const base = COSMETIC_RENDERERS[slot], def = () => { try { base.apply(COS_DEFAULT[slot]); } catch (e) { /* Standard bleibt */ } };
+    if (!it.mod) {
+      const m = CosMods.get(slot); if (m && m.off) { try { m.off(); } catch (e) { /* weiter */ } }
+      try { base.apply(it); } catch (e) { def(); }
+      return;
+    }
+    const run = m => {
+      if (this.applied[slot] !== it.id) return;   // inzwischen etwas anderes ausgerüstet
+      if (!m) { def(); return; }
+      try { m.apply(it); } catch (e) { try { if (m.off) m.off(); } catch (e2) { /* weiter */ } def(); }
+    };
+    const m = CosMods.get(slot); if (m) run(m); else CosMods.load(slot).then(run);
   },
   applyAll(force) { COSMETIC_SLOTS.forEach(s => this.applySlot(s.id, force)); },
   equip(slot, id) {
@@ -3131,7 +3208,7 @@ const Cosmetics = {
   },
   /* Pack: Summe der noch fehlenden kaufbaren Items, 20 % Rabatt */
   packInfo(p) {
-    const items = p.itemIds.map(id => COS_BY_ID[id]).filter(cosVisible);
+    const items = packItems(p).filter(cosVisible);
     const buyable = items.filter(it => it.price != null && !this.owned(it.id));
     const sum = buyable.reduce((s, it) => s + it.price, 0), price = Math.round(sum * COSMETIC_PRICING.packDiscount);
     return { items, buyable, sum, price, save: sum - price, complete: items.length > 0 && items.every(it => this.owned(it.id)), canBuy: buyable.length > 0 };
@@ -3150,13 +3227,13 @@ const Cosmetics = {
     if (!Wallet.canGems(info.price)) return 'poor';
     Wallet.buyCos(info.buyable.map(it => it.id), info.price);
     Stats.add('cos_owned', info.buyable.length);
-    if (p.itemIds.every(id => this.owned(id))) Stats.add('packs_done', 1);
+    if (packItems(p).every(it => this.owned(it.id))) Stats.add('packs_done', 1);
     Stats.flush();
     return 'ok';
   },
   equipPack(p) {
     const done = {};
-    p.itemIds.map(id => COS_BY_ID[id]).filter(it => it && this.owned(it.id)).forEach(it => { if (!done[it.slot]) { done[it.slot] = 1; this.equip(it.slot, it.id); } });
+    packItems(p).filter(it => cosVisible(it) && this.owned(it.id)).forEach(it => { if (!done[it.slot]) { done[it.slot] = 1; this.equip(it.slot, it.id); } });
     return Object.keys(done).length;
   },
   ownedCount() { return Object.keys(Wallet.cosOwned()).filter(id => COS_BY_ID[id]).length; },
@@ -3373,7 +3450,7 @@ const pwMap = f => { const o = {}; PW_IDS.forEach(k => { o[k] = f(k); }); return
 const num = (v, max) => (Number.isFinite(+v) && +v > 0 ? Math.min(+v, max) : 0);
 const emptyQ = () => ({ ec: 0, eg: 0, sc: 0, sp: 0, pg: 0, buy: pwMap(() => 0), use: pwMap(() => 0),
   gsp: 0, cos: [], eq: {}, st: {}, kq: [], hq: [], op: [], hh: null });
-const COS_ID_RE = /^[a-z0-9_]{1,40}$/;
+const COS_ID_RE = /^[A-Za-z0-9_]{1,40}$/;
 /* Geldbörse v2: Cosmetics, Statistik und Kisten (fehlende Werte -> Grundzustand) */
 function normCos(c) {
   c = c && typeof c === 'object' ? c : {};
@@ -6238,7 +6315,7 @@ const CosUi = {
   },
   card(it) {
     const b = document.createElement('button'); b.className = 'cosCard r-' + it.rarity + (it.id === 'default' ? ' def' : ''); b.dataset.id = it.id; b.dataset.slot = it.slot;
-    const th = document.createElement('div'); th.className = 'cosThumb'; th.appendChild(COSMETIC_RENDERERS[it.slot].thumb(it));
+    const th = document.createElement('div'); th.className = 'cosThumb'; th.appendChild(cosThumb(it));
     const st = this.status(it);
     const nm = document.createElement('b'); nm.className = 'cosName'; nm.textContent = it.name;
     const rr = document.createElement('span'); rr.className = 'cosRar'; rr.textContent = it.id === 'default' ? 'Standard' : RARITIES[it.rarity].name;
@@ -6248,13 +6325,13 @@ const CosUi = {
     return b;
   },
   renderPacks(grid) {
-    const packs = COSMETIC_PACKS.filter(p => !p.dev || DEV);
+    const packs = COSMETIC_PACKS.filter(p => (!p.dev || DEV) && packItems(p).some(cosVisible));   // Pack ohne Items: noch nicht anzeigen
     if (!packs.length) { grid.appendChild(this.soon()); return; }
     packs.forEach(p => {
       const info = Cosmetics.packInfo(p), b = document.createElement('button');
       b.className = 'cosPack' + (info.complete ? ' done' : ''); b.dataset.pack = p.id;
       const row = document.createElement('div'); row.className = 'cosPackItems';
-      info.items.slice(0, 6).forEach(it => { const t = document.createElement('div'); t.className = 'cosMini r-' + it.rarity; t.appendChild(COSMETIC_RENDERERS[it.slot].thumb(it)); row.appendChild(t); });
+      info.items.slice(0, 6).forEach(it => { const t = document.createElement('div'); t.className = 'cosMini r-' + it.rarity; t.appendChild(cosThumb(it)); row.appendChild(t); });
       const nm = document.createElement('b'); nm.className = 'cosName'; nm.textContent = p.name;
       const sub = document.createElement('span'); sub.className = 'cosPackSub'; sub.textContent = info.items.length + ' Teile';
       const pr = document.createElement('span'); pr.className = 'cosPackPrice';
@@ -6270,7 +6347,7 @@ const CosUi = {
       COSMETIC_SLOTS.filter(s => s.group === g.id).forEach(s => {
         const it = Cosmetics.equipped(s.id), b = document.createElement('button');
         b.className = 'cosSlotRow r-' + it.rarity; b.dataset.pick = s.id;
-        const th = document.createElement('div'); th.className = 'cosMini r-' + it.rarity; th.appendChild(COSMETIC_RENDERERS[s.id].thumb(it));
+        const th = document.createElement('div'); th.className = 'cosMini r-' + it.rarity; th.appendChild(cosThumb(it));
         const tx = document.createElement('span'); tx.className = 'cosSlotTx'; tx.innerHTML = '<small>' + escapeHtml(s.name) + '</small><b>' + escapeHtml(it.name) + '</b>';
         const n = this.items(s.id).filter(x => Cosmetics.owned(x.id)).length;
         const cnt = document.createElement('span'); cnt.className = 'cosCnt'; cnt.textContent = n + ' im Besitz';
@@ -6313,6 +6390,8 @@ const CosPreview = {
     this.item = it;
     showScreen(scrCos);
     this.render();
+    const need = (it ? [it] : this.pack ? this.packItems() : []).filter(x => x.mod && !CosMods.get(x.slot));
+    if (need.length) CosMods.ready(need).then(() => { if (scrCos.classList.contains('show') && this.item === it) this.render(); });   // Modul nachgeladen: neu zeichnen
   },
   close() { this.stopSound(); CosScene.stop(); hideScreen(scrCos); this.item = this.pack = null; CosUi.refresh(); updateShop(); },
   over() {
@@ -6497,7 +6576,9 @@ const Ach = {
   unlocked(id) { return !!(this.srv[id] || this.pend.unlock[id]); },
   claimed(id) { return !!((this.srv[id] && this.srv[id].c) || this.pend.claim[id]); },
   progress(a) { return Math.min(a.goal, Math.floor(Stats.get(a.stat))); },
-  claimable() { return ACHIEVEMENTS.filter(a => this.unlocked(a.id) && !this.claimed(a.id)); },
+  claimable() { return ACHIEVEMENTS.filter(a => this.unlocked(a.id) && !this.claimed(a.id) && this.ready(a)); },
+  /* Extrem-Erfolg: abholbar erst, wenn sein Mythos-Special existiert (sonst ginge es verloren) */
+  ready(a) { const R = ERFOLG_REWARDS[a.tier] || {}, it = a.cosmetic && COS_BY_ID[a.cosmetic]; return !(R.special && a.cosmetic) || (!!it && cosVisible(it)); },
   /* Nach jedem Statistik-Abgleich: neu erreichte Erfolge freischalten */
   check() {
     const fresh = [];
@@ -6509,7 +6590,7 @@ const Ach = {
   },
   claim(id) {
     const a = ACH_BY_ID[id];
-    if (!a || !this.unlocked(id) || this.claimed(id)) return false;
+    if (!a || !this.unlocked(id) || this.claimed(id) || !this.ready(a)) return false;
     const R = ERFOLG_REWARDS[a.tier] || {};
     this.pend.claim[id] = Date.now(); this.save();
     if (R.coins) Wallet.earn(R.coins, 0);
@@ -6615,14 +6696,15 @@ const AchUi = {
     let rew = '';
     if (R.coins) rew += '<span class="achRew"><svg class="ci"><use href="#coin"/></svg>' + fmt(R.coins) + '</span>';
     (R.crates || []).forEach(([t, n]) => { rew += '<span class="achRew crate r-' + t + '"><i class="crIc"></i>' + n + '× ' + RARITIES[t].name + '</span>'; });
-    if (R.special && a.cosmetic && COS_BY_ID[a.cosmetic]) rew += '<button class="achRew special" data-prev="' + a.cosmetic + '"><svg aria-hidden="true"><use href="#ic-star"/></svg>' + escapeHtml(COS_BY_ID[a.cosmetic].name) + ' · Vorschau</button>';
+    if (R.special && a.cosmetic && COS_BY_ID[a.cosmetic] && cosVisible(COS_BY_ID[a.cosmetic])) rew += '<button class="achRew special" data-prev="' + a.cosmetic + '"><svg aria-hidden="true"><use href="#ic-star"/></svg>' + escapeHtml(COS_BY_ID[a.cosmetic].name) + ' · Vorschau</button>';
+    else if (R.special && a.cosmetic) rew += '<span class="achRew special soon"><svg aria-hidden="true"><use href="#ic-star"/></svg>Mythos-Special (folgt bald)</span>';
     const fmtv = v => (a.stat === 'playtime' ? (v >= 3600 ? fmt(Math.floor(v / 3600)) + ' h' : Math.floor(v / 60) + ' min') : a.stat === 'lb_top' ? (v > 0 ? 'Platz ' + (101 - v) : '–') : fmt(v));
     const goalTxt = a.stat === 'lb_top' ? 'Platz ' + (101 - a.goal) : fmtv(a.goal);
     d.innerHTML = '<i class="achMedal"><svg aria-hidden="true"><use href="#' + (st === 'open' ? 'ic-trophy' : 'ic-check') + '"/></svg></i>'
       + '<div class="achTx"><span class="achTier">' + ACH_TIERS[a.tier].name + '</span><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(a.desc) + '</small>'
       + '<div class="achBar"><i style="width:' + pct + '%"></i><span>' + (st === 'open' ? fmtv(cur) + ' / ' + goalTxt : 'Geschafft') + '</span></div>'
       + '<div class="achRews">' + rew + '</div></div>'
-      + (st === 'unlocked' ? '<button class="buy achClaim" data-claim="' + a.id + '"><span>Abholen</span></button>' : st === 'claimed' ? '<span class="achDone"><svg aria-hidden="true"><use href="#ic-check"/></svg>Abgeholt</span>' : '');
+      + (st === 'unlocked' && !Ach.ready(a) ? '<span class="achDone soon">Belohnung folgt</span>' : st === 'unlocked' ? '<button class="buy achClaim" data-claim="' + a.id + '"><span>Abholen</span></button>' : st === 'claimed' ? '<span class="achDone"><svg aria-hidden="true"><use href="#ic-check"/></svg>Abgeholt</span>' : '');
     return d;
   },
   click(e) {
@@ -6936,7 +7018,7 @@ const CrateFx = {
       const it = x.it, R = RARITIES[it.rarity];
       card.innerHTML = '<div class="crCos r-' + it.rarity + (x.k === 'special' ? ' sp' : '') + '"><small>' + (x.k === 'special' ? 'Special · ' : '') + R.name + '</small><div class="crThumb"></div><b>' + escapeHtml(it.name) + '</b><span>' + escapeHtml(SLOT_BY_ID[it.slot].name) + '</span>'
         + (c.dup ? '<em>Schon im Besitz – umgewandelt in Münzen</em>' : '<button class="buy crEquip" data-eq="' + it.id + '"><span>Jetzt ausrüsten</span></button>') + '</div>';
-      const th = COSMETIC_RENDERERS[it.slot] && COSMETIC_RENDERERS[it.slot].thumb(it); if (th) card.querySelector('.crThumb').appendChild(th);
+      const th = cosThumb(it); if (th) card.querySelector('.crThumb').appendChild(th);
       if (x.k === 'special') { this.flash = 1; this.shake(18, 0.6); this.confetti(c, 120); Sound.specialFanfare(); Voice.say('crate_special_found', 7, 3); haptic([60, 40, 60, 40, 120]); }
       else { Sound.cosCard(it.rarity); Voice.say('crate_cosmetic_found', 5, 2.5); haptic([20, 30, 30]); }
     }
