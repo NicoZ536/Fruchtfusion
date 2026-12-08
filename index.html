@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-31">
+<meta name="app-version" content="2026.12.08-32">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -117,6 +117,11 @@ button{font-family:var(--font)}
 .sndChk:active .box{transform:translateY(2px)}
 .sndChk small{display:block;font-size:12px;font-weight:600;color:#d9ccff;text-shadow:0 1.5px 0 var(--ink)}
 .sndChk.dim{opacity:.55}
+.sndChk[hidden]{display:none}
+.sndChk+.sndChk{margin-top:4px}
+/* iPhone-Vibration: unsichtbare Tipp-Flächen (siehe Haptics) */
+.hapHit{position:absolute;inset:0;z-index:3;border-radius:inherit;cursor:inherit;-webkit-tap-highlight-color:transparent}
+.hapCv{display:contents}
 .chip{position:relative;background:linear-gradient(180deg,#7458f2,#4a2fc2);border:3px solid var(--ink);border-radius:20px;
   box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 var(--ink),0 10px 18px rgba(0,0,0,.3)}
 .ci{width:22px;height:22px;display:block;flex:none}
@@ -520,6 +525,22 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
    haben dieselben Größenverhältnisse wie am Smartphone (siehe PC_H).
    ===================================================================== */
 .pc body{cursor:default}
+/* Eigener Cursor (html.curOn: am PC mit Maus aktiv). Spitze des Pfeils = Mausposition. */
+#cur{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;display:none;will-change:transform}
+.curOn #cur{display:block}
+.curOn #cur.out{display:none}
+.curOn,.curOn *{cursor:none !important}
+#cur svg{position:absolute;display:block;transition:transform .14s cubic-bezier(.2,1.6,.4,1),opacity .12s}
+#cur .arrow{left:-6px;top:-7px;transform-origin:6px 7px}
+#cur .beam{left:-10px;top:-20px;opacity:0;transform:scale(.6)}
+#cur .body{transition:fill .12s}
+#cur.hover .arrow{transform:scale(1.14) rotate(-8deg)}
+#cur.hover .body{fill:url(#curGold)}
+#cur.down .arrow{transform:scale(.86) rotate(-4deg)}
+#cur.hover.down .arrow{transform:scale(1) rotate(-12deg)}
+#cur.text .arrow{opacity:0;transform:scale(.6)}
+#cur.text .beam{opacity:1;transform:none}
+#cur.busy .arrow{opacity:.55}
 /* Große Bildschirme: alles Gezeichnete wächst mit (Faktor --k aus layout(), 1 bis 1,45) */
 .pc .screen,.pc #hud,.pc #bar,.pc #toast,.pc .sndPop{zoom:var(--k,1)}
 .pc #toast{top:28px}
@@ -672,6 +693,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc #scrName{align-items:center;padding-top:28px}
 .pc .revPanel{width:min(100%,480px)}
 
+@media (prefers-reduced-motion:reduce){#cur svg{transition:none}}
 @media (prefers-reduced-motion:reduce){.bg i,.logoFruits canvas,.logo .w canvas,.revHeart,.updIcon svg,.rays,.cb.big{animation:none}}
 </style>
 </head>
@@ -785,6 +807,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
         <div class="sl" id="slSfx" role="slider" tabindex="0" aria-label="Lautstärke Soundeffekte und Sprecher" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80"><i class="tr"><i class="fi"></i></i><i class="kn"></i></div>
       </div>
     </div>
+    <label class="sndChk" id="rowHaptic" hidden><input type="checkbox" id="chkHaptic" switch checked><span class="box" aria-hidden="true"><svg><use href="#ic-check"/></svg></span><span>Vibration<small>Spürbares Feedback beim Spielen</small></span></label>
     <label class="sndChk" id="rowVoice"><input type="checkbox" id="chkVoice" checked><span class="box" aria-hidden="true"><svg><use href="#ic-check"/></svg></span><span>Sprecher-Stimme<small id="voiceHint">Ansagen wie „Combo!“ und Früchte</small></span></label>
   </div>
 </div>
@@ -947,6 +970,19 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <div class="pws" id="pws"></div>
 </nav>
 <div id="toast" role="status" aria-live="polite"></div>
+<!-- PC: eigener Cursor im Spielstil (ersetzt den System-Cursor, nur mit Maus) -->
+<div id="cur" aria-hidden="true">
+  <svg class="arrow" viewBox="0 0 40 44" width="40" height="44">
+    <defs>
+      <linearGradient id="curFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9ccff"/></linearGradient>
+      <linearGradient id="curGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a8"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient>
+    </defs>
+    <path class="sh" d="M6 7 L6 36 L13.5 29.5 L19 40.5 L25 37.5 L19.5 26.8 L29.5 26.2 Z" fill="#1b0f4a" transform="translate(1.5 3)"/>
+    <path class="body" d="M6 7 L6 36 L13.5 29.5 L19 40.5 L25 37.5 L19.5 26.8 L29.5 26.2 Z" fill="url(#curFill)" stroke="#1b0f4a" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M9.5 13.5 L9.5 22" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>
+  </svg>
+  <svg class="beam" viewBox="0 0 20 40" width="20" height="40"><path d="M5 4 H15 M10 4 V36 M5 36 H15" stroke="#1b0f4a" stroke-width="6" stroke-linecap="round"/><path d="M5 4 H15 M10 4 V36 M5 36 H15" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+</div>
 
 <script>
 {
@@ -1497,7 +1533,79 @@ const Music = {
   },
   suspend() { Object.keys(this.tr).forEach(k => { if (!this.tr[k].el.paused) this.tr[k].el.pause(); }); }
 };
-const haptic = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* nicht verfügbar */ } };
+/* =====================================================================
+   VIBRATION (nur Smartphones, abschaltbar im Ton-Menü)
+   Android & Co.: navigator.vibrate mit kurzen, knackigen Mustern (Länge = Stärke).
+   iPhone: Safari kennt kein navigator.vibrate. Die Taptic Engine lässt sich nur über
+   einen System-Schalter (<input type="checkbox" switch>) ansprechen:
+   - echte Tipps: unsichtbare <label for="hapSw"> in Knöpfen und um das Spielfeld
+     lösen beim Antippen ein natives Ticken aus (alle iOS-Versionen ab 17.4);
+   - Ereignisse ohne Tipp (Fusion, Combo, Aufprall): label.click() per Skript,
+     das ticken iOS 18 bis 26.4 kurz nach einer Berührung; neuere Versionen ignorieren es.
+   ===================================================================== */
+const KEY_HAPTICS = 'fruchtfusion.haptics';
+const IS_IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const Haptics = {
+  on: true, mode: 'none', busyUntil: 0, busyPri: 0, lastLabel: 0, sw: null, tickLbl: null, hits: [],
+  init() {
+    let v = '1'; try { v = localStorage.getItem(KEY_HAPTICS) || '1'; } catch (e) { /* privat */ }
+    this.on = v !== '0';
+    const touch = navigator.maxTouchPoints > 0 || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
+    if (IS_IOS) this.mode = 'ios';
+    else if (touch && typeof navigator.vibrate === 'function') this.mode = 'vibrate';
+    if (this.mode !== 'ios') return;
+    // Unsichtbarer System-Schalter; jedes Umschalten tickt die Taptic Engine
+    const sw = document.createElement('input');
+    sw.type = 'checkbox'; sw.setAttribute('switch', ''); sw.id = 'hapSw'; sw.tabIndex = -1; sw.setAttribute('aria-hidden', 'true');
+    sw.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;margin:0;opacity:0;pointer-events:none';
+    sw.addEventListener('click', e => { e.stopPropagation(); this.lastLabel = performance.now(); });
+    document.body.appendChild(sw); this.sw = sw;
+    const tl = document.createElement('label'); tl.style.display = 'none'; tl.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(tl); this.tickLbl = tl;
+    // Spielfeld: Tipp auf das Glas tickt
+    const cvEl = document.getElementById('game'), wrap = document.createElement('label');
+    wrap.className = 'hapCv'; wrap.setAttribute('aria-hidden', 'true');
+    cvEl.parentNode.insertBefore(wrap, cvEl); wrap.appendChild(cvEl); this.hits.push(wrap);
+    // Knöpfe: unsichtbare Fläche darüber (nicht bei Formular-Absendeknöpfen, die bräuchten ihr eigenes Klickziel)
+    document.querySelectorAll('button:not([type=submit])').forEach(b => {
+      if (b.closest('label')) return;
+      const l = document.createElement('label'); l.className = 'hapHit'; l.setAttribute('aria-hidden', 'true');
+      b.appendChild(l); this.hits.push(l);
+    });
+    this.wire();
+  },
+  wire() { this.hits.concat(this.tickLbl ? [this.tickLbl] : []).forEach(l => { if (this.on) l.htmlFor = 'hapSw'; else l.removeAttribute('for'); }); },
+  set(on) { this.on = !!on; try { localStorage.setItem(KEY_HAPTICS, on ? '1' : '0'); } catch (e) { /* privat */ } this.wire(); },
+  supported() { return this.mode !== 'none'; },
+  /* Muster: [an, aus, an, …] in ms; pri: Vorrang (größere Ereignisse verdrängen kleinere) */
+  play(p, pri, kind) {
+    if (!this.on || this.mode === 'none') return;
+    const pat = Array.isArray(p) ? p : [p];
+    const now = performance.now();
+    if (pri === undefined) pri = pat.reduce((a, v, i) => a + (i % 2 ? 0 : v), 0);
+    if (now < this.busyUntil && pri < this.busyPri) return;
+    this.busyUntil = now + pat.reduce((a, v) => a + v, 0); this.busyPri = pri;
+    if (this.mode === 'vibrate') { try { navigator.vibrate(pat); } catch (e) { /* nicht verfügbar */ } return; }
+    // iPhone: Tipps ticken bereits über die Labels; nur wenn keins getickt hat (z. B. beim Ziehen), per Skript nachhelfen
+    if (kind === 'ui') { setTimeout(() => { if (performance.now() - this.lastLabel > 120) this.tick(); }, 60); return; }
+    let t = 0;
+    for (let i = 0, n = 0; i < pat.length && n < 4; i += 2, n++) {
+      setTimeout(() => this.tick(), t);
+      t += Math.max(70, (pat[i] || 0) + (pat[i + 1] || 0));
+    }
+  },
+  tick() { if (this.on && this.tickLbl) { try { this.tickLbl.click(); } catch (e) { /* nicht verfügbar */ } } },
+  /* Fusion: je größer die Frucht, desto kräftiger; Combos bekommen einen Nachklopfer */
+  merge(t, cmb) {
+    const d = [10, 12, 13, 15, 17, 20, 24, 28, 34, 42][t];
+    let p = t >= 8 ? [d, 40, Math.round(d * 0.7), 40, d + 18] : t >= 6 ? [d, 35, Math.round(d * 0.6)] : [d];
+    if (cmb >= 2) p = p.concat([45, 8 + Math.min(cmb, 7) * 3]);
+    this.play(p, 20 + t * 6 + cmb * 4);
+  },
+  /* Aufprall einer geworfenen Frucht: ganz leicht, schwere Früchte etwas mehr */
+  land(t, force) { this.play(Math.round(clamp(6 + t * 1.3 + (force - 220) / 90, 7, 18)), 4); }
+};
+const haptic = (p, kind) => Haptics.play(p, undefined, kind);
 
 /* =====================================================================
    4. SPIELKONSTANTEN UND FRÜCHTE
@@ -2308,7 +2416,7 @@ function collide(A, B, dt) {
 /* Erster Aufprall einer geworfenen Frucht: einmalig ein Geräusch, wenn er kräftig genug ist */
 function firstImpact(b, force) {
   b.thud = true;
-  if (force > 220) Sound.thud(b.tier, force);
+  if (force > 220) { Sound.thud(b.tier, force); Haptics.land(b.tier, force); }
 }
 /* Kontakt mit statischer Wand (Normale zeigt ins Gefäß) */
 function wallContact(b, nx, ny, pen, dt) {
@@ -2573,7 +2681,7 @@ function finishMerge(m) {
     noteTier(nt); announceFruit(nt);
     fxMerge(x, y, nt, cmb);
     Sound.merge(nt, cmb);
-    haptic(nt >= 6 ? 28 : 12);
+    Haptics.merge(nt, cmb);
     if (nt === 9) fxFinale(x, y, 'Wassermelone!');
   } else {
     nt = 9; pts = 100 * cmb;
@@ -3087,6 +3195,8 @@ function updateSoundUi() {
     $('val' + n).textContent = on ? pct + ' %' : 'Aus';
   });
   $('chkVoice').checked = p.vOn;
+  $('chkHaptic').checked = Haptics.on;
+  $('rowHaptic').hidden = !Haptics.supported() || isPc;
   $('rowVoice').classList.toggle('dim', !sOn);
   $('voiceHint').textContent = sOn ? 'Ansagen wie „Combo!“ und Früchte' : 'Nur hörbar, wenn Effekte an sind';
 }
@@ -3142,7 +3252,7 @@ function bindSlider(el, part) {
   const end = e => {
     if (!dragging) return;
     dragging = false; el.classList.remove('drag');
-    if (e.type === 'pointerup') { preview(); haptic(5); }
+    if (e.type === 'pointerup') { preview(); haptic(8, 'ui'); }
   };
   el.addEventListener('pointerup', end);
   el.addEventListener('pointercancel', end);
@@ -3247,7 +3357,7 @@ function tryDrop() {
   noteTier(current);
   if (grace === 1) { grace = 2; graceDelay = 1.0; }
   b.a = b.pa = Math.sin(clock * 1.7) * 0.07;
-  Sound.drop(); haptic(8);
+  Sound.drop(); haptic(11, 'ui');
   heldVisible = false; cooldown = COOLDOWN * Mx.cool;
   if (daily) { daily.hold = 0; if (daily.left > 0) daily.left--; }
   current = next; next = randomTier();
@@ -4850,7 +4960,7 @@ window.addEventListener('pointerup', () => Sound.unlock(), { capture: true });
 
 // Buttons mit Press-Feedback
 document.querySelectorAll('button').forEach(b => {
-  b.addEventListener('pointerdown', () => { b.classList.add('pressed'); Sound.unlock(); Sound.click(); haptic(5); });
+  b.addEventListener('pointerdown', () => { b.classList.add('pressed'); Sound.unlock(); Sound.click(); haptic(9, 'ui'); });
   const up = () => b.classList.remove('pressed');
   b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
 });
@@ -4879,7 +4989,11 @@ $('tgSfx').addEventListener('click', () => {
 });
 $('chkVoice').addEventListener('change', e => {
   Sound.setAudio('v', e.target.checked); updateSoundUi();
-  Sound.click(); haptic(5);
+  Sound.click(); haptic(8, 'ui');
+});
+$('chkHaptic').addEventListener('change', e => {
+  Haptics.set(e.target.checked); updateSoundUi();
+  Sound.click(); if (e.target.checked) Haptics.play([14, 50, 22], 30);   // kurzer Doppelklopfer als Bestätigung
 });
 bindSlider($('slMusic'), 'm');
 bindSlider($('slSfx'), 's');
@@ -4899,7 +5013,7 @@ $('btnHome2').addEventListener('click', () => { if (daily) { goToMenu(true); ope
 pwBtns.forEach(b => b.addEventListener('click', () => usePower(b.dataset.id, b)));
 shopList.addEventListener('click', e => { const b = e.target.closest('.buy'); if (b) buy(b.dataset.id, b); });
 gemList.addEventListener('click', e => { const b = e.target.closest('.buy'); if (b) buyGems(+b.dataset.pack, b); });
-document.querySelectorAll('#scrShop .tab').forEach(b => b.addEventListener('click', () => { if (b.dataset.shop !== shopTab) { setShopTab(b.dataset.shop); haptic(6); } }));
+document.querySelectorAll('#scrShop .tab').forEach(b => b.addEventListener('click', () => { if (b.dataset.shop !== shopTab) { setShopTab(b.dataset.shop); haptic(8, 'ui'); } }));
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     pause(); Music.suspend(); Rank.suspend(); Daily.suspend();
@@ -4914,7 +5028,7 @@ document.addEventListener('visibilitychange', () => {
 });
 window.addEventListener('resize', () => { layout(); placeSndPop(); });
 if (PC_MQ) {
-  const onPcChange = () => { const was = isPc; applyPc(); if (was !== isPc) { logoKey = ''; spriteK = 0; layout(); drawStaticPreviews(); placeSndPop(); } };
+  const onPcChange = () => { const was = isPc; applyPc(); if (was !== isPc) { logoKey = ''; spriteK = 0; layout(); drawStaticPreviews(); placeSndPop(); if (!isPc) Cursor.show(false); } };
   if (PC_MQ.addEventListener) PC_MQ.addEventListener('change', onPcChange); else if (PC_MQ.addListener) PC_MQ.addListener(onPcChange);
 }
 if (document.fonts && document.fonts.load) document.fonts.load('700 40px Fredoka').then(() => { logoKey = ''; buildLogo(); }, () => {});
@@ -4961,8 +5075,33 @@ function frame(now) {
   render(alpha);
 }
 
+/* PC-Cursor: folgt der Maus, wird über Knöpfen golden und größer, beim Klicken gedrückt, über Textfeldern ein Strich */
+const Cursor = {
+  el: document.getElementById('cur'), x: -100, y: -100, on: false,
+  HOT: 'button:not(:disabled),[role=slider],.sndChk,.tab,.top3,a[href]',
+  init() {
+    const el = this.el;
+    window.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse' || !isPc) { if (this.on && e.pointerType !== 'mouse') this.show(false); return; }
+      if (!this.on) this.show(true);
+      el.style.transform = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
+      const t = e.target && e.target.closest ? e.target : null;
+      el.classList.toggle('text', !!(t && t.closest('input[type=text],textarea')));
+      el.classList.toggle('hover', !!(t && t.closest(this.HOT)));
+      el.classList.remove('out');
+    }, { passive: true });
+    window.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') el.classList.add('down'); }, { passive: true });
+    window.addEventListener('pointerup', () => el.classList.remove('down'), { passive: true });
+    document.addEventListener('mouseout', e => { if (!e.relatedTarget) el.classList.add('out'); });   // Maus verlässt das Fenster
+    window.addEventListener('blur', () => el.classList.add('out'));
+  },
+  show(on) { this.on = on; document.documentElement.classList.toggle('curOn', on && isPc); }
+};
+
 /* Start */
 let dailyNextCheck = 0;
+Haptics.init();
+Cursor.init();
 Rank.start();
 Daily.start();
 Wallet.start();
