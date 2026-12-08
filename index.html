@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-30">
+<meta name="app-version" content="2026.12.08-31">
 <title>Fruchtfusion</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1416,8 +1416,13 @@ const Voice = {
 
 /* Hintergrundmusik (Suno-Dateien). Lange Stücke laufen als <audio>-Element, damit sie nicht
    komplett dekodiert im Speicher liegen. Menü- und Spielmusik werden überblendet. */
-const MUSIC_TRACKS = { menu: 'musik_menue', game: 'musik_spiel' };
-const HAS_MUSIC = true;         // Suno: musik_menue = "Bouncy Menu Bounce", musik_spiel = "Puzzle Party"
+/* Musik (Suno): je Bereich eine Playlist. Nach jedem Titel folgt ein anderer zufälliger,
+   jede neue Spielrunde startet mit einem anderen Titel als die vorige. */
+const MUSIC_TRACKS = {
+  menu: ['musik_menue', 'musik_menue_2', 'musik_menue_3'],   // "Bouncy Menu Bounce", "Fruity Welcome" (2 Fassungen)
+  game: ['musik_spiel', 'musik_spiel_2', 'musik_spiel_3', 'musik_spiel_4', 'musik_spiel_5']   // "Puzzle Party", "Fruit Fizz Groove", "Juicy Jar Jam" (je 2 Fassungen)
+};
+const HAS_MUSIC = true;
 const MUSIC_VOL = 0.5, MUSIC_FADE = 0.9;
 const Music = {
   tr: {}, on: false,
@@ -1425,13 +1430,29 @@ const Music = {
     if (!HAS_MUSIC || location.protocol === 'file:') return;
     Object.keys(MUSIC_TRACKS).forEach(k => {
       const el = new Audio();
-      el.src = AUDIO_DIR + MUSIC_TRACKS[k] + '.mp3';
-      el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
-      const t = { el, gain: null, v: 0, ok: true };
-      el.addEventListener('error', () => { t.ok = false; });
+      el.loop = false; el.preload = 'auto'; el.setAttribute('playsinline', '');
+      const t = { el, gain: null, v: 0, ok: true, list: MUSIC_TRACKS[k].slice(), bad: {}, cur: '' };
+      // Defekte oder fehlende Datei: überspringen; erst wenn alle fehlen, bleibt dieser Bereich still
+      el.addEventListener('error', () => { if (t.cur) t.bad[t.cur] = true; if (!this.pick(k)) t.ok = false; else this.resume(k); });
+      el.addEventListener('ended', () => { this.pick(k); this.resume(k); });   // nächster Titel der Playlist
       this.tr[k] = t;
+      this.pick(k);
     });
     this.on = true;
+  },
+  /* Zufälligen anderen Titel laden (nicht derselbe wie gerade); false, wenn keiner mehr spielbar ist */
+  pick(k) {
+    const t = this.tr[k], ok = t.list.filter(n => !t.bad[n]);
+    if (!ok.length) return false;
+    const pool = ok.length > 1 ? ok.filter(n => n !== t.cur) : ok;
+    t.cur = pool[Math.floor(Math.random() * pool.length)];
+    t.el.src = AUDIO_DIR + t.cur + '.mp3';
+    return true;
+  },
+  /* Nach einem Titelwechsel weiterspielen, wenn dieser Bereich gerade hörbar ist */
+  resume(k) {
+    const t = this.tr[k];
+    if (t.v > 0 && Sound.musicAudible() && !document.hidden) { const p = t.el.play(); if (p && p.catch) p.catch(() => {}); }
   },
   /* Nach dem ersten Tippen an den AudioContext hängen (Lautstärke über GainNode, auch auf iOS) */
   attach() {
@@ -1470,7 +1491,7 @@ const Music = {
         const p = t.el.play(); if (p && p.catch) p.catch(() => {});
       } else if ((t.v <= 0 || !allowed) && !t.el.paused) {
         t.el.pause();
-        if (t.v <= 0 && k === 'game') t.el.currentTime = 0;    // neue Runde beginnt von vorn
+        if (t.v <= 0 && k === 'game') this.pick(k);    // neue Runde beginnt mit einem anderen Titel
       }
     });
   },

@@ -44,7 +44,10 @@ Ansager und Soundeffekte liegen als MP3 im Ordner `audio/` (erstellt mit ElevenL
 
 - Ansagen: je Ansage-Gruppe 10 Varianten als `<gruppe>_1.mp3` … `<gruppe>_10.mp3`. Gruppen: `start`, `ende`, `rekord`, `combo2` … `combo7`, `frucht_<frucht>`, `geplatzt`, `letzter_zug`, `rausgefallen`, `extraleben` (nach dem Kauf) und `extraleben_popup` (wenn das Extra-Leben-Fenster erscheint), `highscore` (eigener Rekord während der Runde übertroffen) und `platz1` … `platz5` (die Runde bringt dich in der Bestenliste unter die Top 5); für die Tages-Challenge `daily_start`, `daily_letzter_versuch` (3. Versuch), `daily_zehn` (noch 10 Sekunden), `daily_zeit`, `daily_fertig` (alle Früchte verbraucht), `daily_geschafft`, `daily_nicht_geschafft`, `daily_tagesbest`, `daily_beben` (vor einem Beben), `daily_belohnung` und `daily_neu` (erster Besuch des Tages). Das Spiel wählt zufällig, nie zweimal direkt hintereinander dieselbe; pro Gruppe sind nur 2 Varianten dekodiert im Speicher.
 - `sfx_*`: Soundeffekte
-- Musik (Suno): `audio/musik_menue.mp3` („Bouncy Menu Bounce“) und `audio/musik_spiel.mp3` („Puzzle Party“), abschaltbar über `HAS_MUSIC` in `index.html`
+- Musik (Suno, instrumental): je Bereich eine Playlist in `MUSIC_TRACKS` (`index.html`). Nach jedem Titel folgt ein anderer zufälliger, jede neue Runde startet mit einem anderen Titel; fehlende Dateien werden übersprungen. Abschaltbar über `HAS_MUSIC`.
+  - Menü: `musik_menue.mp3` („Bouncy Menu Bounce“), `musik_menue_2.mp3` und `musik_menue_3.mp3` („Fruity Welcome“)
+  - Spiel: `musik_spiel.mp3` („Puzzle Party“), `musik_spiel_2.mp3` und `musik_spiel_4.mp3` („Fruit Fizz Groove“), `musik_spiel_3.mp3` und `musik_spiel_5.mp3` („Juicy Jar Jam“)
+  - Alle auf etwa −16 LUFS angeglichen, 96 kbit/s, mit kurzem Ein- und Ausblenden
 
 ## Bestenliste (Firebase)
 
