@@ -74,6 +74,8 @@ Pro Kategorie (außer UI) ein Mythos-Item mit Thema "mythos" und der Rarität my
 10. Audio (music, sfx, voice): Zugriff auf die MCP-Dienste prüfen (Suno für Musik, ElevenLabs für Soundeffekte und Stimmen). Vor jeder Generierung die Anzahl der Generierungen nennen und auf meine Freigabe warten, weil sie Guthaben verbrauchen. Nie dieselbe Generierung wiederholen. Ist kein Zugriff vorhanden, schreibe stattdessen eine Auftragsdatei (AUDIO_AUFTRAEGE_<KATEGORIE>.md) mit allem, was nötig ist (Prompts, Texte, Dateinamen, Längen), damit ich die Dateien separat erzeugen lassen kann. Normalisierte Lautstärke, kleine Dateigrößen (MP3), Dateinamen im bestehenden Schema des Ordners audio/.
 11. Abschluss jeder Kategorie: CLAUDE.md um Besonderheiten ergänzen, version.json erhöhen, Tests (jedes Item: Vorschau, Kauf, Ausrüsten, im Spiel, Neuladen, Kombination mit anderen Slots, iPhone-Größe, Performance-Stichprobe), Kurzbericht mit Anzahl umgesetzter Items, Prüfungen und Offenem. Keine Wiederholung des Codes.
 
+12. Skin-bezogene Ansagen (Zusatz 03, Pflicht): Jedes Frucht-Skin hat `stageNames` (Objektname je Stufe mit Artikel, Genus, Plural). Ansagen, die ein Objekt der Fruchtreihe nennen, gibt es je Kombination aus Skin und Voice-Pack (je mindestens 10 Variationen) plus 10 neutrale Varianten je Voice-Pack. Neues Frucht-Skin = Ansagen für alle Voice-Packs erzeugt oder als Auftrag geplant; neues Voice-Pack = deckt alle Skins ab. Nie der Objektname eines anderen Skins. Details: CLAUDE.md, AUDIO_INVENTAR.md.
+
 ## Empfohlene Reihenfolge der Kategorie-Prompts
 
 01 Frucht-Skins, 02 Glas, 03 Hintergründe, 04 Fusions-Effekte, 05 Drop-Trails, 06 UI-Designs, 07 Namensstile, 08 Rahmen, 09 Titel, 10 Musik, 11 Soundeffekte, 12 Stimmen. Audio zuletzt, weil es Guthaben verbraucht.

@@ -12,7 +12,7 @@ Ein Frucht-Merge-Puzzle für den Browser, optimiert für das iPhone. Lass Früch
 - Ragt eine Frucht über die Linie, bleibt noch ein letzter Zug, danach läuft ein Countdown. Fällt eine Frucht aus dem Glas, ist sofort Schluss.
 - Münzen gibt es für große Fusionen und Combos. Im Shop gibt es Power-ups (Tauschen, Schütteln, Hammer); bei Game Over lässt sich zweimal ein Extra-Leben kaufen (250 bzw. 500 Münzen). Das frühere Power-up „Aufwerten“ wurde entfernt; noch vorhandene werden beim Start mit je 90 Münzen erstattet.
 - **Juwelen** (grün) sind die seltene zweite Währung: 1 Juwel pro Fusion zur Melone, 5 pro Fusion zur Wassermelone, 10, wenn zwei Wassermelonen platzen (nicht in der Tages-Challenge), dazu manchmal aus Kisten. Im Shop-Tab „Juwelen“ lassen sie sich gegen Münzen tauschen: 1 für 1.000, 5 + 2 gratis für 5.000, 10 + 8 gratis für 10.000, 20 + 20 gratis für 20.000 (Kauf mit Bestätigungstipp; der Bonus steht als orangefarbenes Preisschild an der Karte, am PC schräg an der Ecke).
-- Shop-Tab „Cosmetics“: noch leer, mit dauerhaftem Banner „Mehr kommt bald!“ (`COSMETICS` in `index.html`).
+- Shop-Tab „Cosmetics“: Frucht-Skins, Glas, Hintergründe, Effekte, UI-Designs, Profil-Deko und mehr (siehe unten).
 
 ## Tages-Challenge
 
@@ -52,7 +52,9 @@ Shop-Tab **Cosmetics**: 12 Kategorien (Spielwelt: Frucht-Skins, Glas, Hintergrun
 - **Nur Juwelen:** Preis = Basispreis der Rarität (Gewöhnlich 40, Selten 100, Episch 250, Legendär 600) × Kategoriefaktor. Mythisch ist nie kaufbar (nur über extreme Erfolge oder sehr seltene Kisten). Packs kosten 80 % der noch fehlenden Teile; gekaufte Pack-Teile sind einzeln an- und ablegbar, „Ganzes Pack ausrüsten“ setzt alle auf einmal.
 - **Vorschau für alles** vor dem Kauf: Mini-Glas mit Drop, Trail und Fusion (Spielwelt), Beispiel-Oberfläche (UI), Anhören (Sound), Bestenlisten-Zeile (Profil), „Pack testen“. Die Vorschau ändert nie den echten Stand.
 - **Für andere sichtbar:** Namensstil, Rahmen und Titel stehen im eigenen Bestenlisten-Eintrag (`scores/<uid>/ns|fr|ti`).
-- Live-Inhalte folgen; zum Testen gibt es Platzhalter-Items und -Packs, die nur mit `?dev=1` in der Adresse sichtbar sind.
+- **Welle 1:** 136 Items in 12 Themen (Zucker, Retro, Eis, Dschungel, Tiefsee, Sakura, Geister, Neon, Vulkan, Weltall, Gold, Mythos) und 7 Packs (Zucker, Retro, Tiefsee, Sakura, Neon, Vulkan, Weltall). Mythos-Teile sind Specials: Titel, Fusions-Effekt, Stimme, Rahmen, Frucht-Skin und Namensstil über Extrem-Erfolge, Glas, Hintergrund, Trail, Musik und Soundeffekte als seltene Kisten-Funde.
+- **Module:** Die Darstellung jeder Kategorie liegt in `cosmetics/<kategorie>.js` und wird erst geladen, wenn ein Item ausgerüstet, im Shop angesehen oder in der Vorschau gezeigt wird. Fehlt ein Modul, bleibt das Standard-Aussehen. Bauplan und Regeln: `COSMETICS_WELLE1.md`.
+- **Audio-Items** (Musik, Soundeffekte, Stimmen) sind versteckt, bis ihre Dateien vollständig vorliegen (`AUDIO_READY`). Aufträge und Stand: `AUDIO_AUFTRAEGE_*.md`, `AUDIO_INVENTAR.md`. Fehlende Dateien fallen immer auf den Standard zurück, nie auf Stille.
 
 **Einrichtung in Firebase:** `node tools/build-firebase.js` erzeugt `catalog.json` und die Regeln. In der Konsole unter **Realtime Database → Daten** den Knoten `/catalog` per **JSON importieren** mit `catalog.json` füllen (Admin-Zugriff; die Regeln machen `/catalog` für Spieler schreibgeschützt) und die neue `database.rules.json` veröffentlichen. Ohne `/catalog` lehnt der Server Käufe ab, das Spiel nimmt sie dann zurück.
 

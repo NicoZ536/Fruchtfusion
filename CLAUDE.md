@@ -56,3 +56,51 @@
   - Modul-Aufbau: `CosMods.def(slot, { apply(it), off(), thumb(it), stage?(box, it, set), css? })`. `apply` wendet das Item im Spiel an, `off` räumt auf (Wechsel auf Standard/anderes Item), `thumb` liefert das Shop-Bild, `stage` die große Vorschau, `css` wird einmal eingehängt.
   - Laden: `CosMods.load(slot)` (Promise) beim Ausrüsten, beim Öffnen der Shop-Kategorie (Platzhalter bis geladen) und in der Vorschau. URL `cosmetics/<slot>.js?v=<app-version>`, damit das Update-Popup automatisch die neuen Module holt. Fehlt die Datei oder wirft sie, bleibt der Standard.
   - Veröffentlichen: den Ordner `cosmetics/` mit ins Deploy-Repo kopieren und beim Artefakt mit hochladen. Tests: `mk.sh` verlinkt `cosmetics/` in die Testseiten.
+
+## Ansagen: Vollständigkeit und Skin-Bezug (Zusatz 02 und 03, verbindlich)
+
+- **Vollständig:** Das Standard-Pack und jedes Voice-Pack decken ALLE Ansage-IDs aus `tools/voicelines.json` ab (Cosmetics, Erfolge, Kisten eingeschlossen), je mindestens 10 Varianten, Kisten-Ansagen genau 1. Der Fallback auf die Standardstimme ist nur ein Sicherheitsnetz, kein Dauerzustand. Ein Voice-Pack ist erst sichtbar/kaufbar mit `data.complete: true`, vorher `hidden`. Neue Ansage-ID: in `tools/voicelines.json` eintragen (Texte, Varianten, ggf. `nameBound`).
+- **Prüfen:** `node tools/voice-check.js` zählt die Dateien je ID und Pack (Standard: `audio/`, Pack: `audio/voice/<itemId>/`) und schreibt Tabellen in `AUDIO_INVENTAR.md`.
+- **Objektbezogene Ansagen (`VOICE_NAMEBOUND`):** nennen ein Objekt der Fruchtreihe (oder allgemein „Frucht/Früchte“). Jedes Frucht-Skin hat `data.stageNames` (je Stufe `{ n, a, g, pl }`). Auswahl zur Laufzeit (`VoiceSel`): (Pack, Skin) → (Pack, neutral) → (Standard, Skin) → (Standard, neutral) → keine Ansage. Nie der Objektname eines anderen Skins.
+- **Pflichtpunkt (Definition of Done):** Neues Frucht-Skin → für ALLE Voice-Packs inkl. Standard die objektbezogenen Ansagen mit ≥ 10 Varianten erzeugen oder als Auftrag planen (`AUDIO_AUFTRAEGE_STIMMEN_<packKey>.md`, je Skin je ID 10 Texte). Neues Voice-Pack → deckt ALLE Skins inkl. Standard ab, plus 10 neutrale Varianten je objektbezogener ID. Skins mit denselben `stageNames` wie die echten Früchte teilen sich die normalen Dateien (Namensset `default`).
+- **Dateien:** neutral `audio/neutral/<id>_<n>.mp3`, eigenes Namensset `audio/skins/<skinId>/<id>_<n>.mp3`, im Pack dieselben Unterordner unter `audio/voice/<itemId>/`. Vorhandene Sätze eintragen: Standard in `VOICE_AVAIL`, Packs in `data.neutral` / `data.skins`.
+- **Generieren:** erst nach Freigabe der genannten Gesamtzahl (Guthaben), in Stufen: alle Skins für ein Pack vollständig, dann das nächste (Reihenfolge: Standard, die 7 Pack-Themen, der Rest).
+
+### Welle 1 – 01 Frucht-Skins (`cosmetics/fruitSkin.js`)
+- Skin-Engine: `paintFruit` mit getauschter Palette (`withPalette`) + Thema-`post` (Muster, Kontur, Deko, Compositing nur auf Fruchtpixeln) + optional `sat` (Sättigung), `pixel` (Pixel-Raster), `glow` (Schein um die Silhouette). Formen und Merkmale je Stufe bleiben (Lesbarkeit der Merge-Reihe).
+- Spiel: `CosFx.skinMod.sprite(t, R, k)` ersetzt die Sprites in `buildSprites`; animierte Skins (Weltall, Gold, Mythos) über `CosFx.skinAnim` = ein vorgerendertes Overlay je Stufe, nur gedreht/überblendet; `prefers-reduced-motion` schaltet es ab. `CosFx.skinPalette[t] = [hell, Grund]` für Fusions-Effekte.
+- Alle 12 Skins zeigen Früchte: `stageNames` = `STAGE_NAMES_DEFAULT` (Namensset `default`, keine eigenen Ansage-Sätze nötig). Ein Skin mit anderen Objekten braucht eigene `stageNames` und die Ansagen laut Zusatz 03.
+
+### Welle 1 – 02 Glas-Designs (`cosmetics/glass.js`)
+- Je Design `back` (Innenraum, nur dezente Tönung) und `front` (Wände/Dekor nur außerhalb 0…W × …H), einmal in die Glas-Canvases von `buildGlass` gezeichnet (`CosFx.glassMod`). Kollisionsgeometrie bleibt exakt.
+- Überragungslinie: `CosFx.glassLine` (idle-Farbe/-Deckkraft/-Breite je Design); Warnung bleibt rot, letzter Zug gelb (sofort erkennbar), Werte in `GLASS_LINE_DEFAULT`.
+- Animation (Tiefsee, Neon, Vulkan, Weltall, Gold, Mythos) über `CosFx.glassAnim(c, clock, H)`: vorgerendertes Overlay mit wechselnder Deckkraft oder wenige Kreise.
+
+### Welle 1 – 03 Hintergründe (`cosmetics/background.js`)
+- Eigener Canvas `#bgCv` hinter dem Spiel (z-index 0), eigene 30-fps-Schleife (pausiert bei verstecktem Tab). Je Szene: statische Himmelsebene mit eingebackener ruhiger Zone hinter dem Glas (`calm`, abgedunkelt bzw. bei hellen Szenen farbig getönt), langsame Ebenen (Drift, Aurora, Nebel, Quallen, Glühen, Glanz) als Zwischenbild 10×/s (Aurora 5×/s), schnelle Teile (Gitter, Partikel-Pool mit fester Obergrenze) je Bild. Hinter dem Glas werden Partikel und Gitter nicht gezeichnet.
+- Auflösung: 1 CSS-Pixel je Pixel, große Fenster 0,7 (weiche Motive). Im Menü auf 70 % gedämpft. Die `body`-Farben (`--bg1..3`) werden passend gesetzt, `CosFx.noAmbient` schaltet die Standard-Lichtpunkte ab.
+
+### Welle 1 – 04 Fusions-Effekte (`cosmetics/fusionFx.js`)
+- `CosFx.fxMod.merge(x, y, tier, cmb)` / `.burst(x, y)` ersetzen die farbigen Ringe und Partikel in `fxMerge`/`fxMelonBurst` (Lichtblitz, Wackeln, Zeitlupe bleiben). Partikel = Sprites (kind 4) aus dem Spiel-Pool (`cosApi().fxEmit`), höchstens 150 gleichzeitig (`fxSprites`), bei Last (geglättete Bildzeit `fxLoad` > 1/40 s) halbiert. Intensität nach Stufe und Combo; Platzen mit eigener Inszenierung. Skin-Palette (`CosFx.skinPalette`) färbt Teile (Zucker, Retro, Neon).
+- Die Vorschau nutzt dieselben Effektfunktionen mit einem lokalen Mini-Pool (`localEmitter`).
+
+### Welle 1 – 05 Drop-Trails (`cosmetics/trail.js`)
+- Eigener kleiner Pool (höchstens 90 Partikel), Ausstoß 30×/s nur während des Falls (`!b.thud && !b.merging`), gezeichnet in `renderTrails` – also nach der Zielhilfe und vor den Früchten (Trail liegt hinter der Frucht, nie über der Zielhilfe). Neon/Mythos zusätzlich Lichtband entlang `b.tr`.
+- Zielhilfe: nur Farben/Strichmuster je Trail (`CosFx.trailMod.guide`), Position und Landekreis unverändert.
+
+### Welle 1 – 07 Namensstile, 08 Rahmen, 09 Titel (`cosmetics/nameStyle.js`, `frame.js`, `title.js`)
+- Reines CSS an Klassen: `.ns-<id>` (Name), `.fr-<id>` + `.cosFr` (Zeile, Umrandung per box-shadow und zwei SVG-Eckzierden – Zeilenhöhe/Aufbau unverändert), `.ti-<id>` (Titel-Pille mit SVG-Symbol). Titeltext steht im Katalog (`data.text`) und kommt nur per `textContent`; der Titel sitzt in der zweiten Zeile der Listenzeile, gleiche Höhe wie ohne Titel.
+- `decorateProfile` lädt die Module fremder Profile nach (Bestenliste, Top 3, Tageslisten über `profileOf(uid)`); ungültige oder fremde Slot-IDs fallen auf den Standard zurück. Animationen nur an sichtbaren Zeilen (`cosVis` über IntersectionObserver) und nicht bei reduzierter Bewegung.
+- Namen werden nirgends auf dem Canvas gezeichnet; `nameStyle.canvasStyle(it)` liefert trotzdem Farbe/Schatten als Ersatz.
+
+### Welle 1 – 06 UI-Designs (`cosmetics/ui.js`)
+- Theme = Klasse `.uiT-<key>` am `<html>` (oder an einem Container für die Vorschau). Sie setzt die Variablen `--ink`, `--cream`, `--gold`, `--pn1..3` (Fenster), `--ch1..2` (Chips/HUD), `--co1..2` (Münz-Pillen), `--scrim` (Abdunklung) und stylt Bausteine (Fenster, Bänder, Knöpfe nach Farbklasse, Kacheln, Listen, Shop-Karten, Toasts, Balken, Einstellungen). Die Standardwerte stehen als Fallback in den Regeln (`var(--pn1,#7d60f7)` …) – ohne Theme sieht alles aus wie vorher.
+- Nur Optik: keine Größen, Abstände oder Touch-Ziele ändern; nur Systemschriften (Retro-Bänder Monospace in kleinerer Größe, Gold-Bänder Georgia). Raritätsfarben und Kisten-Raritätsfarben bleiben.
+- Neue UI-Bausteine mit festen Farben: über diese Variablen färben, sonst passen sie nicht zu den Themes.
+
+### Welle 1 – 10 Musik, 11 Soundeffekte, 12 Stimmen (`cosmetics/music.js`, `sfx.js`, `voice.js`)
+- **Sichtbarkeit:** Audio-Items sind `hidden`, bis ihre Dateien vollständig da sind; dann die Item-ID in `AUDIO_READY.music/sfx/voice` (Katalog-Block) eintragen. Voice-Packs zusätzlich nur mit `data.complete: true`. `Cosmetics.buy` lehnt versteckte Items ab; Mythos-Erfolge bleiben bis dahin „Belohnung folgt“.
+- **Musik:** `audio/music/<itemId>.mp3` (Loop). Fehlt die Datei, spielt die Standard-Playlist weiter; Wechsel mit kurzer Überblendung. Vorschau = 20-s-Ausschnitt mit Ausblenden. Menü-Musik bleibt immer die Standardmusik.
+- **Soundeffekte:** IDs in `tools/sfx_ids.json` (`SFX_CORE` 19 Spiel-Sounds, `SFX_META` 28 Menü/Shop/Kisten). Dateien `audio/sfx/<itemId>/<id>.mp3`. Reihenfolge zur Laufzeit (`SfxPack`): Pack-Datei → Standard-Datei → Synth. Fehlende Dateien also nie Stille.
+- **Stimmen:** Steckbrief in `data.voiceProfile`, `voiceId` nach dem Voice Design eintragen; Texte je Pack in `AUDIO_AUFTRAEGE_STIMMEN_<key>.md` (701 Dateien), Standard in `AUDIO_AUFTRAEGE_STIMMEN.md`.
+- **Prüfen:** `node tools/audio-check.js` (Musik/SFX je Pack) und `node tools/voice-check.js` (Ansagen) schreiben `AUDIO_INVENTAR.md`. Aufträge: `AUDIO_AUFTRAEGE_MUSIK.md`, `AUDIO_AUFTRAEGE_SFX.md`. Generieren nur nach Freigabe der genannten Anzahl, nie wiederholen.

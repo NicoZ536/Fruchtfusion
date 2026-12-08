@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-41">
+<meta name="app-version" content="2026.12.08-50">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -136,11 +136,11 @@ button{font-family:var(--font)}
 /* iPhone-Vibration: unsichtbare Tipp-Flächen (siehe Haptics) */
 .hapHit{position:absolute;inset:0;z-index:3;border-radius:inherit;cursor:inherit;-webkit-tap-highlight-color:transparent}
 .hapCv{display:contents}
-.chip{position:relative;background:linear-gradient(180deg,#7458f2,#4a2fc2);border:3px solid var(--ink);border-radius:20px;
+.chip{position:relative;background:linear-gradient(180deg,var(--ch1,#7458f2),var(--ch2,#4a2fc2));border:3px solid var(--ink);border-radius:20px;
   box-shadow:inset 0 3px 0 rgba(255,255,255,.28),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 var(--ink),0 10px 18px rgba(0,0,0,.3)}
 .ci{width:22px;height:22px;display:block;flex:none}
 /* Münzzähler mit überstehender Münze */
-.coins{position:relative;display:inline-flex;align-items:center;height:40px;padding:0 14px 0 32px;margin-left:18px;border-radius:999px;background:linear-gradient(180deg,#3a2492,#21125c);
+.coins{position:relative;display:inline-flex;align-items:center;height:40px;padding:0 14px 0 32px;margin-left:18px;border-radius:999px;background:linear-gradient(180deg,var(--co1,#3a2492),var(--co2,#21125c));
   border:3px solid var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 var(--ink);font-size:21px;font-weight:700;color:#fff;text-shadow:0 2px 0 var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .coins>.ci{position:absolute;left:-18px;top:50%;width:46px;height:46px;margin-top:-23px;filter:drop-shadow(0 3px 0 var(--ink))}
 /* Juwelen: gleiche Pille, grünes Juwel */
@@ -204,10 +204,10 @@ button{font-family:var(--font)}
 /* ---------- Screens und Popups ---------- */
 .screen{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;
   padding:calc(env(safe-area-inset-top) + 18px) calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 18px) calc(env(safe-area-inset-left) + 18px);
-  background:rgba(14,6,44,.66);opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+  background:var(--scrim,rgba(14,6,44,.66));opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
 .screen.show{opacity:1;visibility:visible;transition:opacity .4s ease}
 .panel{position:relative;width:min(100%,370px);max-height:calc(100% - 30px);margin-top:30px;padding:46px 20px 24px;border-radius:30px;text-align:center;
-  background:linear-gradient(180deg,#7d60f7 0%,#5638d8 42%,#4127b2 100%);border:4px solid var(--ink);
+  background:linear-gradient(180deg,var(--pn1,#7d60f7) 0%,var(--pn2,#5638d8) 42%,var(--pn3,#4127b2) 100%);border:4px solid var(--ink);
   box-shadow:inset 0 4px 0 rgba(255,255,255,.28),inset 0 -6px 0 rgba(0,0,0,.2),0 8px 0 var(--ink),0 30px 60px rgba(0,0,0,.5);
   transform:translateY(70px) scale(.86);opacity:0;transition:transform .6s cubic-bezier(.2,1.55,.35,1),opacity .3s ease}
 .screen.show .panel{transform:none;opacity:1;transition-delay:.04s}
@@ -579,7 +579,13 @@ canvas.cthumb{width:54px;height:54px}
 .cosUiDemo .panel.mini{padding:26px 10px 10px}
 .demoChip{display:inline-flex;flex-direction:column;align-items:center;padding:4px 12px 6px}
 .demoChip b{font-size:20px;text-shadow:var(--ts-s)}.demoChip small{font-size:11px;color:var(--gold)}
-.cosProfDemo{width:100%;max-width:320px;padding:6px}
+.cosProfDemo{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;padding:8px 6px}
+.cosProfCard{padding:12px 10px;border-radius:20px;background:linear-gradient(180deg,#3a1f8f,#1b1560);border:3px solid var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
+.rRow.dark{background:linear-gradient(180deg,#5a3fd0,#3a24a0);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 var(--ink)}
+.rRow.dark .nm small{color:#cdbfff}
+.cosFr{position:relative}
+.rRow .nm small.hasTitle{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}
+.rRow .nm small.hasTitle .cosTitle{margin:0;flex:none;font-size:10px;line-height:12px;padding:0 6px;border-width:1.5px;vertical-align:0}
 .cosPlay{width:auto;min-width:220px}
 .cosPlay.on{--top:#ff92b6;--bot:#e6366a}
 .cosActions{display:flex;flex-direction:column;gap:10px}
@@ -1720,7 +1726,7 @@ const Sound = {
       this.musicBus = c.createGain(); this.musicBus.connect(this.musicUser);
       this.applyLevels(true);
       Object.keys(this.raw).forEach(n => this.decode(n));
-      VoiceBank.fillAll(); if (VoicePack.bank) VoicePack.bank.fillAll();
+      VoiceBank.fillAll(); if (VoicePack.bank) VoicePack.bank.fillAll(); VoiceSel.fillAll();
       Music.attach();
     }
     const c = this.ctx;
@@ -1758,7 +1764,7 @@ const Sound = {
   ready() { const c = this.ctx; return !!c && c.state === 'running'; },
   /* Sample abspielen. Rückgabe: Quelle, true (stumm/gedrosselt) oder false (nicht geladen -> Synth) */
   sample(name, vol, rate, bus, minGap) {
-    const c = this.ctx, b = this.buf[name];
+    const c = this.ctx, b = (SfxPack.buf[name]) || this.buf[name];   // Soundeffekt-Pack (Cosmetic) vor Standard
     if (!c || !b) return false;
     if (!this.ready() || !this.sfxAudible()) return true;   // Effekte aus: nichts abspielen (auch kein Synth)
     if (minGap) {
@@ -1905,6 +1911,7 @@ const Sound = {
   },
   lastCoin: 0,
   gem() {
+    if (this.sample('sfx_juwel', 0.7, 1, null, 0.04)) return;
     const c = this.ctx; if (!c) return;
     if (c.currentTime - this.lastCoin < 0.04) return;
     this.lastCoin = c.currentTime;
@@ -2003,17 +2010,34 @@ const VoiceBank = {
   }
 };
 
+/* Soundeffekt-Pack (Cosmetic „Soundeffekte“): Dateien audio/sfx/<theme>/<id>.mp3 für die in data.files gelisteten IDs.
+   Fehlt eine ID im Pack, spielt die Standarddatei, sonst der Synth-Ersatz. Nur das ausgerüstete Pack wird geladen. */
+const SfxPack = {
+  buf: {}, id: '',
+  use(it) {
+    const d = (it && it.data) || {}, id = it ? it.id : '';
+    if (id === this.id) return;
+    this.id = id; this.buf = {};
+    if (!d.dir || !d.files || !d.files.length || location.protocol === 'file:') return;
+    const mine = this.id, load = name => fetch(AUDIO_DIR + d.dir + name + '.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).then(ab => {
+      if (!ab || this.id !== mine) return;
+      const dec = () => { const c = Sound.ctx; if (!c) { setTimeout(dec, 500); return; } c.decodeAudioData(ab, b => { if (this.id === mine) this.buf[name] = b; }, () => {}); };
+      dec();
+    }).catch(() => { /* fehlt: Standard */ });
+    d.files.forEach(load);
+  }
+};
 /* Ansager: immer nur eine Ansage gleichzeitig, Warteschlange nach Priorität.
    Veraltete Ansagen verfallen (ttl), eine neue Combo-Ansage ersetzt eine wartende. */
 /* Voice-Pack (Cosmetic „Stimmen“): eigene Bank mit Ordner audio/voice/<itemId>/ und Liste der vorhandenen Zeilen.
    Jede Zeile, die im Pack fehlt, kommt von der Standardstimme (kein Fehler, keine Stille). */
 const VoicePack = {
-  bank: null, id: 'default',
+  bank: null, id: 'default', item: null,
   use(it) {
     const d = (it && it.data) || {};
     if (it && it.id === this.id) return;
     if (this.bank) this.bank.dead = true;
-    this.bank = null; this.id = it ? it.id : 'default';
+    this.bank = null; this.id = it ? it.id : 'default'; this.item = it && it.id !== 'default' ? it : null;
     if (!d.dir || !d.lines || location.protocol === 'file:') return;
     const groups = d.lines === '*' ? VOICE_GROUPS.concat(Object.keys(VOICE_COUNTS).filter(g => VOICE_GROUPS.indexOf(g) < 0)) : d.lines.slice();
     const b = Object.assign(Object.create(VoiceBank), { dir: AUDIO_DIR + d.dir, groups, raw: {}, ready: {}, decoding: {}, inflight: {}, last: {}, pend: {}, dead: false });
@@ -2021,16 +2045,44 @@ const VoicePack = {
     if (Sound.ctx) setTimeout(() => b.fillAll(), 0);
   }
 };
+/* Ansage-Auswahl (Zusatz 02/03): normale Zeilen: Pack, sonst Standardstimme (Sicherheitsnetz).
+   Objektbezogene Zeilen nur passend zum ausgerüsteten Frucht-Skin: (Pack, Skin) -> (Pack, neutral) -> (Standard, Skin) -> (Standard, neutral) -> keine.
+   Nie der Objektname eines anderen Skins; ein Skin-Wechsel wirkt sofort (Auswahl beim Abspielen). */
+const VoiceSel = {
+  sets: {},
+  bank(dir, groups) {
+    if (!groups || !groups.length || location.protocol === 'file:') return null;
+    let b = this.sets[dir];
+    if (!b) {
+      b = this.sets[dir] = Object.assign(Object.create(VoiceBank), { dir: AUDIO_DIR + dir, groups: groups.slice(), raw: {}, ready: {}, decoding: {}, inflight: {}, last: {}, pend: {}, dead: false });
+      b.fetchAll(); if (Sound.ctx) setTimeout(() => b.fillAll(), 0);
+    }
+    return b;
+  },
+  nameset() { return skinNameset(Cosmetics.equipped('fruitSkin')); },
+  chain(g) {
+    const pk = VoicePack.item, pd = (pk && pk.data) || {};
+    if (VOICE_NAMEBOUND.indexOf(g) < 0) return [VoicePack.bank, VoiceBank];
+    const ns = this.nameset(), c = [];
+    if (pk) c.push(ns === 'default' ? VoicePack.bank : this.bank(pd.dir + 'skins/' + ns + '/', (pd.skins || {})[ns]), this.bank(pd.dir + 'neutral/', pd.neutral));
+    c.push(ns === 'default' ? VoiceBank : this.bank('skins/' + ns + '/', VOICE_AVAIL.skins[ns]), this.bank('neutral/', VOICE_AVAIL.neutral));
+    return c;
+  },
+  has(g) { return this.chain(g).some(b => b && b.has(g)); },
+  loading(g) { return this.chain(g).some(b => b && b.loading(g)); },
+  take(g) { for (const b of this.chain(g)) if (b && b.has(g)) return b.take(g); return null; },
+  fillAll() { Object.keys(this.sets).forEach(k => this.sets[k].fillAll()); },
+  prefetch() { VOICE_NAMEBOUND.forEach(g => this.chain(g)); }   // nach Skin-/Pack-Wechsel: passende Sätze schon laden
+};
 const Voice = {
   cur: null, curGrp: '', queue: [],
   now() { return performance.now() / 1000; },
   kind(g) { return g.startsWith('combo') ? 'combo' : g.startsWith('frucht_') ? 'frucht' : g.startsWith('platz') ? 'platz' : g; },
   say(g, pri, ttl) {
     if (!Sound.ready() || !Sound.voiceAudible()) return;
-    const pk = VoicePack.bank;
-    if (!VoiceBank.has(g) && !(pk && pk.has(g))) {
+    if (!VoiceSel.has(g)) {
       // direkt nach dem ersten Tippen wird noch geladen/dekodiert: kurz warten statt die Ansage zu verlieren
-      if ((VoiceBank.loading(g) || (pk && pk.loading(g))) && ttl > 0.3) setTimeout(() => this.say(g, pri, ttl - 0.15), 150);
+      if (VoiceSel.loading(g) && ttl > 0.3) setTimeout(() => this.say(g, pri, ttl - 0.15), 150);
       return;
     }
     const kind = this.kind(g);
@@ -2050,8 +2102,7 @@ const Voice = {
     while (this.queue.length) {
       const q = this.queue.shift();
       if (q.exp < t || !Sound.ready() || !Sound.voiceAudible()) continue;
-      const pk = VoicePack.bank;
-      const b = (pk && pk.has(q.g) && pk.take(q.g)) || VoiceBank.take(q.g);   // Voice-Pack, sonst Standardstimme
+      const b = VoiceSel.take(q.g);   // Voice-Pack / Skin-Auswahl, sonst Standardstimme
       if (!b) continue;
       const s = Sound.playBuf(b, 1, 1, Sound.voiceBus);
       this.cur = s; this.curGrp = q.g; Sound.duck(true);
@@ -2096,9 +2147,14 @@ const Music = {
     Object.keys(MUSIC_TRACKS).forEach(k => {
       const el = new Audio();
       el.loop = false; el.preload = 'auto'; el.setAttribute('playsinline', '');
-      const t = { el, gain: null, v: 0, ok: true, list: MUSIC_TRACKS[k].slice(), bad: {}, cur: '' };
+      const t = { el, gain: null, v: 0, ok: true, list: MUSIC_TRACKS[k].slice(), bad: {}, cur: '', sv: 1, swap: false };
       // Defekte oder fehlende Datei: überspringen; erst wenn alle fehlen, bleibt dieser Bereich still
-      el.addEventListener('error', () => { if (t.cur) t.bad[t.cur] = true; if (!this.pick(k)) t.ok = false; else this.resume(k); });
+      el.addEventListener('error', () => {
+        if (t.cur) t.bad[t.cur] = true;
+        if (this.pick(k)) { this.resume(k); return; }
+        if (t.list.join() !== MUSIC_TRACKS[k].join()) { t.list = MUSIC_TRACKS[k].slice(); t.bad = {}; if (this.pick(k)) { this.resume(k); return; } }   // Item-Musik fehlt: Standard
+        t.ok = false;
+      });
       el.addEventListener('ended', () => { this.pick(k); this.resume(k); });   // nächster Titel der Playlist
       this.tr[k] = t;
       this.pick(k);
@@ -2140,8 +2196,8 @@ const Music = {
     Object.keys(this.tr).forEach(k => {
       const t = this.tr[k], want = (tr && tr[k] && tr[k].length ? tr[k] : MUSIC_TRACKS[k]).slice();
       if (JSON.stringify(want) === JSON.stringify(t.list)) return;
-      t.list = want; t.bad = {};
-      if (!want.includes(t.cur)) { this.pick(k); this.resume(k); }
+      t.list = want; t.bad = {}; t.ok = true;
+      if (!want.includes(t.cur)) { if (t.v > 0 && !t.el.paused) t.swap = true; else this.pick(k); }   // hörbar: erst ausblenden, dann wechseln
     });
   },
   target() {
@@ -2158,7 +2214,9 @@ const Music = {
       const goal = k === want ? level : 0;
       const step = dt / MUSIC_FADE;
       t.v = t.v < goal ? Math.min(goal, t.v + step) : Math.max(goal, t.v - step);
-      const out = t.v * MUSIC_VOL;
+      if (t.swap) { t.sv = Math.max(0, t.sv - dt / 0.45); if (t.sv <= 0) { t.swap = false; this.pick(k); this.resume(k); } }
+      else if (t.sv < 1) t.sv = Math.min(1, t.sv + dt / 0.6);
+      const out = t.v * MUSIC_VOL * t.sv;
       if (t.gain) t.gain.gain.value = out; else t.el.volume = Math.min(1, out * Sound.musicGain());
       if (t.el.playbackRate !== rate) t.el.playbackRate = rate;
       const allowed = Sound.musicAudible();          // Musik aus: Elemente anhalten statt stumm weiterlaufen lassen
@@ -2549,6 +2607,7 @@ function buildSprites(k) {
   spriteK = k; sprites = [];
   for (let t = 0; t < 10; t++) {
     const R = RADII[t], half = R * 1.8, cv = makeCanvas(half * 2 * k, half * 2 * k), c = cv.getContext('2d');
+    if (CosFx.skinMod) { const sc = CosFx.skinMod.sprite(t, R, k); sprites.push({ cv: sc, half: sc.width / k / 2, size: sc.width / k }); continue; }   // Frucht-Skin (Modul)
     c.setTransform(k, 0, 0, k, cv.width / 2, cv.height / 2);
     paintFruit(c, t, R);
     tintSpriteCanvas(cv, CosFx.skin);
@@ -2598,6 +2657,12 @@ function buildGlass(k) {
   const mk = () => { const cv = makeCanvas(w * k, h * k), c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); return { cv, c }; };
   const B = mk(), F = mk();
   let c = B.c, g;
+  if (CosFx.glassMod) {   // Glas-Design (Modul): zeichnet Innenraum (B) und Wände/Dekor (F); Kollisionsgeometrie bleibt W × H
+    CosFx.glassMod.build(B.c, F.c, { W, H, CR, WARN_Y, k });
+    glassBack = { cv: B.cv, x: x0, y: y0, w: B.cv.width / k, h: B.cv.height / k };
+    glassFront = { cv: F.cv, x: x0, y: y0, w: F.cv.width / k, h: F.cv.height / k };
+    return;
+  }
   // Bodenglühen
   c.save(); c.translate(W / 2, H + 20); c.scale(1, 0.16);
   g = c.createRadialGradient(0, 0, 0, 0, 0, 280); g.addColorStop(0, 'rgba(150,115,255,.5)'); g.addColorStop(1, 'rgba(150,115,255,0)');
@@ -2673,6 +2738,7 @@ function drawFruit(c, tier, ang, face) {
   const sp = sprites[tier], R = RADII[tier];
   if (ang !== 0) c.rotate(ang);
   c.drawImage(sp.cv, -sp.half, -sp.half, sp.size, sp.size);
+  if (CosFx.skinAnim) CosFx.skinAnim(c, tier, R, clock);   // animierter Skin: ein vorgerendertes Overlay je Stufe
   drawFace(c, R, face, tier);
   if (ang !== 0) c.rotate(-ang);
   c.drawImage(shadeSp.cv, -R, -R, R * 2, R * 2);
@@ -2900,6 +2966,19 @@ const PACK_SLOTS = {
   vulkan: ['fruitSkin', 'glass', 'background', 'fusionFx', 'trail', 'voice', 'nameStyle'],
   weltall: ['fruitSkin', 'glass', 'background', 'fusionFx', 'trail', 'music', 'voice', 'nameStyle', 'frame', 'title']
 };
+/* Objektnamen je Stufe (Zusatz 03): Standard = echte Früchte. Ein Frucht-Skin hat data.stageNames im selben Format;
+   Skins mit gleichen Namen teilen sich die Ansagen (Namensset „default“), andere bekommen eigene Sätze. */
+const STAGE_NAMES_DEFAULT = [
+  { n: 'Kirsche', a: 'die', g: 'f', pl: 'Kirschen' }, { n: 'Erdbeere', a: 'die', g: 'f', pl: 'Erdbeeren' }, { n: 'Traube', a: 'die', g: 'f', pl: 'Trauben' },
+  { n: 'Orange', a: 'die', g: 'f', pl: 'Orangen' }, { n: 'Apfel', a: 'der', g: 'm', pl: 'Äpfel' }, { n: 'Birne', a: 'die', g: 'f', pl: 'Birnen' },
+  { n: 'Pfirsich', a: 'der', g: 'm', pl: 'Pfirsiche' }, { n: 'Ananas', a: 'die', g: 'f', pl: 'Ananas' }, { n: 'Melone', a: 'die', g: 'f', pl: 'Melonen' },
+  { n: 'Wassermelone', a: 'die', g: 'f', pl: 'Wassermelonen' }
+];
+/* Ansagen, die ein Objekt der Fruchtreihe nennen (siehe tools/voicelines.json, Prüfung: node tools/voice-check.js) */
+const VOICE_NAMEBOUND = ['start',  'rekord',  'combo5',  'combo6',  'frucht_erdbeere',  'frucht_traube',  'frucht_orange',  'frucht_apfel',  'frucht_birne',  'frucht_pfirsich',  'frucht_ananas',  'frucht_melone',  'frucht_wassermelone',  'geplatzt',  'rausgefallen',  'extraleben_popup',  'daily_fertig',  'daily_beben',  'not_enough_gems'];
+/* Vorhandene Zusatzsätze des Standard-Packs: neutral (ohne Objektnamen) und je Namensset (audio/neutral/, audio/skins/<set>/) */
+const VOICE_AVAIL = { neutral: [], skins: {} };
+const skinNameset = it => { const sn = it && it.data && it.data.stageNames; return !sn || JSON.stringify(sn) === JSON.stringify(STAGE_NAMES_DEFAULT) ? 'default' : it.id; };
 /* Mythos-Specials: Quelle je Slot (achievement = Extrem-Erfolg, crate = Kisten-Special-Pool) */
 const MYTHOS_OBTAIN = { fruitSkin: 'achievement', fusionFx: 'achievement', nameStyle: 'achievement', frame: 'achievement', title: 'achievement', voice: 'achievement',
   glass: 'crate', background: 'crate', trail: 'crate', music: 'crate', sfx: 'crate' };
@@ -2912,10 +2991,93 @@ function addWelle1(slot, names, data) {
     const T = COSMETIC_THEMES[k], it = { id: slot + '_' + k, slot, name: names[k], rarity: T.rarity, theme: k, mod: true,
       obtain: k === 'mythos' ? MYTHOS_OBTAIN[slot] : 'shop', data: (data && data[k]) || {} };
     if ((PACK_SLOTS[k] || []).includes(slot)) it.packId = 'pack_' + k;
+    if (AUDIO_READY[slot] && !AUDIO_READY[slot].includes(k)) it.hidden = true;
     COSMETICS_CATALOG.push(it);
   });
 }
 const packItems = p => COSMETICS_CATALOG.filter(it => it.packId === p.id);
+/* Audio-Items (Musik, Soundeffekte, Stimmen): erst sichtbar/kaufbar, wenn ihre Dateien vollständig vorhanden sind (Themenschlüssel eintragen,
+   Prüfung: node tools/audio-check.js). Bis dahin hidden – niemand kauft ein halbfertiges Pack, Erfolge/Kisten warten. */
+const AUDIO_READY = { music: [], sfx: [], voice: [] };
+/* ---- Kategorien der Welle 1 (Renderer: cosmetics/<slot>.js) ---- */
+// 01 Frucht-Skins: gleiche Objekte wie die echten Früchte (stageNames = Standard), daher keine eigenen Ansage-Sätze nötig
+addWelle1('fruitSkin', {
+  zucker: 'Zuckerguss-Früchte', retro: 'Pixel-Früchte', eis: 'Frostfrüchte', dschungel: 'Dschungelfrüchte', tiefsee: 'Tiefseeleuchten', sakura: 'Tuschefrüchte',
+  geister: 'Spukfrüchte', neon: 'Neonfrüchte', vulkan: 'Glutfrüchte', weltall: 'Sternenfrüchte', gold: 'Goldfrüchte', mythos: 'Prisma-Früchte'
+}, Object.fromEntries(THEME_KEYS.map(k => [k, { stageNames: STAGE_NAMES_DEFAULT }])));
+// 02 Glas-Designs
+addWelle1('glass', {
+  zucker: 'Zuckerglas', retro: 'Pixel-Automat', eis: 'Frostglas', dschungel: 'Bambus-Gefäß', tiefsee: 'Tiefsee-Bullauge', sakura: 'Tori-Gefäß',
+  geister: 'Spukglas', neon: 'Leuchtröhren-Glas', vulkan: 'Obsidian-Glas', weltall: 'Raumkapsel', gold: 'Goldfassung', mythos: 'Prisma-Glas'
+});
+// 03 Hintergründe
+addWelle1('background', {
+  zucker: 'Zuckerwatte-Himmel', retro: 'Pixel-Horizont', eis: 'Gletscherpanorama', dschungel: 'Regenwald', tiefsee: 'Korallenriff', sakura: 'Kirschblütental',
+  geister: 'Spukhügel', neon: 'Neonstadt', vulkan: 'Feuerberg', weltall: 'Galaxie', gold: 'Prunksaal', mythos: 'Prisma-Aurora'
+});
+// 04 Fusions-Effekte
+addWelle1('fusionFx', {
+  zucker: 'Streusel-Konfetti', retro: 'Pixel-Explosion', eis: 'Eissplitter', dschungel: 'Blätterwirbel', tiefsee: 'Blasenring', sakura: 'Blütenregen',
+  geister: 'Geisterschwaden', neon: 'Neon-Glitch', vulkan: 'Lavaspritzer', weltall: 'Sternschnuppen', gold: 'Goldregen', mythos: 'Prisma-Burst'
+});
+// 05 Drop-Trails
+addWelle1('trail', {
+  zucker: 'Zuckerfunken', retro: 'Pixelschweif', eis: 'Kristallspur', dschungel: 'Blattwirbel', tiefsee: 'Blasenkette', sakura: 'Blütenblätter',
+  geister: 'Geisternebel', neon: 'Neon-Lichtspur', vulkan: 'Glutfunken', weltall: 'Sternenstaub', gold: 'Goldglitzer', mythos: 'Regenbogen-Schweif'
+});
+// 07 Namensstile, 08 Rahmen, 09 Titel (Profil; für andere Spieler über scores/<uid>/ns|fr|ti sichtbar)
+addWelle1('nameStyle', {
+  zucker: 'Pastelltraum', retro: 'Arcade-Glimmen', eis: 'Eisglitzer', dschungel: 'Urwaldgrün', tiefsee: 'Tiefseeschimmer', sakura: 'Kirschblütenhauch',
+  geister: 'Geisterflackern', neon: 'Neonpuls', vulkan: 'Glutschrift', weltall: 'Sternenschrift', gold: 'Goldglanz', mythos: 'Regenbogen-Prisma'
+});
+addWelle1('frame', {
+  zucker: 'Zuckerguss-Rahmen', retro: 'Pixelrahmen', eis: 'Eiskristall-Rahmen', dschungel: 'Lianenrahmen', tiefsee: 'Korallenrahmen', sakura: 'Kirschzweig-Rahmen',
+  geister: 'Spukrahmen', neon: 'Neonröhre', vulkan: 'Lavarand', weltall: 'Sternenrahmen', gold: 'Goldener Zierrahmen', mythos: 'Prisma-Rahmen'
+});
+(() => {
+  const T = { zucker: ['Zuckerfee', '#ff8fc0'], retro: ['Pixelpilot', '#39ff6a'], eis: ['Frostherz', '#9fd6f2'], dschungel: ['Lianenläufer', '#4fbf3a'], tiefsee: ['Tiefseekapitän', '#1f8fa8'],
+    sakura: ['Blütenmeister', '#ffc2d6'], geister: ['Spukgespenst', '#b48cff'], neon: ['Nachtschwärmer', '#ff2bd6'], vulkan: ['Glutbändiger', '#ff6a1a'], weltall: ['Sternenwanderer', '#8a9ad0'],
+    gold: ['Goldmogul', '#ffd23f'], mythos: ['Hüter des Prismas', '#ffffff'] };
+  addWelle1('title', Object.fromEntries(Object.keys(T).map(k => [k, 'Titel „' + T[k][0] + '“'])), Object.fromEntries(Object.keys(T).map(k => [k, { text: T[k][0], color: T[k][1] }])));
+})();
+// 06 UI-Designs (nur vier Themen, kein Mythos-UI in Welle 1)
+addWelle1('ui', { zucker: 'Zuckerwatte-Oberfläche', retro: 'Arcade-Oberfläche', neon: 'Neon-Oberfläche', gold: 'Gold-Oberfläche' });
+/* Soundeffekt-IDs (Inventar: AUDIO_INVENTAR.md). Kernspiel-Sounds muss jedes Pack vollständig haben, UI/Meta darf auf Standard zurückfallen. */
+const SFX_CORE = ['sfx_drop', 'sfx_aufprall', 'sfx_fusion_klein', 'sfx_fusion_mittel', 'sfx_fusion_gross', 'sfx_wassermelone', 'sfx_platzen', 'sfx_fruchtplopp',
+  'sfx_warnung', 'sfx_letzter_zug', 'sfx_gameover', 'sfx_rekord', 'sfx_muenze', 'sfx_juwel', 'sfx_tauschen', 'sfx_schuetteln', 'sfx_hammer', 'sfx_extraleben_popup', 'sfx_extraleben_explosion'];
+const SFX_META = ['sfx_klick', 'sfx_kaufen', 'sfx_fehler', 'sfx_cos_kauf', 'sfx_pack_kauf', 'sfx_ausruesten', 'sfx_gesperrt', 'sfx_erfolg', 'sfx_erfolg_extrem', 'sfx_abholen',
+  'sfx_kiste_landen_common', 'sfx_kiste_landen_rare', 'sfx_kiste_landen_epic', 'sfx_kiste_landen_legendary', 'sfx_kiste_landen_mythic', 'sfx_kiste_tipp_1', 'sfx_kiste_tipp_2', 'sfx_kiste_tipp_3',
+  'sfx_kiste_auf_common', 'sfx_kiste_auf_rare', 'sfx_kiste_auf_epic', 'sfx_kiste_auf_legendary', 'sfx_kiste_auf_mythic', 'sfx_muenzregen', 'sfx_juwelen_funkeln', 'sfx_cos_karte', 'sfx_special_fanfare', 'sfx_kiste_bereit'];
+// 10 Musik (Suno): ersetzt die Spielmusik, Menümusik bleibt Standard
+addWelle1('music', {
+  zucker: 'Zuckerwatten-Walzer', retro: 'Pixel-Party', eis: 'Eiskristall-Glocken', dschungel: 'Dschungeltrommeln', tiefsee: 'Tiefseeträume', sakura: 'Kirschblütengarten',
+  geister: 'Spukorgel', neon: 'Neon-Highway', vulkan: 'Vulkanrhythmus', weltall: 'Sternenreise', gold: 'Goldene Lounge', mythos: 'Hymne des Prismas'
+}, Object.fromEntries(THEME_KEYS.map(k => [k, { tracks: { game: ['music/' + k] }, file: 'music/' + k + '.mp3' }])));
+// 11 Soundeffekte (ElevenLabs): audio/sfx/<theme>/<id>.mp3
+addWelle1('sfx', {
+  zucker: 'Zuckerklänge', retro: 'Arcade-Sounds', eis: 'Eisklänge', dschungel: 'Dschungelklänge', tiefsee: 'Tiefseeklänge', sakura: 'Bambusklänge',
+  geister: 'Spukgeräusche', neon: 'Synth-Sounds', vulkan: 'Vulkangrollen', weltall: 'Weltraumklänge', gold: 'Goldklang', mythos: 'Prisma-Klänge'
+}, Object.fromEntries(THEME_KEYS.map(k => [k, { dir: 'sfx/' + k + '/', files: SFX_CORE.concat(SFX_META) }])));
+// 12 Stimmen (ElevenLabs): eigene Stimme je Pack, Steckbrief = Voice-Design-Beschreibung; voiceId nach dem Erzeugen eintragen
+(() => {
+  const P = {
+    zucker: ['Zuckerfee Fritzi', 'Quirlige Zuckerfee, Teenie-Alter (ca. 14), hohe helle Stimme, schnelles Tempo, kichert gern, verspielt-fröhlich, liebt Süßes; Deutsch, kindgerecht.'],
+    retro: ['Arcade-Ansager', 'Energischer Spielhallen-Ansager, erwachsen (ca. 35), mittlere Tonlage, sehr zügig, leicht verzerrt wie aus einem Automatenlautsprecher, laut und begeistert; Deutsch.'],
+    eis: ['Eisprinzessin', 'Zarte, kühle Frauenstimme, junge Erwachsene (ca. 25), helle klare Tonlage, ruhiges Tempo, sanft und glitzernd-elegant, leicht hauchig; Deutsch.'],
+    dschungel: ['Dschungelforscher', 'Warmer, abenteuerlustiger Entdecker, Mann (ca. 45), tiefere warme Tonlage, mittleres Tempo, begeistert und mutig wie auf Expedition; Deutsch.'],
+    tiefsee: ['Kapitän Tiefsee', 'Tiefe, ruhige, leicht hallige Männerstimme eines alten Kapitäns (ca. 60), sehr tiefe Tonlage, langsames Tempo, gelassen und weise; Deutsch.'],
+    sakura: ['Teemeisterin', 'Sanfte, ruhige Frauenstimme einer Teemeisterin (ca. 40), mittlere weiche Tonlage, langsames bedächtiges Tempo, freundlich und achtsam; Deutsch.'],
+    geister: ['Spukgraf', 'Theatralisch-heisere Spukstimme, Mann (ca. 50), mitteltief, mal langsam schaurig, mal kichernd, verspielt-gruselig und kindgerecht, nie verstörend; Deutsch.'],
+    neon: ['Neon-Navigatorin', 'Coole, selbstbewusste Frauenstimme (ca. 30), mittlere Tonlage, zügig, leicht roboterhaft-synthetisch, lässig und futuristisch; Deutsch.'],
+    vulkan: ['Feuerriese', 'Raue, kraftvolle, dramatische Männerstimme (ca. 50), sehr tief und rau, mittleres Tempo, mächtig und episch wie grollendes Feuer; Deutsch.'],
+    weltall: ['Bordcomputer', 'Ruhige Bordcomputer-/Kommandantenstimme, neutral-weiblich (ca. 35), klare mittlere Tonlage, gleichmäßiges Tempo, sachlich-freundlich mit leichtem Funkklang; Deutsch.'],
+    gold: ['Butler Gustav', 'Vornehmer Butler-Erzähler, Mann (ca. 65), tiefe sonore Tonlage, langsames elegantes Tempo, höflich und kultiviert mit feinem Humor; Deutsch.'],
+    mythos: ['Stimme des Prismas', 'Erhabene, überirdische, geschlechtsneutrale Stimme, alterslos, mittlere Tonlage mit sanftem Hall und Schimmer, langsam und feierlich, warm und magisch; Deutsch.']
+  };
+  addWelle1('voice', Object.fromEntries(THEME_KEYS.map(k => [k, P[k][0]])), Object.fromEntries(THEME_KEYS.map(k => [k, {
+    dir: 'voice/voice_' + k + '/', lines: '*', voiceId: null, voiceProfile: P[k][1], complete: false
+  }])));
+})();
 
 /* =====================================================================
    ERFOLGE: Stufen 1 (Trivial) bis 6 (Extrem). Bedingung = Statistik-Zähler (STAT_DEFS) ≥ Ziel.
@@ -3079,7 +3241,7 @@ function pickWeighted(map, rnd) {
 function rollCrate(tier, isOwned, rnd, devOk) {
   const T = LOOT_TABLES[tier], r = { t: tier, c: 0, g: 0, x: null, sp: false, fb: false, xr: null };
   const rint = (a, b) => a + Math.floor(rnd() * (b - a + 1));
-  const pool = f => COSMETICS_CATALOG.filter(it => f(it) && (devOk || !it.dev) && !isOwned(it.id));
+  const pool = f => COSMETICS_CATALOG.filter(it => f(it) && (devOk || !it.dev) && !it.hidden && !isOwned(it.id));
   if (T.special > 0 && rnd() < T.special) {
     const sp = pool(it => it.rarity === 'mythic' && it.obtain === 'crate');
     if (sp.length) { const it = sp[Math.floor(rnd() * sp.length)]; r.x = it.id; r.xr = 'mythic'; r.sp = true; }
@@ -3135,7 +3297,7 @@ const cosItem = (id, slot) => (id && id !== 'default' && COS_BY_ID[id] && COS_BY
 const cosVisible = it => !!it && (!it.dev || DEV) && !it.hidden;   // hidden: noch unvollständig (z. B. Voice-Pack ohne alle Ansagen)
 const hexA = (hex, a) => { const h = hex.replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
 /* Aktuell angewendete Cosmetic-Parameter (vom Spiel gelesen) */
-const CosFx = { skin: null, glass: null, fx: null, trail: null, sfxRate: 1, voiceRate: 1 };
+const CosFx = { noAmbient: false, fxMod: null, trailMod: null, skin: null, skinMod: null, skinAnim: null, skinPalette: null, glass: null, glassMod: null, glassAnim: null, glassLine: null, fx: null, trail: null, sfxRate: 1, voiceRate: 1 };
 /* Cosmetics-Module (Welle 1+): Renderer und Darstellungsdaten liegen in cosmetics/<slot>.js und werden erst bei Bedarf geladen
    (ausgerüstet, Shop-Kategorie geöffnet, Vorschau). Jede Datei ruft CosMods.def(slot, { apply(it), off(), thumb(it), stage?(box, it, set), css? }).
    Fehlt eine Datei oder wirft sie einen Fehler, bleibt der Standard (kein Absturz). Versionsparameter = app-version (Update-Popup lädt neu). */
@@ -3143,6 +3305,7 @@ const COS_VER = (document.querySelector('meta[name="app-version"]') || {}).conte
 const CosMods = {
   mods: {}, wait: {},
   def(slot, m) {
+    if (typeof m === 'function') { try { m = m(cosApi()); } catch (e) { return; } }   // Modul bekommt die Schnittstelle X
     if (m.css) { const st = document.createElement('style'); st.textContent = m.css; st.dataset.cos = slot; document.head.appendChild(st); }
     try { if (m.init) m.init(); } catch (e) { /* Modul ohne Initialisierung nutzbar */ }
     this.mods[slot] = m;
@@ -3162,6 +3325,33 @@ const CosMods = {
   },
   ready(list) { return Promise.all(list.filter(it => it && it.mod).map(it => this.load(it.slot))); }
 };
+window.CosMods = CosMods;   // Module (eigene Skripte) melden sich hier an
+/* Schnittstelle für Module: nur, was die Renderer brauchen (das Spiel selbst liegt in einem Block und ist sonst unsichtbar) */
+function cosApi() {
+  return {
+    paintFruit, makeCanvas, FRUITS, RADII, RADII_BASE, TAU, rng, leaf, drawFace, CosFx, CosMods, VoiceSel, Cosmetics, COSMETICS_CATALOG, SLOT_BY_ID, RARITIES, hexA,
+    get spriteK() { return spriteK; }, get clock() { return clock; }, get isPc() { return isPc; },
+    relayout() { spriteK = 0; glassKey = ''; if (vw) layout(); },
+    reglass() { glassKey = ''; if (vw) layout(); },
+    get H() { return H; }, W, CR, WARN_BASE, rrPath, makeCanvasFn: makeCanvas,
+    /* aktuelle Frucht-Sprites (mit Skin) für Vorschauen: Frucht tier bei (x, y) mit Radius r */
+    drawFruitAt(c, tier, x, y, r) { const sp = sprites[tier]; if (!sp) return; const s = r / RADII[tier]; c.save(); c.translate(x, y); c.scale(s, s); c.drawImage(sp.cv, -sp.half, -sp.half, sp.size, sp.size); drawFace(c, RADII[tier], 0, tier); c.drawImage(shadeSp.cv, -RADII[tier], -RADII[tier], RADII[tier] * 2, RADII[tier] * 2); c.restore(); },
+    GLASS_LINE_DEFAULT, get FONT() { return FONT; },
+    /* Bildschirm: Glas-Rechteck in CSS-Pixeln, Zustand */
+    view() { return { vw, vh, dpr, scale, offX, offY, H, W, state }; },
+    get scrStart() { return scrStart; },
+    /* Effekte: Partikel aus dem Spiel-Pool (kind 4 = Sprite), Ringe, aktuelle Last */
+    fxEmit: {
+      p(x, y, vx, vy, o) { const p = spawnP(); p.kind = 4; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.img = o.img; p.size = o.size; p.life = 0; p.max = o.life; p.g = o.g || 0; p.drag = o.drag || 0.985; p.rot = o.rot || 0; p.vr = o.vr || 0; p.add = !!o.add; p.grow = o.grow || 0; },
+      ring(kind, x, y, r0, r1, max, col, w) { spawnRing(kind, x, y, r0, r1, max, col, w); },
+      get sprites() { return fxSprites; }, get load() { return fxLoad; }
+    },
+    get REDUCED() { return REDUCED; },
+    baseApply(it) { COSMETIC_RENDERERS[it.slot].apply(it); }, CosPreview, SfxPack, Sound,
+    baseThumb(it) { return COSMETIC_RENDERERS[it.slot].thumb(it); },
+    rankRender() { Rank.renderTop3(); Rank.renderList(); Daily.render && scrDaily.classList.contains('show') && Daily.render(); }
+  };
+}
 /* Vorschaubild: Modul-Items laden ihr Modul nach (bis dahin Platzhalter) */
 function cosThumb(it) {
   const base = COSMETIC_RENDERERS[it.slot];
@@ -3215,7 +3405,7 @@ const Cosmetics = {
   },
   buy(id) {
     const it = COS_BY_ID[id];
-    if (!it || it.price == null || this.owned(id)) return 'invalid';
+    if (!it || it.price == null || this.owned(id) || !cosVisible(it)) return 'invalid';   // versteckte (unvollständige) Items nie verkaufen
     if (!Wallet.canGems(it.price)) return 'poor';
     Wallet.buyCos([id], it.price);
     Stats.add('cos_owned', 1); Stats.flush();
@@ -3259,17 +3449,42 @@ function cosStyleSheet() {
   });
   const el = document.createElement('style'); el.id = 'cosStyles'; el.textContent = css; document.head.appendChild(el);
 }
-/* Name, Rahmen, Titel an eine Zeile hängen: p = { nameStyle, frame, title } (Item-IDs) */
+/* Animierte Profil-Stile nur für sichtbare Zeilen (lange Listen bleiben ruhig) */
+const cosVisObs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('cosVis', e.isIntersecting))) : null;
+function cosVisWatch(el) { if (cosVisObs) cosVisObs.observe(el); else el.classList.add('cosVis'); }
+/* Name, Rahmen, Titel an eine Zeile hängen: p = { nameStyle, frame, title } (Item-IDs). Unbekannte/ungültige IDs: Standard.
+   Modul-Items laden ihr Modul nach (CSS greift dann automatisch). Namen nur als Text. */
 function decorateProfile(nameEl, rowEl, p) {
   if (!p) return;
-  if (p.nameStyle && COS_BY_ID[p.nameStyle]) nameEl.classList.add('ns-' + p.nameStyle);
-  if (p.frame && COS_BY_ID[p.frame]) rowEl.classList.add('fr-' + p.frame);
-  const t = p.title && COS_BY_ID[p.title];
+  const ok = (id, slot) => { const it = id && COS_BY_ID[id]; if (!it || it.slot !== slot) return null; if (it.mod) CosMods.load(slot); return it; };
+  const ns = ok(p.nameStyle, 'nameStyle'); if (ns) { nameEl.classList.add('ns-' + ns.id); cosVisWatch(nameEl); }
+  const fr = rowEl && ok(p.frame, 'frame'); if (fr) { rowEl.classList.add('cosFr', 'fr-' + fr.id); cosVisWatch(rowEl); }
+  const t = rowEl && ok(p.title, 'title');
   if (t && t.data && t.data.text) {
-    const b = document.createElement('span'); b.className = 'cosTitle'; b.textContent = t.data.text;
+    const b = document.createElement('span'); b.className = 'cosTitle ti-' + t.id; b.textContent = t.data.text;
     b.style.setProperty('--tc', t.data.color || '#ffd23f');
-    nameEl.appendChild(b);
+    const sub = nameEl.nextElementSibling;   // Titel in die zweite Zeile (Name wird nicht verdrängt)
+    if (sub && sub.tagName === 'SMALL') { sub.classList.add('hasTitle'); sub.prepend(b); } else nameEl.appendChild(b);
   }
+}
+/* Vorschau: Bestenlisten-Zeile (hell) und Profilkarte (dunkel) mit Namensstil, Rahmen und Titel */
+function cosProfileDemo(st, set) {
+  const pr = { nameStyle: set.nameStyle.id === 'default' ? '' : set.nameStyle.id, frame: set.frame.id === 'default' ? '' : set.frame.id, title: set.title.id === 'default' ? '' : set.title.id };
+  const box = document.createElement('div'); box.className = 'cosProfDemo';
+  const mkRow = (cls, place, sub) => {
+    const row = document.createElement('div'); row.className = 'rRow ' + cls;
+    row.innerHTML = '<i class="medal m' + place + '">' + place + '</i><span class="nm"><b></b><small></small></span><span class="sc">12.345</span>';
+    const b = row.querySelector('b'); b.textContent = Rank.name || 'Du'; row.querySelector('small').textContent = sub;
+    decorateProfile(b, row, pr); return row;
+  };
+  const card = document.createElement('div'); card.className = 'cosProfCard'; card.appendChild(mkRow('dark', 1, 'Profil'));
+  box.append(mkRow('', 2, 'Bestenliste'), card); st.appendChild(box);
+}
+/* Profil eines Spielers (eigenes oder aus der Bestenliste) für Tageslisten */
+function profileOf(uid) {
+  if (!uid) return null;
+  if (uid === Rank.uid) return Cosmetics.profile();
+  const e = Rank.list.find(x => x.id === uid); return e ? e.p : null;
 }
 
 /* ---------- Renderer je Slot ---------- */
@@ -3282,7 +3497,7 @@ function cosThumbIcon(icon, it) {
 const COSMETIC_RENDERERS = {
   fruitSkin: {
     kind: 'scene',
-    apply(it) { CosFx.skin = it.data && it.data.tint ? it.data : null; spriteK = 0; if (typeof layout === 'function' && vw) layout(); },
+    apply(it) { CosFx.skin = it.data && it.data.tint ? it.data : null; CosFx.skinMod = CosFx.skinAnim = CosFx.skinPalette = null; spriteK = 0; if (typeof layout === 'function' && vw) layout(); },
     thumb(it) {
       const c = document.createElement('canvas'); c.className = 'cthumb';
       drawPreview(c, 6, 54, 19);
@@ -3292,7 +3507,7 @@ const COSMETIC_RENDERERS = {
   },
   glass: {
     kind: 'scene',
-    apply(it) { CosFx.glass = it.data && it.data.tint ? it.data : null; glassKey = ''; if (vw) layout(); },
+    apply(it) { CosFx.glass = it.data && it.data.tint ? it.data : null; CosFx.glassMod = CosFx.glassAnim = CosFx.glassLine = null; glassKey = ''; if (vw) layout(); },
     thumb(it) { const d = document.createElement('div'); d.className = 'cthumb glassT'; if (it.data && it.data.tint) d.style.setProperty('--tc', it.data.tint); return d; }
   },
   background: {
@@ -3310,12 +3525,12 @@ const COSMETIC_RENDERERS = {
   },
   fusionFx: {
     kind: 'scene',
-    apply(it) { CosFx.fx = it.data && it.data.color ? it.data : null; },
+    apply(it) { CosFx.fx = it.data && it.data.color ? it.data : null; CosFx.fxMod = null; },
     thumb(it) { const d = document.createElement('div'); d.className = 'cthumb fxT'; if (it.data && it.data.color) d.style.setProperty('--tc', it.data.color); return d; }
   },
   trail: {
     kind: 'scene',
-    apply(it) { CosFx.trail = it.data && it.data.color ? it.data : null; },
+    apply(it) { CosFx.trail = it.data && it.data.color ? it.data : null; CosFx.trailMod = null; },
     thumb(it) { const d = document.createElement('div'); d.className = 'cthumb trT'; d.style.setProperty('--tc', (it.data && it.data.color) || 'rgba(255,255,255,.25)'); return d; }
   },
   ui: {
@@ -3335,7 +3550,7 @@ const COSMETIC_RENDERERS = {
   },
   sfx: {
     kind: 'sound',
-    apply(it) { CosFx.sfxRate = (it.data && it.data.rate) || 1; },
+    apply(it) { CosFx.sfxRate = (it.data && it.data.rate) || 1; SfxPack.use(it.data && it.data.files ? it : null); },
     thumb(it) { return cosThumbIcon('ic-snd', it); },
     preview(it) { return CosPreview.playSfx(it); }
   },
@@ -3360,7 +3575,7 @@ const COSMETIC_RENDERERS = {
     apply() { Rank.renderTop3(); Rank.renderList(); },
     thumb(it) {
       const d = document.createElement('div'); d.className = 'cthumb txtT';
-      const b = document.createElement('span'); b.className = 'cosTitle'; b.textContent = it.id === 'default' ? 'Kein Titel' : (it.data.text || it.name);
+      const b = document.createElement('span'); b.className = 'cosTitle' + (it.id === 'default' ? '' : ' ti-' + it.id); b.textContent = it.id === 'default' ? 'Kein Titel' : (it.data.text || it.name);
       if (it.id === 'default') b.classList.add('none'); else b.style.setProperty('--tc', it.data.color || '#ffd23f');
       d.appendChild(b); return d;
     }
@@ -3385,11 +3600,13 @@ const CosScene = {
     this.raf = requestAnimationFrame(loop);
   },
   stop() { cancelAnimationFrame(this.raf); this.raf = 0; this.cv = null; },
-  sprites(k, skin) {
-    const key = k.toFixed(2) + '|' + (skin ? skin.tint + skin.alpha : '');
+  sprites(k, skin, modIt) {
+    const key = k.toFixed(2) + '|' + (skin ? skin.tint + skin.alpha : '') + '|' + (modIt ? modIt.id : '');
     if (this.sprKey === key) return this.spr;
     this.sprKey = key; this.spr = [];
-    for (let t = 0; t < 7; t++) {
+    const mod = modIt && CosMods.get('fruitSkin');
+    for (let t = 0; t < 10; t++) {
+      if (mod) { const sc = mod.engine(modIt).sprite(t, RADII_BASE[t], k); this.spr.push({ cv: sc, half: sc.width / k / 2, size: sc.width / k }); continue; }
       const R = RADII_BASE[t], half = R * 1.8, cv = makeCanvas(half * 2 * k, half * 2 * k), c = cv.getContext('2d');
       c.setTransform(k, 0, 0, k, cv.width / 2, cv.height / 2); paintFruit(c, t, R); tintSpriteCanvas(cv, skin);
       this.spr.push({ cv, half: cv.width / k / 2, size: cv.width / k });
@@ -3405,13 +3622,14 @@ const CosScene = {
     c.fillStyle = grd; c.fillRect(0, 0, cw, ch);
     // Welt: Glas 200 x 150 Einheiten
     const k = Math.min(cw / 240, ch / 200), ox = (cw - 200 * k) / 2, oy = ch - 18 * d - 150 * k;
-    const spr = this.sprites(k, s.fruitSkin.data && s.fruitSkin.data.tint ? s.fruitSkin.data : null);
+    const spr = this.sprites(k, s.fruitSkin.data && s.fruitSkin.data.tint ? s.fruitSkin.data : null, s.fruitSkin.mod ? s.fruitSkin : null);
+    const anim = s.fruitSkin.mod && CosMods.get('fruitSkin') ? CosMods.get('fruitSkin').engine(s.fruitSkin).anim : null;
     c.setTransform(k, 0, 0, k, ox, oy);
     const glassCol = gl.tint ? hexA(gl.tint, 0.85) : 'rgba(255,255,255,.55)';
     c.fillStyle = gl.tint ? hexA(gl.tint, 0.12) : 'rgba(170,160,255,.08)';
     rrPath(c, 0, 0, 200, 150, 14); c.fill();
     c.lineWidth = 5; c.strokeStyle = glassCol; c.beginPath(); c.moveTo(0, -6); c.lineTo(0, 136); c.quadraticCurveTo(0, 150, 14, 150); c.lineTo(186, 150); c.quadraticCurveTo(200, 150, 200, 136); c.lineTo(200, -6); c.stroke();
-    const fruit = (tier, x, y, sc) => { const sp = spr[tier]; const R = RADII_BASE[tier] * (sc || 1); c.save(); c.translate(x, y); c.scale(sc || 1, sc || 1); c.drawImage(sp.cv, -sp.half, -sp.half, sp.size, sp.size); drawFace(c, RADII_BASE[tier], 0, tier); c.restore(); return R; };
+    const fruit = (tier, x, y, sc) => { const sp = spr[tier]; const R = RADII_BASE[tier] * (sc || 1); c.save(); c.translate(x, y); c.scale(sc || 1, sc || 1); c.drawImage(sp.cv, -sp.half, -sp.half, sp.size, sp.size); if (anim) anim(c, tier, RADII_BASE[tier], t); drawFace(c, RADII_BASE[tier], 0, tier); c.restore(); return R; };
     // Liegende Früchte
     fruit(4, 40, 150 - RADII_BASE[4]); fruit(5, 165, 150 - RADII_BASE[5]);
     // Zyklus 2,6 s: Drop (0-0,9 s) auf gleiche Frucht, Fusion (0,9 s), Effekt, neue Frucht
@@ -4226,10 +4444,13 @@ function fxMerge(x, y, tier, cmb) {
   const R = RADII[tier], f = FRUITS[tier], pw = tier / 9;
   spawnRing(1, x, y, R * 0.6, R * (1.9 + pw), 0.28 + pw * 0.14, '#fff', 0);
   const fxc = CosFx.fx;
-  spawnRing(0, x, y, R * 0.7, R * (1.7 + pw * 1.2) + cmb * 8, 0.45 + pw * 0.25, fxc ? fxc.color : f.light, 5 + tier * 0.9);
-  if (fxc && fxc.sparkle) spawnRing(0, x, y, R * 0.4, R * (2.3 + pw) + cmb * 6, 0.6 + pw * 0.2, fxc.color, 2 + fxc.sparkle * 0.25);
-  if (tier >= 5 || cmb >= 3) spawnRing(0, x, y, R * 0.5, R * (2.5 + pw), 0.75 + pw * 0.2, '#ffffff', 2.5);
-  burst(x, y, tier, Math.min(14 + tier * 5 + cmb * 6, 90), (300 + tier * 50) * (0.85 + cmb * 0.1), 0.6 + pw * 0.35);
+  if (CosFx.fxMod) CosFx.fxMod.merge(x, y, tier, cmb);   // Fusions-Effekt (Modul): eigene Partikel, nur Optik
+  else {
+    spawnRing(0, x, y, R * 0.7, R * (1.7 + pw * 1.2) + cmb * 8, 0.45 + pw * 0.25, fxc ? fxc.color : f.light, 5 + tier * 0.9);
+    if (fxc && fxc.sparkle) spawnRing(0, x, y, R * 0.4, R * (2.3 + pw) + cmb * 6, 0.6 + pw * 0.2, fxc.color, 2 + fxc.sparkle * 0.25);
+    if (tier >= 5 || cmb >= 3) spawnRing(0, x, y, R * 0.5, R * (2.5 + pw), 0.75 + pw * 0.2, '#ffffff', 2.5);
+    burst(x, y, tier, Math.min(14 + tier * 5 + cmb * 6, 90), (300 + tier * 50) * (0.85 + cmb * 0.1), 0.6 + pw * 0.35);
+  }
   if (!REDUCED && (tier >= 5 || cmb >= 3)) shakeAmp = Math.max(shakeAmp, (tier - 4) * 2.4 + (cmb >= 3 ? cmb * 1.2 : 0));
   if (tier >= 7) slowT = Math.max(slowT, 0.1 + (tier - 7) * 0.05);
   else if (cmb >= 4) slowT = Math.max(slowT, 0.08);
@@ -4246,6 +4467,7 @@ const JUICE = ['#ff3b5c', '#ff6b81', '#e8213f', '#ff8fa3'], RIND = ['#2fae5e', '
 function fxMelonBurst(x, y) {
   const R = RADII[9], rnd = Math.random;
   spawnRing(1, x, y, R * 0.6, R * 2.6, 0.4, '#fff', 0);
+  if (CosFx.fxMod) { CosFx.fxMod.burst(x, y); return; }   // eigene, größere Inszenierung des Effekts
   spawnRing(0, x, y, R * 0.8, R * 2.8, 0.65, CosFx.fx ? CosFx.fx.color : '#ff4d6d', 12);
   spawnRing(0, x, y, R * 0.5, R * 2.2, 0.5, '#7be39a', 6);
   for (let i = 0; i < 50; i++) { const a = rnd() * TAU; part(x + Math.cos(a) * R * 0.6, y + Math.sin(a) * R * 0.6, a, 260 + rnd() * 700, 0, JUICE[(rnd() * 4) | 0], 3 + rnd() * 6, 1100, 0.7 + rnd() * 0.6, 0.985); }
@@ -4294,14 +4516,18 @@ function comboGrad(c, n) {
   }
   return comboGrads[i];
 }
+let fxSprites = 0, fxLoad = 0;   // aktive Effekt-Sprites (Obergrenze im Modul) und Last (geglättete Bildzeit)
 function updateFx(dt) {
+  let n4 = 0; fxLoad = fxLoad * 0.9 + Math.min(0.1, dt) * 0.1;
   for (let i = 0; i < MAX_P; i++) {
     const p = parts[i]; if (!p.on) continue;
     p.life += dt; if (p.life >= p.max) { p.on = false; continue; }
+    if (p.kind === 4) n4++;
     const d = 1 - (1 - p.drag) * dt * 60;
     p.vx *= d; p.vy = p.vy * d + p.g * dt;
     p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt;
   }
+  fxSprites = n4;
   for (let i = 0; i < rings.length; i++) { const r = rings[i]; if (r.on) { r.life += dt; if (r.life >= r.max) r.on = false; } }
   for (let i = 0; i < pops.length; i++) { const p = pops[i]; if (p.on) { p.life += dt; if (p.life >= p.max) p.on = false; } }
   if (combo.on) { combo.t += dt; if (combo.t > 1.15) combo.on = false; }
@@ -4327,6 +4553,7 @@ let vw = 1, vh = 1, dpr = 1, scale = 1, offX = 0, offY = 0;
 const DASH = [7, 9], DASH_W = [10, 9], NO_DASH = [];
 
 function renderAmbient(c) {
+  if (CosFx.noAmbient) return;   // Hintergrund-Modul bringt eigene Partikel
   const par = (held.x - W / 2) * scale * -0.08;
   c.fillStyle = '#d9d2ff';
   for (let i = 0; i < AMB.length; i++) {
@@ -4371,10 +4598,11 @@ function renderGuide(c) {
     if (dx > -rr && dx < rr) { const cy = b.y - Math.sqrt(rr * rr - dx * dx); if (cy < land && cy > y0 - R) land = cy; }
   }
   if (land < y0) return;
+  const gs = CosFx.trailMod && CosFx.trailMod.guide;   // Stil der Zielhilfe je Trail (Position bleibt exakt)
   c.lineCap = 'round';
-  c.globalAlpha = 0.16 * vis; c.strokeStyle = FRUITS[current].light; c.lineWidth = 9; c.setLineDash(NO_DASH);
+  c.globalAlpha = 0.16 * vis; c.strokeStyle = gs ? gs.glow : FRUITS[current].light; c.lineWidth = 9; c.setLineDash(NO_DASH);
   c.beginPath(); c.moveTo(x, y0); c.lineTo(x, land); c.stroke();
-  c.globalAlpha = 0.75 * vis; c.strokeStyle = '#ffffff'; c.lineWidth = 2.2; c.setLineDash(DASH); c.lineDashOffset = -clock * 40;
+  c.globalAlpha = 0.75 * vis; c.strokeStyle = gs ? gs.line : '#ffffff'; c.lineWidth = 2.2; c.setLineDash(gs && gs.dash ? gs.dash : DASH); c.lineDashOffset = -clock * 40;
   c.beginPath(); c.moveTo(x, y0); c.lineTo(x, land); c.stroke();
   c.globalAlpha = 0.28 * vis; c.lineWidth = 1.6; c.setLineDash(DASH);
   c.beginPath(); c.arc(x, land, R, 0, TAU); c.stroke();
@@ -4425,34 +4653,41 @@ function renderHeld(c) {
   }
   c.restore();
 }
+const GLASS_LINE_DEFAULT = { idle: '#ffffff', idleA: 0.22, idleW: 1.6, warn: '#ff3b5c', warn2: '#ff6b84', last: '#ffc93c', lastText: '#ffd23f', lastStroke: '#1b0f4a' };
 function renderWarn(c) {
-  const lvl = state === 'ending' ? 1 : warnLevel, pulse = 0.5 + 0.5 * Math.sin(clock * (7 + lvl * 9));
+  const lvl = state === 'ending' ? 1 : warnLevel, pulse = 0.5 + 0.5 * Math.sin(clock * (7 + lvl * 9)), L = CosFx.glassLine || GLASS_LINE_DEFAULT;
   c.setLineDash(DASH_W); c.lineCap = 'butt';
-  c.globalAlpha = 0.22 * (1 - lvl); c.strokeStyle = '#ffffff'; c.lineWidth = 1.6;
+  c.globalAlpha = L.idleA * (1 - lvl); c.strokeStyle = L.idle; c.lineWidth = L.idleW;
   c.beginPath(); c.moveTo(4, WARN_Y); c.lineTo(W - 4, WARN_Y); c.stroke();
   if (lvl > 0.02) {
     c.setLineDash(NO_DASH);
-    c.globalAlpha = lvl * 0.07 * (0.5 + pulse); c.fillStyle = '#ff3b5c'; c.fillRect(0, -18, W, WARN_Y + 18);
-    c.strokeStyle = '#ff3b5c';
+    c.globalAlpha = lvl * 0.07 * (0.5 + pulse); c.fillStyle = L.warn; c.fillRect(0, -18, W, WARN_Y + 18);
+    c.strokeStyle = L.warn;
     c.globalAlpha = lvl * (0.1 + 0.18 * pulse); c.lineWidth = 16; c.beginPath(); c.moveTo(0, WARN_Y); c.lineTo(W, WARN_Y); c.stroke();
     c.globalAlpha = lvl * (0.2 + 0.3 * pulse); c.lineWidth = 6; c.stroke();
     c.setLineDash(DASH_W);
-    c.globalAlpha = Math.min(1, lvl * (0.6 + 0.4 * pulse) + 0.1); c.strokeStyle = '#ff6b84'; c.lineWidth = 2.4; c.stroke();
+    c.globalAlpha = Math.min(1, lvl * (0.6 + 0.4 * pulse) + 0.1); c.strokeStyle = L.warn2; c.lineWidth = 2.4; c.stroke();
   }
   // Letzter Zug: gelbe Linie und Hinweis, solange der nächste Wurf noch aussteht
   if (grace === 1 && state === 'playing') {
     const p2 = 0.5 + 0.5 * Math.sin(clock * 6), a = Math.min(1, graceT / 0.25);
-    c.strokeStyle = '#ffc93c';
+    c.strokeStyle = L.last;
     c.globalAlpha = a * (0.12 + 0.16 * p2); c.lineWidth = 14; c.beginPath(); c.moveTo(0, WARN_Y); c.lineTo(W, WARN_Y); c.stroke();
     c.setLineDash(DASH_W); c.globalAlpha = a * (0.7 + 0.3 * p2); c.lineWidth = 2.4; c.stroke(); c.setLineDash(NO_DASH);
     const s = graceT < 0.4 ? Ease.outBack(graceT / 0.4) : 1 + 0.04 * p2;
     c.save(); c.translate(W / 2, WARN_Y + 24); c.scale(s, s);
     c.globalAlpha = a; c.font = HINT_FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    c.lineWidth = 6; c.strokeStyle = '#1b0f4a'; c.strokeText('LETZTER ZUG!', 0, 0);
-    c.fillStyle = '#ffd23f'; c.fillText('LETZTER ZUG!', 0, 0);
+    c.lineWidth = 6; c.strokeStyle = L.lastStroke; c.strokeText('LETZTER ZUG!', 0, 0);
+    c.fillStyle = L.lastText; c.fillText('LETZTER ZUG!', 0, 0);
     c.restore();
   }
   c.setLineDash(NO_DASH); c.globalAlpha = 1;
+}
+/* Effekt-Sprite: vorgerendertes Bild, gedreht/skaliert, blendet aus (Fusions-Effekte aus Modulen) */
+function drawSpriteP(c, p, t) {
+  c.globalAlpha = t < 0.7 ? 1 : (1 - t) / 0.3;
+  const s = p.size * (p.grow ? 1 + t * p.grow : 1), cs = Math.cos(p.rot) * s, sn = Math.sin(p.rot) * s;
+  c.save(); c.transform(cs, sn, -sn, cs, p.x, p.y); c.drawImage(p.img, -0.5, -0.5, 1, 1); c.restore();
 }
 function renderFx(c) {
   // Shockwaves und Flash (additiv)
@@ -4466,8 +4701,9 @@ function renderFx(c) {
   c.globalCompositeOperation = 'source-over';
   // Saft-Tropfen und Konfetti
   for (let i = 0; i < MAX_P; i++) {
-    const p = parts[i]; if (!p.on || p.kind === 1) continue;
+    const p = parts[i]; if (!p.on || p.kind === 1 || (p.kind === 4 && p.add)) continue;
     const t = p.life / p.max;
+    if (p.kind === 4) { drawSpriteP(c, p, t); continue; }
     if (p.kind === 0) {
       c.globalAlpha = 1 - t * t; c.fillStyle = p.col;
       c.beginPath(); c.arc(p.x, p.y, p.size * (1 - t * 0.5), 0, TAU); c.fill();
@@ -4486,8 +4722,9 @@ function renderFx(c) {
   // Funken (additiv)
   c.globalCompositeOperation = 'lighter';
   for (let i = 0; i < MAX_P; i++) {
-    const p = parts[i]; if (!p.on || p.kind !== 1) continue;
+    const p = parts[i]; if (!p.on || (p.kind !== 1 && !(p.kind === 4 && p.add))) continue;
     const t = p.life / p.max;
+    if (p.kind === 4) { drawSpriteP(c, p, t); continue; }
     c.globalAlpha = (1 - t) * (0.6 + 0.4 * Math.sin(p.life * 40)); c.fillStyle = p.col;
     c.beginPath(); c.arc(p.x, p.y, p.size * (1.2 - t), 0, TAU); c.fill();
   }
@@ -4525,6 +4762,18 @@ function renderFx(c) {
 }
 /* Drop-Trail (Cosmetic): Spur hinter der fallenden Frucht, verblasst nach dem Aufprall */
 function renderTrails(c, alpha) {
+  if (CosFx.trailMod) {   // Drop-Trail (Modul): eigener kleiner Pool, nur während des Falls, hinter den Früchten
+    const M = CosFx.trailMod;
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i]; if (!b.tr) continue;
+      const x = lerp(b.px, b.x, alpha), y = lerp(b.py, b.y, alpha);
+      if (!b.thud && !b.merging) { b.tr.push(x, y); if (b.tr.length > 24) b.tr.splice(0, 2); M.emit(b, x, y, b.R, clock); }
+      else { b.tr.splice(0, 2); if (!b.tr.length) { b.tr = null; continue; } }
+      if (M.ribbon) M.ribbon(c, b.tr, b.R, clock);
+    }
+    M.draw(c, clock);
+    return;
+  }
   const T = CosFx.trail, len = T.len || 8;
   for (let i = 0; i < bodies.length; i++) {
     const b = bodies[i]; if (!b.tr) continue;
@@ -4554,11 +4803,12 @@ function render(alpha) {
   c.drawImage(glassBack.cv, glassBack.x, glassBack.y, glassBack.w, glassBack.h);
   if (daily) renderModeFx(c);
   renderGuide(c);
-  if (CosFx.trail) renderTrails(c, alpha);
+  if (CosFx.trail || CosFx.trailMod) renderTrails(c, alpha);
   renderBodies(c, alpha);
   renderHeld(c);
   renderWarn(c);
   c.drawImage(glassFront.cv, glassFront.x, glassFront.y, glassFront.w, glassFront.h);
+  if (CosFx.glassAnim) CosFx.glassAnim(c, clock, H);   // animierte Glasteile: wenige vorgerenderte Overlays
   renderFx(c);
   // Fliegende Münzen (Bildschirmkoordinaten, zur Münzanzeige unten)
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -4879,7 +5129,7 @@ function tryDrop() {
   noteTier(current);
   if (grace === 1) { grace = 2; graceDelay = 1.0; }
   b.a = b.pa = Math.sin(clock * 1.7) * 0.07;
-  if (CosFx.trail) b.tr = [];
+  if (CosFx.trail || CosFx.trailMod) b.tr = [];
   Sound.drop(); haptic(11, 'ui');
   heldVisible = false; cooldown = COOLDOWN * Mx.cool;
   if (daily) { daily.hold = 0; if (daily.left > 0) daily.left--; }
@@ -5258,7 +5508,7 @@ const Rank = {
       const who = document.createElement('span'); who.className = 'who';
       const m = document.createElement('i'); m.className = 'medal m' + (i + 1); m.textContent = i + 1;
       const nm = document.createElement('b'); nm.textContent = e ? e.n : '—';
-      if (e) { const pp = this.isMe(e) ? Cosmetics.profile() : e.p; if (pp && pp.nameStyle) nm.classList.add('ns-' + pp.nameStyle); }
+      if (e) { const pp = this.isMe(e) ? Cosmetics.profile() : e.p; if (pp && pp.nameStyle) decorateProfile(nm, null, { nameStyle: pp.nameStyle }); }
       who.append(m, nm);
       const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = e ? fmt(e.s) : '';
       col.append(who, sc);
@@ -6027,11 +6277,12 @@ const Daily = {
     const s = Math.max(0, Math.floor((dayStart(this.day + 1) - Date.now()) / 1000));
     $('dLeft').textContent = String(Math.floor(s / 3600)).padStart(2, '0') + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
   },
-  row(i, name, small, val, me, medal) {
+  row(i, name, small, val, me, medal, uid) {
     const row = document.createElement('div'); row.className = 'rRow' + (me ? ' me' : ''); row.setAttribute('role', 'listitem');
     const m = document.createElement('i'); m.className = 'medal' + (medal && i < 3 ? ' m' + (i + 1) : ''); m.textContent = i + 1;
     const nm = document.createElement('span'); nm.className = 'nm';
     const b = document.createElement('b'); b.textContent = name;
+    if (uid) decorateProfile(b, row, profileOf(uid));
     if (me) { const y = document.createElement('span'); y.className = 'you'; y.textContent = 'Du'; b.appendChild(y); }
     const d = document.createElement('small'); d.textContent = small;
     nm.append(b, d);
@@ -6055,7 +6306,7 @@ const Daily = {
       let meRow = null;
       this.list.forEach((e, i) => {
         const me = Rank.isMe(e);
-        const r = this.row(i, e.n, new Date(e.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr', fmtValue(kind, e.s), me, true);
+        const r = this.row(i, e.n, new Date(e.t).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr', fmtValue(kind, e.s), me, true, e.id);
         if (me) meRow = r;
         box.appendChild(r);
       });
@@ -6070,10 +6321,10 @@ const Daily = {
       if (!L.length) return this.empty(box, this.histOk ? 'Gestern hat niemand mitgespielt.' : 'Wird geladen …');
       const fin = this.final(d);
       L.slice(0, 3).forEach((e, i) => {
-        box.appendChild(this.row(i, e.n, fin ? 'Belohnung erhalten' : 'noch nicht endgültig', fmtValue(m.goal.kind, e.s), Rank.isMe(e), true));
+        box.appendChild(this.row(i, e.n, fin ? 'Belohnung erhalten' : 'noch nicht endgültig', fmtValue(m.goal.kind, e.s), Rank.isMe(e), true, e.id));
       });
       const mi = L.findIndex(e => Rank.isMe(e));
-      if (mi >= 3) { const r = this.row(mi, L[mi].n, 'Dein Platz von ' + L.length, fmtValue(m.goal.kind, L[mi].s), true, false); r.classList.add('sep'); box.appendChild(r); }
+      if (mi >= 3) { const r = this.row(mi, L[mi].n, 'Dein Platz von ' + L.length, fmtValue(m.goal.kind, L[mi].s), true, false, L[mi].id); r.classList.add('sep'); box.appendChild(r); }
     } else {
       info.textContent = 'Wie oft wer schon Tagessieger war:';
       if (offline) return this.empty(box, offline);
@@ -6085,7 +6336,7 @@ const Daily = {
         const v = document.createElement('span'); v.className = 'wins';
         v.innerHTML = '<svg aria-hidden="true"><use href="#ic-crown"/></svg>';
         v.append(c.w + '×');
-        box.appendChild(this.row(rank, c.n, 'Zuletzt: ' + dayLabel(c.last, false), v, Rank.uid === c.id, true));
+        box.appendChild(this.row(rank, c.n, 'Zuletzt: ' + dayLabel(c.last, false), v, Rank.uid === c.id, true, c.id));
       });
     }
   },
@@ -6418,6 +6669,9 @@ const CosPreview = {
   renderStage() {
     const st = $('cosStage'); st.textContent = ''; CosScene.stop(); this.stopSound();
     const over = this.over(), set = this.set(over);
+    let own = false;   // eigene Vorschau des Moduls; 'replace' = ersetzt die Grundvorschau
+    if (over.length === 1 && over[0].mod) { const m = CosMods.get(over[0].slot); if (m && m.stage) { try { own = m.stage(st, over[0], set) === 'replace'; } catch (e) { /* Grundvorschau reicht */ } } }
+    if (own) return;
     const kinds = {}; over.forEach(x => { kinds[COSMETIC_RENDERERS[x.slot].kind] = 1; });
     if (!over.length) kinds.scene = 1;
     if (kinds.scene || (!kinds.ui && !kinds.profile && !kinds.sound)) {
@@ -6430,14 +6684,7 @@ const CosPreview = {
       u.innerHTML = '<div class="panel mini"><div class="ribbon c-orange">Beispiel</div><p class="psub">So sehen Fenster, Knöpfe und Schrift aus.</p><span class="chip demoChip"><b>2.945</b><small>Punkte</small></span><span class="cb small c-green">Weiter</span><span class="cb small c-blue">Zurück</span></div>';
       st.appendChild(u);
     }
-    if (kinds.profile) {
-      const box = document.createElement('div'); box.className = 'cosProfDemo';
-      const row = document.createElement('div'); row.className = 'rRow me';
-      row.innerHTML = '<i class="medal m1">1</i><span class="nm"><b></b><small>Bestenliste · Vorschau</small></span><span class="sc">12.345</span>';
-      const b = row.querySelector('b'); b.textContent = Rank.name || 'Du';
-      decorateProfile(b, row, { nameStyle: set.nameStyle.id === 'default' ? '' : set.nameStyle.id, frame: set.frame.id === 'default' ? '' : set.frame.id, title: set.title.id === 'default' ? '' : set.title.id });
-      box.appendChild(row); st.appendChild(box);
-    }
+    if (kinds.profile) cosProfileDemo(st, set);
     if (kinds.sound) {
       over.filter(x => COSMETIC_RENDERERS[x.slot].kind === 'sound').forEach(x => {
         const b = document.createElement('button'); b.className = 'cb small c-purple cosPlay'; b.dataset.play = x.id;
@@ -6521,15 +6768,17 @@ const CosPreview = {
     this.timers.forEach(clearTimeout); this.timers = [];
     if (this.audio) { try { this.audio.pause(); } catch (e) { /* egal */ } this.audio = null; }
     Music.hold = false; CosFx.sfxRate = Cosmetics.equipped('sfx').data.rate || 1; CosFx.voiceRate = Cosmetics.equipped('voice').data.rate || 1;
-    if (this.prevPack) { if (VoicePack.bank && VoicePack.bank !== this.prevPack.bank) VoicePack.bank.dead = true; VoicePack.bank = this.prevPack.bank; VoicePack.id = this.prevPack.id; this.prevPack = null; }
+    if (this.prevPack) { if (VoicePack.bank && VoicePack.bank !== this.prevPack.bank) VoicePack.bank.dead = true; VoicePack.bank = this.prevPack.bank; VoicePack.id = this.prevPack.id; VoicePack.item = this.prevPack.item; this.prevPack = null; }
     scrCos.querySelectorAll('.cosPlay.on').forEach(b => b.classList.remove('on'));
   },
   playMusic(it) {
     const tr = (it.data.tracks && (it.data.tracks.game || it.data.tracks.menu)) || MUSIC_TRACKS.game;
-    const a = new Audio(AUDIO_DIR + tr[0] + '.mp3'); a.volume = Math.min(1, MUSIC_VOL * Sound.musicGain() * 1.4 + 0.15);
+    const a = new Audio(AUDIO_DIR + tr[0] + '.mp3'), vol = Math.min(1, MUSIC_VOL * Sound.musicGain() * 1.4 + 0.15); a.volume = vol;
     a.addEventListener('loadedmetadata', () => { try { a.currentTime = Math.min(20, a.duration * 0.2); } catch (e) { /* egal */ } });
+    a.addEventListener('error', () => { showToast('Musik noch nicht verfügbar', 1600); this.stopSound(); });
     a.play().catch(() => {}); this.audio = a; Music.hold = true;
-    this.timers.push(setTimeout(() => this.stopSound(), 15000));
+    for (let i = 1; i <= 10; i++) this.timers.push(setTimeout(() => { if (this.audio === a) a.volume = vol * (1 - i / 10); }, 17000 + i * 300));   // ca. 20 s, letzte 3 s ausblenden
+    this.timers.push(setTimeout(() => this.stopSound(), 20200));
   },
   playSfx(it) {
     Sound.unlock(); CosFx.sfxRate = it.data.rate || 1;
@@ -6539,9 +6788,14 @@ const CosPreview = {
   },
   playVoice(it) {
     Sound.unlock(); CosFx.voiceRate = it.data.rate || 1;
-    this.prevPack = { bank: VoicePack.bank, id: VoicePack.id }; VoicePack.id = null; VoicePack.bank = null; VoicePack.use(it);   // nur für die Vorschau
+    this.prevPack = { bank: VoicePack.bank, id: VoicePack.id, item: VoicePack.item }; VoicePack.id = null; VoicePack.bank = null; VoicePack.use(it);   // nur für die Vorschau
     Voice.clear(); Voice.say('combo3', 9, 3); this.timers.push(setTimeout(() => Voice.say('rekord', 9, 3), 1500));
     this.timers.push(setTimeout(() => this.stopSound(), 4500));
+  },
+  /* Eine bestimmte Ansage des Packs vorspielen (fehlt sie im Pack: Standardstimme) */
+  playVoiceLine(it, g) {
+    Sound.unlock(); this.prevPack = { bank: VoicePack.bank, id: VoicePack.id, item: VoicePack.item }; VoicePack.id = null; VoicePack.bank = null; VoicePack.use(it);
+    Voice.clear(); Voice.say(g, 9, 3); this.timers.push(setTimeout(() => this.stopSound(), 3500));
   },
   click(e) {
     const t = e.target.closest('button'); if (!t) return;
