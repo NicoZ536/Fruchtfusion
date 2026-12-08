@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-63">
+<meta name="app-version" content="2026.12.08-64">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -430,6 +430,8 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .dTimer{display:flex;align-items:center;gap:6px;margin-top:7px;padding-top:7px;border-top:2px dashed rgba(27,15,74,.16);font-size:13.5px;font-weight:700;color:#7a6aa8}
 .dTimer svg{width:17px;height:17px;flex:none;color:#7d45ea}
 .dTimer b{color:var(--ink);font-variant-numeric:tabular-nums}
+#dPlayLbl small{display:block;font-size:.58em;line-height:1.1;letter-spacing:.02em}
+#dPlayLbl{line-height:1.05;font-variant-numeric:tabular-nums}
 .dTries{display:flex;align-items:center;gap:3px;margin-left:auto;padding:1px 8px 1px 6px;border-radius:999px;background:rgba(125,69,234,.12);flex:none}
 .dTries svg{width:15px;height:15px}
 .dTries.none{background:rgba(234,88,12,.14)}.dTries.none svg,.dTries.none b{color:#c2410c}
@@ -1617,7 +1619,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <p class="dGoal" id="dGoal"></p>
       <ul class="dRules" id="dRules"></ul>
       <div class="dTimer"><svg aria-hidden="true"><use href="#ic-clock"/></svg><span>Neue Challenge in <b id="dLeft">–</b></span>
-        <span class="dTries" id="dTriesBox" role="status" aria-label="Versuche heute: 3 von 3 übrig"><svg aria-hidden="true"><use href="#ic-restart"/></svg><b id="dTries">3/3</b></span></div>
+        <span class="dTries" id="dTriesBox" role="status" aria-label="Versuche: 5 von 5 übrig"><svg aria-hidden="true"><use href="#ic-restart"/></svg><b id="dTries">5/5</b></span></div>
     </div>
     <div class="tabs" role="tablist" aria-label="Ranglisten">
       <button class="tab on" data-tab="today" role="tab" aria-selected="true">Heute</button>
@@ -2431,7 +2433,7 @@ const Music = {
 const KEY_HAPTICS = 'fruchtfusion.haptics';
 const IS_IOS = /iP(hone|od|ad)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const Haptics = {
-  on: true, mode: 'none', busyUntil: 0, busyPri: 0, lastLabel: 0, lastLight: 0, sw: null, tickLbl: null, hits: [],
+  on: true, mode: 'none', busyUntil: 0, busyPri: 0, lastLabel: 0, lastLight: 0, lastBump: 0, sw: null, tickLbl: null, hits: [],
   init() {
     let v = '1'; try { v = localStorage.getItem(KEY_HAPTICS) || '1'; } catch (e) { /* privat */ }
     this.on = v !== '0';
@@ -2507,8 +2509,14 @@ const Haptics = {
   },
   /* sehr leichter Tick für häufige Kleinigkeiten (Münzen/Juwelen kommen an, Hochzählen, Zählpunkte) – gedrosselt */
   light(ms, gap) { const now = performance.now(); if (now - this.lastLight < (gap || 70)) return; this.lastLight = now; this.play(ms || 6, 1); },
-  /* Aufprall einer geworfenen Frucht: ganz leicht, schwere Früchte etwas mehr */
-  land(t, force) { this.play(Math.round(clamp(6 + t * 1.3 + (force - 220) / 90, 7, 18)), 4); }
+  /* Stoß an Glas oder Frucht (nur im laufenden Spiel): je schneller, desto länger (= kräftiger), höchstens 22 ms; größere Früchte etwas mehr.
+     Gedrosselt, damit es nicht durchgehend brummt; Fusionen/Platzen haben Vorrang. */
+  bump(speed, tier) {
+    if (state !== 'playing' || speed < 150) return;
+    const now = performance.now(), ms = Math.round(clamp(6 + (speed - 150) / 80 + tier * 0.5, 6, 22));
+    if (now - this.lastBump < (ms >= 14 ? 45 : 70)) return;
+    this.lastBump = now; this.play(ms, 2 + ms / 4);
+  }
 };
 const haptic = (p, kind) => Haptics.play(p, undefined, kind);
 
@@ -4420,7 +4428,7 @@ function collide(A, B, dt) {
   if (vn < 0) {
     jn = -(1 + Mx.rest) * vn / sum;
     A.vx -= nx * jn * imA; A.vy -= ny * jn * imA; B.vx += nx * jn * imB; B.vy += ny * jn * imB;
-    if (-vn > IMPACT_MIN) { const ang = Math.atan2(ny, nx); squash(A, -vn * 0.8, ang); squash(B, -vn, ang); }
+    if (-vn > IMPACT_MIN) { const ang = Math.atan2(ny, nx); squash(A, -vn * 0.8, ang); squash(B, -vn, ang); Haptics.bump(-vn, Math.max(A.tier, B.tier)); }
     if (!A.thud || !B.thud) firstImpact(A.thud ? B : A, -vn);
   }
   const tx = -ny, ty = nx;
@@ -4436,7 +4444,7 @@ function collide(A, B, dt) {
 /* Erster Aufprall einer geworfenen Frucht: einmalig ein Geräusch, wenn er kräftig genug ist */
 function firstImpact(b, force) {
   b.thud = true;
-  if (force > 220) { Sound.thud(b.tier, force); Haptics.land(b.tier, force); }
+  if (force > 220) Sound.thud(b.tier, force);   // Vibration kommt aus Haptics.bump (jeder Stoß)
 }
 /* Kontakt mit statischer Wand (Normale zeigt ins Gefäß) */
 function wallContact(b, nx, ny, pen, dt) {
@@ -4446,7 +4454,7 @@ function wallContact(b, nx, ny, pen, dt) {
   if (vn < 0) {
     jn = -(1 + Mx.wallRest) * vn / b.invM;
     b.vx += nx * jn * b.invM; b.vy += ny * jn * b.invM;
-    if (-vn > IMPACT_MIN) squash(b, -vn, Math.atan2(ny, nx));
+    if (-vn > IMPACT_MIN) { squash(b, -vn, Math.atan2(ny, nx)); Haptics.bump(-vn, b.tier); }
     if (!b.thud) firstImpact(b, -vn);
   }
   const tx = -ny, ty = nx;
@@ -5969,7 +5977,7 @@ function closeRank() { hideScreen(scrRank); updateMenu(); showScreen(scrStart); 
    13c. TAGES-CHALLENGE
    Jeden Kalendertag (deutsche Zeit) gilt ein anderer Minispiel-Modus. Die Reihenfolge ist zufällig,
    aber jeder Modus kommt genau einmal dran, bevor sich einer wiederholt; danach wird neu gemischt.
-   Alle spielen denselben Modus mit derselben Fruchtfolge, höchstens DAILY_TRIES Mal am Tag – der beste Versuch zählt.
+   Alle spielen denselben Modus mit derselben Fruchtfolge, DAILY_TRIES Versuche, danach alle 3 h DAILY_REFILL weitere – der beste zählt.
    Power-ups aus dem Shop und Extra-Leben gibt es in der Challenge nicht (Modus-Effekte wie Beben schon).
    Eigene Bestenliste je Tag: /daily/<tag>/<uid> = { n: Name, s: Wert (höher = besser), t: Serverzeit }.
    Nach Tagesende: Platz 1-3 bekommen 500 / 250 / 125 Münzen (bei nur 1 oder 2 Teilnehmern weniger).
@@ -5984,8 +5992,10 @@ const DAILY_REWARD_DAYS = 14;       // Belohnungen werden höchstens so viele Ta
 const TIME_BASE = 1e7;              // Zeit-Modi: gespeichert wird TIME_BASE - Millisekunden (höher = schneller)
 const KEY_DAILY_MINE = 'fruchtfusion.dailyMine', KEY_DAILY_SENT = 'fruchtfusion.dailySent', KEY_DAILY_PAID = 'fruchtfusion.dailyPaid';
 const KEY_DAILY_HIST = 'fruchtfusion.dailyHist', KEY_DAILY_SEEN = 'fruchtfusion.dailySeen';
-const KEY_DAILY_TRIES = 'fruchtfusion.dailyTries';   // { d: Tag, n: begonnene Versuche }
-const DAILY_TRIES = 3;              // Versuche je Tag (jeder begonnene Versuch zählt, auch abgebrochene)
+const KEY_DAILY_TRIES = 'fruchtfusion.dailyTries';   // { d: Tag, n: begonnene Versuche, a: freigegebene, z: Zeit (Server), als sie aufgebraucht waren }
+/* Versuche je Tag (jeder begonnene Versuch zählt, auch abgebrochene): zuerst DAILY_TRIES; sind alle aufgebraucht, gibt es nach
+   DAILY_REFILL_MS weitere DAILY_REFILL – immer wieder, bis die nächste Tages-Challenge beginnt (dann wieder DAILY_TRIES). */
+const DAILY_TRIES = 5, DAILY_REFILL = 3, DAILY_REFILL_MS = 3 * 3600e3;
 const QUAKE_WARN = 1.6;             // Sekunden vor einem Beben kommt die Warn-Ansage
 
 /* ---------- Kalendertag in Deutschland (Sommer-/Winterzeit über Intl) ---------- */
@@ -6162,7 +6172,7 @@ function startDaily() {
   Daily.rollover();
   if (Daily.triesLeft() <= 0) { daily = null; goToMenu(true); openDaily('today'); return; }   // heute keine Versuche mehr
   const used = Daily.useTry();
-  daily = { day: d, mode, goal: mode.goal, lastTry: used === DAILY_TRIES };
+  daily = { day: d, mode, goal: mode.goal, lastTry: used.last };
   startGame();
 }
 /* Nochmal / Neu starten: in der Challenge ein neuer Versuch (für den aktuellen Tag) */
@@ -6440,11 +6450,26 @@ const Daily = {
     return b;
   },
   playedToday() { return this.myBest(this.day) > 0; },
-  /* Versuche des aktuellen Tages (lokal gespeichert) */
-  triesUsed() {
-    const t = readJson(KEY_DAILY_TRIES), srv = this.srvTries && this.srvTries.d === this.day ? this.srvTries.n | 0 : 0;
-    return Math.max(0, Math.min(DAILY_TRIES, Math.max(t && t.d === this.day ? t.n | 0 : 0, srv)));
+  /* Versuchsstand des aktuellen Tages: lokal und vom Server (anderes Gerät) – der weitere Stand gilt.
+     n = begonnene Versuche, a = bisher freigegeben, z = Serverzeit, als die Versuche aufgebraucht waren (Start der Wartezeit) */
+  srvNow() { const t = SrvTime.now(); return t === null ? Date.now() : t; },
+  triesRaw() {
+    const norm = v => (v && typeof v === 'object' ? { n: Math.max(0, v.n | 0), a: Math.max(DAILY_TRIES, v.a | 0), z: Math.max(0, +v.z || 0) } : { n: Math.max(0, v | 0), a: DAILY_TRIES, z: 0 });
+    const t = readJson(KEY_DAILY_TRIES), loc = norm(t && t.d === this.day ? t : 0);
+    const srv = norm(this.srvTries && this.srvTries.d === this.day ? this.srvTries.v : 0);
+    const st = srv.a > loc.a || (srv.a === loc.a && (srv.n > loc.n || (srv.n === loc.n && srv.z > loc.z))) ? srv : loc;
+    st.n = Math.min(st.n, st.a);
+    return st;
   },
+  /* mit fälliger Freigabe: aufgebraucht und Wartezeit vorbei -> DAILY_REFILL weitere */
+  triesState() {
+    const st = this.triesRaw();
+    if (st.n >= st.a && st.z && this.srvNow() >= st.z + DAILY_REFILL_MS) { st.a += DAILY_REFILL; st.refill = true; }
+    return st;
+  },
+  triesUsed() { return this.triesState().n; },
+  /* Wartezeit bis zu den nächsten Versuchen (ms) oder null */
+  refillIn() { const st = this.triesState(); return st.n >= st.a && st.z ? Math.max(0, st.z + DAILY_REFILL_MS - this.srvNow()) : null; },
   srvTries: null,
   /* Versuche des Tages vom Server holen (anderes Gerät mit demselben Konto) */
   loadTries() {
@@ -6452,35 +6477,43 @@ const Daily = {
     const d = this.day;
     Rank.token().then(tok => fetch(FB_DB_URL + '/tries/' + encodeURIComponent(Rank.uid) + '/' + d + '.json?auth=' + encodeURIComponent(tok), { cache: 'no-store' }))
       .then(r => (r.ok ? r.json() : null))
-      .then(v => { if (typeof v === 'number' && d === this.day) { this.srvTries = { d, n: v }; this.updateTile(); if (scrDaily.classList.contains('show')) this.updatePlay(); } })
+      .then(v => { if ((typeof v === 'number' || (v && typeof v === 'object')) && d === this.day) { this.srvTries = { d, v }; this.updateTile(); if (scrDaily.classList.contains('show')) this.updatePlay(); } })
       .catch(() => { /* offline: lokal zählen */ });
   },
-  pushTries(n) {
+  pushTries(v) {
     if (!Rank.on || !Rank.uid) return;
     const d = this.day;
     Rank.token().then(tok => fetch(FB_DB_URL + '/tries/' + encodeURIComponent(Rank.uid) + '/' + d + '.json?auth=' + encodeURIComponent(tok), {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(n)
-    })).then(r => { if (r.ok) this.srvTries = { d, n }; }).catch(() => { /* offline */ });
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v)
+    })).then(r => (r.ok ? r.json() : null)).then(w => { if (w && typeof w === 'object') { this.srvTries = { d, v: w }; this.updateTile(); } }).catch(() => { /* offline: lokal zählen */ });
   },
-  triesLeft() { return DAILY_TRIES - this.triesUsed(); },
+  triesLeft() { const st = this.triesState(); return Math.max(0, st.a - st.n); },
+  /* Versuch beginnen; last = letzter freigegebener (danach startet die Wartezeit) */
   useTry() {
-    const n = Math.min(DAILY_TRIES, this.triesUsed() + 1);
-    Store.set(KEY_DAILY_TRIES, JSON.stringify({ d: this.day, n }));
-    this.pushTries(n);
+    const st = this.triesState();
+    if (st.n >= st.a) return { n: st.n, last: true };
+    const n = st.n + 1, last = n === st.a, z = last ? this.srvNow() : st.z;
+    Store.set(KEY_DAILY_TRIES, JSON.stringify({ d: this.day, n, a: st.a, z }));
+    this.pushTries({ n, a: st.a, z: last ? { '.sv': 'timestamp' } : st.z });
     this.updateTile();
-    return n;
+    return { n, last };
   },
   triesText(left) {
-    return left > 0 ? 'Noch ' + left + (left === 1 ? ' Versuch' : ' Versuche') + ' heute.' : 'Alle ' + DAILY_TRIES + ' Versuche für heute verbraucht.';
+    if (left > 0) return 'Noch ' + left + (left === 1 ? ' Versuch' : ' Versuche') + ' heute.';
+    const w = this.refillIn();
+    return w !== null && this.srvNow() + w < dayStart(this.day + 1) ? 'Neue Versuche in ' + fmtDur(w) + '.' : 'Neue Versuche mit der nächsten Challenge.';
   },
   updatePlay() {
-    const left = this.triesLeft(), btn = $('btnDailyPlay');
+    const left = this.triesLeft(), st = this.triesState(), btn = $('btnDailyPlay'), w = left === 0 ? this.refillIn() : null;
+    const batch = st.a > DAILY_TRIES ? DAILY_REFILL : DAILY_TRIES, inBatch = Math.min(batch, left);
     btn.disabled = left === 0;
-    $('dPlayLbl').textContent = left === 0 ? 'Morgen wieder' : 'Spielen';
+    const lbl = $('dPlayLbl');
+    if (left === 0 && w !== null && this.srvNow() + w < dayStart(this.day + 1)) lbl.innerHTML = '<small>Neue Versuche in</small>' + fmtDur(w);
+    else lbl.textContent = left > 0 ? 'Spielen' : 'Morgen wieder';
     $('dPlayIc').setAttribute('href', left === 0 ? '#ic-clock' : '#ic-play');
-    $('dTries').textContent = left + '/' + DAILY_TRIES;
+    $('dTries').textContent = inBatch + '/' + batch;
     const box = $('dTriesBox');
-    box.setAttribute('aria-label', left === 0 ? 'Keine Versuche mehr heute' : 'Versuche heute: ' + left + ' von ' + DAILY_TRIES + ' übrig');
+    box.setAttribute('aria-label', left === 0 ? 'Keine Versuche übrig' : 'Versuche: ' + inBatch + ' von ' + batch + ' übrig');
     box.title = box.getAttribute('aria-label');
     box.classList.toggle('none', left === 0);
   },
@@ -6571,7 +6604,7 @@ const Daily = {
     $('dTitle').textContent = m.title;
     $('dGoal').textContent = goalText(m.goal);
     const ul = $('dRules'); ul.textContent = '';
-    m.rules.concat(['Ohne Power-ups und Extra-Leben, ' + DAILY_TRIES + ' Versuche pro Tag – dein bester zählt.']).forEach((t, i, a) => {
+    m.rules.concat(['Ohne Power-ups und Extra-Leben. ' + DAILY_TRIES + ' Versuche, danach alle 3 Stunden ' + DAILY_REFILL + ' neue – dein bester zählt.']).forEach((t, i, a) => {
       const li = document.createElement('li'); li.textContent = t;
       if (i === a.length - 1) li.className = 'base';
       ul.appendChild(li);

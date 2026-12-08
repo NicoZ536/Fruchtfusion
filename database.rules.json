@@ -319,9 +319,21 @@
     "tries": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
         "$day": {
-          ".validate": "$day.matches(/^[0-9]{5}$/) && newData.isNumber() && newData.val() >= 1 && newData.val() <= 3 && (!data.exists() || newData.val() >= data.val())"
+          ".write": "auth != null && auth.uid === $uid && newData.exists()",
+          ".validate": "$day.matches(/^[0-9]{5}$/) && newData.hasChildren(['n', 'a', 'z'])",
+          "n": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= newData.parent().child('a').val() && (!data.exists() || newData.val() >= data.val())"
+          },
+          "a": {
+            ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 5) || newData.val() === data.val() || (newData.val() === data.val() + 3 && data.parent().child('n').val() === data.val() && now >= data.parent().child('z').val() + 10740000))"
+          },
+          "z": {
+            ".validate": "newData.isNumber() && newData.val() <= now && (newData.val() === now || (data.exists() && newData.val() === data.val()) || (!data.exists() && newData.val() === 0)) && (newData.parent().child('n').val() !== newData.parent().child('a').val() || newData.val() === now || data.parent().child('n').val() === newData.parent().child('n').val())"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     },
