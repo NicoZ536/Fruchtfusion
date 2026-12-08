@@ -84,7 +84,7 @@ Nach dem Erzeugen: Dateinamen in `AUDIO_FILES_NEW` (Soundeffekte) bzw. `VOICE_GR
 Alle Kisten-Ansagen spricht **eine feste, epische Stimme** („Kisten-Ansager“), unabhängig von Voice-Packs, Skins und Spracheinstellungen. Sie gehört nicht zum Voice-Slot und nicht zur Pflichtabdeckung der Voice-Packs (Zusatz 02/03, `voice-check`). Fehlt eine Datei, spielt nur der Soundeffekt.
 
 - **Steckbrief:** Tiefe, kraftvolle, trailerartige Männerstimme, ca. 45, sehr tief, langsam bis mittleres Tempo, episch und feierlich, mit Raumhall, klar verständlich, nie komisch; Deutsch.
-- **voiceId:** (offen – nach dem Voice Design in `CRATE_ANNOUNCER.voiceId` eintragen)
+- **voiceId:** `RVGhIdYDt5rz6ZLqcVQq` („Kisten-Ansager“, ElevenLabs Voice Design, 08.12.2026). Erzeugt mit `eleven_v4` und Regieanweisungen (aufgeregt/dramatisch, Mythisch rufend), damit die ernste Stimme Schwung bekommt. Alle 17 Dateien vorhanden.
 - **Dateien:** `audio/crate/announcer/<id>.mp3`, je Ansage genau **1** Variante (auch `crate_ready`, `daily_crates_earned`, `crate_stack_full`). Vorhandene IDs in `CRATE_VOICE_AVAIL`.
 
 | ID | Anlass | Text |

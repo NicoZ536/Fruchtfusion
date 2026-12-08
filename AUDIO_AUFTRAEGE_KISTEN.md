@@ -64,3 +64,31 @@ Dateien: `audio/crate/sfx/<id>.mp3` (MP3, auf den Pegel der Standard-Effekte nor
 - Kisten-Ansager: 1 Voice Design + **17** Sprach-Generierungen (je eine Datei, zusammen ca. 458 Zeichen)
 - Kisten-Sounds: **20** Soundeffekt-Generierungen
 - Summe: 37 Generierungen + 1 Voice Design
+
+## Stand
+
+- **Kisten-Sounds: erzeugt** (08.12.2026, ElevenLabs Sound Effects v2, je 4 Varianten). Je ID die Variante mit der passendsten Länge und genug Pegel gewählt, Stille abgeschnitten, ausgeblendet, Spitze −1,5 dBFS, Mono 44,1 kHz, 80 kbit/s. Alle 20 in `CRATE_SFX_AVAIL`.
+
+| ID | gewählte Variante | Länge |
+|---|---|---|
+| `kiste_landen` | kiste_landen_4.mp3 | 0,6 s |
+| `kiste_tipp` | kiste_tipp_4.mp3 | 0,39 s |
+| `kiste_riss` | kiste_riss_1.mp3 | 0,55 s |
+| `kiste_aufwertung_rare` | kiste_aufwertung_rare_2.mp3 | 0,82 s |
+| `kiste_aufwertung_epic` | kiste_aufwertung_epic_4.mp3 | 1,32 s |
+| `kiste_aufwertung_legendary` | kiste_aufwertung_legendary_4.mp3 | 1,12 s |
+| `kiste_aufwertung_mythic` | kiste_aufwertung_mythic_4.mp3 | 1,25 s |
+| `kiste_aufladen` | kiste_aufladen_1.mp3 | 0,75 s |
+| `kiste_aufbruch_common` | kiste_aufbruch_common_4.mp3 | 0,71 s |
+| `kiste_aufbruch_rare` | kiste_aufbruch_rare_4.mp3 | 1,22 s |
+| `kiste_aufbruch_epic` | kiste_aufbruch_epic_2.mp3 | 0,79 s |
+| `kiste_aufbruch_legendary` | kiste_aufbruch_legendary_1.mp3 | 1,24 s |
+| `kiste_aufbruch_mythic` | kiste_aufbruch_mythic_1.mp3 | 1,35 s |
+| `kiste_muenzregen` | kiste_muenzregen_2.mp3 | 0,89 s |
+| `kiste_zaehlen` | kiste_zaehlen_3.mp3 | 0,3 s |
+| `kiste_juwel` | kiste_juwel_2.mp3 | 0,62 s |
+| `kiste_cosmetic_karte` | kiste_cosmetic_karte_1.mp3 | 0,45 s |
+| `kiste_special_fanfare` | kiste_special_fanfare_1.mp3 | 1,84 s |
+| `kiste_vorrat_voll` | kiste_vorrat_voll_4.mp3 | 0,37 s |
+| `kiste_bereit` | kiste_bereit_1.mp3 | 0,62 s |
+- **Kisten-Ansager: erzeugt** (08.12.2026). Stimme `RVGhIdYDt5rz6ZLqcVQq` (Voice Design, Runde 1, Vorschlag 3; Runde 2 „Arena-Ansager“ war zu übertrieben). 17 Ansagen mit `eleven_v4` und Regieanweisungen (siehe `tools/crate_announcer.json`), je Ansage die erste von 2 Aufnahmen, Stille abgeschnitten, −16,5 LUFS, Mono, 64 kbit/s. Alle 17 in `CRATE_VOICE_AVAIL`.

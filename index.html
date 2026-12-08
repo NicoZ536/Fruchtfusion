@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-52">
+<meta name="app-version" content="2026.12.08-53">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1692,18 +1692,18 @@ const VOICE_COUNTS = {           // Gruppen mit anderer Variantenzahl als die Ba
    Spracheinstellungen, nicht Teil der Voice-Pack-Pflicht. Je Ansage genau eine Datei audio/crate/announcer/<id>.mp3;
    fehlt sie, spielt nur der Soundeffekt (kein Ersatz durch eine andere Stimme). Lautstärke/Stumm wie alle Ansagen. */
 const CRATE_ANNOUNCER = {
-  name: 'Kisten-Ansager', voiceId: '',   // voiceId nach dem Voice Design eintragen
-  profile: 'Tiefe, kraftvolle, trailerartige Männerstimme (ca. 45), sehr tief, langsam bis mittleres Tempo, episch und feierlich, mit Raumhall wie auf einer großen Bühne, klar verständlich, nie komisch übertrieben; Deutsch.'
+  name: 'Kisten-Ansager', voiceId: 'RVGhIdYDt5rz6ZLqcVQq',   // ElevenLabs Voice Design (08.12.2026), Ansagen mit eleven_v4 und Regieanweisungen
+  profile: 'Tiefe, kraftvolle, trailerartige Männerstimme (ca. 45), sehr tief, episch und feierlich, mit Raumhall wie auf einer großen Bühne, klar verständlich; gesprochen mit Schwung (aufgeregt/dramatisch, bei Mythisch rufend), nie albern; Deutsch.'
 };
 const CRATE_VOICE_IDS = ['crate_ready', 'daily_crates_earned', 'crate_stack_full', 'crate_open_start', 'crate_upgrade_rare', 'crate_upgrade_epic',
   'crate_upgrade_legendary', 'crate_upgrade_mythic', 'crate_reveal_common', 'crate_reveal_rare', 'crate_reveal_epic', 'crate_reveal_legendary',
   'crate_reveal_mythic', 'crate_coins_found', 'crate_gems_found', 'crate_cosmetic_found', 'crate_special_found'];
-const CRATE_VOICE_AVAIL = [];    // IDs mit vorhandener Datei eintragen (vermeidet Anfragen nach fehlenden Dateien)
+const CRATE_VOICE_AVAIL = CRATE_VOICE_IDS.slice();   // alle 17 vorhanden (08.12.2026); IDs ohne Datei hier weglassen
 /* Kisten-Sounds (fest, nicht Teil der Soundeffekt-Packs): audio/crate/sfx/<id>.mp3, sonst Synth */
 const CRATE_SFX_IDS = ['kiste_landen', 'kiste_tipp', 'kiste_riss', 'kiste_aufwertung_rare', 'kiste_aufwertung_epic', 'kiste_aufwertung_legendary',
   'kiste_aufwertung_mythic', 'kiste_aufladen', 'kiste_aufbruch_common', 'kiste_aufbruch_rare', 'kiste_aufbruch_epic', 'kiste_aufbruch_legendary',
   'kiste_aufbruch_mythic', 'kiste_muenzregen', 'kiste_zaehlen', 'kiste_juwel', 'kiste_cosmetic_karte', 'kiste_special_fanfare', 'kiste_vorrat_voll', 'kiste_bereit'];
-const CRATE_SFX_AVAIL = [];      // IDs mit vorhandener Datei eintragen
+const CRATE_SFX_AVAIL = CRATE_SFX_IDS.slice();   // alle 20 vorhanden (ElevenLabs, 08.12.2026); IDs ohne Datei hier weglassen
 const FRUIT_KEYS = ['', 'erdbeere', 'traube', 'orange', 'apfel', 'birne', 'pfirsich', 'ananas', 'melone', 'wassermelone'];
 const AUDIO_FILES = [
   'sfx_drop', 'sfx_aufprall', 'sfx_fusion_klein', 'sfx_fusion_mittel', 'sfx_fusion_gross', 'sfx_wassermelone', 'sfx_platzen',
@@ -7529,7 +7529,7 @@ const CrateFx = {
       if (this.cur !== c || !el.isConnected) return;
       const k = Math.min(1, (now - t0) / dur), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
       el.textContent = '+' + fmt(v);
-      if (now - lastTick > 70 && k < 1) { lastTick = now; Sound.coinCount(); }
+      if (now - lastTick > 110 && k < 1) { lastTick = now; Sound.coinCount(); }
       if (k < 1 && !c.countDone) requestAnimationFrame(step); else el.textContent = '+' + fmt(n);
     };
     c.countDone = false; requestAnimationFrame(step);

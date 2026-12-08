@@ -4,87 +4,106 @@
   {
    "id": "crate_ready",
    "anlass": "Stündliche Kiste ist da",
-   "text": "Eine Kiste wartet auf dich!"
+   "text": "Eine Kiste wartet auf dich!",
+   "tags": "[excited]"
   },
   {
    "id": "daily_crates_earned",
    "anlass": "Challenge-Belohnung (Kisten) im Belohnungs-Popup",
-   "text": "Die Beute des Tages gehört dir!"
+   "text": "Die Beute des Tages gehört dir!",
+   "tags": "[excited]"
   },
   {
    "id": "crate_stack_full",
    "anlass": "Vorrat der stündlichen Kisten voll",
-   "text": "Dein Vorrat ist voll!"
+   "text": "Dein Vorrat ist voll!",
+   "tags": "[dramatically]"
   },
   {
    "id": "crate_open_start",
    "anlass": "Kiste landet zum Öffnen",
-   "text": "Öffne die Kiste!"
+   "text": "Öffne die Kiste!",
+   "tags": "[dramatically]"
   },
   {
    "id": "crate_upgrade_rare",
    "anlass": "Aufwertung auf Selten",
-   "text": "Aufgewertet: Selten!"
+   "text": "Aufgewertet: Selten!",
+   "tags": "[excited]"
   },
   {
    "id": "crate_upgrade_epic",
    "anlass": "Aufwertung auf Episch",
-   "text": "Aufgewertet: Episch!"
+   "text": "Aufgewertet: Episch!",
+   "tags": "[excited]"
   },
   {
    "id": "crate_upgrade_legendary",
    "anlass": "Aufwertung auf Legendär",
-   "text": "Aufgewertet: Legendär!"
+   "text": "Aufgewertet: Legendär!",
+   "tags": "[excited]"
   },
   {
    "id": "crate_upgrade_mythic",
    "anlass": "Aufwertung auf Mythisch",
-   "text": "Aufgewertet: Mythisch!"
+   "text": "Aufgewertet: Mythisch!",
+   "tags": "[shouting]"
   },
   {
    "id": "crate_reveal_common",
    "anlass": "Aufbruch, Endstufe Gewöhnlich",
-   "text": "Die Kiste bricht auf!"
+   "text": "Die Kiste bricht auf!",
+   "tags": "[dramatically]"
   },
   {
    "id": "crate_reveal_rare",
    "anlass": "Aufbruch, Endstufe Selten",
-   "text": "Selten! Die Kiste ist offen!"
+   "text": "Selten! Die Kiste ist offen!",
+   "tags": "[excited]"
   },
   {
    "id": "crate_reveal_epic",
    "anlass": "Aufbruch, Endstufe Episch",
-   "text": "Episch! Spürst du diese Kraft?"
+   "text": "Episch! Spürst du diese Kraft?",
+   "tags": "[excited]"
   },
   {
    "id": "crate_reveal_legendary",
    "anlass": "Aufbruch, Endstufe Legendär",
-   "text": "Legendär! Ein Fund für die Ewigkeit!"
+   "text": "Legendär! Ein Fund für die Ewigkeit!",
+   "tags": "[excited] … [dramatically]"
   },
   {
    "id": "crate_reveal_mythic",
    "anlass": "Aufbruch, Endstufe Mythisch",
-   "text": "Mythisch! Die Legende wird wahr!"
+   "text": "Mythisch! Die Legende wird wahr!",
+   "tags": "[shouting] … [dramatically]"
   },
   {
    "id": "crate_coins_found",
    "anlass": "Belohnung Münzen",
-   "text": "Münzen! Ein glänzender Schatz!"
+   "text": "Münzen! Ein glänzender Schatz!",
+   "tags": "[excited]"
   },
   {
    "id": "crate_gems_found",
    "anlass": "Belohnung Juwelen",
-   "text": "Juwelen! Funkelnd und selten!"
+   "text": "Juwelen! Funkelnd und selten!",
+   "tags": "[excited]"
   },
   {
    "id": "crate_cosmetic_found",
    "anlass": "Belohnung Cosmetic",
-   "text": "Ein neues Design gehört dir!"
+   "text": "Ein neues Design gehört dir!",
+   "tags": "[excited]"
   },
   {
    "id": "crate_special_found",
    "anlass": "Belohnung Special",
-   "text": "Ein Special! Nur die Glücklichsten finden es!"
+   "text": "Ein Special! Nur die Glücklichsten finden es!",
+   "tags": "[excited] … [dramatically]"
   }
- ]
+ ],
+ "voiceId": "RVGhIdYDt5rz6ZLqcVQq",
+ "model": "eleven_v4"
 }
