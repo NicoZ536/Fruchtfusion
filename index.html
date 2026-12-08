@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-50">
+<meta name="app-version" content="2026.12.08-51">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1622,7 +1622,9 @@ const AUDIO_FILES_NEW = [];      // z. B. 'sfx_cos_kauf'
 const VOICE_GROUPS_NEW = [];     // z. B. 'cosmetic_bought'
 const VOICE_COUNTS = {           // Gruppen mit anderer Variantenzahl als VOICE_VARIANTS (Kisten-Ansagen: je 1)
   crate_ready: 1, crate_open_start: 1, crate_reveal_common: 1, crate_reveal_rare: 1, crate_reveal_epic: 1, crate_reveal_legendary: 1,
-  crate_reveal_mythic: 1, crate_special_found: 1, crate_cosmetic_found: 1, crate_gems_found: 1, crate_coins_found: 1
+  crate_reveal_mythic: 1, crate_special_found: 1, crate_cosmetic_found: 1, crate_gems_found: 1, crate_coins_found: 1,
+  /* neue Standard-Ansagen (Prompt 01–03): 5 Varianten wie alle neuen Sätze */
+  cosmetic_bought: 5, pack_bought: 5, not_enough_gems: 5, cosmetic_equipped: 5, achievement_unlocked: 5, achievement_unlocked_hard: 5, achievement_unlocked_extreme: 5, achievement_claimed: 5, daily_crates_earned: 5, crate_stack_full: 5
 };
 const FRUIT_KEYS = ['', 'erdbeere', 'traube', 'orange', 'apfel', 'birne', 'pfirsich', 'ananas', 'melone', 'wassermelone'];
 const AUDIO_FILES = [
@@ -1631,7 +1633,8 @@ const AUDIO_FILES = [
   'sfx_klick', 'sfx_muenze', 'sfx_kaufen', 'sfx_fehler', 'sfx_tauschen', 'sfx_schuetteln', 'sfx_hammer'
 ].concat(AUDIO_FILES_NEW);
 /* Ansager: jede Ansage-Gruppe hat VOICE_VARIANTS Varianten als <gruppe>_<1..n>.mp3 */
-const VOICE_VARIANTS = 10;
+const VOICE_VARIANTS = 10;       // bestehende Standard-Ansagen
+const VOICE_VARIANTS_NEW = 5;    // alle neu erzeugten Sätze (Voice-Packs, neutral, eigene Skin-Namenssets): 5 Varianten je Ansage
 const VOICE_GROUPS = [
   'start', 'ende', 'rekord', 'combo2', 'combo3', 'combo4', 'combo5', 'combo6', 'combo7',
   'geplatzt', 'letzter_zug', 'rausgefallen', 'extraleben', 'extraleben_popup',
@@ -1948,8 +1951,9 @@ const VoiceBank = {
     if (!window.fetch || location.protocol === 'file:') return;
     const jobs = [];
     const groups = this.groups || VOICE_GROUPS, dir = this.dir || AUDIO_DIR;
-    for (let n = 1; n <= VOICE_VARIANTS; n++) groups.forEach(g => { if (n <= (VOICE_COUNTS[g] || VOICE_VARIANTS)) jobs.push([g, n]); });   // erst je Gruppe eine, dann die nächste
-    groups.forEach(g => { this.raw[g] = {}; this.ready[g] = []; this.decoding[g] = 0; this.inflight[g] = VOICE_COUNTS[g] || VOICE_VARIANTS; });
+    const V = this.variants || VOICE_VARIANTS, cnt = g => Math.min(VOICE_COUNTS[g] || V, V);   // Variantenzahl je Bank (neue Sätze: 5)
+    for (let n = 1; n <= V; n++) groups.forEach(g => { if (n <= cnt(g)) jobs.push([g, n]); });   // erst je Gruppe eine, dann die nächste
+    groups.forEach(g => { this.raw[g] = {}; this.ready[g] = []; this.decoding[g] = 0; this.inflight[g] = cnt(g); });
     const run = () => {
       const job = jobs.shift(); if (!job) return;
       const [g, n] = job;
@@ -2040,7 +2044,7 @@ const VoicePack = {
     this.bank = null; this.id = it ? it.id : 'default'; this.item = it && it.id !== 'default' ? it : null;
     if (!d.dir || !d.lines || location.protocol === 'file:') return;
     const groups = d.lines === '*' ? VOICE_GROUPS.concat(Object.keys(VOICE_COUNTS).filter(g => VOICE_GROUPS.indexOf(g) < 0)) : d.lines.slice();
-    const b = Object.assign(Object.create(VoiceBank), { dir: AUDIO_DIR + d.dir, groups, raw: {}, ready: {}, decoding: {}, inflight: {}, last: {}, pend: {}, dead: false });
+    const b = Object.assign(Object.create(VoiceBank), { dir: AUDIO_DIR + d.dir, groups, variants: d.variants || VOICE_VARIANTS_NEW, raw: {}, ready: {}, decoding: {}, inflight: {}, last: {}, pend: {}, dead: false });
     this.bank = b; b.fetchAll();
     if (Sound.ctx) setTimeout(() => b.fillAll(), 0);
   }
@@ -2054,7 +2058,7 @@ const VoiceSel = {
     if (!groups || !groups.length || location.protocol === 'file:') return null;
     let b = this.sets[dir];
     if (!b) {
-      b = this.sets[dir] = Object.assign(Object.create(VoiceBank), { dir: AUDIO_DIR + dir, groups: groups.slice(), raw: {}, ready: {}, decoding: {}, inflight: {}, last: {}, pend: {}, dead: false });
+      b = this.sets[dir] = Object.assign(Object.create(VoiceBank), { dir: AUDIO_DIR + dir, groups: groups.slice(), variants: VOICE_VARIANTS_NEW, raw: {}, ready: {}, decoding: {}, inflight: {}, last: {}, pend: {}, dead: false });
       b.fetchAll(); if (Sound.ctx) setTimeout(() => b.fillAll(), 0);
     }
     return b;

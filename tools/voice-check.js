@@ -30,15 +30,15 @@ V.forEach(l => {
 });
 const cov = '| ID | Soll | ' + packs.map(p => p.id === 'default' ? 'Standard' : p.id.replace('voice_', '')).join(' | ') + ' |\n|---|---|' + packs.map(() => '---').join('|') + '|\n' + rows.join('\n');
 // --- Objektbezogen
-const N = nb.length;
+const N = nb.length, NV = 5;   // neue Sätze (neutral, Skin-Namenssets): 5 Varianten je Ansage (Entscheidung 08.12.2026)
 let nbMiss = 0, nbRows = [];
 packs.forEach(p => {
-  const cell = (set) => nb.reduce((a, id) => a + count(p.dir + (set === 'neutral' ? 'neutral/' : 'skins/' + set + '/'), id, 10), 0);
-  const neu = cell('neutral'); nbMiss += N * 10 - neu;
-  const per = sets.filter(s => s !== 'default').map(s => { const k = cell(s); nbMiss += N * 10 - k; return s + ': ' + k + '/' + N * 10; });
-  nbRows.push('| ' + (p.id === 'default' ? 'Standard' : p.id) + ' | ' + neu + '/' + N * 10 + ' | ' + (per.join(', ') || '– (alle Skins nutzen die normalen Sätze)') + ' |');
+  const cell = (set) => nb.reduce((a, id) => a + count(p.dir + (set === 'neutral' ? 'neutral/' : 'skins/' + set + '/'), id, NV), 0);
+  const neu = cell('neutral'); nbMiss += N * NV - neu;
+  const per = sets.filter(s => s !== 'default').map(s => { const k = cell(s); nbMiss += N * NV - k; return s + ': ' + k + '/' + N * NV; });
+  nbRows.push('| ' + (p.id === 'default' ? 'Standard' : p.id) + ' | ' + neu + '/' + N * NV + ' | ' + (per.join(', ') || '– (alle Skins nutzen die normalen Sätze)') + ' |');
 });
-const formula = skins.length * packs.length * N * 10 + packs.length * N * 10;
+const formula = skins.length * packs.length * N * NV + packs.length * N * NV;
 const out = [
   '<!-- voice-check:start (erzeugt von node tools/voice-check.js, nicht von Hand ändern) -->',
   '### Vollständigkeit je Pack (Dateien vorhanden)', '', cov, '',
@@ -47,7 +47,7 @@ const out = [
   '### Objektbezogene Ansagen (Zusatz 03): N = ' + N, '',
   'Namenssets der Skins: ' + sets.map(s => '`' + s + '`').join(', ') + ' (' + skins.length + ' Skins inkl. Standard; gleiche Objektnamen = gleiches Set).', '',
   '| Pack | neutral | eigene Namenssets |', '|---|---|---|', nbRows.join('\n'), '',
-  'Formel aus Zusatz 03 (Skins × Packs × N × 10 + Packs × N × 10): ' + skins.length + ' × ' + packs.length + ' × ' + N + ' × 10 + ' + packs.length + ' × ' + N + ' × 10 = **' + formula + '**.',
+  'Formel aus Zusatz 03 (Skins × Packs × N × ' + NV + ' + Packs × N × ' + NV + '): ' + skins.length + ' × ' + packs.length + ' × ' + N + ' × ' + NV + ' + ' + packs.length + ' × ' + N + ' × ' + NV + ' = **' + formula + '**.',
   'Tatsächlich nötig, weil Skins mit gleichen Objektnamen die normalen Dateien teilen: **' + nbMiss + '** (nur neutrale Sätze und eigene Namenssets).',
   '<!-- voice-check:end -->'
 ].join('\n');

@@ -4,227 +4,132 @@
   "Eins weiter!",
   "Schön verschmolzen!",
   "Es geht aufwärts!",
-  "Zweite Stufe geschafft!",
-  "Guter Anfang!",
-  "Und schon größer!",
-  "Weiter so!",
-  "Da wächst was!",
-  "Ein kleiner Schritt nach oben!"
+  "Zweite Stufe geschafft!"
  ],
  "frucht_traube": [
   "Stufe drei!",
   "Noch ein Stück größer!",
   "Prima Fusion!",
   "Es wird bunter!",
-  "Weiter nach oben!",
-  "Schön kombiniert!",
-  "Die Reihe wächst!",
-  "Stufe für Stufe!",
-  "Das läuft!",
-  "Wieder eine Stufe mehr!"
+  "Weiter nach oben!"
  ],
  "frucht_orange": [
   "Stufe vier!",
   "Ordentlich gewachsen!",
   "Klasse Fusion!",
   "Schon mittelgroß!",
-  "Weiter so, nach oben!",
-  "Das wird immer besser!",
-  "Sauber verschmolzen!",
-  "Ein ganzes Stück größer!",
-  "Stark gemacht!",
-  "Die nächste Größe!"
+  "Weiter so, nach oben!"
  ],
  "frucht_apfel": [
   "Stufe fünf!",
   "Halbzeit in der Reihe!",
   "Tolle Fusion!",
   "Schon richtig groß!",
-  "Weiter, immer weiter!",
-  "Super kombiniert!",
-  "Das macht Eindruck!",
-  "Hoch hinaus!",
-  "Eine Stufe mehr!",
-  "So geht das!"
+  "Weiter, immer weiter!"
  ],
  "frucht_birne": [
   "Stufe sechs!",
   "Mehr als die Hälfte!",
   "Starke Fusion!",
   "Es wird ernst!",
-  "Du kommst voran!",
-  "Großartig verschmolzen!",
-  "Die oberen Stufen rufen!",
-  "Schön groß!",
-  "Nicht schlecht!",
-  "Weiter so, das läuft!"
+  "Du kommst voran!"
  ],
  "frucht_pfirsich": [
   "Stufe sieben!",
   "Schon weit oben!",
   "Prächtige Fusion!",
   "Das wird richtig groß!",
-  "Klasse gemacht!",
-  "Hoch oben angekommen!",
-  "Beeindruckend!",
-  "Nur noch wenige Stufen!",
-  "Wunderbar!",
-  "Die Spitze kommt näher!"
+  "Klasse gemacht!"
  ],
  "frucht_ananas": [
   "Stufe acht!",
   "Fast ganz oben!",
   "Was für eine Fusion!",
   "Gewaltig!",
-  "Die großen Stufen beginnen!",
-  "Fantastisch verschmolzen!",
-  "Das ist schon richtig groß!",
-  "Weiter so, gleich bist du oben!",
-  "Stark, sehr stark!",
-  "Eine der Größten!"
+  "Die großen Stufen beginnen!"
  ],
  "frucht_melone": [
   "Stufe neun!",
   "Die vorletzte Stufe!",
   "Riesige Fusion!",
   "Nur noch eine Stufe!",
-  "Fast geschafft!",
-  "Gigantisch!",
-  "Das ist enorm!",
-  "Jetzt fehlt nur noch die Krönung!",
-  "Unglaublich groß!",
-  "Die Spitze ist ganz nah!"
+  "Fast geschafft!"
  ],
  "frucht_wassermelone": [
   "Die höchste Stufe!",
   "Ganz oben angekommen!",
   "Die Krönung!",
   "Größer geht es nicht!",
-  "Geschafft! Die Spitze!",
-  "Das ist die Königsklasse!",
-  "Wahnsinn! Ganz oben!",
-  "Der Gipfel ist erreicht!",
-  "Die größte Fusion von allen!",
-  "Absolute Spitze!"
+  "Geschafft! Die Spitze!"
  ],
  "geplatzt": [
   "Bumm! Geplatzt!",
   "Kawumm!",
   "Was für ein Knall!",
   "Peng! Alles weg!",
-  "Das hat gekracht!",
-  "Riesen-Explosion!",
-  "Platz da!",
-  "Feuerwerk!",
-  "Wahnsinn, geplatzt!",
-  "Und weg damit!"
+  "Das hat gekracht!"
  ],
  "start": [
   "Los geht's!",
   "Auf die Plätze, fertig, los!",
   "Neue Runde, neues Glück!",
   "Willkommen zur Fruchtfusion!",
-  "Bereit? Dann los!",
-  "Viel Glück!",
-  "Mal sehen, wie weit du kommst!",
-  "Auf geht's!",
-  "Zeig, was du kannst!",
-  "Schön, dass du da bist. Los!"
+  "Bereit? Dann los!"
  ],
  "rekord": [
   "Neuer Rekord!",
   "Rekord geknackt!",
   "Unglaublich, neuer Rekord!",
   "Bestleistung!",
-  "Du hast dich selbst übertroffen!",
-  "Rekord! Einfach genial!",
-  "Das ist ein neuer Rekord!",
-  "Wahnsinn! Rekord!",
-  "So gut warst du noch nie!",
-  "Rekord! Glückwunsch!"
+  "Du hast dich selbst übertroffen!"
  ],
  "combo5": [
   "Fünffach-Combo!",
   "Kettenreaktion!",
   "Fantastisch!",
   "Fünf auf einmal!",
-  "Das ist der Wahnsinn!",
-  "Unglaubliche Combo!",
-  "Riesen-Combo!",
-  "Combo-Gewitter!",
-  "Gigantisch!",
-  "Fünf am Stück!"
+  "Das ist der Wahnsinn!"
  ],
  "combo6": [
   "Sechsfach-Combo!",
   "Unfassbar!",
   "Monster-Combo!",
   "Das hört gar nicht mehr auf!",
-  "Spektakulär!",
-  "Combo-Explosion!",
-  "Absolut irre!",
-  "Mega-Kettenreaktion!",
-  "Legendär!",
-  "Sechs am Stück!"
+  "Spektakulär!"
  ],
  "rausgefallen": [
   "Oh nein, rausgefallen!",
   "Ups, über den Rand!",
   "Hoppla! Daneben!",
   "Oh! Die ist weg!",
-  "Über Bord!",
-  "Autsch, rausgefallen!",
-  "Ups! Das war zu viel!",
-  "Da ist was abgehauen!",
-  "Oje, über den Rand!",
-  "Weg ist sie!"
+  "Über Bord!"
  ],
  "extraleben_popup": [
   "Willst du weiterspielen?",
   "Noch eine Chance gefällig?",
   "Nicht aufgeben! Extra-Leben?",
   "Schnell, rette deine Runde!",
-  "Weiterspielen? Die Zeit läuft!",
-  "Ein Extra-Leben könnte helfen!",
-  "Gib noch nicht auf!",
-  "Zweite Chance gefällig?",
-  "Noch ist nicht alles verloren!",
-  "Jetzt weitermachen?"
+  "Weiterspielen? Die Zeit läuft!"
  ],
  "daily_fertig": [
   "Alles verbraucht!",
   "Das war der letzte Wurf!",
   "Nichts mehr übrig!",
   "Der Vorrat ist leer!",
-  "Alle Würfe verbraucht!",
-  "Und das war's!",
-  "Fertig! Der Vorrat ist leer.",
-  "Letzter Wurf gelandet!",
-  "Der Vorrat ist aufgebraucht!",
-  "Alles weg!"
+  "Alle Würfe verbraucht!"
  ],
  "daily_beben": [
   "Achtung, Erdbeben!",
   "Es wackelt gleich!",
   "Festhalten!",
   "Das Glas bebt gleich!",
-  "Gleich wird's wackelig!",
-  "Vorsicht, Beben!",
-  "Spürst du das?",
-  "Ein Erdstoß kommt!",
-  "Achtung, jetzt wird geschüttelt!",
-  "Gut festhalten!"
+  "Gleich wird's wackelig!"
  ],
  "not_enough_gems": [
   "Da fehlen noch Juwelen.",
   "Noch nicht genug Juwelen.",
   "Ein paar Juwelen mehr, dann klappt's.",
   "Sammel noch ein bisschen!",
-  "Juwelen reichen noch nicht.",
-  "Fast, aber noch nicht ganz.",
-  "Erst noch Juwelen verdienen!",
-  "Das wird noch!",
-  "Spar noch ein wenig.",
-  "Große Fusionen bringen Juwelen!"
+  "Juwelen reichen noch nicht."
  ]
 }

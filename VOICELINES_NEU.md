@@ -3,6 +3,7 @@
 Schema wie bei den bestehenden Dateien in `audio/`:
 
 - **Ansagen:** `audio/<id>_<n>.mp3` mit n = 1 … 10 (10 Varianten je Ansage, das Spiel wählt zufällig, nie zweimal direkt hintereinander dieselbe; Ausnahme Kisten-Ansagen: nur `<id>_1.mp3`). Gleiche Stimme und Lautheit wie die bisherigen Ansagen (ElevenLabs). „Orange“ wird „Orangsche“ geschrieben.
+- **Entscheidung 08.12.2026:** Neu zu erzeugende Sätze (neue Ansagen unten, Voice-Packs, neutrale Sätze) bekommen **5 Varianten** (`_1` … `_5`); die bereits vorhandenen Ansagen behalten ihre 10.
 - **Soundeffekte:** `audio/<name>.mp3`, eine Datei je Effekt (ElevenLabs), Lautheit wie die bestehenden `sfx_*`.
 - **Einbinden:** Sobald die Dateien in `audio/` liegen, den Namen in `index.html` eintragen: Ansagen in `VOICE_GROUPS_NEW`, Effekte in `AUDIO_FILES_NEW`. Vorher spielt bei Effekten der eingebaute Synth-Klang, Ansagen entfallen still. Alle Aufrufe sind schon eingebaut.
 

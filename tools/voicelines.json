@@ -1,10 +1,10 @@
 {
- "_info": "Alle Ansage-IDs (Standard-Pack). variants = Soll je Pack; nameBound = Stufen, auf die sich der Text bezieht (Zusatz 03). Erzeugt aus audio/, VOICELINES_NEU.md und dem Generierungsverlauf.",
+ "_info": "Alle Ansage-IDs (Standard-Pack). variants = Soll je Pack; nameBound = Stufen, auf die sich der Text bezieht (Zusatz 03). Erzeugt aus audio/, VOICELINES_NEU.md und dem Generierungsverlauf. Entscheidung 08.12.2026: Soll 5 Varianten je Ansage (Kisten 1); bestehende Standard-Dateien mit 10 Varianten bleiben, texts kann mehr Texte als Reserve enthalten.",
  "lines": [
   {
    "id": "start",
    "anlass": "Rundenstart",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Los geht's! Lass die Früchte fallen!",
@@ -29,7 +29,7 @@
   {
    "id": "ende",
    "anlass": "Spielende (Game Over)",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Das war's! Spiel vorbei!",
@@ -47,7 +47,7 @@
   {
    "id": "rekord",
    "anlass": "Neuer Rekord am Rundenende",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Neuer Rekord! Unglaublich!",
@@ -71,7 +71,7 @@
   {
    "id": "combo2",
    "anlass": "Combo ×2",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Doppelt!",
@@ -89,7 +89,7 @@
   {
    "id": "combo3",
    "anlass": "Combo ×3",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Dreifach!",
@@ -107,7 +107,7 @@
   {
    "id": "combo4",
    "anlass": "Combo ×4",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Super-Combo!",
@@ -125,7 +125,7 @@
   {
    "id": "combo5",
    "anlass": "Combo ×5",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Mega-Combo!",
@@ -149,7 +149,7 @@
   {
    "id": "combo6",
    "anlass": "Combo ×6",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Ultra-Combo!",
@@ -173,7 +173,7 @@
   {
    "id": "combo7",
    "anlass": "Combo ×7 und mehr",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Unaufhaltsam!",
@@ -191,7 +191,7 @@
   {
    "id": "frucht_erdbeere",
    "anlass": "Frucht der Stufe 2 entsteht zum ersten Mal in der Runde",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Erdbeere!",
@@ -224,7 +224,7 @@
   {
    "id": "frucht_traube",
    "anlass": "Frucht der Stufe 3 entsteht zum ersten Mal in der Runde",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Trauben!",
@@ -256,7 +256,7 @@
   {
    "id": "frucht_orange",
    "anlass": "Frucht der Stufe 4 entsteht zum ersten Mal in der Runde",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Orangsche!",
@@ -289,7 +289,7 @@
   {
    "id": "frucht_apfel",
    "anlass": "Frucht der Stufe 5 entsteht zum ersten Mal in der Runde",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Ein Apfel!",
@@ -320,7 +320,7 @@
   {
    "id": "frucht_birne",
    "anlass": "Frucht der Stufe 6 entsteht zum ersten Mal in der Runde",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Eine Birne!",
@@ -351,7 +351,7 @@
   {
    "id": "frucht_pfirsich",
    "anlass": "Frucht der Stufe 7 entsteht zum ersten Mal in der Runde",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Pfirsich! Lecker!",
@@ -382,7 +382,7 @@
   {
    "id": "frucht_ananas",
    "anlass": "Frucht der Stufe 8 entsteht zum ersten Mal in der Runde",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Wow, eine Ananas!",
@@ -415,7 +415,7 @@
   {
    "id": "frucht_melone",
    "anlass": "Frucht der Stufe 9 entsteht zum ersten Mal in der Runde",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Eine Melone! Stark!",
@@ -448,7 +448,7 @@
   {
    "id": "frucht_wassermelone",
    "anlass": "Frucht der Stufe 10 entsteht zum ersten Mal in der Runde",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Die Wassermelone! Wahnsinn!",
@@ -470,7 +470,7 @@
   {
    "id": "geplatzt",
    "anlass": "Zwei Wassermelonen platzen",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Geplatzt! Was für ein Knall!",
@@ -495,7 +495,7 @@
   {
    "id": "letzter_zug",
    "anlass": "Letzter Zug (Glas fast voll)",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Achtung! Letzter Zug!",
@@ -513,7 +513,7 @@
   {
    "id": "rausgefallen",
    "anlass": "Frucht fällt aus dem Glas",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Oh nein, rausgefallen!",
@@ -536,7 +536,7 @@
   {
    "id": "extraleben",
    "anlass": "Extra-Leben genommen",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Weiter geht's!",
@@ -553,7 +553,7 @@
   {
    "id": "extraleben_popup",
    "anlass": "Frage nach dem Extra-Leben",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Willst du weiterspielen?",
@@ -577,7 +577,7 @@
   {
    "id": "highscore",
    "anlass": "Persönlicher Highscore während der Runde",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Neuer persönlicher Highscore!",
@@ -595,7 +595,7 @@
   {
    "id": "platz5",
    "anlass": "Bestenliste: Platz 5",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Platz fünf in der Bestenliste!",
@@ -613,7 +613,7 @@
   {
    "id": "platz4",
    "anlass": "Bestenliste: Platz 4",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Platz vier!",
@@ -631,7 +631,7 @@
   {
    "id": "platz3",
    "anlass": "Bestenliste: Platz 3",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Platz drei! Du stehst auf dem Treppchen!",
@@ -649,7 +649,7 @@
   {
    "id": "platz2",
    "anlass": "Bestenliste: Platz 2",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Platz zwei! Silber!",
@@ -667,7 +667,7 @@
   {
    "id": "platz1",
    "anlass": "Bestenliste: Platz 1 erreicht",
-   "variants": 10,
+   "variants": 5,
    "group": "core",
    "texts": [
     "Platz eins! Du bist die Nummer eins!",
@@ -685,7 +685,7 @@
   {
    "id": "daily_start",
    "anlass": "Start der Tages-Challenge",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Die Tages-Challenge beginnt!",
@@ -703,7 +703,7 @@
   {
    "id": "daily_letzter_versuch",
    "anlass": "Letzter Challenge-Versuch",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Letzter Versuch für heute!",
@@ -721,7 +721,7 @@
   {
    "id": "daily_zehn",
    "anlass": "Challenge: noch 10 Sekunden",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Noch zehn Sekunden!",
@@ -739,7 +739,7 @@
   {
    "id": "daily_zeit",
    "anlass": "Challenge: Zeit abgelaufen",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Die Zeit ist um!",
@@ -757,7 +757,7 @@
   {
    "id": "daily_fertig",
    "anlass": "Challenge: alle Früchte verbraucht",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Alle Früchte verbraucht!",
@@ -786,7 +786,7 @@
   {
    "id": "daily_geschafft",
    "anlass": "Challenge-Ziel erreicht",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Geschafft! Ziel erreicht!",
@@ -804,7 +804,7 @@
   {
    "id": "daily_nicht_geschafft",
    "anlass": "Challenge-Ziel verfehlt",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Leider nicht geschafft.",
@@ -822,7 +822,7 @@
   {
    "id": "daily_tagesbest",
    "anlass": "Neue Tagesbestleistung",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Neue Tagesbestleistung!",
@@ -840,7 +840,7 @@
   {
    "id": "daily_beben",
    "anlass": "Challenge-Modus Beben: Warnung",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Achtung, Erdbeben!",
@@ -864,7 +864,7 @@
   {
    "id": "daily_belohnung",
    "anlass": "Challenge-Belohnung (Münzen, alte Tage Juwelen)",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Belohnung! Du warst ganz vorne dabei!",
@@ -882,7 +882,7 @@
   {
    "id": "daily_neu",
    "anlass": "Neue Tages-Challenge (Hinweis im Menü)",
-   "variants": 10,
+   "variants": 5,
    "group": "daily",
    "texts": [
     "Eine neue Tages-Challenge!",
@@ -900,7 +900,7 @@
   {
    "id": "cosmetic_bought",
    "anlass": "Ein Cosmetic gekauft",
-   "variants": 10,
+   "variants": 5,
    "group": "shop",
    "texts": [
     "Schick! Gehört jetzt dir.",
@@ -918,7 +918,7 @@
   {
    "id": "pack_bought",
    "anlass": "Ein Pack gekauft",
-   "variants": 10,
+   "variants": 5,
    "group": "shop",
    "texts": [
     "Das ganze Paket!",
@@ -936,7 +936,7 @@
   {
    "id": "not_enough_gems",
    "anlass": "Kauf scheitert an zu wenig Juwelen",
-   "variants": 10,
+   "variants": 5,
    "group": "shop",
    "texts": [
     "Da fehlen noch Juwelen.",
@@ -960,7 +960,7 @@
   {
    "id": "cosmetic_equipped",
    "anlass": "Item ausgerüstet (nur gelegentlich, etwa jedes vierte Mal)",
-   "variants": 10,
+   "variants": 5,
    "group": "shop",
    "texts": [
     "Angelegt!",
@@ -978,7 +978,7 @@
   {
    "id": "achievement_unlocked",
    "anlass": "Erfolg freigeschaltet (Trivial bis Schwer)",
-   "variants": 10,
+   "variants": 5,
    "group": "ach",
    "texts": [
     "Erfolg freigeschaltet!",
@@ -996,7 +996,7 @@
   {
    "id": "achievement_unlocked_hard",
    "anlass": "Erfolg der Stufe „Sehr schwer“",
-   "variants": 10,
+   "variants": 5,
    "group": "ach",
    "texts": [
     "Wow – das war richtig schwer!",
@@ -1014,7 +1014,7 @@
   {
    "id": "achievement_unlocked_extreme",
    "anlass": "Extrem-Erfolg (mit Spezial-Cosmetic)",
-   "variants": 10,
+   "variants": 5,
    "group": "ach",
    "texts": [
     "Legendär! Ein Extrem-Erfolg!",
@@ -1032,7 +1032,7 @@
   {
    "id": "achievement_claimed",
    "anlass": "Belohnung abgeholt",
-   "variants": 10,
+   "variants": 5,
    "group": "ach",
    "texts": [
     "Belohnung abgeholt!",
@@ -1149,7 +1149,7 @@
   {
    "id": "daily_crates_earned",
    "anlass": "Challenge-Belohnung in Kisten (Belohnungs-Popup)",
-   "variants": 10,
+   "variants": 5,
    "group": "crate",
    "texts": [
     "Deine Belohnung: Kisten!",
@@ -1167,7 +1167,7 @@
   {
    "id": "crate_stack_full",
    "anlass": "Stapel der stündlichen Kisten voll (beim Füllen bzw. beim Öffnen des Kisten-Bildschirms, höchstens einmal pro Minute)",
-   "variants": 10,
+   "variants": 5,
    "group": "crate",
    "texts": [
     "Dein Kistenvorrat ist voll!",
