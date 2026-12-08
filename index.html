@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-34">
+<meta name="app-version" content="2026.12.08-35">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -335,7 +335,14 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 /* Juwelen-Pakete */
 .pwIcon.gemPack{--top:#7dffb0;--bot:#13a356}
 .pwIcon.gemPack svg{width:36px;height:36px}
-.info .bonus{display:inline-block;white-space:nowrap;margin-top:4px;padding:1px 8px 2px;border-radius:8px;background:#24a33c;color:#fff;font-size:12px;font-weight:700;text-shadow:0 1px 0 var(--ink)}
+.info .bonus{display:inline-block;margin-top:5px;line-height:1;
+  filter:drop-shadow(2px 0 0 var(--ink)) drop-shadow(-2px 0 0 var(--ink)) drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 -2px 0 var(--ink)) drop-shadow(0 2px 0 var(--ink))}
+/* Preisschild: spitze linke Seite mit Loch, Candy-Orange, Tintenkontur über die drop-shadows des Rahmens */
+.info .bonus .tag{position:relative;display:flex;align-items:baseline;gap:4px;margin:0;padding:4px 10px 5px 20px;white-space:nowrap;
+  background:linear-gradient(180deg,#ffe27a,#ffb020 55%,#ff8a1c);clip-path:polygon(12px 0,100% 0,100% 100%,12px 100%,0 50%);
+  color:#fff;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-shadow:var(--ts-s)}
+.info .bonus .tag::before{content:"";position:absolute;left:8px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ink)}
+.info .bonus i{font-style:normal;font-size:16px;letter-spacing:0}
 .buy.confirm{--top:#ffd65c;--bot:#ff861c}
 .item[data-pack] .info b{font-size:24px;line-height:1}
 .item[data-pack] .info b .gi{display:none;width:22px;height:22px;margin:0 4px 0 0;vertical-align:-2px;filter:drop-shadow(0 1.5px 0 var(--ink))}
@@ -344,7 +351,7 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 #gemList .buy{min-width:96px;justify-content:center}
 @media (max-width:370px){.shopPanel .tab{font-size:12.5px}.item[data-pack]{gap:9px;padding:10px}.item[data-pack] .info b{font-size:22px}
   .item[data-pack]{grid-template-columns:minmax(0,1fr) auto;padding:10px 10px 10px 14px}.item[data-pack] .pwIcon{display:none}.item[data-pack] .info b .gi{display:inline-block}
-  .item[data-pack] .info .bonus{font-size:11.5px;padding:1px 6px 2px}
+  .item[data-pack] .info .bonus .tag{font-size:11px;padding:3px 8px 4px 18px}.item[data-pack] .info .bonus i{font-size:14px}
   #gemList .buy{min-width:0;padding:0 9px 2px 6px;font-size:16px}#gemList .buy .ci{width:20px;height:20px}}
 /* Cosmetics: Banner bleibt immer oben */
 .soon{flex:none;position:relative;overflow:hidden;padding:16px 16px 17px;border-radius:20px;border:3px solid var(--ink);text-align:center;color:#fff;
@@ -679,12 +686,21 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc #gemList{grid-template-columns:repeat(4,minmax(0,1fr))}
 .pc .shopList[hidden]{display:none}
 .pc .shopList .soon,.pc .shopList .rankEmpty{grid-column:1/-1}
-.pc .item{grid-template-columns:minmax(0,1fr);justify-items:center;align-content:start;gap:12px;padding:22px 16px 18px;text-align:center;border-radius:24px}
+.pc .item{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;justify-items:center;align-content:start;gap:12px;padding:22px 16px 18px;text-align:center;border-radius:24px}
 .pc .item .pwIcon{width:76px;height:76px;border-radius:22px}
 .pc .item .pwIcon svg{width:40px;height:40px}
 .pc .item .info b{font-size:22px}
 .pc .item .info span{font-size:14.5px;min-height:2.7em}
 .pc .item[data-pack] .info span:not(.bonus){min-height:0}
+.pc .item[data-pack]{position:relative}
+.pc .item[data-pack] .info .bonus{position:absolute;top:-14px;right:-10px;margin:0;transform:rotate(9deg);transform-origin:100% 0}
+/* Platz über den Karten, damit das schräge Preisschild nicht vom Scrollbereich abgeschnitten wird */
+.pc #gemList{padding-top:30px;-webkit-mask-image:linear-gradient(transparent,#000 4px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(transparent,#000 4px,#000 calc(100% - 12px),transparent)}
+.pc .item[data-pack] .info .bonus .tag{min-height:0;padding:6px 14px 7px 26px;font-size:14px;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 50%)}
+.pc .item[data-pack] .info .bonus .tag::before{left:11px;width:7px;height:7px;margin-top:-3.5px}
+.pc .item[data-pack] .info .bonus i{font-size:22px}
+.pc .item[data-pack]:hover .info .bonus{transform:rotate(6deg) scale(1.06)}
+.pc .item[data-pack] .info .bonus{transition:transform .2s cubic-bezier(.2,1.6,.4,1)}
 .pc .item .buy{min-height:50px;min-width:120px;justify-content:center;font-size:20px;align-self:end}
 .pc .item[data-pack] .info b{font-size:28px}
 .pc .shopPanel>.cb{width:min(100%,360px);align-self:center}
@@ -4681,7 +4697,7 @@ gemList.innerHTML = GEM_PACKS.map((k, i) => {
   // Angezeigt wird der Normalbetrag (1 Juwel je 1.000 Münzen) plus Bonus; zusammen ergibt das k.g
   const base = k.price / 1000, bonus = k.g - base;
   return '<div class="item" data-pack="' + i + '"><div class="pwIcon gemPack"><svg><use href="#gem"/></svg></div>' +
-    '<div class="info"><b><svg class="gi" aria-hidden="true"><use href="#gem"/></svg>' + base + '<small>' + (base === 1 ? 'Juwel' : 'Juwelen') + '</small></b>' + (bonus > 0 ? '<span class="bonus">+' + bonus + ' gratis</span>' : '<span>Einzelkauf</span>') + '</div>' +
+    '<div class="info"><b><svg class="gi" aria-hidden="true"><use href="#gem"/></svg>' + base + '<small>' + (base === 1 ? 'Juwel' : 'Juwelen') + '</small></b>' + (bonus > 0 ? '<span class="bonus"><span class="tag"><i>+' + bonus + '</i> gratis</span></span>' : '<span>Einzelkauf</span>') + '</div>' +
     '<button class="buy" data-pack="' + i + '" aria-label="' + k.g + (k.g === 1 ? ' Juwel' : ' Juwelen') + (bonus > 0 ? ' (' + base + ' plus ' + bonus + ' gratis)' : '') + ' für ' + fmt(k.price) + ' Münzen kaufen"><svg class="ci"><use href="#coin"/></svg><span>' + fmt(k.price) + '</span></button></div>';
 }).join('');
 function renderCosmetics() {

@@ -11,7 +11,7 @@ Ein Frucht-Merge-Puzzle für den Browser, optimiert für das iPhone. Lass Früch
 - Zwei Wassermelonen platzen und verschwinden.
 - Ragt eine Frucht über die Linie, bleibt noch ein letzter Zug, danach läuft ein Countdown. Fällt eine Frucht aus dem Glas, ist sofort Schluss.
 - Münzen gibt es für große Fusionen und Combos. Im Shop gibt es Power-ups (Tauschen, Schütteln, Hammer); bei Game Over lässt sich zweimal ein Extra-Leben kaufen (250 bzw. 500 Münzen). Das frühere Power-up „Aufwerten“ wurde entfernt; noch vorhandene werden beim Start mit je 90 Münzen erstattet.
-- **Juwelen** (grün) sind die seltene zweite Währung: 1 Juwel pro Fusion zur Melone, 5 pro Fusion zur Wassermelone, 10, wenn zwei Wassermelonen platzen (nicht in der Tages-Challenge). Im Shop-Tab „Juwelen“ lassen sie sich gegen Münzen tauschen: 1 für 1.000, 5 + 2 gratis für 5.000, 10 + 8 gratis für 10.000, 20 + 20 gratis für 20.000 (Kauf mit Bestätigungstipp).
+- **Juwelen** (grün) sind die seltene zweite Währung: 1 Juwel pro Fusion zur Melone, 5 pro Fusion zur Wassermelone, 10, wenn zwei Wassermelonen platzen (nicht in der Tages-Challenge). Im Shop-Tab „Juwelen“ lassen sie sich gegen Münzen tauschen: 1 für 1.000, 5 + 2 gratis für 5.000, 10 + 8 gratis für 10.000, 20 + 20 gratis für 20.000 (Kauf mit Bestätigungstipp; der Bonus steht als orangefarbenes Preisschild an der Karte, am PC schräg an der Ecke).
 - Shop-Tab „Cosmetics“: noch leer, mit dauerhaftem Banner „Mehr kommt bald!“ (`COSMETICS` in `index.html`).
 
 ## Tages-Challenge
