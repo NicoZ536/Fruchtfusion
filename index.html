@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-53">
+<meta name="app-version" content="2026.12.08-54">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -898,6 +898,23 @@ canvas.cthumb{width:54px;height:54px}
 .lkView .cb.small{margin-top:12px}
 .lkField{margin:4px 0 14px}
 .lkField input{text-align:center;padding:0 10px 2px;font-size:clamp(22px,7.6vw,30px);letter-spacing:.12em;text-transform:uppercase}
+.lkCam{position:relative;width:min(100%,260px);aspect-ratio:1;margin:4px auto 10px;border-radius:22px;overflow:hidden;background:#140a3a;border:4px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.lkCam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.lkCam[data-st=live] video{opacity:1}
+.lkFrame{position:absolute;inset:16%;border-radius:14px;pointer-events:none;opacity:0;transition:opacity .25s;
+  background:linear-gradient(#fff,#fff) 0 0/26px 4px,linear-gradient(#fff,#fff) 0 0/4px 26px,linear-gradient(#fff,#fff) 100% 0/26px 4px,linear-gradient(#fff,#fff) 100% 0/4px 26px,
+  linear-gradient(#fff,#fff) 0 100%/26px 4px,linear-gradient(#fff,#fff) 0 100%/4px 26px,linear-gradient(#fff,#fff) 100% 100%/26px 4px,linear-gradient(#fff,#fff) 100% 100%/4px 26px;background-repeat:no-repeat;
+  box-shadow:0 0 0 999px rgba(10,4,40,.35)}
+.lkCam[data-st=live] .lkFrame{opacity:1;animation:lkPulse 1.6s ease-in-out infinite}
+.lkCam[data-st=found] .lkFrame{opacity:1;background-color:rgba(80,230,120,.25)}
+@keyframes lkPulse{50%{transform:scale(1.04)}}
+.lkCamMsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center;color:#fff}
+.lkCamMsg svg{width:44px;height:44px;filter:drop-shadow(0 2px 0 var(--ink))}
+.lkCamMsg p{margin:0;font-size:14.5px;font-weight:600;line-height:1.35}
+.lkCam[data-st=live] .lkCamMsg,.lkCam[data-st=found] .lkCamMsg{display:none}
+.lkCamMsg .cb.small{margin-top:4px;min-height:42px;font-size:16px}
+@media (max-height:640px){.lkCam{width:min(100%,200px)}}
+@media (prefers-reduced-motion:reduce){.lkCam[data-st=live] .lkFrame{animation:none}}
 .lkScan{display:flex;align-items:center;gap:14px;margin:4px 0 12px;padding:12px 14px;border-radius:18px;background:rgba(20,8,70,.32);text-align:left}
 .lkScan svg{flex:none;width:44px;height:44px;color:#fff;filter:drop-shadow(0 2px 0 var(--ink))}
 .lkScan p{font-size:14.5px;font-weight:600;line-height:1.35;color:#fff}
@@ -1174,6 +1191,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .codeBox b{font-size:44px;padding:12px 22px 14px}
 .pc .tabs.two{width:min(100%,420px);margin-left:auto;margin-right:auto}
 .pc .lkField{width:min(100%,380px);margin-left:auto;margin-right:auto}
+.pc .lkCam{width:300px}
 .pc .lkView[data-v=join] .cb:not(.small),.pc .lkView[data-v=confirm] .cb:not(.small){width:min(100%,380px);margin-left:auto;margin-right:auto}
 .pc .linkPanel>.cb.small{width:min(100%,300px);align-self:center}
 .pc .setAcc .cb.small{min-height:42px}
@@ -1500,7 +1518,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <div class="tabs two" role="tablist" aria-label="Art der Übertragung"><button class="tab on" data-p="qr" role="tab" aria-selected="true">QR-Code</button><button class="tab" data-p="code" role="tab" aria-selected="false">Zeichencode</button></div>
       <div class="lkPane" data-p="qr">
         <div class="qrBox wait" id="lkQrBox"><canvas id="lkQr" aria-label="QR-Code zum Verbinden"></canvas><i class="qrDone" aria-hidden="true"><svg><use href="#ic-check"/></svg></i></div>
-        <p class="lkHint">Öffne auf dem anderen Gerät die Kamera und scanne den Code.</p>
+        <p class="lkHint">Auf dem anderen Gerät: <b>Geräte verbinden → Vorhandenes Konto nutzen → QR-Code scannen</b> (oder mit der Kamera-App).</p>
       </div>
       <div class="lkPane" data-p="code" hidden>
         <div class="codeBox"><b id="lkCode">····-····</b><button class="rb c-purple" id="btnLkCopy" aria-label="Code kopieren"><svg><use href="#ic-copy"/></svg></button></div>
@@ -1510,14 +1528,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <button class="cb small c-purple" id="btnLkNew"><svg><use href="#ic-restart"/></svg><span>Neuer Code</span></button>
     </div>
     <div class="lkView" data-v="join">
-      <div class="tabs two" role="tablist" aria-label="Art der Übertragung"><button class="tab on" data-p="code" role="tab" aria-selected="true">Code eingeben</button><button class="tab" data-p="qr" role="tab" aria-selected="false">QR-Code scannen</button></div>
+      <div class="tabs two" role="tablist" aria-label="Art der Übertragung"><button class="tab" data-p="qr" role="tab" aria-selected="false">QR-Code scannen</button><button class="tab on" data-p="code" role="tab" aria-selected="true">Code eingeben</button></div>
       <div class="lkPane" data-p="code">
         <div class="nameField lkField"><input id="lkInput" type="text" inputmode="text" enterkeyhint="go" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" maxlength="9" placeholder="XXXX-XXXX" aria-label="Code vom anderen Gerät"></div>
         <button class="cb c-green" id="btnLkGo"><svg><use href="#ic-link"/></svg><span>Verbinden</span></button>
       </div>
       <div class="lkPane" data-p="qr" hidden>
-        <div class="lkScan"><svg aria-hidden="true"><use href="#ic-cam"/></svg><p>Öffne auf <b>diesem</b> Gerät die Kamera-App und scanne den QR-Code, den das andere Gerät zeigt. Das Spiel öffnet sich und fragt, ob du das Konto übernehmen willst.</p></div>
-        <p class="lkHint">Spielst du über ein Symbol auf dem Home-Bildschirm, nimm lieber den Zeichencode – der QR-Code öffnet den Browser.</p>
+        <div class="lkCam" id="lkCam" data-st="off"><video id="lkVideo" playsinline muted autoplay aria-label="Kamerabild zum Scannen"></video><i class="lkFrame" aria-hidden="true"></i>
+          <div class="lkCamMsg"><svg aria-hidden="true"><use href="#ic-cam"/></svg><p id="lkCamMsg">Kamera wird gestartet …</p><button class="cb small c-purple" id="btnLkCam" hidden><span>Kamera erlauben</span></button></div></div>
+        <p class="lkHint" id="lkCamHint">Halte die Kamera auf den QR-Code, den das andere Gerät zeigt.</p>
       </div>
       <p class="lkStatus" id="lkJoinStatus" role="status" aria-live="polite"></p>
     </div>
@@ -8460,19 +8479,93 @@ const Link = {
   }
 };
 
+/* ---------- QR-Scanner in der App: Kamera per getUserMedia, Erkennung mit BarcodeDetector (falls vorhanden),
+   sonst jsQR (lib/jsQR.min.js, wird nur beim Scannen geladen). Liefert den Verbindungscode aus #link=CODE oder dem reinen Code. */
+const QrScan = {
+  stream: null, timer: 0, det: null, cv: null, lib: null, on: false, lastBad: '', lastBadT: 0,
+  can() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false; },
+  loadLib() {
+    if (window.jsQR) return Promise.resolve(window.jsQR);
+    if (!this.lib) this.lib = new Promise((ok, no) => {
+      const s = document.createElement('script'); s.src = 'lib/jsQR.min.js' + (APP_VERSION ? '?v=' + encodeURIComponent(APP_VERSION) : ''); s.async = true;
+      s.onload = () => (window.jsQR ? ok(window.jsQR) : no(new Error('lib'))); s.onerror = () => { this.lib = null; no(new Error('lib')); };
+      document.head.appendChild(s);
+    });
+    return this.lib;
+  },
+  async detector() {
+    try { if ('BarcodeDetector' in window && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')) return new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { /* nicht nutzbar */ }
+    return null;
+  },
+  /* Code aus dem gescannten Text: Spiel-Link mit #link=… oder reiner 8-Zeichen-Code */
+  codeOf(text) {
+    const m = /[#&]link=([0-9A-Za-z-]{8,12})/.exec(String(text || ''));
+    const c = Link.norm(m ? m[1] : text);
+    return c.length === 8 ? c : null;
+  },
+  async start(video, cb) {
+    this.stop(); this.on = true;
+    if (!this.can()) { cb.state('unsupported'); return; }
+    cb.state('starting');
+    try {
+      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      if (!this.on) { st.getTracks().forEach(t => t.stop()); return; }
+      this.stream = st; video.srcObject = st; video.setAttribute('playsinline', ''); video.muted = true;
+      await video.play().catch(() => {});
+      this.det = await this.detector();
+      if (!this.det) await this.loadLib();
+      if (!this.on) return;
+      cb.state('live');
+      const loop = async () => {
+        if (!this.on) return;
+        let text = null;
+        try { text = await this.read(video); } catch (e) { /* Bild noch nicht bereit */ }
+        if (!this.on) return;
+        if (text) {
+          const code = this.codeOf(text);
+          if (code) { this.stop(); cb.found(code); return; }
+          if (text !== this.lastBad || Date.now() - this.lastBadT > 3000) { this.lastBad = text; this.lastBadT = Date.now(); cb.bad(); }
+        }
+        this.timer = setTimeout(loop, 140);
+      };
+      loop();
+    } catch (e) {
+      if (!this.on) return;
+      this.stop();
+      cb.state(e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'denied' : e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') ? 'nocam' : e && e.message === 'lib' ? 'libfail' : 'error');
+    }
+  },
+  async read(video) {
+    if (!video.videoWidth) return null;
+    if (this.det) { const r = await this.det.detect(video); return r && r[0] ? r[0].rawValue : null; }
+    const s = Math.min(1, 640 / Math.max(video.videoWidth, video.videoHeight)), w = Math.round(video.videoWidth * s), h = Math.round(video.videoHeight * s);
+    const cv = this.cv || (this.cv = document.createElement('canvas'));
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(video, 0, 0, w, h);
+    const r = window.jsQR(g.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
+    return r ? r.data : null;
+  },
+  stop() {
+    this.on = false; clearTimeout(this.timer); this.timer = 0;
+    if (this.stream) { this.stream.getTracks().forEach(t => t.stop()); this.stream = null; }
+    const v = $('lkVideo'); if (v) { try { v.pause(); } catch (e) { /* egal */ } v.srcObject = null; }
+  }
+};
+
 /* ---------- Bildschirm „Geräte verbinden“ ---------- */
 const scrLink = $('scrLink'), lkPanel = scrLink.querySelector('.linkPanel');
 const LinkUi = {
-  view: 'home', shareTab: 'qr', joinTab: 'code', timer: 0, watchT: 0, found: null, busy: false, from: null,
+  view: 'home', shareTab: 'qr', joinTab: isTouchOnly() && QrScan.can() ? 'qr' : 'code', timer: 0, watchT: 0, found: null, busy: false, from: null,
   open(view, opts) {
     opts = opts || {};
     this.from = opts.from || null;
     showScreen(scrLink);
+    if (opts.code) this.joinTab = 'code';   // Code kam per Link: nicht scannen
     this.show(view || 'home');
     if (opts.code) { $('lkInput').value = Link.fmt(Link.norm(opts.code)); this.joinGo(); }
   },
   close() {
-    this.stopShare(true);
+    this.stopShare(true); this.scanStop();
     hideScreen(scrLink);
     if (this.from === 'name' && !Rank.name) openNameScreen(false);
   },
@@ -8483,6 +8576,7 @@ const LinkUi = {
     this.show(this.view === 'confirm' ? 'join' : 'home');
   },
   show(v) {
+    if (v !== 'join') this.scanStop();
     this.view = v; lkPanel.dataset.view = v;
     $('lkBackLbl').textContent = v === 'home' ? 'Schließen' : v === 'confirm' ? 'Abbrechen' : 'Zurück';
     if (v === 'home') {
@@ -8497,6 +8591,7 @@ const LinkUi = {
     const view = scrLink.querySelector('.lkView[data-v=' + which + ']');
     view.querySelectorAll('.tab').forEach(b => { const on = b.dataset.p === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     view.querySelectorAll('.lkPane').forEach(p => { p.hidden = p.dataset.p !== tab; });
+    if (which === 'join') { if (tab === 'qr' && this.view === 'join') this.scanStart(); else this.scanStop(); }
     if (which === 'join' && tab === 'code' && !isTouchOnly()) setTimeout(() => { try { $('lkInput').focus({ preventScroll: true }); } catch (e) { /* egal */ } }, 250);
   },
   /* --- Gebendes Gerät --- */
@@ -8539,9 +8634,38 @@ const LinkUi = {
     if (cancel) Link.cancel();
   },
   shareMsg(t, cls) { const el = $('lkShareStatus'); el.textContent = t; el.className = 'lkStatus ' + (cls || ''); },
+  /* --- Empfangendes Gerät: QR-Code in der App scannen --- */
+  camState(st) {
+    const box = $('lkCam'), msg = $('lkCamMsg'), btn = $('btnLkCam');
+    box.dataset.st = st; btn.hidden = true;
+    const T = {
+      starting: 'Kamera wird gestartet …',
+      denied: 'Kein Zugriff auf die Kamera. Erlaube sie in den Einstellungen des Browsers – oder nimm den Zeichencode.',
+      nocam: 'Keine Kamera gefunden. Nimm den Zeichencode.',
+      unsupported: 'Dieser Browser kann hier nicht scannen. Nimm den Zeichencode oder die Kamera-App.',
+      libfail: 'Scanner konnte nicht geladen werden (keine Verbindung?). Nimm den Zeichencode.',
+      error: 'Die Kamera ließ sich nicht starten. Nimm den Zeichencode.'
+    };
+    if (T[st]) msg.textContent = T[st];
+    if (st === 'denied' || st === 'error' || st === 'libfail') { btn.hidden = false; btn.querySelector('span').textContent = 'Erneut versuchen'; }
+    $('lkCamHint').hidden = st !== 'live' && st !== 'starting';
+  },
+  scanStart() {
+    if (this.busy) return;
+    QrScan.start($('lkVideo'), {
+      state: st => { if (this.view === 'join' && this.joinTab === 'qr') this.camState(st); },
+      bad: () => { this.joinMsg('Das ist kein Fruchtfusion-Code.', 'err'); haptic(10); },
+      found: code => {
+        this.camState('found'); Sound.coin && Sound.coin(); haptic([14, 40, 14], 'ui');
+        $('lkInput').value = Link.fmt(code);
+        this.joinGo(true);
+      }
+    });
+  },
+  scanStop() { QrScan.stop(); const b = $('lkCam'); if (b && b.dataset.st !== 'found') b.dataset.st = 'off'; },
   /* --- Empfangendes Gerät --- */
   joinMsg(t, cls) { const el = $('lkJoinStatus'); el.textContent = t; el.className = 'lkStatus ' + (cls || ''); },
-  async joinGo() {
+  async joinGo(scanned) {
     if (this.busy) return;
     const code = Link.norm($('lkInput').value);
     if (code.length !== 8) { this.joinMsg('Der Code hat 8 Zeichen, z. B. K7M2-XQ9P.', 'err'); wiggle($('lkInput')); return; }
@@ -8561,6 +8685,7 @@ const LinkUi = {
         : m === 'format' ? 'Der Code hat 8 Zeichen, z. B. K7M2-XQ9P.'
         : m === 'unsupported' ? 'Dieser Browser unterstützt das Verbinden nicht.' : 'Keine Verbindung zum Server. Bitte später nochmal.', 'err');
       Sound.error && Sound.error(); haptic([10, 30, 10]);
+      if (scanned === true && this.view === 'join' && this.joinTab === 'qr') setTimeout(() => { if (this.view === 'join' && this.joinTab === 'qr' && !this.busy) this.scanStart(); }, 2200);   // weiter scannen
     } finally { this.busy = false; $('btnLkGo').disabled = false; }
   },
   async confirm() {
@@ -8586,6 +8711,11 @@ $('btnLkBack').addEventListener('click', () => LinkUi.back());
 $('btnLkNew').addEventListener('click', () => LinkUi.startShare());
 $('btnLkGo').addEventListener('click', () => LinkUi.joinGo());
 $('btnLkYes').addEventListener('click', () => LinkUi.confirm());
+$('btnLkCam').addEventListener('click', () => LinkUi.scanStart());
+document.addEventListener('visibilitychange', () => {   // Kamera im Hintergrund aus, zurück: wieder an
+  if (document.hidden) LinkUi.scanStop();
+  else if (scrLink.classList.contains('show') && LinkUi.view === 'join' && LinkUi.joinTab === 'qr' && !LinkUi.busy) LinkUi.scanStart();
+});
 $('btnLkCopy').addEventListener('click', () => {
   const o = Link.offer; if (!o) return;
   const t = Link.fmt(o.code), done = () => showToast('Code kopiert', 1400);

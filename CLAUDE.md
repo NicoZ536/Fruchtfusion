@@ -6,7 +6,7 @@
   - Smartphone-Darstellung darf sich durch PC-Änderungen nicht verändern (Geometrie vorher/nachher vergleichen).
   - Spielmechanik bleibt auf beiden gleich: Welt `W = 400`, am PC feste Glashöhe `PC_H = 520`; am PC nur Darstellung/Zoom (`--k`) ändern, nie Größenverhältnisse von Früchten und Glas.
 - Nur eine Variante betreffen (bewusst): Vibration (`Haptics`, nur Smartphone; Schalter im Ton-Menü am PC ausgeblendet) und eigener Cursor (`Cursor`, `#cur`, nur PC mit Maus).
-- Veröffentlichen: Version in `<meta name="app-version">` und `version.json` erhöhen, `index.html`, `version.json` (und ggf. `database.rules.json`, README) ins Deploy-Repo NicoZ536/Fruchtfusion (main, GitHub Pages) kopieren, beide Repos committen und pushen, Artefakt aktualisieren.
+- Veröffentlichen: Version in `<meta name="app-version">` und `version.json` erhöhen, `index.html`, `version.json`, `lib/`, `cosmetics/`, `audio/crate/` (und ggf. `database.rules.json`, README) ins Deploy-Repo NicoZ536/Fruchtfusion (main, GitHub Pages) kopieren, beide Repos committen und pushen, Artefakt aktualisieren.
 - Sprecher-Texte: „Orange“ als „Orangsche“ schreiben; Stimmen über das ElevenLabs-MCP erzeugen, Generierungen nie wiederholen.
 
 ## Cosmetics (Prompt 01)
@@ -112,3 +112,9 @@
 - **Variantenzahl:** Jede Ansage-Bank lädt `variants` Varianten (Packs, neutral, Skin-Sätze: `VOICE_VARIANTS_NEW` = 5, überschreibbar mit `data.variants`; Standard-Bank `VOICE_VARIANTS` = 10, neue Standard-IDs per `VOICE_COUNTS` = 5). So gibt es keine Anfragen nach nicht vorhandenen Dateien.
 - **Stimmen:** Steckbrief in `data.voiceProfile`, `voiceId` nach dem Voice Design eintragen; Texte je Pack in `AUDIO_AUFTRAEGE_STIMMEN_<key>.md` (335 Dateien, ohne Kisten-Ansagen), Standard in `AUDIO_AUFTRAEGE_STIMMEN.md`.
 - **Prüfen:** `node tools/audio-check.js` (Musik/SFX je Pack) und `node tools/voice-check.js` (Ansagen) schreiben `AUDIO_INVENTAR.md`. Aufträge: `AUDIO_AUFTRAEGE_MUSIK.md`, `AUDIO_AUFTRAEGE_SFX.md`. Generieren nur nach Freigabe der genannten Anzahl, nie wiederholen.
+
+## Geräte verbinden: QR-Code in der App scannen
+
+- Tab „QR-Code scannen“ (Vorhandenes Konto nutzen) öffnet die Kamera direkt in der App (`QrScan`, `getUserMedia`, Rückkamera bevorzugt). Erkennung mit `BarcodeDetector`, wo vorhanden, sonst mit jsQR (`lib/jsQR.min.js`, Apache 2.0, wird nur beim Scannen geladen). Erkannt wird der Spiel-Link mit `#link=CODE` oder der reine 8-Zeichen-Code; danach läuft dasselbe Verbinden wie beim Eintippen.
+- Auf Touch-Geräten ist der Scanner vorausgewählt, am PC „Code eingeben“ (Webcam-Scan geht trotzdem). Kamera aus bei Tabwechsel, Zurück, Schließen, App im Hintergrund und nach dem Fund. Kein Kamerazugriff/keine Kamera: Hinweis auf den Zeichencode und „Erneut versuchen“.
+- Veröffentlichen: den Ordner `lib/` mit ins Deploy-Repo kopieren und beim Artefakt mit hochladen. Tests: `mk.sh` braucht `lib/` in den Testseiten (Symlink).
