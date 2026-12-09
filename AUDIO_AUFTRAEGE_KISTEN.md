@@ -111,3 +111,29 @@ Dateien: `audio/crate/sfx/<id>.mp3` (MP3, auf den Pegel der Standard-Effekte nor
   - Special: Ein Special! · Ein Special! Unglaublich! · Das ist ein Special! · Ein mythisches Special! · Special! Wahnsinn! · Ein echtes Special! · Ein Special! Was für ein Fund! · Unfassbar! Ein Special! · Ein Special für dich! · Ein extrem seltenes Special!
 - Aufbereitung wie Variante 1 (Inhalt −16 LUFS ohne Hall; Special −14 LUFS mit Kompressor und Hall).
 - Dateinamen jetzt einheitlich `<id>_<n>.mp3` (die bisherigen Einzeldateien wurden zu `<id>_1.mp3`).
+
+## Sounddesign der neuen Inszenierung (09.12.2026)
+
+- **Eine Sammeldatei statt Einzeldateien:** Alle Kisten-Sounds liegen jetzt in `audio/crate/kisten.mp3` (Mono, 44,1 kHz, 112 kbit/s) mit Zeitmarken `CRATE_SPRITE` in `index.html`. Grund: Das Artefakt darf höchstens 512 Dateien enthalten. Die Einzeldateien (die 20 bisherigen als MP3, die neuen verlustfrei als FLAC) liegen in `audio_src/crate/` und werden nicht veröffentlicht; `node tools/build-crate-audio.js` baut daraus die Sammeldatei und trägt die Marken ein.
+- **ElevenLabs Sound Effects v2** (Flow `wgnSPMSykfmOkIOxpYlI`): 13 Prompts mit je 2 Varianten = 26 Generierungen (je 17 Credits). Daraus 14 Klänge (der Riser liefert zwei). Aufbereitung: zugeschnitten, ein-/ausgeblendet, Hochpass 30 Hz, Spitze −1,5 dBFS, Mono.
+
+| ID | Einsatz | Prompt (gekürzt) | gewählte Variante, Ausschnitt |
+|---|---|---|---|
+| `kiste_fall` | Kiste fällt herein | heavy object falling fast, descending whoosh with magical shimmer | 1, 0–0,62 s |
+| `kiste_vorlauf` | Sog vor einer Aufwertung | reverse cymbal swell with magical energy sucked inward, cuts off at the peak | 1, 0,30–1,04 s |
+| `kiste_einschlag` | Aufwertung: Bass-Einschlag | deep cinematic bass impact boom, trailer hit | 1, 0–0,92 s |
+| `kiste_energie` | Pulse beim Aufladen (Tonhöhe steigt) | single deep magical energy pulse | 2, 0–0,5 s |
+| `kiste_blitz` | Blitze ab Episch | short magical electric zap | 1, 0–0,6 s |
+| `kiste_herzschlag` | Herzschlag beim Warten ab Legendär | single deep cinematic heartbeat, lub-dub | 1, 0–0,9 s |
+| `kiste_riser` | Aufladen, langer Anstieg | long cinematic tension riser, cuts off at the peak | 1, 0–1,12 s (im Spiel gestreckt) |
+| `kiste_riser_kurz` | Aufladen, letzte Momente | (derselbe Prompt) | 2, 0–0,62 s |
+| `kiste_beben` | Beben ab Legendär | low earthquake rumble, growing intensity | 2, 0–0,88 s (im Spiel gestreckt) |
+| `kiste_explosion` | Aufbruch | massive magical crystal explosion, sub bass boom, glassy burst | 1, 0–0,48 s |
+| `kiste_scherben` | Aufbruch: Scherben | crystal shards scattering across a stone floor | 2, 0–0,7 s |
+| `kiste_lichtstrahl` | Aufbruch ab Episch: Licht | heavenly light beam bursting out, shimmering shine | 2, 0–0,7 s |
+| `kiste_feuerwerk` | Mythisch: Feuerwerk | celebration fireworks, crackling bursts and whistles | 1, 0,62–3,62 s |
+| `kiste_banner` | Banner der Endstufe schlägt ein | heavy stamp slam with a short metallic ring | 2, 0–0,62 s |
+
+- **Suno Sounds** (3 Aufrufe, je 2 Klänge, je 1 Credit): Spannungs-Schleife (`kiste_spannung`, 120 BPM, d-Moll, Clips `d5566353-c97f-4ca5-b03b-3a98af460001` / `e2f776a8-be79-4352-958f-8d95dd7c997a`), Trommelwirbel-Schleife (`kiste_trommelwirbel`, Clips `6041941f-cf26-4c0c-9d96-f69d7d522d3a` / `58100c3b-601f-4f55-b875-a8a83c3dc908`), Chor-Akkord in D-Dur für Legendär/Mythisch (`kiste_chor`, Clips `a6806e1f-bb1a-4be4-89f0-51c081ad6903` / `a8871aee-9fa6-4ce8-9970-272faaf08b07`). **Stand: erzeugt, aber noch nicht eingebaut** – das Herunterladen kostet je Clip 1 Suno-Download-Guthaben und braucht die Freigabe. Bis dahin fehlen im Spiel nur diese drei Ebenen (alles andere läuft). Einbau: je einen Clip wählen, Schleifen auf ganze Takte schneiden und nahtlos machen, als `audio_src/crate/<id>.flac` ablegen, `node tools/build-crate-audio.js`.
+- **Regie im Spiel:** `CrateMix` (siehe CLAUDE.md): Menü-Musik tritt zurück, Spannungs-Schleife wird mit Stufe und Aufladen heller/lauter/höher, beim Aufladen Trommelwirbel + Riser (+ Beben ab Legendär), in der Atempause schlagartig Stille, dann Aufbruch-Sound der Stufe + Explosion + Scherben (+ Licht ab Episch, Chor ab Legendär, Feuerwerk bei Mythisch).
+

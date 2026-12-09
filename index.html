@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-70">
+<meta name="app-version" content="2026.12.09-71">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -863,6 +863,12 @@ canvas.cthumb{width:54px;height:54px}
 @keyframes crLadF{40%{transform:scale(1.35);opacity:1;filter:brightness(1.8)}}
 .crLadImg{width:36px;height:36px}
 .crTierName{margin:0;font-size:19px;font-weight:700;color:#fff;text-shadow:0 2px 0 var(--ink)}
+.crTierName.slam{animation:crSlam .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes crSlam{0%{transform:scale(3.2);opacity:0;filter:brightness(2.6)}55%{transform:scale(.9);opacity:1}100%{transform:scale(1);filter:none}}
+.crCard.show .crBanner{animation:crBan .45s .2s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes crBan{0%{transform:scale(2.6) rotate(-9deg);opacity:0}60%{transform:scale(.92) rotate(1deg);opacity:1}100%{transform:none;opacity:1}}
+.crCard.show .crBig{animation:crBigP 1.8s .7s ease-in-out infinite}
+@keyframes crBigP{50%{transform:scale(1.07) rotate(3deg)}}
 .crHand{position:absolute;z-index:2;left:calc(50% + 40px);top:calc(47% + 30px);width:58px;height:58px;opacity:0;pointer-events:none;transition:opacity .3s}
 .crHand.on{opacity:1;animation:crHandT 1s ease-in-out infinite}
 .crHand svg{width:100%;height:100%;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
@@ -895,7 +901,7 @@ canvas.cthumb{width:54px;height:54px}
 .crBtns{position:absolute;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(92vw,420px);transform:translateX(-50%);display:flex;gap:10px}
 .crBtns .cb{min-height:58px;font-size:20px}
 @media (max-width:370px){.crPanel{padding-left:11px;padding-right:11px}.crActs .cb{font-size:15.5px;padding:0 5px 3px}.crUpTile span{font-size:10px;letter-spacing:-.02em}.crInfoSec{padding-left:7px;padding-right:7px}.crUpGrid{gap:4px}.crCard>b{font-size:46px}.crCard .crBig{width:96px;height:96px}.crHint{font-size:22px}}
-@media (prefers-reduced-motion:reduce){.crHint.on,.crRays,.crGlow,.crHand.on,.crStockImg,.crStockArt::before,.crBanner.t-mythic,.crGridCell.sp{animation:none}.crCard.show{animation-duration:.01s}.crFlip .crCos,.crFlip .crBack{animation-duration:.01s;animation-delay:0s}.crLadder i.flash{animation:none}}
+@media (prefers-reduced-motion:reduce){.crHint.on,.crRays,.crGlow,.crHand.on,.crStockImg,.crStockArt::before,.crBanner.t-mythic,.crGridCell.sp{animation:none}.crCard.show{animation-duration:.01s}.crFlip .crCos,.crFlip .crBack{animation-duration:.01s;animation-delay:0s}.crLadder i.flash{animation:none}.crTierName.slam,.crCard.show .crBanner,.crCard.show .crBig{animation:none}}
 /* ---------- Geräte verbinden ---------- */
 #scrLink{z-index:23}
 .nameLink{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:8px 6px;border:0;background:none;color:#e6dcff;
@@ -1768,11 +1774,49 @@ const CRATE_VOICE_IDS = ['crate_reveal_common', 'crate_reveal_rare', 'crate_reve
 const CRATE_VOICE_AVAIL = CRATE_VOICE_IDS.slice();   // alle 9 vorhanden (09.12.2026, Stimme „Manfred“); IDs ohne Datei hier weglassen
 /* Varianten je Ansage (Dateien <id>_1 … <id>_n): Seltenheit genau 1, Inhalt mindestens 10 (Entscheidung 09.12.2026) */
 const CRATE_VOICE_VARIANTS = { crate_coins_found: 10, crate_gems_found: 10, crate_cosmetic_found: 10, crate_special_found: 10 };
-/* Kisten-Sounds (fest, nicht Teil der Soundeffekt-Packs): audio/crate/sfx/<id>.mp3, sonst Synth */
-const CRATE_SFX_IDS = ['kiste_landen', 'kiste_tipp', 'kiste_riss', 'kiste_aufwertung_rare', 'kiste_aufwertung_epic', 'kiste_aufwertung_legendary',
-  'kiste_aufwertung_mythic', 'kiste_aufladen', 'kiste_aufbruch_common', 'kiste_aufbruch_rare', 'kiste_aufbruch_epic', 'kiste_aufbruch_legendary',
-  'kiste_aufbruch_mythic', 'kiste_muenzregen', 'kiste_zaehlen', 'kiste_juwel', 'kiste_cosmetic_karte', 'kiste_special_fanfare', 'kiste_vorrat_voll', 'kiste_bereit'];
-const CRATE_SFX_AVAIL = CRATE_SFX_IDS.slice();   // alle 20 vorhanden (ElevenLabs, 08.12.2026); IDs ohne Datei hier weglassen
+/* Kisten-Sounds (fest, nicht Teil der Soundeffekt-Packs): EINE Sammeldatei audio/crate/kisten.mp3 mit Zeitmarken je Sound
+   (Quellen in audio_src/crate/, gebaut mit tools/build-crate-audio.js). Fehlt ein Sound, spielt der Synth-Ersatz bzw. die Ebene bleibt weg. */
+/* CRATE-SPRITE-START – erzeugt von tools/build-crate-audio.js, nicht von Hand ändern */
+const CRATE_SPRITE = { file: 'crate/kisten.mp3', mark: 0.1, loops: [],
+  sounds: {
+    kiste_tipp: [0.401, 0.395],
+    kiste_riss: [1.096, 0.555],
+    kiste_landen: [1.951, 0.605],
+    kiste_zaehlen: [2.856, 0.305],
+    kiste_aufladen: [3.461, 0.755],
+    kiste_aufwertung_rare: [4.5161, 0.825],
+    kiste_aufwertung_epic: [5.6411, 1.325],
+    kiste_aufwertung_legendary: [7.2661, 1.125],
+    kiste_aufwertung_mythic: [8.6911, 1.255],
+    kiste_aufbruch_common: [10.2461, 0.715],
+    kiste_aufbruch_rare: [11.2611, 1.225],
+    kiste_aufbruch_epic: [12.7861, 0.795],
+    kiste_aufbruch_legendary: [13.8811, 1.245],
+    kiste_aufbruch_mythic: [15.4261, 1.355],
+    kiste_muenzregen: [17.0812, 0.895],
+    kiste_juwel: [18.2762, 0.625],
+    kiste_cosmetic_karte: [19.2012, 0.455],
+    kiste_special_fanfare: [19.9562, 1.845],
+    kiste_vorrat_voll: [22.1012, 0.375],
+    kiste_bereit: [22.7762, 0.625],
+    kiste_fall: [23.7012, 0.62],
+    kiste_vorlauf: [24.6212, 0.7],
+    kiste_einschlag: [25.6212, 0.92],
+    kiste_energie: [26.8412, 0.5],
+    kiste_blitz: [27.6412, 0.6],
+    kiste_herzschlag: [28.5412, 0.9],
+    kiste_riser: [29.7412, 1.12],
+    kiste_riser_kurz: [31.1612, 0.62],
+    kiste_beben: [32.0812, 0.88],
+    kiste_explosion: [33.2612, 0.48],
+    kiste_scherben: [34.0412, 0.7],
+    kiste_lichtstrahl: [35.0412, 0.7],
+    kiste_feuerwerk: [36.0412, 3],
+    kiste_banner: [39.3412, 0.62]
+  } };
+/* CRATE-SPRITE-END */
+const CRATE_SFX_IDS = Object.keys(CRATE_SPRITE.sounds);
+const CRATE_SFX_AVAIL = CRATE_SFX_IDS.slice();
 const FRUIT_KEYS = ['', 'erdbeere', 'traube', 'orange', 'apfel', 'birne', 'pfirsich', 'ananas', 'melone', 'wassermelone'];
 const AUDIO_FILES = [
   'sfx_drop', 'sfx_aufprall', 'sfx_fusion_klein', 'sfx_fusion_mittel', 'sfx_fusion_gross', 'sfx_wassermelone', 'sfx_platzen',
@@ -1982,8 +2026,8 @@ const Sound = {
     this.tone(420 * r, 0.08, 'square', 0.12, 0, 260 * r); this.tone(1900 * r, 0.05, 'triangle', 0.08, 0.015);
   },
   crateCrack(step) { if (this.crs('kiste_riss', 0.45 + step * 0.1, 0.92 + step * 0.06)) return; for (let i = 0; i < 2 + step; i++) this.tone(2600 + Math.random() * 1400, 0.025, 'square', 0.035 + step * 0.01, 0.02 + i * 0.022); },
-  crateUpgrade(t) {
-    const lv = RARITIES[t].order; if (this.crs('kiste_aufwertung_' + t, 0.9)) return;
+  crateUpgrade(t, v) {
+    const lv = RARITIES[t].order; if (this.crs('kiste_aufwertung_' + t, 0.9 * (v || 1))) return;
     [523, 659, 784, 1047, 1319, 1568, 2093].slice(0, 2 + lv).forEach((f, i) => this.tone(f * (1 + lv * 0.06), 0.16, 'triangle', 0.13, i * 0.045));
     this.tone(2093 * (1 + lv * 0.06), 0.5, 'sine', 0.07 + lv * 0.01, 0.2 + lv * 0.04);
   },
@@ -2002,6 +2046,23 @@ const Sound = {
   specialFanfare() { if (this.crs('kiste_special_fanfare', 0.95)) return; [523, 659, 784, 1047, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, 0.3, 'triangle', 0.16, i * 0.09)); this.tone(2093, 1.2, 'sine', 0.12, 0.75); this.tone(65, 1, 'sine', 0.4, 0, 40); },
   crateReady() { if (this.crs('kiste_bereit', 0.7)) return; [880, 1175, 1568].forEach((f, i) => this.tone(f, 0.12, 'triangle', 0.12, i * 0.06)); },
   crateFull() { if (this.crs('kiste_vorrat_voll', 0.7)) return; [1568, 1175, 1568].forEach((f, i) => this.tone(f, 0.1, 'triangle', 0.1, i * 0.09)); },
+  /* Inszenierung (09.12.2026): Fallen, Sog vor der Aufwertung, Einschlag, Energie-Pulse, Blitze, Herzschlag, Explosion, Scherben, Licht, Chor, Feuerwerk, Banner */
+  crateFall(v) { this.crs('kiste_fall', v || 0.5); },
+  crateSuck(lv, rate) { if (this.crs('kiste_vorlauf', 0.7, rate || 1)) return; this.tone(180 + lv * 30, 0.45, 'sawtooth', 0.05, 0, 1300 + lv * 200); },
+  crateImpact(v) { if (this.crs('kiste_einschlag', Math.min(1, v))) return; this.tone(72, 0.5, 'sine', 0.4 * v, 0, 30); },
+  cratePulse(rate, vol) { if (this.crs('kiste_energie', vol, rate)) return; this.tone(90 * rate, 0.16, 'sine', 0.25 * vol, 0, 60 * rate); },
+  crateZap(vol) {
+    const c = this.ctx; if (c) { if (c.currentTime - (this.lastPlay.kiste_blitz || -9) < 0.16) return; this.lastPlay.kiste_blitz = c.currentTime; }
+    if (this.crs('kiste_blitz', vol, 0.85 + Math.random() * 0.45)) return;
+    for (let i = 0; i < 3; i++) this.tone(2200 + Math.random() * 1800, 0.03, 'square', 0.04 * vol, i * 0.025);
+  },
+  crateHeart() { if (this.crs('kiste_herzschlag', 0.85)) return; this.tone(62, 0.14, 'sine', 0.4, 0, 40); this.tone(58, 0.16, 'sine', 0.3, 0.2, 38); },
+  crateExplode(lv, small) { if (this.crs('kiste_explosion', (small ? 0.3 : 0.62) + lv * 0.08, 1.12 - lv * 0.06)) return; this.tone(60, 0.6, 'sine', small ? 0.2 : 0.45, 0, 28); },
+  crateShards() { this.crs('kiste_scherben', 0.5); },
+  crateShine(lv) { this.crs('kiste_lichtstrahl', 0.5 + lv * 0.07); },
+  crateChoir(lv) { this.crs('kiste_chor', lv >= 4 ? 0.85 : 0.65); },
+  crateFirework() { this.crs('kiste_feuerwerk', 0.7); },
+  crateBanner() { if (this.crs('kiste_banner', 0.6)) return; this.tone(140, 0.12, 'square', 0.16, 0, 70); },
   achClaim() { if (this.sample('sfx_abholen', 0.8)) return; this.coin && this.coin(); [784, 1175].forEach((f, i) => this.tone(f, 0.14, 'triangle', 0.18, 0.05 + i * 0.08)); },
   cosLocked() { if (this.sample('sfx_gesperrt', 0.7)) return; this.tone(220, 0.14, 'square', 0.16, 0, 160); this.tone(160, 0.18, 'square', 0.14, 0.1); },
   burst() {
@@ -2260,11 +2321,86 @@ const CrateAudio = {
     this.voice();
     if (this.loaded || location.protocol === 'file:') return;
     this.loaded = true;
-    CRATE_SFX_AVAIL.forEach(id => fetch(AUDIO_DIR + 'crate/sfx/' + id + '.mp3').then(r => (r.ok ? r.arrayBuffer() : null)).then(ab => {
+    const ver = encodeURIComponent((document.querySelector('meta[name="app-version"]') || {}).content || '');
+    fetch(AUDIO_DIR + CRATE_SPRITE.file + '?v=' + ver).then(r => (r.ok ? r.arrayBuffer() : null)).then(ab => {
       if (!ab) return;
-      const dec = () => { const c = Sound.ctx; if (!c) { setTimeout(dec, 500); return; } c.decodeAudioData(ab, b => { this.buf[id] = b; }, () => {}); };
+      const dec = () => { const c = Sound.ctx; if (!c) { setTimeout(dec, 500); return; } const p = c.decodeAudioData(ab, b => this.slice(b), () => {}); if (p && p.catch) p.catch(() => {}); };
       dec();
-    }).catch(() => { /* fehlt: Synth */ }));
+    }).catch(() => { this.loaded = false; });   // offline: beim nächsten Öffnen des Kisten-Bildschirms erneut
+  },
+  /* Sammeldatei in einzelne Klänge zerlegen. Der Klick am Anfang (CRATE_SPRITE.mark) zeigt, um wie viel der MP3-Decoder
+     dieses Browsers verschoben hat – so beginnt jeder Klang exakt (wichtig für den Tipp-Sound) */
+  slice(big) {
+    const c = Sound.ctx, sr = big.sampleRate, d = big.getChannelData(0), S = CRATE_SPRITE;
+    let pk = 0, at = 0;
+    for (let i = 0, lim = Math.min(d.length, Math.floor(sr * (S.mark + 0.25))); i < lim; i++) { const v = Math.abs(d[i]); if (v > pk) { pk = v; at = i; } }
+    const off = pk > 0.15 ? at / sr - S.mark : 0;
+    Object.keys(S.sounds).forEach(id => {
+      const st = S.sounds[id][0], du = S.sounds[id][1], i0 = Math.max(0, Math.round((st + off) * sr)), n = Math.min(Math.round(du * sr), d.length - i0);
+      if (n <= 0) return;
+      const b = c.createBuffer(big.numberOfChannels, n, sr);
+      for (let ch = 0; ch < big.numberOfChannels; ch++) b.getChannelData(ch).set(big.getChannelData(ch).subarray(i0, i0 + n));
+      this.buf[id] = b;
+    });
+  }
+};
+/* Kisten-Tonregie: Spannungs-Schleife (wird mit Stufe und Aufladen heller, lauter und höher), dazu beim Aufladen Trommelwirbel,
+   Riser und Beben – alles endet schlagartig in der Atempause vor dem Aufbruch. Läuft über die Effekt-Lautstärke;
+   fehlt ein Klang in der Sammeldatei, bleibt nur diese Ebene weg. */
+const CrateMix = {
+  on: false, loop: null, live: [], last: 0,
+  buf(id) { return Sound.ctx && Sound.ready() && Sound.sfxAudible() ? CrateAudio.buf[id] : null; },
+  enter() { this.on = true; Music.crate = 0.16; },
+  leave() {
+    this.on = false; Music.crate = 1; this.cut();
+    const L = this.loop; this.loop = null;
+    if (L) { try { L.s.stop(Sound.ctx.currentTime + 0.3); } catch (e) { /* schon beendet */ } }
+  },
+  ensure() {
+    if (!this.on || this.loop) return;
+    const b = this.buf('kiste_spannung'); if (!b) return;
+    const c = Sound.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = b; s.loop = true; f.type = 'lowpass'; f.frequency.value = 400; f.Q.value = 0.6; g.gain.value = 0;
+    s.connect(f); f.connect(g); g.connect(Sound.sfxBus); s.start();
+    this.loop = { s, f, g };
+  },
+  /* heat 0..1 = wie aufgeheizt (Stufe + Aufladen), level 0..1 = Lautstärke der Schleife, rate = Tempo/Tonhöhe */
+  set(heat, level, rate, now) {
+    this.ensure();
+    const L = this.loop; if (!L) return;
+    const t = Sound.ctx.currentTime; if (!now && t - this.last < 0.07) return;
+    this.last = t;
+    L.f.frequency.setTargetAtTime(350 * Math.pow(36, Math.max(0, Math.min(1, heat))), t, 0.08);
+    L.g.gain.setTargetAtTime(level * (0.2 + heat * 0.42), t, level ? 0.14 : 0.015);
+    L.s.playbackRate.setTargetAtTime(rate || 1, t, 0.1);
+  },
+  play(id, vol, rate, delay, ramp, loop) {
+    const b = this.buf(id); if (!b) return null;
+    const c = Sound.ctx, t = c.currentTime + (delay || 0), s = c.createBufferSource(), g = c.createGain();
+    s.buffer = b; s.loop = !!loop; s.playbackRate.value = rate || 1;
+    if (ramp) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + ramp); } else g.gain.value = vol;
+    s.connect(g); g.connect(Sound.sfxBus); s.start(t);
+    const o = { s, g }; this.live.push(o);
+    s.onended = () => { const i = this.live.indexOf(o); if (i >= 0) this.live.splice(i, 1); };
+    return o;
+  },
+  /* Aufladen über D Sekunden: alles ist so gelegt, dass es am Ende von D seinen Höhepunkt hat */
+  charge(D, lv) {
+    if (D < 0.6) return;
+    this.play('kiste_trommelwirbel', 0.45 + lv * 0.08, 1, 0, D, true);
+    const B = CrateAudio.buf, r1 = B.kiste_riser, r2 = B.kiste_riser_kurz;
+    const tail = r2 ? Math.min(D * 0.45, r2.duration / 0.8) : 0;                       // kurzer Riser: die letzten Momente
+    if (r2) this.play('kiste_riser_kurz', 0.5 + lv * 0.07, r2.duration / tail, D - tail);
+    if (r1 && D - tail > 0.5) { const len = Math.min(D - tail, r1.duration / 0.55); this.play('kiste_riser', 0.45 + lv * 0.06, r1.duration / len, D - tail - len); }
+    if (lv >= 3 && B.kiste_beben) { const len = Math.min(D, B.kiste_beben.duration / 0.45); this.play('kiste_beben', 0.75, B.kiste_beben.duration / len, D - len, 0.25); }
+  },
+  /* Atempause: alles sofort still */
+  cut() {
+    const c = Sound.ctx; if (!c) return;
+    const t = c.currentTime;
+    this.live.forEach(o => { try { o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(0, t, 0.012); o.s.stop(t + 0.1); } catch (e) { /* schon beendet */ } });
+    this.live = [];
+    if (this.loop) { this.loop.g.gain.cancelScheduledValues(t); this.loop.g.gain.setTargetAtTime(0, t, 0.012); this.last = t; }
   }
 };
 const Voice = {
@@ -2400,7 +2536,7 @@ const Music = {
   update(dt) {
     if (!this.on || !Sound.ctx || document.hidden) return;
     const want = this.hold ? '' : this.target();
-    const level = state === 'paused' ? 0.35 : state === 'revive' ? 0.55 : 1;
+    const level = (state === 'paused' ? 0.35 : state === 'revive' ? 0.55 : 1) * (this.crate === undefined ? 1 : this.crate);   // Kiste wird geöffnet: Musik tritt zurück
     const rate = state === 'playing' && overMax > 0 ? 1.06 : 1;
     Object.keys(this.tr).forEach(k => {
       const t = this.tr[k]; if (!t.ok) return;
@@ -7582,14 +7718,20 @@ const CrateArt = {
 
 /* ---------- Öffnen (Vollbild): Auftakt, 4 Tipps mit möglicher Aufwertung, Aufbruch, genau eine Belohnung ---------- */
 const scrCrateFx = $('scrCrateFx'), crCv = $('crCv');
-const CR_MAXP = 420;   // Partikel-Pool (feste Obergrenze, keine Allokation pro Bild)
+const CR_MAXP = 560;   // Partikel-Pool (feste Obergrenze, keine Allokation pro Bild)
+/* Inszenierung je Stufe (Gewöhnlich … Mythisch): je höher, desto länger wird die Spannung gehalten */
+const CR_CHARGE = [1.5, 1.8, 2.2, 2.7, 3.3];          // Aufladen nach dem letzten Tipp (s)
+const CR_HOLD = [0.16, 0.2, 0.26, 0.34, 0.48];        // Atempause: alles steht still und ist dunkel, dann der Aufbruch (s)
+const CR_BURST = [0.6, 0.65, 0.75, 0.9, 1.05];        // Aufbruch bis zur Belohnung (s)
 const CrateFx = {
-  on: false, cont: false, flashCrate: 0, queue: [], cur: null, flash: 0, flashCol: '#fff', shakeT: 0, shakeA: 0, last: 0, raf: 0, mode: 'one', found: [], slow: 0, ring: null,
+  on: false, cont: false, flashCrate: 0, queue: [], cur: null, flash: 0, flashCol: '#fff', shakeT: 0, shakeA: 0, last: 0, raf: 0, mode: 'one', found: [], slow: 0,
+  hit: 0, dark: 0, zoom: 1, zoomKick: 0, rot: 0, rayA: 0, rayFlare: 0, pillar: 0, rain: 0, fw: 0, fwT: 0, rings: [], bolts: [], sprites: {},
+  load: 0.016, lite: false,   // geglättete Bildzeit; lite = schwaches Gerät: weniger Lichtebenen und Partikel
   pool: Array.from({ length: CR_MAXP }, () => ({ on: false, k: 0, x: 0, y: 0, vx: 0, vy: 0, r: 0, life: 0, max: 1, a: 0, col: '#fff' })),
   /* items: [{ res, p, id, o, resume }]; mode: 'one' | 'quick' | 'all' */
   start(items, mode) {
     this.queue = items.slice(); this.mode = mode || 'one'; this.found = [];
-    if (!this.on) { this.on = true; showScreen(scrCrateFx); this.resize(); this.last = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); }
+    if (!this.on) { this.on = true; showScreen(scrCrateFx); this.resize(); this.last = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); this.dark = 0; this.zoom = 1; this.rayA = 0; CrateMix.enter(); }
     $('crSum').className = 'crSum'; $('crSum').textContent = '';
     this.next();
   },
@@ -7613,6 +7755,8 @@ const CrateFx = {
     const auto = this.mode !== 'one' || !!it.resume;
     const c = this.cur = { id: it.id, res: it.res, o: it.o || 0, ready: !it.p, err: null, phase: 'drop', pt: 0, tap: 0, lv: 0, shown: 0, from: 0, blend: 1, bump: 0, y: this.mode === 'all' ? -0.35 : -0.75, vy: 0, auto, resume: !!it.resume, wait: false, idle: 0 };
     this.setTier(0); scrCrateFx.classList.remove('open', 'reward');
+    this.rings.length = 0; this.bolts.length = 0; this.pillar = 0; this.rain = 0; this.fw = 0; this.rayFlare = 0; this.zoomKick = 0; this.hit = 0;
+    Sound.crateFall(this.mode === 'all' ? 0.25 : 0.5);
     $('crLeft').textContent = this.mode === 'all' ? 'Noch ' + Crates.count() + ' im Vorrat' : '';
     $('crSkip').hidden = auto; $('crSkip').textContent = 'Schnell';
     this.ladder(); this.hint('');
@@ -7636,16 +7780,27 @@ const CrateFx = {
     if (flash) flash.forEach((i, k) => setTimeout(() => { const el = box.children[i]; if (el) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); } }, k * 110));
     $('crTierName').textContent = c ? RARITIES[CRATE_TIERS[c.shown]].name : '';
   },
-  /* Tippen irgendwo: Tipp-Schritt, Inszenierung beschleunigen oder weiter */
+  /* Dauer der Abschnitte: von Hand ausführlich, „Schnell“/Fortsetzen kurz, „Alle öffnen“ fast sofort */
+  tm(kind) {
+    const c = this.cur, lv = c ? c.shown : 0, all = this.mode === 'all', auto = !!(c && c.auto);
+    if (kind === 'pre') return all ? 0 : auto ? 0.2 : REDUCED ? 0.15 : 0.5;          // Vorlauf vor einer Aufwertung
+    if (kind === 'gap') return all ? 0.04 : auto ? 0.14 : 0.26;                     // zwischen zwei Stufen bei einem Sprung
+    if (kind === 'settle') return all ? 0.04 : auto ? 0.12 : 0.3;                   // nach der Aufwertung, bevor wieder getippt wird
+    if (kind === 'charge') return all ? 0.3 : auto ? 0.8 : REDUCED ? 0.6 : CR_CHARGE[lv];
+    if (kind === 'hold') return all ? 0 : auto || REDUCED ? 0.1 : CR_HOLD[lv];
+    return all ? 0.25 : auto ? 0.5 : CR_BURST[lv];                                  // 'burst'
+  },
+  /* Tippen irgendwo: Tipp-Schritt, Aufladen anfeuern oder weiter */
   tap() {
     const c = this.cur; if (!c) return;
     if (c.phase === 'idle' && !c.auto) { c.idle = 0; this.hand(false); this.doTap(); }
-    else if (c.phase === 'charge' || c.phase === 'burst') { c.pt = Math.max(c.pt, c.phase === 'charge' ? 0.45 : 0.6); this.slow = 0; }
+    else if (c.phase === 'charge') { if (!c.auto) { c.pt = Math.min(c.chD, c.pt + 0.28); c.pulse = 0; } }   // jeder Tipp pumpt Energie hinein (kein Überspringen)
+    else if (c.phase === 'burst') { if (c.pt > 0.45) { c.pt = c.buD; this.slow = 0; } }
     else if (c.phase === 'reward') { if (!c.countDone && c.pt < 1.2) this.finishCount(); else if (c.pt > 0.5) this.done(true); }
     else if (c.phase === 'resume') this.startResume();
   },
   /* ein Tipp-Schritt: Ergebnis steht fest (c.res.u = Stufe nach jedem Tipp; Länge = Zahl der Tipps), die Animation zeigt es nur.
-     Keine Anzeige, wie oft noch getippt werden muss. */
+     Keine Anzeige, wie oft noch getippt werden muss: nichts hier hängt davon ab, wie viele Tipps noch fehlen. */
   doTap() {
     const c = this.cur, n = c.res.u.length;
     if (c.tap >= n || c.phase !== 'idle') return;
@@ -7654,25 +7809,52 @@ const CrateFx = {
     }
     const prev = c.tap ? +c.res.u[c.tap - 1] : 0, nx = +c.res.u[c.tap];
     c.tap++;
-    this.squash(1); Sound.crateTap(1 + prev); Sound.crateCrack(this.crack(c));
-    const X = innerWidth / 2, Y = this.cy();
-    if (nx > prev) {   // Aufwertung (auch mehrere Stufen auf einmal)
-      const T = CRATE_TIERS[nx];
-      c.from = c.shown; c.shown = nx; c.lv = nx; c.blend = 0; c.bump = 0.05 * (nx - prev);
-      this.flashCrate = 1; this.shake(10 + (nx - prev) * 5, 0.32);
-      this.emit(CRATE_TIERS[nx], X, Y, 26 + nx * 8, 'spark', 260);
-      this.setTier(nx); this.ladder(Array.from({ length: nx - prev }, (_, k) => prev + k + 1));
-      haptic([24, 35, 30, 35, 40 + nx * 14 + (nx - prev - 1) * 20], 60 + nx * 10); Sound.crateUpgrade(T);
-    } else {
-      const k = this.crack(c);
-      this.shake(4 + k * 1.5, 0.16); this.emit(CRATE_TIERS[c.shown], X, Y, 8 + k * 3, 'spark', 160);
-      c.flick = 0.25; haptic(12 + k * 4 + c.shown * 3);
-    }
+    const X = innerWidth / 2, Y = this.cy(), k = this.crack(c), R = RARITIES[CRATE_TIERS[c.shown]];
+    this.squash(1); Sound.crateTap(1 + prev); Sound.crateCrack(k);
+    c.tilt = (Math.random() < 0.5 ? -1 : 1) * (0.06 + Math.random() * 0.05); c.tiltT = 0; c.flick = 0.35;
+    this.ringAdd(false, R, 0.4, 0.3, 0.4);
+    this.emit(CRATE_TIERS[c.shown], X, Y, 8 + k * 3, 'spark', 170);
     this.hint('');
-    if (c.tap >= n) {   // Aufladen: Pulse werden dichter und stärker bis zum Aufbruch
-      c.phase = 'charge'; c.pt = 0; $('crSkip').hidden = true; Sound.crateCharge(CRATE_TIERS[c.shown]);
-      if (!c.auto) setTimeout(() => { if (this.cur === c && c.phase === 'charge') Haptics.play([12, 70, 16, 50, 22, 35, 30, 22, 40], 50); }, 60);
+    if (nx > prev) {   // Aufwertung: erst der Vorlauf (Kiste hebt ab, saugt Licht an), dann Stufe für Stufe (siehe upStep)
+      const pre = this.tm('pre');
+      c.phase = 'up'; c.pt = 0; c.up = { at: prev, to: nx, t: 0, next: pre, pre, n: 0 };
+      this.shake(5, 0.2); haptic(pre > 0.3 ? [18, 40, 10, 50, 12, 40, 16, 30, 22] : 20, 55);
+      if (pre > 0.1) Sound.crateSuck(nx, 0.7 / Math.max(0.3, pre));
+    } else {
+      if (!c.auto && !REDUCED) this.hit = 0.03;
+      this.shake(4 + k * 1.5, 0.16); haptic(12 + k * 4 + c.shown * 3);
+      if (c.tap >= n) this.charge();
     }
+  },
+  /* eine Stufe höher: Blitz, Druckwelle, Farbwechsel, Name knallt herein; bei Sprüngen folgt die nächste Stufe gleich darauf */
+  upStep(i, last) {
+    const c = this.cur, T = CRATE_TIERS[i], R = RARITIES[T], X = innerWidth / 2, Y = this.cy(), all = this.mode === 'all';
+    c.from = c.shown; c.shown = i; c.lv = i; c.blend = 0; c.bump = 0.12; c.flick = 0;
+    this.flashCrate = 1; this.rayFlare = 1; this.squash(-0.5); this.shake(10 + i * 4, 0.34);
+    if (!REDUCED && !all) { this.flash = Math.min(0.6, 0.28 + i * 0.07); this.flashCol = R.rainbow ? '#fff' : R.c1; this.hit = 0.05; this.zoomKick = 0.05 + i * 0.012; }
+    this.ringAdd(false, R, 1, 0.55, 1.1); if (i >= 2 && !all) this.ringAdd(false, R, 0.7, 0.75, 1.5, 0.1);
+    this.emit(T, X, Y, all ? 14 : 30 + i * 12, 'spark', 300 + i * 40);
+    this.setTier(i); this.ladder([i]); this.slam();
+    haptic([24, 35, 30, 35, 40 + i * 14], 60 + i * 10);
+    Sound.crateUpgrade(T, last ? 1 : 0.6); if (!all) Sound.crateImpact(0.3 + i * 0.13);
+  },
+  slam() { const el = $('crTierName'); el.classList.remove('slam'); void el.offsetWidth; el.classList.add('slam'); },
+  /* letzter Tipp: Aufladen. Die Kiste hebt ab, zittert, saugt Licht an, Pulse werden dichter – je höher die Stufe, desto länger */
+  charge() {
+    const c = this.cur, lv = c.shown, D = this.tm('charge');
+    c.phase = 'charge'; c.pt = 0; c.chD = D; c.pulse = 0.12; c.inR = 0; c.zap = 0.35; $('crSkip').hidden = true; this.hand(false);
+    Sound.crateCharge(CRATE_TIERS[lv]); CrateMix.charge(D, lv);
+    if (!c.auto) {   // Vibration: Pulse werden über die ganze Dauer dichter und stärker
+      const pat = []; let t = 0;
+      while (t < D * 1000 - 150) { const k = t / (D * 1000), on = Math.round(10 + k * 30), off = Math.round(150 - k * 120); pat.push(on, off); t += on + off; }
+      setTimeout(() => { if (this.cur === c && c.phase === 'charge') Haptics.play(pat, 50); }, 60);
+    }
+  },
+  /* Atempause: Ton weg, Bild dunkel und still – dann bricht die Kiste auf */
+  holdStart() {
+    const c = this.cur; c.phase = 'hold'; c.pt = 0; c.hoD = this.tm('hold');
+    CrateMix.cut(); this.shakeT = 0; this.bolts.length = 0;
+    if (c.hoD <= 0) this.burst();
   },
   /* Risse: wachsen mit den Tipps insgesamt (nicht mit der Folge bis zum Öffnen), höchstens 3; beim Aufladen 4 */
   crack(c) { return Math.min(3, Math.floor(c.tap * 0.6)); },
@@ -7681,18 +7863,36 @@ const CrateFx = {
     const c = this.cur; if (!c || c.phase !== 'idle') return;
     if (!c.ready) { c.wait = true; this.hint('Wird gespeichert …', 'low'); return; }
     this.doTap();
-    if (c.tap < c.res.u.length) setTimeout(() => { if (this.cur === c) this.autoTap(); }, this.mode === 'all' ? 110 : 180);
+    if (c.phase === 'idle' && c.tap < c.res.u.length) setTimeout(() => { if (this.cur === c) this.autoTap(); }, this.mode === 'all' ? 110 : 180);   // nach einer Aufwertung geht es von dort weiter (frame)
   },
-  quick() { const c = this.cur; if (!c || c.phase !== 'idle' && c.phase !== 'drop') return; c.auto = true; $('crSkip').hidden = true; this.hand(false); if (c.phase === 'idle') this.autoTap(); },
+  quick() { const c = this.cur; if (!c || c.phase !== 'idle' && c.phase !== 'drop' && c.phase !== 'up') return; c.auto = true; $('crSkip').hidden = true; this.hand(false); if (c.phase === 'idle') this.autoTap(); },
   /* Neuladen während des Öffnens: Ergebnis ist gespeichert, nur noch zeigen */
   startResume() { const c = this.cur; c.phase = 'idle'; this.setBtns([]); this.hint(''); this.autoTap(); },
+  ringAdd(inward, R, a, dur, size, delay) { if (this.rings.length < 12) this.rings.push({ in: inward, col: R.rainbow ? '#ffffff' : R.c1, a, dur, size, t: -(delay || 0) }); },
+  boltAdd(X, Y, S, R) {
+    if (this.bolts.length >= 5) return;
+    const a = Math.random() * Math.PI * 2, r0 = S * 0.3, r1 = S * (0.9 + Math.random() * 0.9), n = 7, pts = [];
+    for (let i = 0; i <= n; i++) { const k = i / n, r = r0 + (r1 - r0) * k, j = i && i < n ? (Math.random() - 0.5) * S * 0.24 : 0; pts.push(X + Math.cos(a) * r - Math.sin(a) * j, Y + Math.sin(a) * r + Math.cos(a) * j); }
+    this.bolts.push({ pts, life: 0.13, col: R.rainbow ? CRATE_RAINBOW[(Math.random() * CRATE_RAINBOW.length) | 0] : R.c1 });
+  },
   burst() {
-    const c = this.cur, T = c.res.t, lv = RARITIES[T].order, X = innerWidth / 2, Y = this.cy();
-    c.phase = 'burst'; c.pt = 0; this.hint(''); scrCrateFx.classList.add('open');
-    this.flash = REDUCED ? 0.35 : 1; this.flashCol = RARITIES[T].rainbow ? '#fff' : RARITIES[T].c1;
-    this.shake(14 + lv * 5, 0.5 + lv * 0.08); this.slow = REDUCED ? 0 : 0.15;
-    this.ring = { t: 0, col: RARITIES[T].rainbow ? '#fff' : RARITIES[T].c1 };
-    Sound.crateBurst(T); Haptics.play(lv >= 3 ? [50 + lv * 15, 30, 70 + lv * 18, 40, 40, 30, 90 + lv * 25] : [40 + lv * 15, 30, 60 + lv * 18], 200 + lv * 20);
+    const c = this.cur, T = c.res.t, R = RARITIES[T], lv = R.order, X = innerWidth / 2, Y = this.cy() + (c.lift || 0), all = this.mode === 'all', big = !all && !REDUCED;
+    c.phase = 'burst'; c.pt = 0; c.buD = this.tm('burst'); this.hint(''); scrCrateFx.classList.add('open');
+    this.flash = REDUCED ? 0.35 : 1; this.flashCol = R.rainbow ? '#fff' : R.c1;
+    this.shake(16 + lv * 6, 0.55 + lv * 0.1); this.slow = big ? 0.22 : 0; this.hit = big ? 0.06 : 0; this.zoomKick = big ? 0.16 + lv * 0.02 : 0;
+    this.rings.length = 0; this.bolts.length = 0;
+    this.ringAdd(false, R, 1, 0.6, 2.6);
+    if (!all) { this.ringAdd(false, R, 0.8, 0.8, 3, 0.12); if (lv >= 2) this.ringAdd(false, R, 0.6, 1, 3.4, 0.26); if (lv >= 4) this.ringAdd(false, R, 0.5, 1.2, 3.8, 0.42); }
+    this.rayFlare = 1.4; this.pillar = lv >= 2 && !all ? 1 : 0;
+    this.rain = !all && lv >= 3 ? 1.7 : 0; this.fw = !all && lv >= 4 ? 2.8 : 0; this.fwT = 0.2;
+    // Scherben der Kiste fliegen auseinander
+    for (let i = 0, n = REDUCED ? 6 : (all ? 8 : 14 + lv * 4); i < n; i++) {
+      const a = Math.random() * Math.PI * 2, v = 260 + Math.random() * 520, col = Math.random() < 0.3 ? '#ffffff' : R.rainbow ? CRATE_RAINBOW[(Math.random() * CRATE_RAINBOW.length) | 0] : Math.random() < 0.5 ? R.c1 : R.c2;
+      this.add('shard', X + Math.cos(a) * 20, Y + Math.sin(a) * 20, Math.cos(a) * v, Math.sin(a) * v - 220, 7 + Math.random() * 12, 1 + Math.random() * 0.8, col);
+    }
+    Sound.crateBurst(T); Sound.crateExplode(lv, all);
+    if (!all) { Sound.crateShards(); if (lv >= 2) Sound.crateShine(lv); if (lv >= 3) Sound.crateChoir(lv); if (lv >= 4) setTimeout(() => { if (this.on) Sound.crateFirework(); }, 350); }
+    Haptics.play(lv >= 3 ? [50 + lv * 15, 30, 70 + lv * 18, 40, 40, 30, 90 + lv * 25] : [40 + lv * 15, 30, 60 + lv * 18], 200 + lv * 20);
     Voice.say('crate_reveal_' + T, 6, 3);
     this.emit(T, X, Y, 60 + lv * 45, 'conf', 620);
     if (c.o) Crates.markSeen(c.o);
@@ -7723,6 +7923,7 @@ const CrateFx = {
       else { Sound.cosCard(it.rarity); Voice.say('crate_cosmetic_found', 5, 2.5); haptic([20, 30, 30]); }
     }
     card.classList.add('show', r.sp ? 'k-special' : it ? 'k-cos' : r.c ? 'k-coins' : 'k-gems');
+    if (!quick) setTimeout(() => { if (this.cur === c && c.phase === 'reward') { Sound.crateBanner(); this.shake(5, 0.15); } }, 330);   // Banner der Endstufe schlägt ein
     if (quick) { setTimeout(() => { if (this.cur === c) this.done(); }, it ? 850 : 600); return; }
     const more = Crates.count() > 0, btns = [];
     if (it && Cosmetics.owned(it.id) && Cosmetics.equippedId(it.slot) !== it.id) btns.push(['Jetzt ausrüsten', 'c-orange', b => { Cosmetics.equip(it.slot, it.id); b.disabled = true; b.innerHTML = '<span>Ausgerüstet</span>'; }, true]);
@@ -7735,6 +7936,7 @@ const CrateFx = {
   special() {
     const c = this.cur; c.phase = 'special'; c.pt = 0; scrCrateFx.classList.add('special');
     Sound.specialFanfare(); this.flash = REDUCED ? 0.3 : 1; this.flashCol = '#fff'; this.shake(18, 0.9); this.hint('Special!', 'big');
+    this.rayFlare = 1.6; this.pillar = 1; this.fw = Math.max(this.fw, 1.6); this.ringAdd(false, RARITIES.mythic, 1, 0.9, 3.2); this.ringAdd(false, RARITIES.mythic, 0.7, 1.1, 3.6, 0.2);
     this.emit('mythic', innerWidth / 2, this.cy(), 160, 'conf', 900);
   },
   count(el, n) {
@@ -7786,6 +7988,7 @@ const CrateFx = {
   },
   close() {
     this.on = false; cancelAnimationFrame(this.raf); this.cur = null; this.queue.length = 0; this.pool.forEach(p => { p.on = false; });
+    this.rings.length = 0; this.bolts.length = 0; CrateMix.leave();
     $('crLadder').classList.remove('off'); $('crMore').hidden = true; this.hand(false);
     hideScreen(scrCrateFx); scrCrateFx.classList.remove('open', 'reward', 'special', 'sum');
     updateCrateBadge(); CrateUi.refresh(); updateMenu();
@@ -7793,7 +7996,7 @@ const CrateFx = {
     Ach.flushPopups();
   },
   cy() { return innerHeight * 0.47; },
-  squash(k) { const c = this.cur; if (c) { c.sq = 0.16 * k; c.sqT = 0; } },
+  squash(k) { const c = this.cur; if (c) { c.sq = 0.16 * k; c.sqT = 0; } },   // k < 0: Kiste streckt sich (Aufwertung)
   shake(a, d) { if (REDUCED) return; this.shakeA = Math.max(this.shakeA, a); this.shakeT = Math.max(this.shakeT, d); },
   add(k, x, y, vx, vy, r, life, col) {
     for (let i = 0; i < CR_MAXP; i++) { const p = this.pool[i]; if (!p.on) { p.on = true; p.k = k; p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.r = r; p.life = p.max = life; p.a = Math.random() * 6; p.col = col; return; } }
@@ -7808,28 +8011,52 @@ const CrateFx = {
       else this.add('spark', X + Math.cos(a) * 30, Y + Math.sin(a) * 30, Math.cos(a) * v, Math.sin(a) * v - 50, 2 + Math.random() * 3, 0.5 + Math.random() * 0.4, col);
     }
   },
+  /* Strahlenkranz: einmal je Stufe vorgerendert, im Bild nur gedreht und überblendet */
+  raySprite(tier) {
+    if (this.sprites[tier]) return this.sprites[tier];
+    const n = 512, cv = document.createElement('canvas'), R = RARITIES[tier], N = 14; cv.width = cv.height = n;
+    const g = cv.getContext('2d');
+    for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2, w = Math.PI / N * (i % 2 ? 0.45 : 0.8), col = R.rainbow ? CRATE_RAINBOW[i % CRATE_RAINBOW.length] : i % 2 ? '#ffffff' : R.c1;
+      const gr = g.createRadialGradient(n / 2, n / 2, n * 0.05, n / 2, n / 2, n / 2); gr.addColorStop(0, hexA(col, 0.9)); gr.addColorStop(0.4, hexA(col, 0.4)); gr.addColorStop(1, hexA(col, 0));
+      g.fillStyle = gr; g.beginPath(); g.moveTo(n / 2, n / 2); g.arc(n / 2, n / 2, n / 2, a - w, a + w); g.closePath(); g.fill();
+    }
+    return (this.sprites[tier] = cv);
+  },
+  drawRays(g, x, y, rad, alpha, rot, tier) {
+    const sp = this.raySprite(tier);
+    if (this.lite) rad *= 0.8;
+    g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y);
+    g.globalAlpha = Math.min(1, alpha); g.rotate(rot); g.drawImage(sp, -rad, -rad, rad * 2, rad * 2);
+    if (!this.lite) { g.globalAlpha = Math.min(1, alpha * 0.6); g.rotate(-rot * 2.3); g.drawImage(sp, -rad * 0.62, -rad * 0.62, rad * 1.24, rad * 1.24); }
+    g.restore();
+  },
   frame(now) {
     if (!this.on) return;
-    let dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
-    if (this.slow > 0) { this.slow -= dt; dt *= 0.25; }   // kurze Zeitlupe beim Aufbruch
+    const raw = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    let dt = raw;
+    this.load += (raw - this.load) * 0.05; if (this.load > 0.03) this.lite = true; else if (this.load < 0.021) this.lite = false;   // unter ~33 Bildern/s sparsamer zeichnen
+    if (this.hit > 0) { this.hit -= raw; dt = 0; }                    // Treffer-Stopp: ein paar Bilder Stillstand machen den Schlag spürbar
+    else if (this.slow > 0) { this.slow -= raw; dt *= 0.25; }         // kurze Zeitlupe beim Aufbruch
     const g = crCv.getContext('2d'), d = this.dpr, W = innerWidth, H = innerHeight, c = this.cur, time = now / 1000;
     if (crCv.width !== Math.round(W * d)) this.resize();
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
-    let sx = 0, sy = 0;
-    if (this.shakeT > 0) { this.shakeT -= dt; sx = (Math.random() - 0.5) * this.shakeA; sy = (Math.random() - 0.5) * this.shakeA; this.shakeA *= 0.9; }
-    g.translate(sx, sy);
-    const X = W / 2, Y = this.cy(), S = Math.min(W * 0.46, H * 0.3, 250);
-    if (c && c.phase !== 'gone' && c.phase !== 'done') {
+    const X = W / 2, Y = this.cy(), S = Math.min(W * 0.46, H * 0.3, 250), fancy = !REDUCED && this.mode !== 'all', pk = this.lite ? 0.5 : 1;
+    let live = !!c && c.phase !== 'gone' && c.phase !== 'done';
+
+    // ---- Ablauf (Phasenwechsel zuerst, gezeichnet wird der neue Stand) ----
+    if (live) {
       c.pt += dt;
-      const T = CRATE_TIERS[c.shown], R = RARITIES[T];
       if (c.phase === 'drop') {   // Auftakt: fällt mit leuchtender Spur, Wumms, Staubwelle
+        const R0 = RARITIES[CRATE_TIERS[c.shown]];
         c.vy += 3000 * dt; c.y += c.vy * dt / H;
-        if (Math.random() < 0.9) this.add('spark', X + (Math.random() - 0.5) * S * 0.4, Y + c.y * H - S * 0.3, 0, -40, 3 + Math.random() * 3, 0.45, R.c1);
+        if (Math.random() < 0.9) this.add('spark', X + (Math.random() - 0.5) * S * 0.4, Y + c.y * H - S * 0.3, 0, -40, 3 + Math.random() * 3, 0.45, R0.c1);
         if (c.y >= 0) {
           c.y = 0;
           if (c.vy > 400) {
-            c.vy = -c.vy * 0.25; this.shake(10, 0.25); haptic(18); Sound.crateLand(); this.squash(1.2);
-            for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1; this.add('dust', X + s * S * 0.2, Y + S * 0.48, s * (120 + Math.random() * 240), -20 - Math.random() * 60, 6 + Math.random() * 8, 0.7, 'rgba(230,220,255,.5)'); }
+            c.vy = -c.vy * 0.25; this.shake(12, 0.28); haptic(18); Sound.crateLand(); this.squash(1.2); this.ringAdd(false, R0, 0.6, 0.45, 1.3);
+            if (!REDUCED && this.mode !== 'all') this.hit = 0.03;
+            for (let i = 0; i < 30; i++) { const sd = i % 2 ? 1 : -1; this.add('dust', X + sd * S * 0.2, Y + S * 0.48, sd * (120 + Math.random() * 280), -20 - Math.random() * 70, 6 + Math.random() * 8, 0.7, 'rgba(230,220,255,.5)'); }
           } else {
             c.vy = 0; c.phase = 'idle'; c.idle = 0;
             if (c.resume) { c.phase = 'resume'; this.hint('Deine Kiste wurde schon geöffnet', 'low'); this.setBtns([['Ergebnis anzeigen', 'c-green', () => this.startResume()]]); }
@@ -7839,50 +8066,153 @@ const CrateFx = {
         }
       }
       if (c.phase === 'idle' && !c.auto) { c.idle += dt; if (c.idle > 8 && !$('crHand').classList.contains('on')) this.hand(true); }
-      // ab Legendär: Herzschlag, solange die Kiste aufs Tippen wartet (Mythisch schneller)
-      if (c.phase === 'idle' && !c.auto && c.shown >= 3 && !REDUCED) { c.hb = (c.hb || 0.4) - dt; if (c.hb <= 0) { c.hb = c.shown >= 4 ? 0.75 : 1.05; Haptics.play([14, 110, 24], 3); } }
+      // ab Legendär: Herzschlag, solange die Kiste aufs Tippen wartet (Mythisch schneller) – zu hören, zu sehen und zu spüren
+      if (c.phase === 'idle' && !c.auto && c.shown >= 3 && !REDUCED) {
+        c.hb = (c.hb || 0.4) - dt;
+        if (c.hb <= 0) { c.hb = c.shown >= 4 ? 0.75 : 1.05; Haptics.play([14, 110, 24], 3); Sound.crateHeart(); this.squash(0.3); this.ringAdd(true, RARITIES[CRATE_TIERS[c.shown]], 0.45, 0.5, 1.2); }
+      }
+      if (c.phase === 'up') {   // Aufwertung: Vorlauf, dann Stufe für Stufe
+        const u = c.up; u.t += dt;
+        if (u.t >= u.next) {
+          if (u.at < u.to) { u.at++; u.n++; this.upStep(u.at, u.at === u.to); u.next = u.t + this.tm(u.at < u.to ? 'gap' : 'settle'); }
+          else { c.phase = 'idle'; c.idle = 0; c.up = null; if (c.tap >= c.res.u.length) this.charge(); else if (c.auto) this.autoTap(); }
+        }
+      }
       if (c.phase === 'charge') {
-        if (c.pt > (c.auto ? 0.3 : 0.55)) this.burst();
+        const k = Math.min(1, c.pt / c.chD), R1 = RARITIES[CRATE_TIERS[c.shown]];
+        if (this.mode !== 'all') {
+          c.pulse -= dt;   // Energie-Pulse: werden dichter, höher und kräftiger
+          if (c.pulse <= 0) { c.pulse = 0.46 - 0.36 * k; this.squash(0.3 + k * 0.4); this.ringAdd(true, R1, 0.45 + k * 0.45, 0.4, 1.2); Sound.cratePulse(1 + k * 0.9, 0.3 + k * 0.4); }
+          if (c.shown >= 2 && !REDUCED) { c.zap -= dt; if (c.zap <= 0) { c.zap = Math.max(0.07, 0.34 - k * 0.22 - c.shown * 0.02); this.boltAdd(X, Y + (c.lift || 0), S, R1); Sound.crateZap(0.22 + k * 0.3); } }   // ab Episch: Blitze
+        }
+        if (c.pt >= c.chD) this.holdStart();
+      } else if (c.phase === 'hold') {
+        if (c.pt >= c.hoD) this.burst();
       } else if (c.phase === 'burst') {
-        if (c.pt > (this.mode === 'all' ? 0.25 : 0.5)) { if (c.res.sp && this.mode !== 'all') this.special(); else this.reward(); }
+        if (c.pt >= c.buD) { if (c.res.sp && this.mode !== 'all') this.special(); else this.reward(); }
       } else if (c.phase === 'special') {
         if (c.pt > (REDUCED ? 0.4 : 1.4)) this.reward();
       }
-      // Kiste zeichnen (bis zum Aufbruch)
-      if (c.phase === 'drop' || c.phase === 'idle' || c.phase === 'charge' || c.phase === 'resume' || (c.phase === 'burst' && c.pt < 0.35)) {
-        c.blend = Math.min(1, c.blend + dt * 3.5); c.bump = Math.max(0, c.bump - dt * 0.15);
-        if (c.sq) { c.sqT += dt; c.sq = Math.max(0, c.sq - dt * 0.9); }
-        const charge = c.phase === 'charge' ? Math.min(1, c.pt / 0.5) : 0;
-        const pulse = c.phase === 'idle' && !REDUCED ? Math.sin(time * 3.2) * 0.025 : 0;
-        const tremble = REDUCED ? 0 : charge * 0.06 * Math.sin(time * 70) + (c.phase === 'idle' ? Math.sin(time * 1.7) * 0.015 : 0);
-        const fl = c.phase === 'drop' ? 0 : Math.sin(time * 2) * S * 0.03;   // leichtes Schweben
-        const sq = c.sq || 0, sc = 1 + pulse + c.bump + charge * 0.08;
-        const crack = c.phase === 'charge' || c.phase === 'burst' ? 4 : this.crack(c);
-        g.save(); g.translate(X, Y + c.y * H + fl); g.rotate(tremble); g.scale(sc * (1 + sq * 0.6), sc * (1 - sq));
-        if (c.phase === 'burst') { const k = c.pt / 0.35; g.globalAlpha = 1 - k; g.scale(1 + k * 0.7, 1 + k * 0.7); }
-        if (c.blend < 1) { const o = CrateArt.sprite(CRATE_TIERS[c.from], crack, S, d); g.drawImage(o, -o.cssW / 2, -o.cssW / 2, o.cssW, o.cssW); g.globalAlpha *= c.blend; }
-        const sp = CrateArt.sprite(T, crack, S, d); g.drawImage(sp, -sp.cssW / 2, -sp.cssW / 2, sp.cssW, sp.cssW);
-        g.globalAlpha = 1;
-        // Licht aus den Rissen (Aufladen), weißer Flash bei Aufwertung, Flackern ohne Aufwertung
-        const glow = Math.max(this.flashCrate || 0, charge * 0.8, c.flick || 0);
-        if (glow > 0.01) {
-          g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, glow);
-          const rg = g.createRadialGradient(0, 0, 0, 0, 0, S * 0.65); rg.addColorStop(0, '#fff'); rg.addColorStop(0.5, R.rainbow ? 'rgba(255,200,240,.6)' : hexA(R.c1, 0.6)); rg.addColorStop(1, 'rgba(255,255,255,0)');
-          g.fillStyle = rg; g.fillRect(-S, -S, S * 2, S * 2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-        }
-        g.restore();
-        this.flashCrate = Math.max(0, (this.flashCrate || 0) - dt * 3); c.flick = Math.max(0, (c.flick || 0) - dt * 2);
-        if (c.phase !== 'drop' && Math.random() < dt * (3 + c.shown * 5 + charge * 30)) this.add('spark', X + (Math.random() - 0.5) * S * 0.6, Y + (Math.random() - 0.5) * S * 0.7, (Math.random() - 0.5) * 60, -60 - Math.random() * 80, 2 + Math.random() * 2.5, 0.8, Math.random() < 0.5 ? '#fff' : R.rainbow ? CRATE_RAINBOW[(Math.random() * 6) | 0] : R.c1);
+      live = c.phase !== 'gone' && c.phase !== 'done';
+    }
+    const ph = live ? c.phase : '', lv = c ? c.shown : 0, T = CRATE_TIERS[lv], R = RARITIES[T];
+    const chK = ph === 'charge' ? Math.min(1, c.pt / c.chD) : ph === 'hold' ? 1 : 0;                         // Aufladen 0..1
+    const upK = ph === 'up' && c.up && !c.up.n && c.up.pre > 0 ? Math.min(1, c.up.t / c.up.pre) : 0;          // Vorlauf der Aufwertung 0..1
+    const tense = Math.max(chK, upK * 0.6), after = ph === 'burst' || ph === 'reward' || ph === 'special';
+    if (live) c.lift = (c.lift || 0) + (-S * (0.14 * chK + 0.07 * upK) - (c.lift || 0)) * Math.min(1, raw * 9);   // Kiste hebt ab
+    const lift = live ? c.lift : 0;
+
+    // ---- Tonregie: Spannungs-Schleife folgt Stufe und Aufladen ----
+    if (!live || after || ph === 'hold') CrateMix.set(0, 0, 1);
+    else { const base = 0.12 + lv * 0.11; CrateMix.set(base + (1 - base) * chK + upK * 0.18, 1, 1 + chK * 0.12); }
+
+    // ---- Kamera: Abdunklung, Zoom, Wackeln ----
+    const darkGoal = !live ? 0 : ph === 'hold' ? 0.94 : ph === 'charge' ? 0.3 + chK * 0.5 : ph === 'up' ? 0.22 + upK * 0.33 : ph === 'drop' ? 0.3 : 0;   // beim Warten und bei der Belohnung keine Abdunklung
+    this.dark += (darkGoal - this.dark) * Math.min(1, raw * (ph === 'hold' ? 30 : after ? 14 : 6));
+    this.zoomKick = Math.max(0, this.zoomKick - raw * 0.55);
+    this.zoom += ((REDUCED ? 1 : 1 + chK * chK * 0.14 + upK * 0.05) - this.zoom) * Math.min(1, raw * 10);
+    if (ph === 'charge' && !REDUCED) { this.shakeA = Math.max(this.shakeA, 1.5 + chK * 7); this.shakeT = Math.max(this.shakeT, 0.05); }
+    let sx = 0, sy = 0;
+    if (this.shakeT > 0) { this.shakeT -= raw; sx = (Math.random() - 0.5) * this.shakeA; sy = (Math.random() - 0.5) * this.shakeA; this.shakeA *= 0.9; }
+    if (this.dark > 0.02) {   // Vignette: Rand dunkel, die Kiste bleibt im Licht (in der Atempause wird alles dunkel)
+      const vg = g.createRadialGradient(X, Y, S * 0.4, X, Y, Math.max(W, H) * 0.72);
+      vg.addColorStop(0, 'rgba(6,2,22,' + (this.dark * (ph === 'hold' ? 0.82 : 0.2)).toFixed(3) + ')'); vg.addColorStop(1, 'rgba(6,2,22,' + Math.min(0.95, this.dark).toFixed(3) + ')');
+      g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    }
+    const z = this.zoom + this.zoomKick;
+    g.translate(X + sx, Y + sy); g.scale(z, z); g.translate(-X, -Y);
+
+    // ---- Strahlenkranz hinter Kiste bzw. Belohnung, Lichtsäule ----
+    const rayGoal = !live || ph === 'hold' || ph === 'drop' ? 0 : after ? 0.3 + lv * 0.1 : chK * 0.75 + upK * 0.35;   // beim Warten reichen die Strahlen des Hintergrunds (CSS, je Stufe)
+    this.rayA += (rayGoal - this.rayA) * Math.min(1, raw * (ph === 'hold' ? 40 : 5));
+    this.rayFlare = Math.max(0, this.rayFlare - raw * 1.5);
+    this.rot += dt * (0.22 + lv * 0.05 + chK * 2.4 + this.rayFlare);
+    const ra = this.rayA + this.rayFlare * 0.55;
+    if (ra > 0.02 && !(REDUCED && !after)) this.drawRays(g, X, Y + lift, S * (2.5 + this.rayFlare * 0.9), ra, this.rot, T);
+    this.pillar = Math.max(ph === 'reward' && lv >= 2 && this.mode !== 'all' ? 0.3 : 0, this.pillar - raw * 0.8);
+    if (this.pillar > 0.01) {
+      const pw = S * (0.35 + this.pillar * 0.45), pc = R.rainbow ? '#ffd0ec' : R.c1, pg = g.createLinearGradient(X - pw, 0, X + pw, 0);
+      pg.addColorStop(0, hexA(pc, 0)); pg.addColorStop(0.5, 'rgba(255,255,255,' + (0.6 * this.pillar).toFixed(3) + ')'); pg.addColorStop(1, hexA(pc, 0));
+      g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = pg; g.fillRect(X - pw, -H * 0.3, pw * 2, Y + H * 0.3 + S * 0.2); g.restore();
+    }
+
+    // ---- Kiste ----
+    if (live && (ph === 'drop' || ph === 'idle' || ph === 'up' || ph === 'charge' || ph === 'hold' || ph === 'resume' || (ph === 'burst' && c.pt < 0.25))) {
+      // Schatten am Boden: wird kleiner und blasser, wenn die Kiste abhebt bzw. noch fällt
+      const air = Math.min(1, Math.max(0, -c.y * 1.4) + Math.max(0, -lift) / (S * 0.3));
+      if (ph !== 'burst') {
+        g.save(); g.translate(X, Y + S * 0.55); g.scale(1, 0.2);
+        const sr = S * 0.62 * (1 - air * 0.45), sg = g.createRadialGradient(0, 0, 0, 0, 0, sr); sg.addColorStop(0, 'rgba(0,0,0,' + (0.5 * (1 - air * 0.6)).toFixed(3) + ')'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = sg; g.beginPath(); g.arc(0, 0, sr, 0, Math.PI * 2); g.fill(); g.restore();
+      }
+      if (tense > 0.02 && fancy && !this.lite && ph !== 'hold') this.drawRays(g, X, Y + lift, S * (0.9 + tense * 1.2), tense * 0.85, -this.rot * 1.7, T);   // Licht bricht aus der Kiste
+      c.blend = Math.min(1, c.blend + dt * 3.5); c.bump = Math.max(0, c.bump - dt * 0.3);
+      if (c.sq > 0) { c.sqT += dt; c.sq = Math.max(0, c.sq - dt * 0.9); } else if (c.sq < 0) c.sq = Math.min(0, c.sq + dt * 0.6);
+      if (c.tilt) { c.tiltT += dt; if (c.tiltT > 0.6) c.tilt = 0; }
+      const tiltNow = c.tilt && !REDUCED ? c.tilt * Math.cos(c.tiltT * 30) * Math.exp(-c.tiltT * 8) : 0;        // Schlag kippt die Kiste, sie federt zurück
+      const pulse = ph === 'idle' && !REDUCED ? Math.sin(time * 3.2) * 0.025 : 0;
+      const tremble = REDUCED || ph === 'hold' ? 0 : tense * (0.05 + lv * 0.008) * Math.sin(time * (55 + tense * 40)) + (ph === 'idle' ? Math.sin(time * 1.7) * 0.015 : 0);
+      const fl = ph === 'drop' || ph === 'hold' ? 0 : Math.sin(time * 2) * S * 0.03;   // leichtes Schweben
+      const sq = c.sq || 0, sc = (1 + pulse + c.bump + chK * 0.1 + upK * 0.04) * (ph === 'hold' ? 0.93 : 1);
+      const crack = ph === 'charge' || ph === 'hold' || ph === 'burst' ? 4 : this.crack(c);
+      g.save(); g.translate(X, Y + c.y * H + fl + lift); g.rotate(tremble + tiltNow); g.scale(sc * (1 + sq * 0.6), sc * (1 - sq));
+      if (ph === 'burst') { const k = c.pt / 0.25; g.globalAlpha = 1 - k; g.scale(1 + k * 0.9, 1 + k * 0.9); }
+      if (c.blend < 1) { const o = CrateArt.sprite(CRATE_TIERS[c.from], crack, S, d); g.drawImage(o, -o.cssW / 2, -o.cssW / 2, o.cssW, o.cssW); g.globalAlpha *= c.blend; }
+      const sp = CrateArt.sprite(T, crack, S, d); g.drawImage(sp, -sp.cssW / 2, -sp.cssW / 2, sp.cssW, sp.cssW);
+      g.globalAlpha = 1;
+      // Licht aus den Rissen (Aufladen/Vorlauf), weißer Blitz bei der Aufwertung, Aufleuchten bei jedem Tipp, weiß glühend in der Atempause
+      const glow = Math.max(this.flashCrate || 0, chK * 0.85, upK * 0.6, c.flick || 0, ph === 'hold' ? 0.95 : 0);
+      if (glow > 0.01) {
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, glow);
+        const rg = g.createRadialGradient(0, 0, 0, 0, 0, S * 0.65); rg.addColorStop(0, '#fff'); rg.addColorStop(0.5, R.rainbow ? 'rgba(255,200,240,.6)' : hexA(R.c1, 0.6)); rg.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = rg; g.fillRect(-S, -S, S * 2, S * 2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      }
+      g.restore();
+      this.flashCrate = Math.max(0, (this.flashCrate || 0) - dt * 3); c.flick = Math.max(0, (c.flick || 0) - dt * 2.4);
+      if (ph !== 'drop' && ph !== 'hold' && Math.random() < dt * (3 + lv * 5 + tense * 30)) this.add('spark', X + (Math.random() - 0.5) * S * 0.6, Y + lift + (Math.random() - 0.5) * S * 0.7, (Math.random() - 0.5) * 60, -60 - Math.random() * 80, 2 + Math.random() * 2.5, 0.8, Math.random() < 0.5 ? '#fff' : R.rainbow ? CRATE_RAINBOW[(Math.random() * 6) | 0] : R.c1);
+      // Licht wird von allen Seiten in die Kiste gesogen
+      if (tense > 0.02 && fancy && ph !== 'hold') {
+        c.inR = (c.inR || 0) + dt * (30 + tense * 150) * pk;
+        while (c.inR >= 1) { c.inR--; const a = Math.random() * Math.PI * 2, rr = S * (1.4 + Math.random() * 1.2); this.add('in', X + Math.cos(a) * rr, Y + lift + Math.sin(a) * rr * 0.9, 0, 0, 1.5 + Math.random() * 2.2, 0.9, Math.random() < 0.4 ? '#fff' : R.rainbow ? CRATE_RAINBOW[(Math.random() * 6) | 0] : R.c1); }
       }
     }
-    // Druckwelle
-    if (this.ring) { const r = this.ring; r.t += dt; const k = r.t / 0.6; if (k >= 1) this.ring = null; else { g.strokeStyle = r.col; g.globalAlpha = 1 - k; g.lineWidth = 18 * (1 - k) + 2; g.beginPath(); g.arc(X, Y, 30 + k * Math.max(W, H) * 0.7, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; } }
-    // Partikel (Pool)
+    // Belohnung: Funkeln rund um die Karte
+    if (ph === 'reward' && fancy && Math.random() < dt * (8 + lv * 5) * pk) { const a = Math.random() * Math.PI * 2, rr = S * (0.7 + Math.random() * 0.7); this.add('spark', X + Math.cos(a) * rr, Y + Math.sin(a) * rr, 0, -70, 2 + Math.random() * 2.5, 0.7, Math.random() < 0.5 ? '#fff' : R.rainbow ? CRATE_RAINBOW[(Math.random() * 6) | 0] : R.c1); }
+    // nach dem Aufbruch: Konfetti-Regen (ab Legendär), Feuerwerk (Mythisch, Special)
+    if (this.rain > 0) { this.rain -= dt; for (let n = Math.random() < dt * 45 ? 1 + ((dt * 45) | 0) : 0; n > 0; n--) this.add('conf', Math.random() * W, -12, (Math.random() - 0.5) * 70, 120 + Math.random() * 160, 4 + Math.random() * 4, 2.6, Math.random() < 0.35 ? '#fff' : R.rainbow ? CRATE_RAINBOW[(Math.random() * 6) | 0] : Math.random() < 0.5 ? R.c1 : R.c2); }
+    if (this.fw > 0) { this.fw -= dt; this.fwT -= dt; if (this.fwT <= 0) { this.fwT = 0.2 + Math.random() * 0.25; this.emit('mythic', W * (0.12 + Math.random() * 0.76), H * (0.1 + Math.random() * 0.42), 28, 'spark', 340); } }
+
+    // ---- Druckwellen (nach außen) und Sog-Ringe (nach innen) ----
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      const r = this.rings[i]; r.t += dt; if (r.t < 0) continue;
+      const k = r.t / r.dur; if (k >= 1) { this.rings.splice(i, 1); continue; }
+      const e = r.in ? 1 - k : 1 - (1 - k) * (1 - k);
+      g.strokeStyle = r.col; g.globalAlpha = r.a * (r.in ? k : 1 - k); g.lineWidth = r.in ? 2 + k * 5 : 14 * (1 - k) + 2;
+      g.beginPath(); g.arc(X, Y + lift, S * (0.3 + e * r.size * (r.in ? 1 : 1.6)), 0, Math.PI * 2); g.stroke();
+    }
+    g.globalAlpha = 1;
+    // ---- Blitze ----
+    if (this.bolts.length) {
+      g.save(); g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; g.lineCap = 'round';
+      for (let i = this.bolts.length - 1; i >= 0; i--) {
+        const b = this.bolts[i]; b.life -= raw; if (b.life <= 0) { this.bolts.splice(i, 1); continue; }
+        g.beginPath(); g.moveTo(b.pts[0], b.pts[1]); for (let q = 2; q < b.pts.length; q += 2) g.lineTo(b.pts[q], b.pts[q + 1]);
+        g.globalAlpha = Math.min(1, b.life / 0.13) * 0.55; g.strokeStyle = b.col; g.lineWidth = 7; g.stroke();
+        g.globalAlpha = Math.min(1, b.life / 0.13); g.strokeStyle = '#fff'; g.lineWidth = 2.2; g.stroke();
+      }
+      g.restore();
+    }
+    // ---- Partikel (Pool); in der Atempause steht alles still ----
+    const pdt = ph === 'hold' ? 0 : dt, cyL = Y + lift;
     for (let i = 0; i < CR_MAXP; i++) {
       const p = this.pool[i]; if (!p.on) continue;
-      p.life -= dt; if (p.life <= 0) { p.on = false; continue; }
-      if (p.k === 'coin') p.vy += 300 * dt; else if (p.k === 'dust') { p.vx *= 0.9; p.vy *= 0.9; p.r += dt * 12; } else { p.vy += 480 * dt; p.vx *= 0.99; }
-      p.x += p.vx * dt; p.y += p.vy * dt; p.a += dt * 6;
+      p.life -= pdt; if (p.life <= 0) { p.on = false; continue; }
+      if (p.k === 'in') {   // angesaugt: beschleunigt zur Kiste und verschwindet dort
+        const dx = X - p.x, dy = cyL - p.y, dd = Math.hypot(dx, dy) || 1, v = 240 + (1 - p.life / p.max) * 1700;
+        if (dd < S * 0.24) { p.on = false; continue; }
+        p.vx = dx / dd * v; p.vy = dy / dd * v;
+      } else if (p.k === 'coin') p.vy += 300 * pdt; else if (p.k === 'dust') { p.vx *= 0.9; p.vy *= 0.9; p.r += pdt * 12; } else if (p.k === 'shard') { p.vy += 900 * pdt; p.vx *= 0.985; } else { p.vy += 480 * pdt; p.vx *= 0.99; }
+      p.x += p.vx * pdt; p.y += p.vy * pdt; p.a += pdt * 6;
       g.globalAlpha = Math.min(1, p.life / p.max * 2);
       if (p.k === 'coin') {
         const sxw = Math.abs(Math.cos(p.a)) * p.r + 1;
@@ -7891,11 +8221,16 @@ const CrateFx = {
         g.save(); g.translate(p.x, p.y); g.rotate(p.a * 0.3); g.fillStyle = p.col; g.beginPath(); g.moveTo(0, -p.r); g.lineTo(p.r * 0.8, 0); g.lineTo(0, p.r); g.lineTo(-p.r * 0.8, 0); g.closePath(); g.fill(); g.restore();
       } else if (p.k === 'conf') {
         g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.col; g.fillRect(-p.r, -p.r * 0.45, p.r * 2, p.r * 0.9); g.restore();
+      } else if (p.k === 'shard') {
+        g.save(); g.translate(p.x, p.y); g.rotate(p.a * 1.3); g.fillStyle = p.col; g.beginPath(); g.moveTo(0, -p.r); g.lineTo(p.r * 0.7, p.r * 0.6); g.lineTo(-p.r * 0.55, p.r * 0.35); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.2; g.stroke(); g.restore();
+      } else if (p.k === 'in') {
+        g.strokeStyle = p.col; g.lineWidth = p.r; g.lineCap = 'round'; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(p.x - p.vx * 0.035, p.y - p.vy * 0.035); g.stroke();
       } else { g.fillStyle = p.col; g.beginPath(); g.arc(p.x, p.y, p.r, 0, Math.PI * 2); g.fill(); }
     }
     g.globalAlpha = 1;
     g.setTransform(d, 0, 0, d, 0, 0);
-    if (this.flash > 0) { g.globalAlpha = Math.min(1, this.flash); g.fillStyle = this.flashCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; this.flash -= dt * 2.2; }
+    if (this.flash > 0) { g.globalAlpha = Math.min(1, this.flash); g.fillStyle = this.flashCol; g.fillRect(0, 0, W, H); g.globalAlpha = 1; this.flash -= raw * 2.2; }
     this.raf = requestAnimationFrame(t => this.frame(t));
   }
 };
