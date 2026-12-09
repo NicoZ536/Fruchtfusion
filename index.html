@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-72">
+<meta name="app-version" content="2026.12.09-73">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -2707,7 +2707,11 @@ const FRUIT_GRIP = 0.92;       // Rollwiderstand nur zwischen Früchten (je Kont
 const MERGE_REACH = 0.02;      // gleiche Früchte verschmelzen schon bei einem winzigen Spalt (Anteil der Radiensumme)
 const PULL_TIME = 0.22, PULL_RANGE = 0.4, PULL_ACC = 220;   // nach einer Fusion: kurze, sanfte Anziehung der neuen Frucht zu Früchten derselben Art in der Nähe
 const SQ_K = 520, SQ_C = 13;   // Feder für Squash & Stretch
+const PERFECT_MULT = 2;                       // Volltreffer zählt doppelt
+const FRESH_REST = 0.75;                      // so lange nach dem Aufkommen gilt eine geworfene Frucht noch als „frisch“ (Combo-Regel)
 const DT = 1 / 60;
+const FRAME_MAX = 0.25;                       // so viel echte Zeit holt ein einzelnes Bild höchstens nach (4 Bilder/s)
+const STEPS_MAX = Math.ceil(FRAME_MAX / DT) + 1;   // Physikschritte je Bild, damit das Spiel auch dann in Echtzeit bleibt
 const MELON_DUR = 0.45;        // Aufblähen vor dem Platzen
 const MERGE_DUR = 0.09, POP_DUR = 0.42, COOLDOWN = 0.5, COMBO_WINDOW = 1.1, OVER_LIMIT = 2;
 /* Spielregeln, die eine Tages-Challenge verändern kann (Normalspiel: diese Grundwerte) */
@@ -3125,6 +3129,7 @@ function spawnBody(tier, x, y, vx, vy, popIn) {
   b.pop = popIn ? 0 : 1; b.r = popIn ? R * 0.5 : R; b.vs = 1;
   b.sq = 0; b.sqv = 0; b.sqa = 0; b.merging = false; b.landed = false; b.over = 0; b.doom = -1;
   b.blink = 1 + Math.random() * 4; b.surprise = 0; b.pull = 0; b.tr = null;
+  b.fresh = false; b.freshT = 0;   // nur frisch geworfene Früchte (tryDrop) sind „frisch“, siehe finishMerge
   b.thud = !!popIn;   // geworfene Früchte machen beim ersten Aufprall ein Geräusch
   bodies.push(b);
   return b;
@@ -3155,12 +3160,22 @@ function spawnRing(kind, x, y, r0, r1, max, col, w) {
 }
 const pops = [];
 for (let i = 0; i < 24; i++) pops.push({ on: false, x: 0, y: 0, text: '', font: '', life: 0, max: 1, rot: 0, vr: 0, col: '#fff' });
-function spawnPopup(x, y, text, tier, combo) {
+/* Volltreffer erklärt sich beim ersten Mal selbst (einmal je Gerät) */
+const KEY_PERFECT_HINT = 'fruchtfusion.perfectHint';
+let perfectSeen = false;
+function perfectHint() {
+  if (perfectSeen) return;
+  perfectSeen = true;
+  if (Store.get(KEY_PERFECT_HINT, '') === '1') return;
+  Store.set(KEY_PERFECT_HINT, '1');
+  showToast('Volltreffer! Direkt die gleiche Frucht getroffen – doppelte Punkte', 3200);
+}
+function spawnPopup(x, y, text, tier, combo, gold) {
   let p = pops[0];
   for (let i = 0; i < pops.length; i++) { if (!pops[i].on) { p = pops[i]; break; } if (pops[i].life > p.life) p = pops[i]; }
-  const size = Math.round(20 + tier * 2.2 + Math.min(combo, 6) * 2);
+  const size = Math.round(20 + tier * 2.2 + Math.min(combo, 6) * 2 + (gold ? 5 : 0));
   p.on = true; p.x = x; p.y = y; p.text = text; p.font = '700 ' + size + 'px ' + FONT;
-  p.life = 0; p.max = 1.0; p.rot = (Math.random() - 0.5) * 0.2; p.vr = (Math.random() - 0.5) * 0.5; p.col = FRUITS[tier].light;
+  p.life = 0; p.max = gold ? 1.15 : 1.0; p.rot = (Math.random() - 0.5) * 0.2; p.vr = (Math.random() - 0.5) * 0.5; p.col = gold ? '#ffd84a' : FRUITS[tier].light;   // Volltreffer: golden und etwas größer
 }
 const combo = { on: false, t: 0, n: 0, text: '' };
 const banner = { on: false, t: 0, text: '' };
@@ -4562,6 +4577,7 @@ function queueMerge(a, b) {
   a.merging = b.merging = true;
   m.a = a; m.b = b; m.t = 0; m.ax = a.x; m.ay = a.y; m.bx = b.x; m.by = b.y;
   m.vx = (a.vx + b.vx) * 0.5; m.vy = (a.vy + b.vy) * 0.5;
+  m.hit = (a.fresh && !a.landed) || (b.fresh && !b.landed);   // Volltreffer: die geworfene Frucht trifft als Erstes ihre gleiche Frucht
   a.surprise = b.surprise = 0.4;
   merges.push(m);
 }
@@ -4680,7 +4696,10 @@ function step(dt) {
     const b = bodies[i];
     if (b.doom >= 0) { b.doom -= dt; if (b.doom < 0) explodeBody(b); }
   }
-  for (let i = 0; i < bodies.length; i++) { const b = bodies[i]; b.px = b.x; b.py = b.y; b.pa = b.a; b.touch = false; }
+  for (let i = 0; i < bodies.length; i++) {
+    const b = bodies[i]; b.px = b.x; b.py = b.y; b.pa = b.a; b.touch = false;
+    if (b.fresh && b.landed && (b.freshT -= dt) <= 0) b.fresh = false;   // liegt die geworfene Frucht eine Weile, ist sie eine Frucht wie jede andere
+  }
   if (daily) dailyStep(dt);
   if (state !== 'playing') return;   // Challenge gerade beendet
   // Gehaltene Frucht folgt dem Finger
@@ -4854,17 +4873,25 @@ function recoil(circles, tier, skip) {
 function finishMerge(m) {
   const a = m.a, b = m.b, t = a.tier;
   const x = (m.ax + m.bx) * 0.5, y = (m.ay + m.by) * 0.5;
+  /* Combo = Kettenreaktion, nicht Wurftempo (Entscheidung 09.12.2026): Verschmilzt eine gerade geworfene Frucht direkt,
+     eröffnet das höchstens eine Kette (zählt 1) – eine laufende Combo erhöht oder verlängert es nicht. Nur Fusionen, die daraus
+     FOLGEN (das Ergebnis verschmilzt weiter, angestoßene Früchte finden sich), zählen hoch. Schnelles Werfen allein bringt
+     also keinen Multiplikator mehr, unterbricht eine laufende Kette aber auch nicht. */
+  const direct = a.fresh || b.fresh;
   freeBody(a); freeBody(b);
-  comboCount = comboTimer > 0 ? comboCount + 1 : 1;
-  comboTimer = COMBO_WINDOW;
-  const cmb = comboCount;
+  if (!direct) { comboCount = comboTimer > 0 ? comboCount + 1 : 1; comboTimer = COMBO_WINDOW; }
+  else if (comboTimer <= 0) { comboCount = 1; comboTimer = COMBO_WINDOW; }
+  const cmb = direct ? 1 : comboCount;
+  /* Volltreffer (Zielen statt Tempo): Trifft die geworfene Frucht als Allererstes ihre gleiche Frucht – ohne vorher Wand, Boden
+     oder eine andere Frucht zu berühren –, zählt diese Fusion doppelt. Blindes Dauerwerfen trifft so nur zufällig. */
+  const hit = !!m.hit, hm = hit ? PERFECT_MULT : 1;
   let pts, nt;
   if (t < 9) {
     nt = t + 1;
     const nb = spawnBody(nt, x, y, m.vx * 0.35, m.vy * 0.35 - 40, true);
     if (nb) { nb.landed = true; nb.surprise = 0.7; nb.pull = PULL_TIME; }
     recoil([[m.ax, m.ay, RADII[t]], [m.bx, m.by, RADII[t]], [x, y, RADII[nt]]], nt, nb);
-    pts = POINTS[nt] * cmb;
+    pts = POINTS[nt] * cmb * hm;
     noteTier(nt); announceFruit(nt);
     Stats.add('merges', 1); if (nt === 3 || nt === 5 || nt === 7 || nt === 8 || nt === 9) Stats.add('m' + nt, 1);
     if (cmb === 5) Stats.add('combos5', 1);
@@ -4874,7 +4901,7 @@ function finishMerge(m) {
     Haptics.merge(nt, cmb);
     if (nt === 9) fxFinale(x, y, 'Wassermelone!');
   } else {
-    nt = 9; pts = 100 * cmb;
+    nt = 9; pts = 100 * cmb * hm;
     Stats.add('merges', 1); Stats.add('bursts', 1); Stats.max('combo_max', cmb);
     fxMelonBurst(m.ax, m.ay); fxMelonBurst(m.bx, m.by);
     recoil([[m.ax, m.ay, RADII[9] * 1.15], [m.bx, m.by, RADII[9] * 1.15]], 9, null);
@@ -4882,7 +4909,8 @@ function finishMerge(m) {
   }
   if (daily) { pts = dailyPoints(pts, nt, cmb); daily.merges++; if (cmb > daily.maxCombo) daily.maxCombo = cmb; }
   score += pts;
-  if (pts > 0 || !daily) { spawnPopup(x, y - RADII[nt] * 0.2, '+' + pts, nt, cmb); bumpScore(); }
+  if (pts > 0 || !daily) { spawnPopup(x, y - RADII[nt] * 0.2, '+' + pts, nt, cmb, hit); bumpScore(); }
+  if (hit && pts > 0) perfectHint();
   if (cmb >= 2) { showCombo(cmb); noteComboSay(cmb); }
   // Münzen: Fusionen erst ab Apfel, Combo-Bonus dagegen bei jeder Stufe, Extra für Wassermelonen
   let cc = (nt >= 4 ? nt - 3 : 0) + (cmb - 1);
@@ -5602,6 +5630,7 @@ function tryDrop() {
   if (!b) return;
   noteTier(current);
   if (grace === 1) { grace = 2; graceDelay = 1.0; }
+  b.fresh = true; b.freshT = FRESH_REST;
   b.a = b.pa = Math.sin(clock * 1.7) * 0.07;
   if (CosFx.trail || CosFx.trailMod) b.tr = [];
   Sound.drop(); haptic(11, 'ui');
@@ -8786,7 +8815,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (!last) last = now;
   let dt = (now - last) / 1000; last = now;
-  if (dt > 0.1) dt = 0.1; else if (dt < 0) dt = 0;
+  if (dt > FRAME_MAX) dt = FRAME_MAX; else if (dt < 0) dt = 0;   // längere Lücken (Tab im Hintergrund, System-Dialog) gelten als Pause
   clock += dt;
   Music.update(dt);
   let fxDt = dt, alpha = 1;
@@ -8796,10 +8825,13 @@ function frame(now) {
     if (!targetMode && !frozen) {   // während der Fruchtauswahl steht die Physik still
       let ts = 1;
       if (slowT > 0) { slowT -= dt; ts = 0.22; fxDt = dt * 0.4; }
+      /* Die Physik läuft immer mit festem Zeitschritt DT und in Echtzeit, unabhängig von der Bildrate: Bei wenigen Bildern
+         (oder nach einem Hänger) werden entsprechend mehr Schritte in einem Bild nachgeholt, bei sehr vielen Bildern (144/240 Hz)
+         gibt es in den meisten Bildern keinen Schritt, nur weicher interpolierte Darstellung. So ist niemand schneller oder langsamer. */
       acc += dt * ts;
       let n = 0;
-      while (acc >= DT && n < 5) { step(DT); acc -= DT; n++; }
-      if (n === 5) acc = 0;
+      while (acc >= DT && n < STEPS_MAX) { step(DT); acc -= DT; n++; }
+      if (acc >= DT) acc = 0;   // nur wenn selbst STEPS_MAX nicht reichen (kommt mit FRAME_MAX nicht vor)
     }
     alpha = acc / DT;
   } else if (state === 'ending') {
