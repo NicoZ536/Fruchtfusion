@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-73">
+<meta name="app-version" content="2026.12.09-74">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -516,11 +516,17 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .r-common{--c1:#f4f1ff;--c2:#b4aed0;--ri:#5c5878}.r-rare{--c1:#8fd3ff;--c2:#2f7be8;--ri:#123c8a}.r-epic{--c1:#dcb0ff;--c2:#8b3ff0;--ri:#4a1590}
 .r-legendary{--c1:#ffe98a;--c2:#f0a000;--ri:#7a4a00}.r-mythic{--c1:#ff8fb0;--c2:#ff2f5f;--ri:#7a0f2a}
 .cosCard.r-mythic{box-shadow:inset 0 0 0 3px #ff2f5f,inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink),0 0 18px rgba(255,80,140,.55)}
-.cosThumb{width:100%;height:70px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(180deg,var(--c1),var(--c2));overflow:hidden}
+.cosThumb{position:relative;width:100%;height:104px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--c1),var(--c2));overflow:hidden;box-shadow:inset 0 0 0 2px rgba(27,15,74,.18),inset 0 -10px 16px rgba(27,15,74,.14)}
+/* Rarität sichtbar: Selten = Lichtkante, Episch = Schein, Legendär = Glanzlauf über dem Bild, Mythisch = Regenbogen (siehe ART_DIRECTION.md) */
+.cosCard.r-rare{box-shadow:inset 0 0 0 3px var(--c2),inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink),0 0 0 1.5px rgba(120,190,255,.55)}
+.cosCard.r-epic{box-shadow:inset 0 0 0 3px var(--c2),inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink),0 0 14px rgba(170,100,255,.6)}
+.cosCard.r-legendary{box-shadow:inset 0 0 0 3px var(--c2),inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink),0 0 16px rgba(255,190,60,.65)}
+.r-legendary .cosThumb::after,.r-mythic .cosThumb::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.55) 50%,rgba(255,255,255,0) 62%);background-size:260% 100%;background-position:130% 0;animation:cosSheen 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes cosSheen{0%,55%{background-position:130% 0}100%{background-position:-60% 0}}
 .r-mythic .cosThumb{background:linear-gradient(120deg,#ff6b8a,#ffb347,#ffe66d,#6bff95,#6bd3ff,#b46bff,#ff6b8a);background-size:300% 100%;animation:mythShift 4s linear infinite}
 @keyframes mythShift{to{background-position:300% 0}}
 .cosRar{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ri)}
-.cosName{font-size:15px;font-weight:700;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.cosName{display:flex;align-items:center;justify-content:center;min-height:2.3em;font-size:14.5px;font-weight:700;line-height:1.15;max-width:100%;overflow-wrap:break-word;text-wrap:balance}   /* zwei Zeilen statt Abschneiden */
 .cosFoot{display:inline-flex;align-items:center;gap:4px;min-height:24px;font-size:13px;font-weight:700;color:#5c4b8f}
 .cosFoot.price{padding:2px 10px 3px 6px;border-radius:999px;background:linear-gradient(180deg,#8cf063,#24a33c);color:#fff;text-shadow:0 1.5px 0 var(--ink);border:2px solid var(--ink)}
 .cosFoot.price.poor{background:linear-gradient(180deg,#cbc6df,#857ea6)}
@@ -530,7 +536,8 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .cthumb.loading{background:linear-gradient(110deg,rgba(255,255,255,.08) 30%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.08) 70%) 0 0/200% 100%;animation:cosLoad 1.2s linear infinite}
 @keyframes cosLoad{to{background-position:-200% 0}}
 .cthumb{display:block}
-canvas.cthumb{width:54px;height:54px}
+canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB), Module rendern in THUMB × Pixeldichte */
+.cosThumb>.cthumb:not(canvas){transform:scale(1.45)}.cosThumb>.cthumb.bgT{transform:none;width:100%;height:100%;border:0;border-radius:0}.cosThumb>.cthumb.txtT,.cosThumb>.cthumb.titT{transform:none;max-width:100%}
 .cthumb.ic{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--tc,#7d45ea);border:3px solid var(--ink)}
 .cthumb.ic svg{width:24px;height:24px;color:#fff;filter:drop-shadow(0 1.5px 0 var(--ink))}
 .glassT{width:44px;height:50px;border:5px solid var(--tc,rgba(255,255,255,.85));border-top:0;border-radius:0 0 12px 12px;background:rgba(255,255,255,.18);box-shadow:0 0 0 2px rgba(27,15,74,.4)}
@@ -548,8 +555,18 @@ canvas.cthumb{width:54px;height:54px}
   background:var(--cream);color:var(--ink);font-family:var(--font);text-align:left;cursor:pointer;box-shadow:inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink)}
 .cosPackItems{grid-column:1/-1;display:flex;gap:6px;overflow:hidden}
 .cosMini{flex:none;width:54px;height:54px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(180deg,var(--c1),var(--c2));border:2.5px solid var(--ink);overflow:hidden}
-.cosMini .cthumb{transform:scale(.72)}
-.cosPack .cosName{font-size:17px}
+.cosMini .cthumb{transform:scale(.72)}.cosMini canvas.cthumb{transform:scale(.5);margin:-21px}
+.cosPack .cosName{font-size:18px;min-height:0;justify-content:flex-start}
+/* Pack-Karte: alle Teile als Raster, Rahmen in der Raritätsfarbe, Rabatt deutlich */
+.cosPack{box-shadow:inset 0 0 0 3px var(--c2),inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink)}
+.cosPack.r-epic{box-shadow:inset 0 0 0 3px var(--c2),inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink),0 0 14px rgba(170,100,255,.6)}
+.cosPack.r-legendary{box-shadow:inset 0 0 0 3px var(--c2),inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink),0 0 16px rgba(255,190,60,.65)}
+.cosPack .cosPackItems{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;overflow:visible}
+.cosPack .cosMini{width:auto;height:auto;aspect-ratio:1;border-radius:13px;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--c1),var(--c2))}
+.cosPack .cosMini canvas.cthumb{transform:scale(.72);margin:-14px}
+.cosPack .cosMini .cthumb.bgT{width:100%;height:100%;border:0;border-radius:0;transform:none}
+.cosPack .cosSave{padding:2px 9px 3px;font-size:14px;transform:rotate(-4deg)}
+.cosPack .cosPackPrice s{font-size:14px}
 .cosPackSub{font-size:12.5px;font-weight:600;color:#7a6aa8;grid-column:1}
 .cosPackPrice{grid-column:2;grid-row:2/4;display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-weight:700}
 .cosPackPrice s{font-size:13px;color:#8a7bb8}
@@ -901,7 +918,7 @@ canvas.cthumb{width:54px;height:54px}
 .crBtns{position:absolute;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(92vw,420px);transform:translateX(-50%);display:flex;gap:10px}
 .crBtns .cb{min-height:58px;font-size:20px}
 @media (max-width:370px){.crPanel{padding-left:11px;padding-right:11px}.crActs .cb{font-size:15.5px;padding:0 5px 3px}.crUpTile span{font-size:10px;letter-spacing:-.02em}.crInfoSec{padding-left:7px;padding-right:7px}.crUpGrid{gap:4px}.crCard>b{font-size:46px}.crCard .crBig{width:96px;height:96px}.crHint{font-size:22px}}
-@media (prefers-reduced-motion:reduce){.crHint.on,.crRays,.crGlow,.crHand.on,.crStockImg,.crStockArt::before,.crBanner.t-mythic,.crGridCell.sp{animation:none}.crCard.show{animation-duration:.01s}.crFlip .crCos,.crFlip .crBack{animation-duration:.01s;animation-delay:0s}.crLadder i.flash{animation:none}.crTierName.slam,.crCard.show .crBanner,.crCard.show .crBig{animation:none}}
+@media (prefers-reduced-motion:reduce){.crHint.on,.crRays,.crGlow,.crHand.on,.crStockImg,.crStockArt::before,.crBanner.t-mythic,.crGridCell.sp{animation:none}.crCard.show{animation-duration:.01s}.crFlip .crCos,.crFlip .crBack{animation-duration:.01s;animation-delay:0s}.cosThumb::after{animation:none!important;display:none}.crLadder i.flash{animation:none}.crTierName.slam,.crCard.show .crBanner,.crCard.show .crBig{animation:none}}
 /* ---------- Geräte verbinden ---------- */
 #scrLink{z-index:23}
 .nameLink{appearance:none;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;padding:8px 6px;border:0;background:none;color:#e6dcff;
@@ -1784,7 +1801,7 @@ const CRATE_VOICE_VARIANTS = { crate_coins_found: 10, crate_gems_found: 10, crat
 /* Kisten-Sounds (fest, nicht Teil der Soundeffekt-Packs): EINE Sammeldatei audio/crate/kisten.mp3 mit Zeitmarken je Sound
    (Quellen in audio_src/crate/, gebaut mit tools/build-crate-audio.js). Fehlt ein Sound, spielt der Synth-Ersatz bzw. die Ebene bleibt weg. */
 /* CRATE-SPRITE-START – erzeugt von tools/build-crate-audio.js, nicht von Hand ändern */
-const CRATE_SPRITE = { file: 'crate/kisten.mp3', mark: 0.1, loops: [],
+const CRATE_SPRITE = { file: 'crate/kisten.mp3', mark: 0.1, loops: ['kiste_spannung','kiste_trommelwirbel'],
   sounds: {
     kiste_tipp: [0.401, 0.395],
     kiste_riss: [1.096, 0.555],
@@ -1819,7 +1836,10 @@ const CRATE_SPRITE = { file: 'crate/kisten.mp3', mark: 0.1, loops: [],
     kiste_scherben: [34.0412, 0.7],
     kiste_lichtstrahl: [35.0412, 0.7],
     kiste_feuerwerk: [36.0412, 3],
-    kiste_banner: [39.3412, 0.62]
+    kiste_banner: [39.3412, 0.62],
+    kiste_chor: [40.2612, 3.45],
+    kiste_spannung: [44.0112, 16],
+    kiste_trommelwirbel: [60.8112, 4]
   } };
 /* CRATE-SPRITE-END */
 const CRATE_SFX_IDS = Object.keys(CRATE_SPRITE.sounds);
@@ -2707,7 +2727,7 @@ const FRUIT_GRIP = 0.92;       // Rollwiderstand nur zwischen Früchten (je Kont
 const MERGE_REACH = 0.02;      // gleiche Früchte verschmelzen schon bei einem winzigen Spalt (Anteil der Radiensumme)
 const PULL_TIME = 0.22, PULL_RANGE = 0.4, PULL_ACC = 220;   // nach einer Fusion: kurze, sanfte Anziehung der neuen Frucht zu Früchten derselben Art in der Nähe
 const SQ_K = 520, SQ_C = 13;   // Feder für Squash & Stretch
-const PERFECT_MULT = 2;                       // Volltreffer zählt doppelt
+const CHAIN_WINDOW = 1.6;                     // so lange nach seiner Entstehung kann das Ergebnis einer Fusion die Kette fortsetzen (Spielzeit)
 const FRESH_REST = 0.75;                      // so lange nach dem Aufkommen gilt eine geworfene Frucht noch als „frisch“ (Combo-Regel)
 const DT = 1 / 60;
 const FRAME_MAX = 0.25;                       // so viel echte Zeit holt ein einzelnes Bild höchstens nach (4 Bilder/s)
@@ -2868,13 +2888,21 @@ function paintFruit(c, tier, R) {
     case 8: { // Melone: Meridiane + Netz
       c.strokeStyle = 'rgba(70,110,20,.16)'; c.lineWidth = R * 0.03;
       for (let i = 1; i <= 3; i++) { c.beginPath(); c.ellipse(0, 0, R * i * 0.3, R, 0, 0, TAU); c.stroke(); }
-      c.strokeStyle = 'rgba(250,255,225,.55)'; c.lineWidth = R * 0.022; c.lineJoin = 'round'; c.lineCap = 'round';
-      for (let n = 0; n < 38; n++) {
-        const a = rand() * TAU, d = Math.sqrt(rand()) * R;
-        let x = Math.cos(a) * d, y = Math.sin(a) * d, dir = rand() * TAU;
-        c.beginPath(); c.moveTo(x, y);
-        for (let s = 0; s < 5; s++) { dir += (rand() - 0.5) * 1.8; x += Math.cos(dir) * R * 0.16; y += Math.sin(dir) * R * 0.16; c.lineTo(x, y); }
-        c.stroke();
+      // Netz: verzogenes Wabengitter (wie bei einer Netzmelone) statt zufälliger Striche – zum Rand hin dichter, das wölbt die Kugel
+      c.lineJoin = 'round'; c.lineCap = 'round';
+      { const cell = R * 0.21, pts = [], cols = 13, rows = 13;
+        for (let ry = 0; ry < rows; ry++) for (let cx = 0; cx < cols; cx++) {
+          let x = (cx - 6 + (ry % 2 ? 0.5 : 0)) * cell + (rand() - 0.5) * cell * 0.5, y = (ry - 6) * cell * 0.87 + (rand() - 0.5) * cell * 0.5;
+          const d = Math.hypot(x, y) / R, f = d > 0.001 ? Math.sin(Math.min(1, d) * Math.PI / 2) / Math.max(d, 0.001) * 0.98 : 1;   // auf die Kugel gewölbt
+          pts.push([x * (d < 1.25 ? f : 1), y * (d < 1.25 ? f : 1)]);
+        }
+        const P = (cx, ry) => (cx < 0 || ry < 0 || cx >= cols || ry >= rows) ? null : pts[ry * cols + cx];
+        const seg = (a, b) => { if (!a || !b) return; const mx = (a[0] + b[0]) / 2 + (rand() - 0.5) * cell * 0.22, my = (a[1] + b[1]) / 2 + (rand() - 0.5) * cell * 0.22; c.moveTo(a[0], a[1]); c.quadraticCurveTo(mx, my, b[0], b[1]); };
+        for (const [col, lw] of [['rgba(60,100,30,.2)', 0.05], ['rgba(250,255,228,.6)', 0.024]]) {
+          c.strokeStyle = col; c.lineWidth = R * lw; c.beginPath();
+          for (let ry = 0; ry < rows; ry++) for (let cx = 0; cx < cols; cx++) { const a = P(cx, ry); seg(a, P(cx + 1, ry)); seg(a, P(cx + (ry % 2 ? 1 : 0), ry + 1)); if ((cx + ry) % 3 === 0) seg(a, P(cx - (ry % 2 ? 0 : 1), ry + 1)); }
+          c.stroke();
+        }
       }
       break;
     }
@@ -2979,7 +3007,7 @@ function buildSprites(k) {
     sprites.push({ cv, half: cv.width / k / 2, size: cv.width / k });
   }
   shadeSp = buildShade(k);
-  shadowSp = buildSoft(k, 60, [0, 'rgba(4,0,18,.55)', 0.55, 'rgba(4,0,18,.32)', 1, 'rgba(4,0,18,0)']);
+  shadowSp = buildSoft(k, 60, [0, 'rgba(10,2,40,.6)', 0.7, 'rgba(10,2,40,.52)', 0.86, 'rgba(10,2,40,.26)', 1, 'rgba(10,2,40,0)']);   // Kontaktschatten: dichter Kern, weicher Saum
   glowSp = buildSoft(Math.min(k, 2), 60, [0, 'rgba(255,255,255,1)', 0.3, 'rgba(255,255,255,.55)', 1, 'rgba(255,255,255,0)']);
 }
 
@@ -3018,7 +3046,7 @@ function rrPath(c, x, y, w, h, r) {
 }
 /* Gläsernes Gefäß: Rückseite (hinter den Früchten) und Vorderseite (Reflexionen) */
 function buildGlass(k) {
-  const x0 = -34, y0 = -48, w = W + 68, h = H + 110;
+  const x0 = -48, y0 = -48, w = W + 96, h = H + 110;
   const mk = () => { const cv = makeCanvas(w * k, h * k), c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, -x0 * k, -y0 * k); return { cv, c }; };
   const B = mk(), F = mk();
   let c = B.c, g;
@@ -3028,44 +3056,80 @@ function buildGlass(k) {
     glassFront = { cv: F.cv, x: x0, y: y0, w: F.cv.width / k, h: F.cv.height / k };
     return;
   }
-  // Bodenglühen
-  c.save(); c.translate(W / 2, H + 20); c.scale(1, 0.16);
-  g = c.createRadialGradient(0, 0, 0, 0, 0, 280); g.addColorStop(0, 'rgba(150,115,255,.5)'); g.addColorStop(1, 'rgba(150,115,255,0)');
-  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 280, 0, TAU); c.fill(); c.restore();
-  // Innenraum
+  /* Standard-Glas (ART_DIRECTION.md): echtes Gefäß mit Wandstärke, dickem Boden, Sockel und Schatten; Licht von oben links.
+     Alles liegt außerhalb von 0…W × …H bzw. ist nur Tönung – die Kollisionsgeometrie bleibt exakt. Einmal gezeichnet, kein Aufwand pro Bild. */
+  const WT = 13, BT = 17;   // Wandstärke, Bodenstärke
+  // Schatten des Gefäßes auf dem Untergrund + Lichtschein, der durch das Glas fällt
+  c.save(); c.translate(W / 2 + 6, H + BT + 22); c.scale(1, 0.13);
+  g = c.createRadialGradient(0, 0, 0, 0, 0, 240); g.addColorStop(0, 'rgba(6,2,26,.62)'); g.addColorStop(0.7, 'rgba(6,2,26,.3)'); g.addColorStop(1, 'rgba(6,2,26,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 240, 0, TAU); c.fill(); c.restore();
+  c.save(); c.translate(W / 2 - 14, H + BT + 18); c.scale(1, 0.1);
+  g = c.createRadialGradient(0, 0, 0, 0, 0, 200); g.addColorStop(0, 'rgba(170,140,255,.42)'); g.addColorStop(1, 'rgba(170,140,255,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 200, 0, TAU); c.fill(); c.restore();
+  // Innenraum: kühle Tönung, nach unten dichter (damit Schatten der Früchte auf dem Boden lesbar sind), Rückwand an den Seiten dunkler
   const inner = () => { c.beginPath(); c.moveTo(0, -18); c.lineTo(0, H - CR); c.arcTo(0, H, CR, H, CR); c.lineTo(W - CR, H); c.arcTo(W, H, W, H - CR, CR); c.lineTo(W, -18); c.closePath(); };
   inner();
-  g = c.createLinearGradient(0, -18, 0, H); g.addColorStop(0, 'rgba(255,255,255,.025)'); g.addColorStop(0.7, 'rgba(140,130,255,.06)'); g.addColorStop(1, 'rgba(140,130,255,.12)');
+  g = c.createLinearGradient(0, -18, 0, H); g.addColorStop(0, 'rgba(255,255,255,.03)'); g.addColorStop(0.55, 'rgba(150,140,255,.08)'); g.addColorStop(1, 'rgba(160,150,255,.2)');
   c.fillStyle = g; c.fill();
-  g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,.18)'); g.addColorStop(0.12, 'rgba(0,0,0,0)'); g.addColorStop(0.88, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.18)');
+  g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,.24)'); g.addColorStop(0.14, 'rgba(0,0,0,0)'); g.addColorStop(0.86, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.28)');
   c.fillStyle = g; c.fill();
+  // Licht, das von oben links in das Glas fällt: weicher Schein an der Rückwand (ohne harte Kanten)
+  c.save(); inner(); c.clip();
+  g = c.createRadialGradient(W * 0.12, H * 0.08, 0, W * 0.12, H * 0.08, H * 0.75); g.addColorStop(0, 'rgba(255,255,255,.09)'); g.addColorStop(0.5, 'rgba(255,255,255,.03)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(0, -18, W, H + 18);
+  // Bodenkehle: heller Schimmer entlang des Bodens
+  g = c.createLinearGradient(0, H - 26, 0, H); g.addColorStop(0, 'rgba(200,190,255,0)'); g.addColorStop(1, 'rgba(200,190,255,.16)');
+  c.fillStyle = g; c.fillRect(0, H - 26, W, 26);
+  c.restore();
   // Feine Messstriche an der Rückwand
-  c.strokeStyle = 'rgba(255,255,255,.05)'; c.lineWidth = 1.2;
+  c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 1.2;
   for (let y = WARN_Y + 60; y < H - 20; y += 60) { c.beginPath(); c.moveTo(6, y); c.lineTo(16, y); c.moveTo(W - 16, y); c.lineTo(W - 6, y); c.stroke(); }
 
   c = F.c;
-  // Glaswände als U-Profil
-  const wall = off => { c.beginPath(); c.moveTo(-off, -20); c.lineTo(-off, H - CR); c.arcTo(-off, H + off, CR, H + off, CR + off); c.lineTo(W - CR, H + off); c.arcTo(W + off, H + off, W + off, H - CR, CR + off); c.lineTo(W + off, -20); };
-  wall(6);
-  g = c.createLinearGradient(-12, 0, W + 12, 0);
-  g.addColorStop(0, 'rgba(255,255,255,.28)'); g.addColorStop(0.03, 'rgba(210,220,255,.08)'); g.addColorStop(0.5, 'rgba(210,220,255,.06)'); g.addColorStop(0.97, 'rgba(210,220,255,.08)'); g.addColorStop(1, 'rgba(255,255,255,.24)');
-  c.strokeStyle = g; c.lineWidth = 12; c.lineJoin = 'round'; c.stroke();
-  wall(0.6); c.strokeStyle = 'rgba(255,255,255,.4)'; c.lineWidth = 1.3; c.stroke();
-  wall(11.5); c.strokeStyle = 'rgba(255,255,255,.2)'; c.lineWidth = 1; c.stroke();
-  // Randkappen
-  for (const x of [-14, W - 2]) {
-    rrPath(c, x, -26, 16, 10, 5);
-    g = c.createLinearGradient(0, -26, 0, -16); g.addColorStop(0, 'rgba(255,255,255,.7)'); g.addColorStop(1, 'rgba(255,255,255,.18)');
+  // Glaskörper als U-Profil: außen (Wandstärke WT, Boden BT) minus innen
+  const outer = () => { c.moveTo(-WT, -22); c.lineTo(-WT, H + BT - CR - 4); c.arcTo(-WT, H + BT, CR, H + BT, CR + 6); c.lineTo(W - CR, H + BT); c.arcTo(W + WT, H + BT, W + WT, H + BT - CR - 4, CR + 6); c.lineTo(W + WT, -22); };
+  const innerF = () => { c.lineTo(W, -22); c.lineTo(W, H - CR); c.arcTo(W, H, W - CR, H, CR); c.lineTo(CR, H); c.arcTo(0, H, 0, H - CR, CR); c.lineTo(0, -22); c.closePath(); };
+  const body = () => { c.beginPath(); outer(); innerF(); };
+  body();
+  g = c.createLinearGradient(-WT, 0, W + WT, 0);
+  g.addColorStop(0, 'rgba(235,240,255,.34)'); g.addColorStop(0.035, 'rgba(200,210,255,.13)'); g.addColorStop(0.5, 'rgba(190,200,255,.1)'); g.addColorStop(0.965, 'rgba(190,200,255,.12)'); g.addColorStop(1, 'rgba(225,232,255,.26)');
+  c.fillStyle = g; c.fill();
+  // Boden: Glas ist dort dicker und bricht das Licht – dunkler Kern, helle Kante oben und unten
+  c.save(); body(); c.clip();
+  g = c.createLinearGradient(0, H, 0, H + BT); g.addColorStop(0, 'rgba(255,255,255,.3)'); g.addColorStop(0.18, 'rgba(120,110,220,.1)'); g.addColorStop(0.6, 'rgba(30,14,90,.2)'); g.addColorStop(0.86, 'rgba(210,205,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,.34)');
+  c.fillStyle = g; c.fillRect(-WT, H - 1, W + WT * 2, BT + 2);
+  // Lichtbrechung im Boden: weicher heller Keil links, schmaler rechts
+  g = c.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.1, 'rgba(255,255,255,.32)'); g.addColorStop(0.42, 'rgba(255,255,255,.05)'); g.addColorStop(0.8, 'rgba(255,255,255,0)'); g.addColorStop(0.9, 'rgba(255,255,255,.14)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.fillRect(-WT, H + BT * 0.52, W + WT * 2, BT * 0.3);
+  c.restore();
+  // Kanten: innen und außen je eine feine Lichtlinie (links heller – Licht kommt von dort)
+  const strokeU = (off, bot, col, lw) => { c.beginPath(); c.moveTo(-off, -22); c.lineTo(-off, H + bot - CR); c.arcTo(-off, H + bot, CR, H + bot, CR + off * 0.5); c.lineTo(W - CR, H + bot); c.arcTo(W + off, H + bot, W + off, H + bot - CR, CR + off * 0.5); c.lineTo(W + off, -22); c.strokeStyle = col; c.lineWidth = lw; c.lineJoin = 'round'; c.stroke(); };
+  g = c.createLinearGradient(-WT, 0, W + WT, 0); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(0.5, 'rgba(255,255,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,.45)');
+  strokeU(0.7, 0.7, g, 1.5);
+  g = c.createLinearGradient(-WT, 0, W + WT, 0); g.addColorStop(0, 'rgba(255,255,255,.62)'); g.addColorStop(0.5, 'rgba(255,255,255,.2)'); g.addColorStop(1, 'rgba(255,255,255,.3)');
+  strokeU(WT - 0.7, BT - 0.7, g, 1.3);
+  // Rand: abgerundete, dickere Lippe mit hartem Glanz
+  for (const x of [-WT - 2.5, W - 2.5]) {
+    rrPath(c, x, -30, WT + 5, 11, 5.5);
+    g = c.createLinearGradient(0, -30, 0, -19); g.addColorStop(0, 'rgba(255,255,255,.9)'); g.addColorStop(0.5, 'rgba(225,230,255,.42)'); g.addColorStop(1, 'rgba(190,200,255,.22)');
     c.fillStyle = g; c.fill();
+    c.fillStyle = 'rgba(255,255,255,.85)'; rrPath(c, x + 3, -28.2, (WT + 5) * 0.5, 2.6, 1.3); c.fill();
   }
-  // Reflexionsstreifen
-  g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.25, 'rgba(255,255,255,.09)'); g.addColorStop(0.75, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  // Spiegelungen: langer weicher Streifen links (Hauptlicht), schmale Begleitlinie, kurzer Streifen rechts
+  g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.12, 'rgba(255,255,255,.5)'); g.addColorStop(0.55, 'rgba(255,255,255,.22)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; rrPath(c, -WT + 3, 4, 5, H - 30, 2.5); c.fill();
+  g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.25, 'rgba(255,255,255,.1)'); g.addColorStop(0.75, 'rgba(255,255,255,.05)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   c.fillStyle = g; rrPath(c, 9, 10, 11, H - 50, 5.5); c.fill(); rrPath(c, 25, 40, 3, H * 0.5, 1.5); c.fill();
-  g = c.createLinearGradient(0, 20, 0, H * 0.6); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.4, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-  c.fillStyle = g; rrPath(c, W - 11, 20, 3, H * 0.58, 1.5); c.fill();
-  // Bodenreflexion
-  c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 2; c.lineCap = 'round';
+  g = c.createLinearGradient(0, 20, 0, H * 0.7); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.4, 'rgba(255,255,255,.26)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; rrPath(c, W + WT - 6, 20, 3, H * 0.62, 1.5); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.1)'; rrPath(c, W - 12, 60, 4, H * 0.3, 2); c.fill();
+  // Glanzbogen in der linken unteren Rundung und kleiner Lichtstern am Rand oben links
+  c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 2.2; c.lineCap = 'round';
+  c.beginPath(); c.arc(CR - 3, H + BT - CR - 3, CR + 2, Math.PI * 0.56, Math.PI * 0.94); c.stroke();
+  c.strokeStyle = 'rgba(255,255,255,.14)'; c.lineWidth = 2;
   c.beginPath(); c.moveTo(CR + 20, H - 5); c.lineTo(W * 0.45, H - 5); c.stroke();
+  c.save(); c.translate(-WT + 5.5, -24.5); c.fillStyle = 'rgba(255,255,255,.95)';
+  c.beginPath(); for (let q = 0; q < 8; q++) { const a = q / 8 * TAU, r = q % 2 ? 1.6 : 7; c.lineTo(Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); c.fill(); c.restore();
   if (CosFx.glass) { tintSpriteCanvas(B.cv, CosFx.glass); tintSpriteCanvas(F.cv, CosFx.glass); }
   glassBack = { cv: B.cv, x: x0, y: y0, w: B.cv.width / k, h: B.cv.height / k };
   glassFront = { cv: F.cv, x: x0, y: y0, w: F.cv.width / k, h: F.cv.height / k };
@@ -3075,7 +3139,7 @@ function buildGlass(k) {
 function drawFace(c, R, mode, tier) {
   const ex = R * 0.3, ey = R * 0.04, er = R * (tier >= 8 ? 0.095 : 0.11);
   const dark = tier === 9 ? '#06200f' : '#2a1420';
-  c.fillStyle = 'rgba(255,90,130,.33)';
+  c.fillStyle = tier === 9 ? 'rgba(255,150,170,.5)' : tier === 2 ? 'rgba(255,150,200,.4)' : 'rgba(255,90,130,.33)';   // Rouge: auf Dunkelgrün und Violett heller, sonst wirkt es bräunlich
   c.beginPath(); c.ellipse(-R * 0.5, R * 0.24, R * 0.12, R * 0.07, 0, 0, TAU);
   c.moveTo(R * 0.62, R * 0.24); c.ellipse(R * 0.5, R * 0.24, R * 0.12, R * 0.07, 0, 0, TAU); c.fill();
   c.lineCap = 'round';
@@ -3129,6 +3193,8 @@ function spawnBody(tier, x, y, vx, vy, popIn) {
   b.pop = popIn ? 0 : 1; b.r = popIn ? R * 0.5 : R; b.vs = 1;
   b.sq = 0; b.sqv = 0; b.sqa = 0; b.merging = false; b.landed = false; b.over = 0; b.doom = -1;
   b.blink = 1 + Math.random() * 4; b.surprise = 0; b.pull = 0; b.tr = null;
+  b.ph = Math.random() * TAU;      // Takt für das Atmen (nur Darstellung)
+  b.gen = 0; b.gt = -99;           // Kettenglied: Länge der Kette, aus der die Frucht entstanden ist, und wann (Spielzeit)
   b.fresh = false; b.freshT = 0;   // nur frisch geworfene Früchte (tryDrop) sind „frisch“, siehe finishMerge
   b.thud = !!popIn;   // geworfene Früchte machen beim ersten Aufprall ein Geräusch
   bodies.push(b);
@@ -3160,22 +3226,12 @@ function spawnRing(kind, x, y, r0, r1, max, col, w) {
 }
 const pops = [];
 for (let i = 0; i < 24; i++) pops.push({ on: false, x: 0, y: 0, text: '', font: '', life: 0, max: 1, rot: 0, vr: 0, col: '#fff' });
-/* Volltreffer erklärt sich beim ersten Mal selbst (einmal je Gerät) */
-const KEY_PERFECT_HINT = 'fruchtfusion.perfectHint';
-let perfectSeen = false;
-function perfectHint() {
-  if (perfectSeen) return;
-  perfectSeen = true;
-  if (Store.get(KEY_PERFECT_HINT, '') === '1') return;
-  Store.set(KEY_PERFECT_HINT, '1');
-  showToast('Volltreffer! Direkt die gleiche Frucht getroffen – doppelte Punkte', 3200);
-}
-function spawnPopup(x, y, text, tier, combo, gold) {
+function spawnPopup(x, y, text, tier, combo) {
   let p = pops[0];
   for (let i = 0; i < pops.length; i++) { if (!pops[i].on) { p = pops[i]; break; } if (pops[i].life > p.life) p = pops[i]; }
-  const size = Math.round(20 + tier * 2.2 + Math.min(combo, 6) * 2 + (gold ? 5 : 0));
+  const size = Math.round(20 + tier * 2.2 + Math.min(combo, 6) * 2);
   p.on = true; p.x = x; p.y = y; p.text = text; p.font = '700 ' + size + 'px ' + FONT;
-  p.life = 0; p.max = gold ? 1.15 : 1.0; p.rot = (Math.random() - 0.5) * 0.2; p.vr = (Math.random() - 0.5) * 0.5; p.col = gold ? '#ffd84a' : FRUITS[tier].light;   // Volltreffer: golden und etwas größer
+  p.life = 0; p.max = 1.0; p.rot = (Math.random() - 0.5) * 0.2; p.vr = (Math.random() - 0.5) * 0.5; p.col = FRUITS[tier].light;
 }
 const combo = { on: false, t: 0, n: 0, text: '' };
 const banner = { on: false, t: 0, text: '' };
@@ -3199,7 +3255,7 @@ const tierMade = new Int32Array(10); // wie oft jede Stufe in der Runde entstand
 function noteTier(t) { tierMade[t]++; if (t > maxTier) maxTier = t; }
 let cooldown = 0, heldVisible = true, aimX = W / 2, aiming = false, pointerId = -1;
 const held = { x: W / 2, appear: 1, blink: 2 };
-let comboCount = 0, comboTimer = 0;
+let comboCount = 0, comboTimer = 0, simT = 0;   // simT: Spielzeit in Physikschritten (für Ketten)
 let warnLevel = 0, overMax = 0, warnBeep = 0;
 // Letzter Zug: 0 = Linie frei, 1 = Frucht über der Linie, wartet auf den nächsten Wurf, 2 = Zug gemacht, Countdown aktiv
 let grace = 0, graceDelay = 0, lineClearT = 0, graceT = 0, jarSafeT = 0;
@@ -3764,7 +3820,7 @@ function cosApi() {
     get spriteK() { return spriteK; }, get clock() { return clock; }, get isPc() { return isPc; },
     relayout() { spriteK = 0; glassKey = ''; if (vw) layout(); },
     reglass() { glassKey = ''; if (vw) layout(); },
-    get H() { return H; }, W, CR, WARN_BASE, rrPath, makeCanvasFn: makeCanvas,
+    get H() { return H; }, W, CR, WARN_BASE, rrPath, makeCanvasFn: makeCanvas, THUMB: 96, REDUCED, Ease,
     /* aktuelle Frucht-Sprites (mit Skin) für Vorschauen: Frucht tier bei (x, y) mit Radius r */
     drawFruitAt(c, tier, x, y, r) { const sp = sprites[tier]; if (!sp) return; const s = r / RADII[tier]; c.save(); c.translate(x, y); c.scale(s, s); c.drawImage(sp.cv, -sp.half, -sp.half, sp.size, sp.size); drawFace(c, RADII[tier], 0, tier); c.drawImage(shadeSp.cv, -RADII[tier], -RADII[tier], RADII[tier] * 2, RADII[tier] * 2); c.restore(); },
     GLASS_LINE_DEFAULT, get FONT() { return FONT; },
@@ -3931,7 +3987,7 @@ const COSMETIC_RENDERERS = {
     apply(it) { CosFx.skin = it.data && it.data.tint ? it.data : null; CosFx.skinMod = CosFx.skinAnim = CosFx.skinPalette = null; spriteK = 0; if (typeof layout === 'function' && vw) layout(); },
     thumb(it) {
       const c = document.createElement('canvas'); c.className = 'cthumb';
-      drawPreview(c, 6, 54, 19);
+      thumbFruits(c);
       if (it.data && it.data.tint) { const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = hexA(it.data.tint, it.data.alpha || 0.35); g.fillRect(0, 0, c.width, c.height); }
       return c;
     }
@@ -3939,7 +3995,10 @@ const COSMETIC_RENDERERS = {
   glass: {
     kind: 'scene',
     apply(it) { CosFx.glass = it.data && it.data.tint ? it.data : null; CosFx.glassMod = CosFx.glassAnim = CosFx.glassLine = null; glassKey = ''; if (vw) layout(); },
-    thumb(it) { const d = document.createElement('div'); d.className = 'cthumb glassT'; if (it.data && it.data.tint) d.style.setProperty('--tc', it.data.tint); return d; }
+    thumb(it) {
+      if (it.data && it.data.tint) { const d = document.createElement('div'); d.className = 'cthumb glassT'; d.style.setProperty('--tc', it.data.tint); return d; }
+      const c = document.createElement('canvas'); c.className = 'cthumb'; thumbGlass(c); return c;
+    }
   },
   background: {
     kind: 'scene',
@@ -4577,7 +4636,6 @@ function queueMerge(a, b) {
   a.merging = b.merging = true;
   m.a = a; m.b = b; m.t = 0; m.ax = a.x; m.ay = a.y; m.bx = b.x; m.by = b.y;
   m.vx = (a.vx + b.vx) * 0.5; m.vy = (a.vy + b.vy) * 0.5;
-  m.hit = (a.fresh && !a.landed) || (b.fresh && !b.landed);   // Volltreffer: die geworfene Frucht trifft als Erstes ihre gleiche Frucht
   a.surprise = b.surprise = 0.4;
   merges.push(m);
 }
@@ -4691,6 +4749,7 @@ function pullSame(dt) {
 }
 /* Ein fester 60-Hz-Schritt */
 function step(dt) {
+  simT += dt;
   // Explosionen nach einem Extra-Leben (rückwärts, weil freeBody das Array umsortiert)
   for (let i = bodies.length - 1; i >= 0; i--) {
     const b = bodies[i];
@@ -4873,25 +4932,24 @@ function recoil(circles, tier, skip) {
 function finishMerge(m) {
   const a = m.a, b = m.b, t = a.tier;
   const x = (m.ax + m.bx) * 0.5, y = (m.ay + m.by) * 0.5;
-  /* Combo = Kettenreaktion, nicht Wurftempo (Entscheidung 09.12.2026): Verschmilzt eine gerade geworfene Frucht direkt,
-     eröffnet das höchstens eine Kette (zählt 1) – eine laufende Combo erhöht oder verlängert es nicht. Nur Fusionen, die daraus
-     FOLGEN (das Ergebnis verschmilzt weiter, angestoßene Früchte finden sich), zählen hoch. Schnelles Werfen allein bringt
-     also keinen Multiplikator mehr, unterbricht eine laufende Kette aber auch nicht. */
+  /* Combo = echte Kettenreaktion (Entscheidung 09.12.2026): Es zählt nur die Abstammung. Jede Fusion hat die Kettenlänge 1 –
+     außer eine der beiden Früchte ist selbst gerade erst aus einer Fusion entstanden (höchstens CHAIN_WINDOW Sekunden alt): dann
+     ist sie das nächste Glied ihrer Kette (Länge + 1). Eine gerade geworfene Frucht beginnt immer bei 1. Fusionen, die nur
+     zufällig zur selben Zeit woanders im Glas passieren, hängen sich nicht mehr an – schnelles Werfen erzeugt also keinen
+     Multiplikator, eine geplante Treppe (Kirsche → Erdbeere → Traube → …) schon. */
   const direct = a.fresh || b.fresh;
+  const ga = simT - a.gt <= CHAIN_WINDOW ? a.gen : 0, gb = simT - b.gt <= CHAIN_WINDOW ? b.gen : 0;
   freeBody(a); freeBody(b);
-  if (!direct) { comboCount = comboTimer > 0 ? comboCount + 1 : 1; comboTimer = COMBO_WINDOW; }
-  else if (comboTimer <= 0) { comboCount = 1; comboTimer = COMBO_WINDOW; }
-  const cmb = direct ? 1 : comboCount;
-  /* Volltreffer (Zielen statt Tempo): Trifft die geworfene Frucht als Allererstes ihre gleiche Frucht – ohne vorher Wand, Boden
-     oder eine andere Frucht zu berühren –, zählt diese Fusion doppelt. Blindes Dauerwerfen trifft so nur zufällig. */
-  const hit = !!m.hit, hm = hit ? PERFECT_MULT : 1;
+  const cmb = direct ? 1 : Math.max(ga, gb) + 1;
+  if (cmb >= comboCount || comboTimer <= 0) comboCount = cmb;   // Anzeige/Ansage: die längste gerade laufende Kette
+  comboTimer = COMBO_WINDOW;
   let pts, nt;
   if (t < 9) {
     nt = t + 1;
     const nb = spawnBody(nt, x, y, m.vx * 0.35, m.vy * 0.35 - 40, true);
-    if (nb) { nb.landed = true; nb.surprise = 0.7; nb.pull = PULL_TIME; }
+    if (nb) { nb.landed = true; nb.surprise = 0.7; nb.pull = PULL_TIME; nb.gen = cmb; nb.gt = simT; }
     recoil([[m.ax, m.ay, RADII[t]], [m.bx, m.by, RADII[t]], [x, y, RADII[nt]]], nt, nb);
-    pts = POINTS[nt] * cmb * hm;
+    pts = POINTS[nt] * cmb;
     noteTier(nt); announceFruit(nt);
     Stats.add('merges', 1); if (nt === 3 || nt === 5 || nt === 7 || nt === 8 || nt === 9) Stats.add('m' + nt, 1);
     if (cmb === 5) Stats.add('combos5', 1);
@@ -4901,7 +4959,7 @@ function finishMerge(m) {
     Haptics.merge(nt, cmb);
     if (nt === 9) fxFinale(x, y, 'Wassermelone!');
   } else {
-    nt = 9; pts = 100 * cmb * hm;
+    nt = 9; pts = 100 * cmb;
     Stats.add('merges', 1); Stats.add('bursts', 1); Stats.max('combo_max', cmb);
     fxMelonBurst(m.ax, m.ay); fxMelonBurst(m.bx, m.by);
     recoil([[m.ax, m.ay, RADII[9] * 1.15], [m.bx, m.by, RADII[9] * 1.15]], 9, null);
@@ -4909,8 +4967,7 @@ function finishMerge(m) {
   }
   if (daily) { pts = dailyPoints(pts, nt, cmb); daily.merges++; if (cmb > daily.maxCombo) daily.maxCombo = cmb; }
   score += pts;
-  if (pts > 0 || !daily) { spawnPopup(x, y - RADII[nt] * 0.2, '+' + pts, nt, cmb, hit); bumpScore(); }
-  if (hit && pts > 0) perfectHint();
+  if (pts > 0 || !daily) { spawnPopup(x, y - RADII[nt] * 0.2, '+' + pts, nt, cmb); bumpScore(); }
   if (cmb >= 2) { showCombo(cmb); noteComboSay(cmb); }
   // Münzen: Fusionen erst ab Apfel, Combo-Bonus dagegen bei jeder Stufe, Extra für Wassermelonen
   let cc = (nt >= 4 ? nt - 3 : 0) + (cmb - 1);
@@ -5112,17 +5169,24 @@ function renderGuide(c) {
   c.globalAlpha = 1;
 }
 function bodyScale(b) { return b.vs * (b.pop < 1 ? 0.35 + 0.65 * Ease.outElastic(b.pop) : 1); }
+/* Zeichenreihenfolge: von unten rechts nach oben links (Licht kommt von oben links). So fällt der Schatten jeder Frucht auf die
+   Früchte, auf denen sie liegt – der Stapel bekommt Tiefe. Sortiert wird ein fester Verweis-Puffer (fast immer schon sortiert). */
+const drawOrder = [];
+function sortBodies() {
+  const n = bodies.length; drawOrder.length = n;
+  for (let i = 0; i < n; i++) { const b = bodies[i]; b.dk = b.y + b.x * 0.5; drawOrder[i] = b; }
+  for (let i = 1; i < n; i++) { const b = drawOrder[i], k = b.dk; let j = i - 1; while (j >= 0 && drawOrder[j].dk < k) { drawOrder[j + 1] = drawOrder[j]; j--; } drawOrder[j + 1] = b; }
+}
 function renderBodies(c, alpha) {
-  // Weiche Schatten zuerst
-  c.globalAlpha = 0.55;
-  for (let i = 0; i < bodies.length; i++) {
-    const b = bodies[i], x = lerp(b.px, b.x, alpha), y = lerp(b.py, b.y, alpha), r = b.R * bodyScale(b) * 1.16;
-    c.drawImage(shadowSp.cv, x - r + b.R * 0.06, y - r + b.R * 0.17, r * 2, r * 2);
-  }
-  c.globalAlpha = 1;
-  const pulse = 0.5 + 0.5 * Math.sin(clock * 14);
-  for (let i = 0; i < bodies.length; i++) {
-    const b = bodies[i], x = lerp(b.px, b.x, alpha), y = lerp(b.py, b.y, alpha), a = lerp(b.pa, b.a, alpha), s = bodyScale(b);
+  sortBodies();
+  const pulse = 0.5 + 0.5 * Math.sin(clock * 14), breathe = !REDUCED && state === 'playing';
+  for (let i = 0; i < drawOrder.length; i++) {
+    const b = drawOrder[i], x = lerp(b.px, b.x, alpha), y = lerp(b.py, b.y, alpha), a = lerp(b.pa, b.a, alpha);
+    let s = bodyScale(b);
+    // Kontaktschatten nach unten rechts (weich, dunkelviolett)
+    const r = b.R * s * 1.3;
+    c.globalAlpha = 0.62; c.drawImage(shadowSp.cv, x - r + b.R * 0.1, y - r + b.R * 0.16, r * 2, r * 2); c.globalAlpha = 1;
+    if (breathe && b.landed && !b.merging) s *= 1 + 0.011 * Math.sin(clock * 2.1 + b.ph);   // ruhiges Atmen, jede Frucht in ihrem eigenen Takt
     c.save(); c.translate(x, y);
     if (b.sq > 0.004 || b.sq < -0.004) { c.rotate(b.sqa); c.scale(s * (1 + b.sq), s * (1 - b.sq * 0.75)); c.rotate(-b.sqa); }
     else if (s !== 1) c.scale(s, s);
@@ -5158,8 +5222,12 @@ function renderHeld(c) {
 const GLASS_LINE_DEFAULT = { idle: '#ffffff', idleA: 0.22, idleW: 1.6, warn: '#ff3b5c', warn2: '#ff6b84', last: '#ffc93c', lastText: '#ffd23f', lastStroke: '#1b0f4a' };
 function renderWarn(c) {
   const lvl = state === 'ending' ? 1 : warnLevel, pulse = 0.5 + 0.5 * Math.sin(clock * (7 + lvl * 9)), L = CosFx.glassLine || GLASS_LINE_DEFAULT;
+  // Ruhezustand: feine Strichellinie mit weichem Lichtsaum (wirkt wie eine Lichtschranke, nicht wie ein Strich)
+  c.setLineDash(NO_DASH); c.lineCap = 'round';
+  c.globalAlpha = L.idleA * 0.3 * (1 - lvl); c.strokeStyle = L.idle; c.lineWidth = L.idleW * 4.5;
+  c.beginPath(); c.moveTo(8, WARN_Y); c.lineTo(W - 8, WARN_Y); c.stroke();
   c.setLineDash(DASH_W); c.lineCap = 'butt';
-  c.globalAlpha = L.idleA * (1 - lvl); c.strokeStyle = L.idle; c.lineWidth = L.idleW;
+  c.globalAlpha = Math.min(1, L.idleA * 1.25) * (1 - lvl); c.lineWidth = L.idleW;
   c.beginPath(); c.moveTo(4, WARN_Y); c.lineTo(W - 4, WARN_Y); c.stroke();
   if (lvl > 0.02) {
     c.setLineDash(NO_DASH);
@@ -5379,6 +5447,29 @@ const scrStart = $('scrStart'), scrPause = $('scrPause'), scrOver = $('scrOver')
 const goCoins = $('goCoins'), barCoins = $('barCoins'), barCoinPill = $('barCoinPill'), barCoinIcon = $('barCoinIcon'), toastEl = $('toast'), scrShop = $('scrShop');
 const goScore = $('goScore'), goBest = $('goBest'), goRecord = $('goRecord'), goFruit = $('goFruit'), goFruitName = $('goFruitName'), goFruitCnt = $('goFruitCnt');
 
+/* Vorschaubilder der Standard-Teile (96 px, wie die Module): drei Früchte als kleine Gruppe bzw. das Standard-Glas als Objekt */
+function thumbCanvas(canvas) {
+  const T = 96, d = Math.min(2, dpr || 1); canvas.width = canvas.height = Math.round(T * d);
+  const c = canvas.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); return c;
+}
+function thumbFruit(c, tier, x, y, r) { if (!sprites.length) return; const s = r / RADII[tier]; c.save(); c.translate(x, y); c.scale(s, s); drawFruit(c, tier, 0, 0); c.restore(); }
+function thumbFruits(canvas) {
+  const c = thumbCanvas(canvas);
+  c.fillStyle = 'rgba(20,8,60,.22)'; c.beginPath(); c.ellipse(48, 84, 36, 6, 0, 0, TAU); c.fill();
+  thumbFruit(c, 9, 36, 40, 27); thumbFruit(c, 3, 70, 34, 16); thumbFruit(c, 6, 66, 64, 21); thumbFruit(c, 2, 28, 70, 14); thumbFruit(c, 0, 48, 80, 9);
+}
+function thumbGlass(canvas) {
+  const c = thumbCanvas(canvas), x0 = 24, x1 = 72, y0 = 14, y1 = 78, t = 5, r = 9;
+  c.fillStyle = 'rgba(20,8,60,.28)'; c.beginPath(); c.ellipse(50, 88, 34, 5, 0, 0, TAU); c.fill();
+  thumbFruit(c, 5, 41, 62, 13); thumbFruit(c, 1, 60, 67, 8); thumbFruit(c, 3, 58, 48, 10);
+  const body = () => { c.beginPath(); c.moveTo(x0 - t, y0); c.lineTo(x0 - t, y1); c.arcTo(x0 - t, y1 + t + 2, x0 + r, y1 + t + 2, r + 3); c.lineTo(x1 - r, y1 + t + 2); c.arcTo(x1 + t, y1 + t + 2, x1 + t, y1, r + 3); c.lineTo(x1 + t, y0);
+    c.lineTo(x1, y0); c.lineTo(x1, y1 - r); c.arcTo(x1, y1, x1 - r, y1, r); c.lineTo(x0 + r, y1); c.arcTo(x0, y1, x0, y1 - r, r); c.lineTo(x0, y0); c.closePath(); };
+  let g = c.createLinearGradient(x0 - t, 0, x1 + t, 0); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(0.12, 'rgba(225,230,255,.34)'); g.addColorStop(0.88, 'rgba(225,230,255,.3)'); g.addColorStop(1, 'rgba(255,255,255,.6)');
+  body(); c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(27,15,74,.55)'; c.lineWidth = 1.6; c.lineJoin = 'round'; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(x0, y0, x1 - x0, y1 - y0);
+  c.fillStyle = 'rgba(255,255,255,.9)'; rrPath(c, x0 - t - 1.5, y0 - 4, t + 3, 5, 2.5); c.fill(); rrPath(c, x1 - 1.5, y0 - 4, t + 3, 5, 2.5); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.55)'; rrPath(c, x0 + 3, y0 + 6, 3, 44, 1.5); c.fill();
+}
 function drawPreview(canvas, tier, css, rad) {
   const px = Math.round(css * dpr);
   if (canvas.width !== px) { canvas.width = canvas.height = px; canvas.style.width = canvas.style.height = css + 'px'; }
@@ -5583,7 +5674,7 @@ function clearBoard() {
   combo.on = banner.on = false;
   cancelTarget();
   shownCoins = coins; setBarCoins(); shownGems = gems; setBarGems();
-  comboCount = 0; comboTimer = 0; warnLevel = 0; overMax = 0; warnBeep = 0;
+  comboCount = 0; comboTimer = 0; simT = 0; warnLevel = 0; overMax = 0; warnBeep = 0;
   grace = 0; graceDelay = 0; lineClearT = 0; graceT = 0; jarSafeT = 0; revives = 0; calmT = 0; aboveT = 0; aboveGap = 0;
   slowT = 0; shakeAmp = 0; acc = 0; cooldown = 0;
 }
@@ -7108,9 +7199,9 @@ const CosUi = {
     if (!packs.length) { grid.appendChild(this.soon()); return; }
     packs.forEach(p => {
       const info = Cosmetics.packInfo(p), b = document.createElement('button');
-      b.className = 'cosPack' + (info.complete ? ' done' : ''); b.dataset.pack = p.id;
+      b.className = 'cosPack r-' + p.rarity + (info.complete ? ' done' : ''); b.dataset.pack = p.id;
       const row = document.createElement('div'); row.className = 'cosPackItems';
-      info.items.slice(0, 6).forEach(it => { const t = document.createElement('div'); t.className = 'cosMini r-' + it.rarity; t.appendChild(cosThumb(it)); row.appendChild(t); });
+      info.items.forEach(it => { const t = document.createElement('div'); t.className = 'cosMini r-' + it.rarity; t.appendChild(cosThumb(it)); row.appendChild(t); });   // alle Teile zeigen: der Wert des Packs soll sichtbar sein
       const nm = document.createElement('b'); nm.className = 'cosName'; nm.textContent = p.name;
       const sub = document.createElement('span'); sub.className = 'cosPackSub'; sub.textContent = info.items.length + ' Teile';
       const pr = document.createElement('span'); pr.className = 'cosPackPrice';
