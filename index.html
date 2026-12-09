@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-77">
+<meta name="app-version" content="2026.12.09-78">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -5194,13 +5194,15 @@ function bodyScale(b) { return b.vs * (b.pop < 1 ? 0.35 + 0.65 * Ease.outElastic
 /* Zeichenreihenfolge: von unten rechts nach oben links (Licht kommt von oben links). So fällt der Schatten jeder Frucht auf die
    Früchte, auf denen sie liegt – der Stapel bekommt Tiefe. Sortiert wird ein fester Verweis-Puffer (fast immer schon sortiert). */
 const drawOrder = [];
-function sortBodies() {
+/* Zeichen-Reihenfolge (eigene Liste!). Darf NICHT sortBodies heißen: so heißt die Sortierung der Kollisionsprüfung (nach linker Kante),
+   und eine zweite Funktion gleichen Namens überschreibt sie – dann übersieht die Physik Fruchtpaare und Früchte fallen durcheinander (Fehler in -74 bis -77). */
+function sortDrawOrder() {
   const n = bodies.length; drawOrder.length = n;
   for (let i = 0; i < n; i++) { const b = bodies[i]; b.dk = b.y + b.x * 0.5; drawOrder[i] = b; }
   for (let i = 1; i < n; i++) { const b = drawOrder[i], k = b.dk; let j = i - 1; while (j >= 0 && drawOrder[j].dk < k) { drawOrder[j + 1] = drawOrder[j]; j--; } drawOrder[j + 1] = b; }
 }
 function renderBodies(c, alpha) {
-  sortBodies();
+  sortDrawOrder();
   const pulse = 0.5 + 0.5 * Math.sin(clock * 14), breathe = !REDUCED && state === 'playing';
   for (let i = 0; i < drawOrder.length; i++) {
     const b = drawOrder[i], x = lerp(b.px, b.x, alpha), y = lerp(b.py, b.y, alpha), a = lerp(b.pa, b.a, alpha);
