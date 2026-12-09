@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.08-65">
+<meta name="app-version" content="2026.12.09-66">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -686,7 +686,7 @@ canvas.cthumb{width:54px;height:54px}
 .crDev{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:6px;padding:6px;border-radius:10px;background:rgba(255,80,80,.2);font-size:12px}
 .crDev[hidden]{display:none}
 .crDev select,.crDev button{font:600 12px var(--font);padding:3px 4px;border-radius:7px;border:2px solid var(--ink)}
-.crPend{flex:none;min-height:0;margin:6px 0 0;font-size:12.5px;font-weight:600;color:var(--gold)}
+.crPend{flex:none;align-self:center;margin:8px 0 0;padding:4px 12px 5px;border-radius:12px;background:rgba(20,8,60,.35);border:2px solid var(--ink);font-size:13.5px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums;text-align:center}
 .crPend:empty{display:none}
 .crActs{flex:none;display:flex;gap:8px;margin-top:10px}
 .crActs .cb{min-height:52px;font-size:17px;padding:0 8px 3px;gap:6px;white-space:nowrap}
@@ -7345,6 +7345,18 @@ Crates = {
   blocked() { return !!(Wallet.legacy || Wallet.crateLegacy || Wallet.state === 'norules'); },
   retryT: Date.now(), pingT: 0,
   pendingGrants() { return Wallet.q.kq.length; },
+  /* Vorgemerkte Kisten (Erfolge, Challenge) kommen über das Budget des Servers (grantCap auf einmal, dann grantRate):
+     Zeit bis zur nächsten (ms), 0 = jetzt möglich, null = unbekannt */
+  grantWait() {
+    const s = Wallet.srv; if (!s || !Wallet.conf || s.v !== 2 || this.blocked()) return null;
+    const L = CRATE_LIMITS, dt = Math.max(0, (Date.now() - Wallet.at) / 1000 - 1), av = Math.min(L.grantCap, s.cr.kb + dt * L.grantRate);
+    return av >= 1 ? 0 : Math.ceil((1 - av) / L.grantRate) * 1000 + 1000;
+  },
+  pendText() {
+    const n = this.pendingGrants(); if (!n) return '';
+    const w = this.grantWait();
+    return '+' + n + (n === 1 ? ' Kiste' : ' Kisten') + ' unterwegs' + (w ? ' – nächste in ' + fmtDur(w) : ' – kommen gleich');
+  },
   /* Stündliche Kiste: Serverzeit, Stapel höchstens hourStack, voll -> Zeit steht */
   hour() {
     const S = CRATE_LIMITS.hourStack, H = CRATE_LIMITS.hourMs, est = SrvTime.now();
@@ -7431,7 +7443,10 @@ Crates = {
     // Serverzeit noch unbekannt (z. B. Netz kurz weg): alle 10 Sekunden nachfragen
     if (SrvTime.off === null && Rank.on && nowT - this.pingT > 10000) { this.pingT = nowT; SrvTime.ping().then(() => { updateCrateBadge(); CrateUi.refresh(); }); }
     updateCrateBadge();
-    if (scrCrates.classList.contains('show')) CrateUi.renderHour();
+    if (scrCrates.classList.contains('show')) { CrateUi.renderHour(); $('crPend').textContent = this.pendText(); }
+    const gd = this.pendingGrants() > 0 && !Wallet.crateOff && this.grantWait() === 0 && !Wallet.q.op.length;
+    if (gd && !this.gdue) Wallet.schedule(200);
+    this.gdue = gd;
     const due = this.claimDue();
     if (due && !this.due) Wallet.schedule(200);
     this.due = due;
@@ -7453,7 +7468,7 @@ const CrateDev = {
 const fmtDur = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? h + ':' + String(m).padStart(2, '0') + ':' + String(x).padStart(2, '0') : m + ':' + String(x).padStart(2, '0'); };
 function updateCrateBadge() {
   const b = $('crateBadge'), tm = $('crTimer'); if (!b) return;
-  const n = Crates.count() + Crates.pendingGrants(), h = Crates.blocked() ? { known: false, avail: 0 } : Crates.hour(), ready = n + h.avail;
+  const n = Crates.count(), h = Crates.blocked() ? { known: false, avail: 0 } : Crates.hour(), ready = n + h.avail;   // vorgemerkte (unterwegs) zählen erst, wenn sie im Vorrat sind
   b.textContent = ready; b.classList.toggle('on', ready > 0);
   if (!h.known) tm.textContent = '';
   else tm.textContent = h.full ? 'voll' : fmtDur(h.next);
@@ -7894,9 +7909,9 @@ const CrateUi = {
     const b = document.createElement('div'); b.className = 'crStockBox' + (n ? '' : ' empty');
     const art = document.createElement('div'); art.className = 'crStockArt';
     art.appendChild(CrateArt.img('common', 'crStockImg')); b.appendChild(art);
-    b.insertAdjacentHTML('beforeend', '<div class="crStockTxt"><span class="crStockLbl">Im Vorrat</span><span class="crStockLine"><b class="crStockNum">' + n + '</b><span>' + (n === 1 ? 'Kiste' : 'Kisten') + '</span></span><small>' + (n ? 'Jede startet auf Gewöhnlich – tippe sie höher!' : 'Neue Kisten gibt es stündlich, in Challenges und für Erfolge.') + '</small></div>');
+    b.insertAdjacentHTML('beforeend', '<div class="crStockTxt"><span class="crStockLbl">Im Vorrat</span><span class="crStockLine"><b class="crStockNum">' + n + '</b><span>' + (n === 1 ? 'Kiste' : 'Kisten') + '</span></span><small>' + (n ? 'Jede startet auf Gewöhnlich – tippe sie höher!' : pend ? 'Deine Kisten sind unterwegs.' : 'Neue Kisten gibt es stündlich, in Challenges und für Erfolge.') + '</small></div>');
     box.appendChild(b);
-    $('crPend').textContent = pend ? pend + (pend === 1 ? ' Kiste wird' : ' Kisten werden') + ' noch gutgeschrieben …' : '';
+    $('crPend').textContent = Crates.pendText();
     const off = Crates.blocked();
     $('btnCrOpen').disabled = !n || off; $('btnCrAll').disabled = n < 2 || off;
     $('btnCrAll').querySelector('span').textContent = 'Alle öffnen' + (n > 1 ? ' (' + n + ')' : '');
