@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-79">
+<meta name="app-version" content="2026.12.09-80">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -4238,7 +4238,12 @@ const Wallet = {
       gifts: w.gifts && typeof w.gifts === 'object' ? Object.fromEntries(Object.keys(w.gifts).filter(k => /^[a-z0-9_]{1,40}$/.test(k) && w.gifts[k] === true).map(k => [k, true])) : {}
     };
   },
-  fprint(w) { return JSON.stringify([w.c, w.g, w.cb, w.gb, w.sp, w.pg, w.b, w.i, w.v, w.gs, w.cos, w.stats, w.cr, w.gifts]); },
+  /* Fingerabdruck des Serverstands. Schlüssel werden sortiert: Der Server liefert Einträge (letzte Funde, Besitz …) in anderer
+     Reihenfolge zurück, als wir sie schreiben – ohne Sortieren sähe jeder Abgleich nach einem eigenen Schreiben wie eine fremde Änderung aus. */
+  fprint(w) {
+    const srt = v => (Array.isArray(v) ? v.map(srt) : v && typeof v === 'object' ? Object.keys(v).sort().reduce((o, k) => { o[k] = srt(v[k]); return o; }, {}) : v);
+    return JSON.stringify(srt([w.c, w.g, w.cb, w.gb, w.sp, w.pg, w.b, w.i, w.v, w.gs, w.cos, w.stats, w.cr, w.gifts]));
+  },
   load() {
     const w = readJson(KEY_WALLET);
     if (w && w.srv) {
@@ -4355,13 +4360,23 @@ const Wallet = {
     this.setReady();
     if (this.pending() || this.dpMissing() || this.needsUp() || this.giftDue(true)) await this.push(tok);
   },
+  /* Sekunden seit dem letzten Schreiben der Geldbörse – daraus wachsen die Budgets (Münzen, Juwelen, vorgemerkte Kisten).
+     Maßgeblich ist der Zeitstempel des Servers (t) gegen die Serverzeit: genau so rechnet die Regel (now − t). Die Geräte-Uhr
+     seit dem letzten Abgleich (at) ist nur die untere Grenze bzw. der Ersatz ohne Serverzeit. Vorher zählte allein „seit dem letzten
+     Abgleich“ – und jeder Abgleich, der eine Abweichung sah, begann die Wartezeit neu: vorgemerkte Kisten kamen dann nie an
+     („nächste in 9:xx“ nach jedem Wechsel des Fensters). 3 s Sicherheit, damit der Server nie weniger Zeit sieht als wir. */
+  budgetDt() {
+    const loc = Math.max(0, (Date.now() - this.at) / 1000 - 1), s = this.srv, st = SrvTime.now();
+    if (!s || !(s.t > 1e12) || st === null) return loc;
+    return Math.max(loc, Math.min(30 * 86400, (st - s.t) / 1000 - 3));
+  },
   /* Offene einmalige Gutschrift für dieses Konto (nur neues Kistenformat, nicht während Kisten ruhen); budget: nur wenn das Kisten-Budget schon reicht */
   giftDue(budget) {
     const s = this.srv;
     if (!s || !Rank.uid || s.v !== 2 || this.legacy || this.crateLegacy || this.crateOff || this.giftOff || s.cr.mig) return null;
     const g = CRATE_GIFTS.find(x => x.uid === Rank.uid && !s.gifts[x.id]);
     if (!g) return null;
-    if (budget) { const dt = Math.max(0, (Date.now() - this.at) / 1000 - 1); if (Math.min(CRATE_LIMITS.grantCap, s.cr.kb + dt * CRATE_LIMITS.grantRate) < g.crates + this.q.kq.length) return null; }
+    if (budget) { const dt = this.budgetDt(); if (Math.min(CRATE_LIMITS.grantCap, s.cr.kb + dt * CRATE_LIMITS.grantRate) < g.crates + this.q.kq.length) return null; }
     return g;
   },
   /* Alte Geldbörse (v1) bzw. Kisten in früherer Form: sofort umstellen, auch wenn nichts anderes zu speichern ist
@@ -4449,7 +4464,7 @@ const Wallet = {
   /* Offene Änderungen übertragen, Zuwächse nur so weit wie das Budget reicht (Rest folgt später) */
   async push(tok) {
     const s = this.srv, q = JSON.parse(JSON.stringify(this.q));
-    const dt = Math.max(0, (Date.now() - this.at) / 1000 - 1);
+    const dt = this.budgetDt();
     const cAv = Math.min(WAL.CB_CAP, s.cb + dt * WAL.CB_RATE) - 0.01;
     const gAv = Math.min(WAL.GB_CAP, s.gb + dt * WAL.GB_RATE) - 0.001;
     const lite = this.rejects > 0;                     // nach einer Ablehnung nur Ausgaben übertragen
@@ -7652,7 +7667,7 @@ Crates = {
      Zeit bis zur nächsten (ms), 0 = jetzt möglich, null = unbekannt */
   grantWait() {
     const s = Wallet.srv; if (!s || !Wallet.conf || s.v !== 2 || this.blocked()) return null;
-    const L = CRATE_LIMITS, dt = Math.max(0, (Date.now() - Wallet.at) / 1000 - 1), av = Math.min(L.grantCap, s.cr.kb + dt * L.grantRate);
+    const L = CRATE_LIMITS, dt = Wallet.budgetDt(), av = Math.min(L.grantCap, s.cr.kb + dt * L.grantRate);
     return av >= 1 ? 0 : Math.ceil((1 - av) / L.grantRate) * 1000 + 1000;
   },
   pendText() {
