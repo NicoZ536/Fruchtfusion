@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-82">
+<meta name="app-version" content="2026.12.09-83">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -823,6 +823,25 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .crActs .cb{min-height:52px;font-size:17px;padding:0 8px 3px;gap:6px;white-space:nowrap}
 .crActs .cb svg{width:24px;height:24px}
 .crActs .cb:disabled{filter:grayscale(.7) brightness(.85);cursor:default}
+/* Kisten kaufen (CRATE_SHOP): drei Angebote nebeneinander, Guthaben rechts in der Überschrift */
+.crShopHead{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 9px;color:#fff;font-size:15px;white-space:nowrap}
+.crShopHead .coins{height:32px;margin-left:16px;padding:0 11px 0 24px;font-size:17px}
+.crShopHead .coins>.ci{left:-14px;width:36px;height:36px;margin-top:-18px}
+.crShop{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.crOffer{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;padding:8px 6px 9px;border-radius:min(16px,var(--uRad,999px));border:3px solid var(--ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 60%),var(--uIn,rgba(20,8,60,.36));color:#fff;text-align:center}
+.crOffer.best{box-shadow:inset 0 0 0 2px rgba(255,214,92,.8);background:radial-gradient(circle at 50% 26%,rgba(255,236,170,.3),rgba(255,236,170,0) 62%),linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0) 60%),var(--uIn,rgba(20,8,60,.36))}
+.crOfferArt{position:relative;width:74px;height:50px;max-width:100%}
+.crOfferArt img{position:absolute;left:50%;bottom:0;width:44px;height:44px;margin-left:-22px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.crOfferArt.n2 img:nth-child(1){transform:translate(-13px,-3px) scale(.84)}.crOfferArt.n2 img:nth-child(2){transform:translate(11px,1px)}
+.crOfferArt.n3 img:nth-child(1){transform:translate(-21px,-2px) scale(.8)}.crOfferArt.n3 img:nth-child(2){transform:translate(20px,-3px) scale(.82)}.crOfferArt.n3 img:nth-child(3){transform:translate(0,2px) scale(1.06)}
+.crOfferN{margin-top:3px;font-size:15.5px;font-weight:700;line-height:1.15;white-space:nowrap;text-shadow:0 2px 0 var(--ink)}
+.crOfferEach{min-height:15px;font-size:11.5px;font-weight:600;line-height:1.3;color:var(--uSub,#d9ccff);white-space:nowrap}
+.crOfferSave{position:absolute;top:-9px;right:3px;z-index:1;padding:1px 6px 2px;border-radius:min(9px,var(--uRad,999px));border:2.5px solid var(--ink);background:linear-gradient(180deg,#ffd65c,#ff861c);color:#fff;
+  font-size:12px;font-weight:700;font-style:normal;line-height:1.25;text-shadow:0 1.5px 0 var(--ink);box-shadow:0 2px 0 var(--ink);transform:rotate(5deg);white-space:nowrap}
+.crOffer .buy{align-self:stretch;justify-content:center;min-height:40px;margin-top:5px;padding:0 5px 2px 3px;gap:3px;font-size:16px;white-space:nowrap}
+.crOffer .buy .ci{width:21px;height:21px}
+.crOffer .buy.confirm{padding-left:5px}.crOffer .buy.confirm .ci{display:none}
 .crHistHead{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px;color:#fff;font-size:15px;white-space:nowrap}
 .crInfoBtn{appearance:none;display:inline-flex;align-items:center;gap:5px;padding:4px 10px 5px 6px;border-radius:12px;border:2px solid var(--ink);background:rgba(255,255,255,.16);
   color:#fff;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer}
@@ -1032,6 +1051,7 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .crErr{margin:0;padding:14px;border-radius:16px;background:rgba(20,8,60,.5);border:3px solid var(--ink);color:#fff;font-size:17px;font-weight:600;text-align:center}
 .crBtns{position:absolute;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(92vw,420px);transform:translateX(-50%);display:flex;gap:10px}
 .crBtns .cb{min-height:58px;font-size:20px}
+@media (max-width:370px){.crShop{gap:6px}.crOffer{padding:8px 3px 7px}.crOfferN{font-size:14px}.crOfferEach{font-size:11px}.crOffer .buy{padding:0 2px 2px 1px;font-size:14px;gap:2px}.crOffer .buy .ci{width:16px;height:16px}.crOfferArt{transform:scale(.9);transform-origin:50% 100%}}
 @media (max-width:370px){.crPanel{padding-left:11px;padding-right:11px}.crActs .cb{font-size:15.5px;padding:0 5px 3px}.crUpTile span{font-size:10px;letter-spacing:-.02em}.crInfoSec{padding-left:7px;padding-right:7px}.crUpGrid{gap:4px}.crCard>b{font-size:46px}.crCard .crBig{width:96px;height:96px}.crHint{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.crHint.on,.crRays,.crGlow,.crHand.on,.crStockImg,.crStockArt::before,.crBanner.t-mythic,.crGridCell.sp{animation:none}.crCard.show{animation-duration:.01s}.crFlip .crCos,.crFlip .crBack{animation-duration:.01s;animation-delay:0s}.cosThumb::after{animation:none!important;display:none}.crLadder i.flash{animation:none}.crTierName.slam,.crCard.show .crBanner,.crCard.show .crBig{animation:none}}
 /* ---------- Geräte verbinden ---------- */
@@ -1389,6 +1409,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .crStockBox{padding:10px 18px 10px 10px;gap:16px;background:radial-gradient(circle at 62px 50%,rgba(255,236,170,.32),rgba(255,236,170,0) 74px),linear-gradient(180deg,rgba(255,255,255,.1),rgba(20,8,60,.38))}
 .pc .crStockArt{width:104px;height:104px}.pc .crStockImg{width:96px;height:96px}
 .pc .crStockNum{font-size:46px}.pc .crStockTxt small{font-size:13px}
+.pc .crShop{gap:12px}.pc .crOffer{padding:12px 12px 12px}.pc .crOfferArt{width:96px;height:62px}.pc .crOfferArt img{width:56px;height:56px;margin-left:-28px}.pc .crOfferN{font-size:17px}.pc .crOfferEach{font-size:12.5px}.pc .crOffer .buy{min-height:44px;font-size:18px}.pc .crOffer .buy .ci{width:24px;height:24px}
 .pc .crHistRow{grid-template-columns:32px 86px minmax(0,1fr);min-height:42px;font-size:15px}.pc .crHistRow .crSumIc{width:32px;height:32px}.pc .crHistT{font-size:13.5px}
 .pc #btnCrBack{width:min(100%,320px);align-self:center}
 .pc .crInfoPanel{width:min(100%,720px);height:min(100%,760px);padding:52px 24px 22px}
@@ -1684,6 +1705,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <p class="crPend" id="crPend" aria-live="polite"></p>
     <div class="crActs"><button class="cb c-green" id="btnCrOpen"><svg><use href="#ic-crate"/></svg><span>Öffnen</span></button><button class="cb c-orange" id="btnCrAll"><span>Alle öffnen</span></button></div>
     <div class="crDev" id="crDev" hidden></div>
+    <div class="crShopHead"><b>Kisten kaufen</b><div class="coins" aria-label="Münzen"><svg class="ci"><use href="#coin"/></svg><b id="crCoins">0</b></div></div>
+    <div class="crShop" id="crShop"></div>
     <div class="crHistHead"><b>Letzte Funde</b><button class="crInfoBtn" id="btnCrInfo"><svg aria-hidden="true"><use href="#ic-info"/></svg><span>Was ist drin?</span></button></div>
     <div class="crHist" id="crHist"></div>
     </div>
@@ -3842,8 +3865,14 @@ const CRATE_GIFTS = [];   // zurzeit keine (die Gutschrift „nico_ach8“ wurde
 const CRATE_SOURCES = {
   hour: { name: 'Gratis-Kiste' },
   daily: { name: 'Tages-Challenge' },
-  ach: { name: 'Erfolg' }
+  ach: { name: 'Erfolg' },
+  buy: { name: 'Gekauft' }
 };
+/* Kisten kaufen (Münzen): genau diese Angebote, je Schreibvorgang genau eines (die Regeln prüfen Anzahl und Preis).
+   Entscheidung 09.12.2026: 1 für 500, 5 für 2.000, 10 für 3.200. Nach einer Änderung: node tools/build-firebase.js, Regeln veröffentlichen. */
+const CRATE_SHOP = [{ n: 1, price: 500 }, { n: 5, price: 2000 }, { n: 10, price: 3200 }];
+const CRATE_BUY_QUEUE = 5;   // so viele Käufe dürfen gleichzeitig auf das Speichern warten
+const crateShopPrice = n => { const o = CRATE_SHOP.find(x => x.n === n); return o ? o.price : 0; };
 const CRATE_CONF = {
   dupCoinsPerGem: 100,          // Duplikat (nur bei gleichzeitigem Öffnen auf zwei Geräten): Preis in Juwelen × 100 Münzen
   logMax: 20,                   // Verlauf: so viele letzte Funde werden gespeichert (auch für „Ergebnis anzeigen“ nach einem Abbruch)
@@ -4331,7 +4360,7 @@ const PW_IDS = ['swap', 'shake', 'hammer'];
 const pwMap = f => { const o = {}; PW_IDS.forEach(k => { o[k] = f(k); }); return o; };
 const num = (v, max) => (Number.isFinite(+v) && +v > 0 ? Math.min(+v, max) : 0);
 const emptyQ = () => ({ ec: 0, eg: 0, sc: 0, sp: 0, pg: 0, buy: pwMap(() => 0), use: pwMap(() => 0),
-  gsp: 0, gr: 0, cos: [], eq: {}, st: {}, kq: [], hq: [], op: [], hh: null });
+  gsp: 0, gr: 0, cos: [], eq: {}, st: {}, kq: [], hq: [], op: [], hh: null, kbq: [] });   // kbq = gekaufte Kisten (Anzahl je Kauf), noch nicht gespeichert
 const COS_ID_RE = /^[A-Za-z0-9_]{1,40}$/;
 /* Geldbörse v2: Cosmetics, Statistik und Kisten (fehlende Werte -> Grundzustand) */
 function normCos(c) {
@@ -4412,6 +4441,7 @@ const Wallet = {
       Q.kq = Q.kq.map(x => ({ s: String((x && x.s) || '').slice(0, 12) }));
       Q.op = Q.op.filter(o => o && o.res && typeof o.res.u === 'string' && CRATE_TIERS.includes(o.res.t));   // Öffnungen im früheren Format: nie gespeichert -> Kiste bleibt im Vorrat
       Q.hh = typeof q.hh === 'number' ? q.hh : null;
+      Q.kbq = Array.isArray(q.kbq) ? q.kbq.map(Number).filter(n => crateShopPrice(n) > 0).slice(0, CRATE_BUY_QUEUE) : [];
       this.q = Q;
     } else {
       // Erster Start mit Geldbörse: bisherigen lokalen Stand übernehmen
@@ -4430,7 +4460,8 @@ const Wallet = {
   },
   save() { Store.set(KEY_WALLET, JSON.stringify({ srv: this.srv, at: this.at, fp: this.fp, q: this.q, conf: this.conf })); },
   cost(buy) { return PW_IDS.reduce((s, k) => s + buy[k] * itemPrice(k), 0); },
-  spent() { const q = this.q; return q.sc + this.cost(q.buy) + q.sp; },
+  crateCost(list) { return (list || []).reduce((a, n) => a + crateShopPrice(n), 0); },
+  spent() { const q = this.q; return q.sc + this.cost(q.buy) + q.sp + this.crateCost(q.kbq); },
   /* Anzeigewerte = bestätigter Stand + offene Änderungen */
   apply() {
     const s = this.srv, q = this.q;
@@ -4448,11 +4479,15 @@ const Wallet = {
   buyItem(id) { if (inv[id] >= PW_MAX || !this.can(itemPrice(id))) return false; this.q.buy[id]++; this.changed(); return true; },
   useItem(id) { if (inv[id] <= 0) return false; this.q.use[id]++; this.changed(); return true; },
   buyPack(k) { if (!this.can(k.price)) return false; this.q.sp += k.price; this.q.pg += k.g; this.changed(); return true; },
+  /* Kisten kaufen: Münzen sind sofort abgezogen (Anzeige), die Kisten zählen erst im Vorrat, wenn der Server den Kauf gespeichert hat
+     (Münzen und Kisten in einem Schreibvorgang). Lehnt der Server ab, wird der Kauf verworfen – die Münzen sind dann wieder da. */
+  buyHold: false,
+  buyCrates(n) { const p = crateShopPrice(n); if (!p || this.q.kbq.length >= CRATE_BUY_QUEUE || !this.can(p)) return false; if (!this.q.kbq.length) this.buyHold = false; this.q.kbq.push(n); this.changed(); return true; },
   pending() {
     const q = this.q;
     if (this.legacy) return q.ec + q.eg + q.sc + q.sp + q.pg + q.gr + PW_IDS.reduce((s, k) => s + q.buy[k] + q.use[k], 0) > 0;
     return q.ec + q.eg + q.sc + q.sp + q.pg + q.gsp + q.gr + PW_IDS.reduce((s, k) => s + q.buy[k] + q.use[k], 0) > 0 || q.cos.length > 0
-      || Object.keys(q.eq).length > 0 || Object.keys(q.st).length > 0 || q.kq.length + q.hq.length + q.op.length > 0 || q.hh !== null
+      || Object.keys(q.eq).length > 0 || Object.keys(q.st).length > 0 || q.kq.length + q.hq.length + q.op.length + q.kbq.length > 0 || q.hh !== null
       || (cratesReady && Crates.claimDue()) || !!(this.srv && this.srv.cr && this.srv.cr.mig);   // frühere Kisten-Form: umstellen
   },
   /* ---- Cosmetics ---- */
@@ -4568,6 +4603,7 @@ const Wallet = {
       else { q.st[k] = (q.st[k] || 0) - sent.st[k]; if (!(q.st[k] > 0)) delete q.st[k]; }
     });
     ['kq', 'hq', 'op'].forEach(f => { q[f] = q[f].slice((sent[f] || []).length); });
+    if (sent.kbuy && q.kbq[0] === sent.kbuy) q.kbq.shift();
     if (sent.hh !== undefined && sent.hh !== null && q.hh === sent.hh) q.hh = null;
   },
   /* Schreiben als Mehrfach-Update an der Wurzel: Geldbörse plus optionale weitere Pfade (z. B. Erfolge) – alles oder nichts */
@@ -4605,7 +4641,7 @@ const Wallet = {
       const legacy = body.legacy, oldCr = body.oldCr; delete body.legacy; delete body.oldCr;
       if ((await this.put(tok, body)) !== 'ok') continue;
       this.legacy = !!legacy; this.crateLegacy = !!oldCr;
-      ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh'].forEach(f => { delete sent[f]; });   // neue Felder folgen im nächsten Abgleich
+      ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh', 'kbq'].forEach(f => { delete sent[f]; });   // neue Felder folgen im nächsten Abgleich
       this.sub(sent);
       const n = this.norm(this.lastPut || body);
       this.srv = n; this.fp = this.fprint(n); this.at = Date.now(); this.conf = true; this.live = true; this.state = 'ok';
@@ -4636,8 +4672,8 @@ const Wallet = {
       dp: this.dpMerged(), t: { '.sv': 'timestamp' }
     };
     let extra = null;
-    if (up) { this.initV2(body, this.crateLegacy); ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh'].forEach(f => { delete sent[f]; }); }
-    else if (this.legacy || s.v !== 2) { ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh'].forEach(f => { delete sent[f]; }); }   // nur alte Felder; Neues bleibt vorgemerkt
+    if (up) { this.initV2(body, this.crateLegacy); ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh', 'kbq'].forEach(f => { delete sent[f]; }); }
+    else if (this.legacy || s.v !== 2) { ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh', 'kbq'].forEach(f => { delete sent[f]; }); }   // nur alte Felder; Neues bleibt vorgemerkt
     else extra = this.buildV2(body, s, q, sent, lite, dt);
     const bad = body.c < 0 || PW_IDS.some(k => body.i[k] < 0) || body.g < 0;
     if (!bad && (await this.put(tok, body, extra)) === 'ok') {
@@ -4646,10 +4682,13 @@ const Wallet = {
       this.srv = n; this.fp = this.fprint(n); this.at = Date.now();
       this.apply(); this.save();
       Ach.afterWrite(sent, this.lastRes);
+      // Kauf war zurückgestellt und ohne ihn geht der Schreibvorgang durch: der Server nimmt den Kauf nicht an -> verwerfen (Münzen wieder da)
+      if (this.buyHold && !sent.kbuy) { const lost = this.q.kbq.splice(0); this.buyHold = false; this.apply(); this.save(); if (cratesReady && lost.length) Crates.buyFailed(lost); }
       if (cratesReady) Crates.afterWrite(sent);
       this.afterPut(sent);
-      if (this.q.op.length || (sent.op && sent.op.length && this.pending())) { this.schedule(this.q.op.length ? 40 : 600); return; }   // nächste Kiste / Rest gleich hinterher
+      if (this.q.op.length || (sent.kbuy && this.q.kbq.length) || (((sent.op && sent.op.length) || sent.kbuy) && this.pending())) { this.schedule(this.q.op.length || this.q.kbq.length ? 40 : 600); return; }   // nächste Kiste / nächster Kauf / Rest gleich hinterher   // nächste Kiste / Rest gleich hinterher
       if (up && (this.pending() || this.needsUp())) { this.schedule(200); return; }
+      if (this.q.kbq.length && this.srv.v === 2 && !this.legacy && !this.crateLegacy) { this.schedule(1500); return; }   // Kauf wartet noch (z. B. nach einem Nur-Ausgaben-Versuch)
       if (this.pending() && (ec < q.ec || eg < q.eg || this.partial)) this.schedule(30000);   // Budget erschöpft: später weiter
       return;
     }
@@ -4660,6 +4699,8 @@ const Wallet = {
     if (!bad && sent.crateMig && !this.crateLegacy) { this.crateLegacy = true; return this.run(); }
     // Öffnen abgelehnt: zweimal -> Kiste bleibt im Vorrat, Ergebnis verworfen
     if (!bad && sent.op && sent.op.length && !sent.opGone) { const o = this.q.op[0]; if (o && o.id === sent.op[0].id) { o.rj = (o.rj || 0) + 1; if (o.rj >= 2) { this.q.op.shift(); this.save(); if (cratesReady) Crates.failed(o); } } }
+    // Kisten-Kauf abgelehnt (z. B. Regeln für den Kauf noch nicht veröffentlicht): einmal ohne den Kauf – geht das durch, wird er verworfen
+    if (!bad && sent.kbuy && !this.buyHold) { this.buyHold = true; return this.run(); }
     // Kisten-Gutschrift abgelehnt (z. B. neue Regeln noch nicht veröffentlicht): ohne sie erneut, Kisten bleiben vorgemerkt
     // Gutschrift abgelehnt (z. B. Regel für den Merker noch nicht veröffentlicht): nur sie zurückstellen – stündliche Kisten und andere Gutschriften laufen weiter
     if (!bad && sent.gift && !this.giftOff) { this.giftOff = Date.now(); return this.run(); }
@@ -4669,14 +4710,14 @@ const Wallet = {
     // Erfolgsteil abgelehnt (z. B. Katalog /catalog noch nicht eingespielt): ohne Erfolge erneut, diese bleiben vorgemerkt
     if (!bad && sent.ach && (sent.ach.unlock.length || sent.ach.claim.length) && !this.achOff) { this.achOff = true; return this.run(); }
     // Abgelehnt (passt nicht zum Serverstand): einmal nur mit Ausgaben versuchen, sonst offene Änderungen verwerfen
-    if (++this.rejects >= 2 || bad) { const ops = this.q.op; this.q = emptyQ(); this.rejects = 0; if (cratesReady) ops.forEach(o => Crates.failed(o)); this.apply(); this.save(); walletShown(); return; }
+    if (++this.rejects >= 2 || bad) { const ops = this.q.op; this.q = emptyQ(); this.rejects = 0; this.buyHold = false; if (cratesReady) ops.forEach(o => Crates.failed(o)); this.apply(); this.save(); walletShown(); return; }
     return this.run();
   },
   /* v2-Teile der Geldbörse an den Schreibvorgang hängen; liefert weitere Pfade für das Mehrfach-Update */
   buildV2(body, s, q, sent, lite, dt) {
     body.v = 2;
     this.partial = false;
-    if (lite) { ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh'].forEach(f => { delete sent[f]; }); }
+    if (lite) { ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh', 'kbq'].forEach(f => { delete sent[f]; }); }
     const L = lite ? emptyQ() : q;
     // Statistik: nur steigend, Zuwachs gedeckelt (Rest folgt im nächsten Abgleich)
     const st = Object.assign({}, s.stats), sst = {};
@@ -4711,7 +4752,7 @@ const Wallet = {
      oder Kisten aus Challenge/Erfolgen gutschreiben (Budget) und fällige stündliche Kisten anlegen (Serverzeit).
      Frühere Form (Zähler je Stufe): zuerst nur umstellen (k = Summe), alles andere im nächsten Schreibvorgang. */
   buildCrates(s, q, sent, body, dt, lite) {
-    sent.kq = []; sent.hq = []; sent.op = []; sent.hh = null; sent.claim = 0; sent.crateItem = null; sent.opRes = null; sent.crateMig = false;
+    sent.kq = []; sent.hq = []; sent.op = []; sent.hh = null; sent.claim = 0; sent.crateItem = null; sent.opRes = null; sent.crateMig = false; sent.kbuy = 0;
     const c = s.cr, L = CRATE_LIMITS;
     if (c.mig && this.crateLegacy && c.raw) return JSON.parse(JSON.stringify(c.raw));   // Regeln vor Zusatz 04: Kisten unverändert (Gutschriften bleiben vorgemerkt)
     const out = { k: c.k, h: c.h, hk: c.hk, kg: c.kg, kb: c.kb, o: c.o, hh: Math.min(c.hh, c.k) };
@@ -4719,12 +4760,15 @@ const Wallet = {
     let last = c.last;
     if (c.mig) {
       sent.crateMig = true; this.partial = true;
-      if (q.op.length || q.kq.length) this.partial = true;
+      if (q.op.length || q.kq.length || q.kbq.length) this.partial = true;
     } else {
       const kAv = Math.min(L.grantCap, c.kb + Math.max(0, dt) * L.grantRate);
       out.kb = Math.max(0, kAv);
-      const op = q.op[0];
-      if (op) {
+      const op = q.op[0], kb = !lite && !this.buyHold ? q.kbq[0] : 0;
+      if (kb) {   // Kauf: eigener Schreibvorgang (genau ein Angebot, Münzen und Kisten zusammen) – Öffnen, Gutschriften und Gratis-Kisten folgen danach
+        out.k = c.k + kb; body.c -= crateShopPrice(kb); sent.kbuy = kb;
+        this.partial = true;
+      } else if (op) {
         sent.op = [op];
         if (c.k < 1) sent.opGone = true;   // Vorrat leer (z. B. auf anderem Gerät geöffnet)
         else {
@@ -8164,9 +8208,10 @@ Crates = {
     return av >= 1 ? 0 : Math.ceil((1 - av) / L.grantRate) * 1000 + 1000;
   },
   pendText() {
-    const n = this.pendingGrants(); if (!n) return '';
-    const w = this.grantWait();
-    return '+' + n + (n === 1 ? ' Kiste' : ' Kisten') + ' unterwegs' + (w ? ' – nächste in ' + fmtDur(w) : ' – kommen gleich');
+    const n = this.pendingGrants(), b = this.buying(), out = [];
+    if (b) out.push('+' + b + (b === 1 ? ' Kiste wird' : ' Kisten werden') + ' gekauft …');
+    if (n) { const w = this.grantWait(); out.push('+' + n + (n === 1 ? ' Kiste' : ' Kisten') + ' unterwegs' + (w ? ' – nächste in ' + fmtDur(w) : ' – kommen gleich')); }
+    return out.join(' · ');
   },
   /* Stündliche Kiste: Serverzeit, Stapel höchstens hourStack, voll -> Zeit steht */
   hour() {
@@ -8186,6 +8231,26 @@ Crates = {
     return k ? { k, h: hEff + k * H } : null;
   },
   grant(n, s) { for (let i = 0; i < n; i++) Wallet.q.kq.push({ s: String(s || '').slice(0, 12) }); Wallet.changed(); updateCrateBadge(); },
+  /* Kisten kaufen (CRATE_SHOP): nur online und mit bestätigtem Guthaben; die Kisten kommen in den Vorrat, sobald der Server gespeichert hat */
+  buying() { return Wallet.q.kbq.reduce((a, n) => a + n, 0); },
+  canBuy() {
+    if (!Rank.on || !navigator.onLine) return 'offline';
+    if (this.blocked() || !Wallet.srv || Wallet.srv.v !== 2 || (Wallet.srv.cr && Wallet.srv.cr.mig)) return 'server';
+    if (!Wallet.conf || (!Wallet.live && !Wallet.tried)) return 'wait';
+    if (Wallet.q.kbq.length >= CRATE_BUY_QUEUE) return 'busy';
+    return '';
+  },
+  buy(n) { if (this.canBuy() || !Wallet.buyCrates(n)) return false; updateCrateBadge(); Wallet.sync(); return true; },   // sofort speichern (nicht erst nach der üblichen Sammelpause)
+  bought(n) {
+    Sound.crateReady(); haptic([14, 60, 22]);
+    showToast(n === 1 ? '1 Kiste gekauft' : n + ' Kisten gekauft', 1500);
+    updateCrateBadge(); walletShown(); CrateUi.refresh(); CrateUi.bump();
+  },
+  buyFailed(list) {
+    Sound.error(); haptic([10, 30, 10]);
+    showToast('Kauf hat nicht geklappt – deine Münzen sind wieder da. Bitte später nochmal.', 3200);
+    updateCrateBadge(); walletShown(); CrateUi.refresh();
+  },
   /* Öffnen: ALLES wird jetzt ausgewürfelt (4 Tipp-Schritte, Endstufe, Belohnung) und in der Warteschlange gespeichert;
      gezeigt wird erst, wenn der Server es gespeichert hat (Kiste verbraucht + Belohnung gutgeschrieben in einem Schreibvorgang). */
   open() {
@@ -8205,6 +8270,7 @@ Crates = {
   /* Noch offene Öffnung aus einer früheren Sitzung (Neuladen während des Öffnens) */
   resume() { const o = Wallet.q.op[0]; return o ? { id: o.id, res: o.res, p: this.waitFor(o.id) } : null; },
   afterWrite(sent) {
+    if (sent.kbuy) this.bought(sent.kbuy);
     if (sent.claim) {
       Sound.crateReady(); haptic([14, 60, 22]);
       const h = this.hour();
@@ -8921,7 +8987,7 @@ const CrateUi = {
     const b = document.createElement('div'); b.className = 'crStockBox' + (n || wait ? '' : ' empty');
     const art = document.createElement('div'); art.className = 'crStockArt';
     art.appendChild(CrateArt.img('common', 'crStockImg')); b.appendChild(art);
-    b.insertAdjacentHTML('beforeend', '<div class="crStockTxt"><span class="crStockLbl">Im Vorrat</span><span class="crStockLine"><b class="crStockNum">' + (wait ? '…' : n) + '</b><span>' + (n === 1 && !wait ? 'Kiste' : 'Kisten') + '</span></span><small>' + (wait ? 'Wird geladen …' : n ? 'Jede startet auf Gewöhnlich – tippe sie höher!' : pend ? 'Deine Kisten sind unterwegs.' : 'Neue Kisten gibt es alle ' + crateEveryTxt() + ', in Challenges und für Erfolge.') + '</small></div>');
+    b.insertAdjacentHTML('beforeend', '<div class="crStockTxt"><span class="crStockLbl">Im Vorrat</span><span class="crStockLine"><b class="crStockNum">' + (wait ? '…' : n) + '</b><span>' + (n === 1 && !wait ? 'Kiste' : 'Kisten') + '</span></span><small>' + (wait ? 'Wird geladen …' : n ? 'Jede startet auf Gewöhnlich – tippe sie höher!' : pend ? 'Deine Kisten sind unterwegs.' : 'Neue Kisten gibt es alle ' + crateEveryTxt() + ', in Challenges, für Erfolge – oder hier zum Kaufen.') + '</small></div>');
     box.appendChild(b);
     $('crPend').textContent = Crates.pendText();
     const off = Crates.blocked();
@@ -8930,8 +8996,28 @@ const CrateUi = {
     const hs = Crates.history(), hb = $('crHist'); hb.textContent = '';
     if (!hs.length) hb.innerHTML = '<p class="rankEmpty">Noch nichts gefunden – öffne deine erste Kiste!</p>';
     hs.slice(0, CRATE_CONF.logShow).forEach(e => { const it = e.x && COS_BY_ID[e.x]; const d = document.createElement('div'); d.className = 'crHistRow t-' + e.t; d.innerHTML = '<i class="crSumIc" style="background-image:url(' + CrateArt.url(CRATE_TIERS.includes(e.t) ? e.t : 'common') + ')"></i><b class="crHistT">' + (RARITIES[e.t] ? RARITIES[e.t].name : '') + '</b><div class="crHistR">' + (e.c ? '<span><svg class="ci"><use href="#coin"/></svg>' + fmt(e.c) + '</span>' : '') + (e.g ? '<span><svg class="ci"><use href="#gem"/></svg>' + fmt(e.g) + '</span>' : '') + (it ? '<span class="crSumCos r-' + it.rarity + (e.sp ? ' sp' : '') + '">' + escapeHtml(it.name) + '</span>' : '') + '</div>'; hb.appendChild(d); });
-    this.renderDev(); crFade();
+    this.renderShop(); this.renderDev(); crFade();
   },
+  /* Kisten kaufen: Kacheln einmal aufbauen (ein „Sicher?“ übersteht so das Neuzeichnen), danach nur Guthaben und Zustand auffrischen */
+  renderShop() {
+    const box = $('crShop'), single = crateShopPrice(1) || CRATE_SHOP[0].price / CRATE_SHOP[0].n;
+    $('crCoins').textContent = fmt(coins);
+    if (!box.childElementCount) {
+      CRATE_SHOP.forEach((o, i) => {
+        const save = Math.round((1 - o.price / (o.n * single)) * 100), pile = Math.min(3, i + 1);
+        const d = document.createElement('div'); d.className = 'crOffer' + (i === CRATE_SHOP.length - 1 && save > 0 ? ' best' : '');
+        const art = document.createElement('div'); art.className = 'crOfferArt n' + pile; art.setAttribute('aria-hidden', 'true');
+        for (let k = 0; k < pile; k++) art.appendChild(CrateArt.img('common', 'crOfferImg'));
+        d.appendChild(art);
+        d.insertAdjacentHTML('beforeend', (save > 0 ? '<i class="crOfferSave">−' + save + ' %</i>' : '') + '<b class="crOfferN">' + o.n + (o.n === 1 ? ' Kiste' : ' Kisten') + '</b><small class="crOfferEach">' + (o.n > 1 ? 'je ' + fmt(Math.round(o.price / o.n)) : '') + '</small>'
+          + '<button class="buy" data-crbuy="' + o.n + '" aria-label="' + o.n + (o.n === 1 ? ' Kiste' : ' Kisten') + ' kaufen für ' + fmt(o.price) + ' Münzen"><svg class="ci" aria-hidden="true"><use href="#coin"/></svg><span>' + fmt(o.price) + '</span></button>');
+        box.appendChild(d);
+      });
+    }
+    const why = Crates.canBuy();
+    box.querySelectorAll('.buy').forEach(b => b.classList.toggle('poor', (!!why && why !== 'wait') || coins < crateShopPrice(+b.dataset.crbuy)));
+  },
+  bump() { const el = document.querySelector('#crStock .crStockNum'); if (el && el.animate) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' }); },
   renderHour() {
     const h = Crates.hour(), el = $('crHour'), S = CRATE_LIMITS.hourStack;
     const dots = Array.from({ length: S }, (_, i) => '<i class="' + (i < h.hh + h.avail ? 'on' : '') + '"></i>').join('');
@@ -8985,7 +9071,7 @@ const CrateUi = {
     const ach = [3, 4, 5, 6].map(t => ACH_TIERS[t].name + ' ' + ERFOLG_REWARDS[t].crates).join(' · ');
     const src = (id, t, d) => '<div class="crSrcRow"><svg aria-hidden="true"><use href="#' + id + '"/></svg><span><b>' + t + '</b><small>' + d + '</small></span></div>';
     h += '<section class="crInfoSec crInfoFrom"><h3>Woher kommen Kisten?</h3>' + src('ic-clock', 'Gratis-Kiste', (CRATE_LIMITS.hourMs === 3600000 ? 'Jede Stunde' : 'Alle ' + crateEveryTxt()) + ' eine – höchstens ' + CRATE_LIMITS.hourStack + ' warten auf dich.')
-      + src('ic-cal', 'Tages-Challenge', 'Platz 1–3: ' + DAILY_GEM_REWARDS.join(' / ') + ' Kisten.') + src('ic-trophy', 'Erfolge', ach + ' Kisten.')
+      + src('ic-cal', 'Tages-Challenge', 'Platz 1–3: ' + DAILY_GEM_REWARDS.join(' / ') + ' Kisten.') + src('ic-trophy', 'Erfolge', ach + ' Kisten.') + src('ic-bag', 'Kaufen', CRATE_SHOP.map(o => o.n + ' für ' + fmt(o.price)).join(' · ') + ' Münzen.')
       + '</section>';
     $('crInfoBody').innerHTML = h;
     showScreen(scrCrInfo); $('crInfoBody').scrollTop = 0; crInfoFade();
@@ -9007,6 +9093,39 @@ scrCrates.addEventListener('click', e => { const t = e.target.closest('button[da
 $('btnCrates').addEventListener('click', openCrates);
 $('btnCrBack').addEventListener('click', closeCrates);
 $('btnCrOpen').addEventListener('click', () => CrateUi.open('one'));
+/* Kisten kaufen: Pakete (ab CRATE_BUY_CONFIRM Münzen) zweimal tippen (erst „Sicher?“), die einzelne Kiste sofort */
+const CRATE_BUY_CONFIRM = 1000;
+let crConfirmBtn = null, crConfirmTimer = 0;
+function resetCrConfirm() {
+  clearTimeout(crConfirmTimer);
+  if (!crConfirmBtn) return;
+  crConfirmBtn.classList.remove('confirm'); crConfirmBtn.querySelector('span').textContent = fmt(crateShopPrice(+crConfirmBtn.dataset.crbuy));
+  crConfirmBtn = null;
+}
+function buyCrate(n, btn) {
+  const price = crateShopPrice(n), why = Crates.canBuy();
+  if (why) {
+    resetCrConfirm(); Sound.error(); haptic([10, 30, 10]); wiggle(btn);
+    showToast(why === 'offline' ? 'Kisten kaufen geht nur mit Internetverbindung' : why === 'server' ? 'Kisten werden gerade eingerichtet – bitte später nochmal' : why === 'busy' ? 'Deine Käufe werden gespeichert – gleich nochmal tippen' : 'Verbinde … gleich nochmal tippen', 1800);
+    if (why !== 'offline') Wallet.sync();
+    return;
+  }
+  if (!Wallet.can(price)) { resetCrConfirm(); payFail(price, btn); return; }
+  if (price >= CRATE_BUY_CONFIRM && crConfirmBtn !== btn) {
+    resetCrConfirm();
+    crConfirmBtn = btn; btn.classList.add('confirm'); btn.querySelector('span').textContent = 'Sicher?';
+    Sound.click && Sound.click(); haptic(8);
+    crConfirmTimer = setTimeout(resetCrConfirm, 2600);
+    return;
+  }
+  resetCrConfirm();
+  if (!Crates.buy(n)) { payFail(price, btn); return; }
+  Sound.buy(); haptic(15);
+  walletShown(); CrateUi.refresh();
+  const art = btn.closest('.crOffer').querySelector('.crOfferArt');
+  if (art.animate) art.animate([{ transform: 'scale(1) rotate(0)' }, { transform: 'scale(1.2) rotate(-7deg)' }, { transform: 'scale(1) rotate(0)' }], { duration: 450, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+}
+$('crShop').addEventListener('click', e => { const b = e.target.closest('.buy'); if (b) buyCrate(+b.dataset.crbuy, b); });
 $('btnCrAll').addEventListener('click', () => CrateUi.openAll());
 $('btnCrInfo').addEventListener('click', () => CrateUi.info());
 $('btnCrInfoClose').addEventListener('click', () => hideScreen(scrCrInfo));
