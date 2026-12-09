@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-69">
+<meta name="app-version" content="2026.12.09-70">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3984,6 +3984,7 @@ const crateId = () => (Date.now().toString(36) + Math.random().toString(36).slic
 const Wallet = {
   srv: null, at: 0, fp: '', q: emptyQ(), conf: false, legacy: false, crateLegacy: false,
   state: '', ready: false, busy: null, again: false, timer: 0, fails: 0, rejects: 0,
+  live: false, tried: false,   // live: in dieser Sitzung schon mit dem Server abgeglichen (vorher stammt der Stand aus dem Gerätespeicher)
 
   /* Serverstand vereinheitlichen (fehlende/ungültige Werte -> 0) */
   norm(w) {
@@ -4092,6 +4093,7 @@ const Wallet = {
       .catch(() => { if (++this.fails <= 5) this.schedule(10000 * this.fails); })
       .finally(() => {
         this.busy = null;
+        if (!this.tried) { this.tried = true; crateViewsChanged(); }   // erster Versuch vorbei (auch ohne Erfolg): Kisten-Anzeige nicht mehr „wird geladen“
         if (this.again) { this.again = false; if (this.pending()) this.schedule(1000); }
       });
     return this.busy;
@@ -4111,8 +4113,8 @@ const Wallet = {
     if ((await this.check(r)) === 'denied') { this.state = 'norules'; this.setReady(); return; }   // Regeln noch nicht eingespielt
     const cur = await r.json(), got = Date.now();
     if (!cur || typeof cur !== 'object') return this.create(tok);
-    this.adopt(cur, got);
-    this.state = 'ok'; this.setReady();
+    this.state = 'ok'; this.adopt(cur, got);   // Zustand zuerst: adopt zeichnet die Kisten-Anzeige neu (sonst bleibt „Öffnen“ nach einer früheren Ablehnung gesperrt)
+    this.setReady();
     if (this.pending() || this.dpMissing() || this.needsUp() || this.giftDue(true)) await this.push(tok);
   },
   /* Offene einmalige Gutschrift für dieses Konto (nur neues Kistenformat, nicht während Kisten ruhen); budget: nur wenn das Kisten-Budget schon reicht */
@@ -4130,7 +4132,7 @@ const Wallet = {
   adopt(cur, got) {
     const n = this.norm(cur), fp = this.fprint(n), before = coins + '/' + gems + '/' + JSON.stringify(inv);
     if (fp !== this.fp || !this.conf) this.at = got;   // fremde Änderung: Budget erst ab jetzt sicher bekannt
-    this.srv = n; this.fp = fp; this.conf = true;
+    this.srv = n; this.fp = fp; this.conf = true; this.live = true;
     // Bereits ausgezahlte Tagesbelohnungen gelten auch nach gelöschtem lokalem Speicher
     const paid = readJson(KEY_DAILY_PAID) || [];
     let add = false;
@@ -4139,6 +4141,7 @@ const Wallet = {
     this.apply(); this.save();
     if (before !== coins + '/' + gems + '/' + JSON.stringify(inv)) walletShown();
     if (typeof Cosmetics !== 'undefined') { Cosmetics.applyAll(); if (typeof CosUi !== 'undefined') CosUi.refresh(); }
+    crateViewsChanged();   // Kisten-Stand vom Server (z. B. beim Start erst nach dem Öffnen des Kisten-Menüs angekommen): Anzeige sofort neu
   },
   /* Tage mit ausgezahlter Belohnung (für den Server, die letzten 60) */
   dpLocal() { const o = {}; (readJson(KEY_DAILY_PAID) || []).slice(-60).forEach(d => { o[d] = true; }); return o; },
@@ -4199,8 +4202,8 @@ const Wallet = {
       ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh'].forEach(f => { delete sent[f]; });   // neue Felder folgen im nächsten Abgleich
       this.sub(sent);
       const n = this.norm(this.lastPut || body);
-      this.srv = n; this.fp = this.fprint(n); this.at = Date.now(); this.conf = true; this.state = 'ok';
-      this.apply(); this.save(); walletShown(); this.setReady();
+      this.srv = n; this.fp = this.fprint(n); this.at = Date.now(); this.conf = true; this.live = true; this.state = 'ok';
+      this.apply(); this.save(); walletShown(); crateViewsChanged(); this.setReady();
       return;
     }
     this.state = 'norules'; this.setReady();   // beide abgelehnt: Regeln fehlen -> lokal weiter wie bisher
@@ -7449,7 +7452,7 @@ Crates = {
     if (!vis) return;
     const nowT = Date.now();
     // Server-Regeln vor Zusatz 04: alle 3 Minuten erneut versuchen (sobald die neuen Regeln veröffentlicht sind, stellt sich alles von selbst um)
-    if (this.blocked() && Wallet.state !== 'norules' && nowT - this.retryT > 180000) { this.retryT = nowT; Wallet.legacy = false; Wallet.crateLegacy = false; Wallet.schedule(300); }
+    if (this.blocked() && nowT - this.retryT > 180000) { this.retryT = nowT; Wallet.legacy = false; Wallet.crateLegacy = false; Wallet.schedule(300); }
     // abgelehnte Kisten-Gutschrift bzw. einmalige Gutschrift: alle 3 Minuten neu versuchen (nicht für die ganze Sitzung abschalten)
     if (Wallet.crateOff && nowT - Wallet.crateOff > 180000) { Wallet.crateOff = 0; Wallet.schedule(300); }
     if (Wallet.giftOff && nowT - Wallet.giftOff > 180000) { Wallet.giftOff = 0; Wallet.schedule(300); }
@@ -7917,15 +7920,16 @@ const CrateUi = {
   render() {
     this.renderHour();
     const n = Crates.count(), pend = Crates.pendingGrants(), box = $('crStock');
+    const wait = Rank.on && navigator.onLine && !Wallet.live && !Wallet.tried && !Crates.blocked();   // Serverstand dieser Sitzung noch unterwegs: keine alte Zahl zeigen
     box.innerHTML = '';
-    const b = document.createElement('div'); b.className = 'crStockBox' + (n ? '' : ' empty');
+    const b = document.createElement('div'); b.className = 'crStockBox' + (n || wait ? '' : ' empty');
     const art = document.createElement('div'); art.className = 'crStockArt';
     art.appendChild(CrateArt.img('common', 'crStockImg')); b.appendChild(art);
-    b.insertAdjacentHTML('beforeend', '<div class="crStockTxt"><span class="crStockLbl">Im Vorrat</span><span class="crStockLine"><b class="crStockNum">' + n + '</b><span>' + (n === 1 ? 'Kiste' : 'Kisten') + '</span></span><small>' + (n ? 'Jede startet auf Gewöhnlich – tippe sie höher!' : pend ? 'Deine Kisten sind unterwegs.' : 'Neue Kisten gibt es stündlich, in Challenges und für Erfolge.') + '</small></div>');
+    b.insertAdjacentHTML('beforeend', '<div class="crStockTxt"><span class="crStockLbl">Im Vorrat</span><span class="crStockLine"><b class="crStockNum">' + (wait ? '…' : n) + '</b><span>' + (n === 1 && !wait ? 'Kiste' : 'Kisten') + '</span></span><small>' + (wait ? 'Wird geladen …' : n ? 'Jede startet auf Gewöhnlich – tippe sie höher!' : pend ? 'Deine Kisten sind unterwegs.' : 'Neue Kisten gibt es stündlich, in Challenges und für Erfolge.') + '</small></div>');
     box.appendChild(b);
     $('crPend').textContent = Crates.pendText();
     const off = Crates.blocked();
-    $('btnCrOpen').disabled = !n || off; $('btnCrAll').disabled = n < 2 || off;
+    $('btnCrOpen').disabled = !n || off || wait; $('btnCrAll').disabled = n < 2 || off || wait;
     $('btnCrAll').querySelector('span').textContent = 'Alle öffnen' + (n > 1 ? ' (' + n + ')' : '');
     const hs = Crates.history(), hb = $('crHist'); hb.textContent = '';
     if (!hs.length) hb.innerHTML = '<p class="rankEmpty">Noch nichts gefunden – öffne deine erste Kiste!</p>';
@@ -7991,6 +7995,8 @@ const CrateUi = {
     showScreen(scrCrInfo); $('crInfoBody').scrollTop = 0; crInfoFade();
   }
 };
+/* Kisten-Stand hat sich geändert (Serverabgleich): Hauptmenü-Zahl und offenen Kisten-Bildschirm neu zeichnen */
+function crateViewsChanged() { if (!cratesReady) return; updateCrateBadge(); CrateUi.refresh(); }
 function openCrates() {
   hideScreen(scrStart); showScreen(scrCrates); CrateUi.render(); CrateAudio.load();
   // Kisten-Menü geöffnet: Serverzeit frisch holen; zurückgestellte Kisten sofort erneut versuchen
