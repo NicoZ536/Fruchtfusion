@@ -1,50 +1,53 @@
 {
- "_info": "Kisten-Ansager (Entscheidung 09.12.2026): sagt NUR die Endstufe beim Aufgehen der Kiste und was drin war. Feste Stimme, Dateien audio/crate/announcer/<id>_<n>.mp3 (192 kbit/s): Seltenheit genau 1 Variante, Inhalt (Münzen/Juwelen/Design/Special) 10 Varianten (text = Variante 1, weitere in variants, Reihenfolge = Dateinummer). Mehr Kraft bei höherer Seltenheit (Regie, Kompressor, Lautheit −18 … −13,5 LUFS, Hall ab Legendär und beim Special). Nicht Teil der Voice-Pack-Pflicht. Varianten-Anzahl im Code: CRATE_VOICE_VARIANTS.",
- "voiceId": "ROTehqG6xSCK20XmBR4P",
- "voiceName": "Manfred (ElevenLabs-Bibliothek, sehr tiefe deutsche Männerstimme)",
+ "_info": "Kisten-Ansager (Entscheidung 09.12.2026): sagt NUR die Endstufe beim Aufgehen der Kiste und was drin war. Feste Stimme „Showmaster“ (eigene Voice-Design-Stimme, gewählt vom Nutzer: tief, dröhnend, wie eine Preisverkündung), Dateien audio/crate/announcer/<id>_<n>.mp3 (MP3 320 kbit/s Stereo): Seltenheit genau 1 Variante, Inhalt (Münzen/Juwelen/Design/Special) 10 Varianten (text = Variante 1, weitere in variants, Reihenfolge = Dateinummer). Jede Ansage einzeln aufgenommen (eleven_v4, Regie in tags). Der Elan steigt mit der Seltenheit: ruhig (Gewöhnlich) → freudig (Selten) → aufgeregt (Episch) → gerufen (Legendär) → langgezogen gerufen (Mythisch); dazu wachsen Brustton, Kompressor, Stereo-Hall (stufe 0–4) und Lautheit (−18 … −13,5 LUFS). Neu bauen: python3 tools/audio/build_crate_announcer.py (Originale und Take-Auswahl in audio_src/crate_announcer/). Nicht Teil der Voice-Pack-Pflicht. Varianten-Anzahl im Code: CRATE_VOICE_VARIANTS.",
+ "voiceId": "YnPivWrCQEyut3JVhGxI",
+ "voiceName": "Fruchtfusion Kisten-Ansager (Showmaster) – ElevenLabs Voice Design, 09.12.2026",
  "model": "eleven_v4",
  "lines": [
   {
    "id": "crate_reveal_common",
    "anlass": "Kiste geht auf, Endstufe Gewöhnlich",
-   "tags": "[dramatically]",
+   "tags": "[deep voice] [calmly]",
    "text": "Gewöhnlich.",
-   "lufs": -18
+   "lufs": -18,
+   "stufe": 0
   },
   {
    "id": "crate_reveal_rare",
    "anlass": "Kiste geht auf, Endstufe Selten",
-   "tags": "[dramatically]",
+   "tags": "[deep voice] [happy]",
    "text": "Selten!",
-   "lufs": -17
+   "lufs": -17,
+   "stufe": 1
   },
   {
    "id": "crate_reveal_epic",
    "anlass": "Kiste geht auf, Endstufe Episch",
-   "tags": "[dramatically] [loudly]",
+   "tags": "[deep voice] [excited] [dramatically]",
    "text": "Episch!",
-   "lufs": -15.5
+   "lufs": -15.5,
+   "stufe": 2
   },
   {
    "id": "crate_reveal_legendary",
    "anlass": "Kiste geht auf, Endstufe Legendär",
-   "tags": "[shouting]",
-   "text": "Legendär!",
+   "tags": "[deep voice] [shouting] [excited]",
+   "text": "LEGENDÄR!",
    "lufs": -14.5,
-   "hall": true
+   "stufe": 3
   },
   {
    "id": "crate_reveal_mythic",
    "anlass": "Kiste geht auf, Endstufe Mythisch",
-   "tags": "[shouting] [dramatically]",
-   "text": "Mythisch!!!",
+   "tags": "[deep voice] [shouting] [ecstatic] [slowly]",
+   "text": "MYTHISCH!!!",
    "lufs": -13.5,
-   "hall": true
+   "stufe": 4
   },
   {
    "id": "crate_coins_found",
    "anlass": "Belohnung Münzen",
-   "tags": "[dramatically]",
+   "tags": "[deep voice] [excited]",
    "text": "Münzen!",
    "lufs": -16,
    "variants": [
@@ -58,12 +61,13 @@
     "Glänzende Münzen!",
     "Ein Schatz aus Münzen!",
     "Münzen, Münzen, Münzen!"
-   ]
+   ],
+   "stufe": 1
   },
   {
    "id": "crate_gems_found",
    "anlass": "Belohnung Juwelen",
-   "tags": "[dramatically]",
+   "tags": "[deep voice] [excited]",
    "text": "Juwelen!",
    "lufs": -16,
    "variants": [
@@ -76,13 +80,14 @@
     "Glitzernde Edelsteine!",
     "Juwelen für dich!",
     "Pure Edelsteine!",
-    "Ein Funkeln: Juwelen!"
-   ]
+    "Es funkelt – Juwelen!"
+   ],
+   "stufe": 1
   },
   {
    "id": "crate_cosmetic_found",
    "anlass": "Belohnung Cosmetic",
-   "tags": "[dramatically]",
+   "tags": "[deep voice] [excited]",
    "text": "Ein neues Design!",
    "lufs": -16,
    "variants": [
@@ -96,15 +101,15 @@
     "Ein neues Aussehen!",
     "Ein Design für deine Sammlung!",
     "Ein frisches Design!"
-   ]
+   ],
+   "stufe": 1
   },
   {
    "id": "crate_special_found",
    "anlass": "Belohnung Special",
-   "tags": "[shouting]",
+   "tags": "[deep voice] [shouting] [excited]",
    "text": "Ein Special!",
    "lufs": -14,
-   "hall": true,
    "variants": [
     "Ein Special!",
     "Ein Special! Unglaublich!",
@@ -116,7 +121,9 @@
     "Unfassbar! Ein Special!",
     "Ein Special für dich!",
     "Ein extrem seltenes Special!"
-   ]
+   ],
+   "stufe": 3
   }
- ]
+ ],
+ "format": "MP3 320 kbit/s, Stereo, 44,1 kHz"
 }

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-76">
+<meta name="app-version" content="2026.12.09-77">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1791,13 +1791,13 @@ const VOICE_COUNTS = {           // Gruppen mit anderer Variantenzahl als die Ba
    Spracheinstellungen, nicht Teil der Voice-Pack-Pflicht. Dateien audio/crate/announcer/<id>_<n>.mp3 (Seltenheit 1, Inhalt 10 Varianten);
    fehlt eine, spielt nur der Soundeffekt (kein Ersatz durch eine andere Stimme). Lautstärke/Stumm wie alle Ansagen. */
 const CRATE_ANNOUNCER = {
-  name: 'Kisten-Ansager', voiceId: 'ROTehqG6xSCK20XmBR4P',   // „Manfred“ (ElevenLabs-Bibliothek, 09.12.2026), eleven_v4 mit Regieanweisungen; Texte in tools/crate_announcer.json
-  profile: 'Sehr tiefe deutsche Männerstimme, normal und ruhig bei Gewöhnlich, mit mehr Kraft je höherer Seltenheit (dramatisch → gerufen, Kompressor ab Episch, Hall ab Legendär und beim Special); Deutsch.'
+  name: 'Kisten-Ansager', voiceId: 'YnPivWrCQEyut3JVhGxI',   // „Showmaster“ (eigene Voice-Design-Stimme, vom Nutzer gewählt, 09.12.2026), eleven_v4, jede Ansage einzeln aufgenommen; Texte/Regie in tools/crate_announcer.json
+  profile: 'Tiefer, dröhnender Showmaster mit rauer Kante, ruft die Seltenheit wie eine Preisverkündung; der Elan steigt mit der Seltenheit (ruhig → freudig → aufgeregt → gerufen → langgezogen gerufen), dazu wachsen Brustton, Kompressor, Stereo-Hall und Lautheit; Deutsch.'
 };
 /* Kisten-Ansager (Entscheidung 09.12.2026): sagt NUR die Endstufe, wenn die Kiste aufgeht, und was drin war – sonst nichts */
 const CRATE_VOICE_IDS = ['crate_reveal_common', 'crate_reveal_rare', 'crate_reveal_epic', 'crate_reveal_legendary', 'crate_reveal_mythic',
   'crate_coins_found', 'crate_gems_found', 'crate_cosmetic_found', 'crate_special_found'];
-const CRATE_VOICE_AVAIL = CRATE_VOICE_IDS.slice();   // alle 9 vorhanden (09.12.2026, Stimme „Manfred“); IDs ohne Datei hier weglassen
+const CRATE_VOICE_AVAIL = CRATE_VOICE_IDS.slice();   // alle 9 vorhanden (09.12.2026, Stimme „Showmaster“); IDs ohne Datei hier weglassen
 /* Varianten je Ansage (Dateien <id>_1 … <id>_n): Seltenheit genau 1, Inhalt mindestens 10 (Entscheidung 09.12.2026) */
 const CRATE_VOICE_VARIANTS = { crate_coins_found: 10, crate_gems_found: 10, crate_cosmetic_found: 10, crate_special_found: 10 };
 /* Kisten-Sounds (fest, nicht Teil der Soundeffekt-Packs): EINE Sammeldatei audio/crate/kisten.mp3 mit Zeitmarken je Sound
@@ -3694,7 +3694,8 @@ const CRATE_SOURCES = {
 };
 const CRATE_CONF = {
   dupCoinsPerGem: 100,          // Duplikat (nur bei gleichzeitigem Öffnen auf zwei Geräten): Preis in Juwelen × 100 Münzen
-  logMax: 20,                   // Verlauf: so viele letzte Funde
+  logMax: 20,                   // Verlauf: so viele letzte Funde werden gespeichert (auch für „Ergebnis anzeigen“ nach einem Abbruch)
+  logShow: 3,                   // … davon zeigt der Kisten-Bildschirm nur die letzten drei (Entscheidung 09.12.2026)
   hourSlackMs: 15 * 60000,      // Toleranz der Regel für die stündliche Kiste (Uhrabweichung Gerät/Server)
   dailyFrom: '2026-12-08'       // ab diesem Challenge-Tag gibt es Kisten statt Juwelen
 };
@@ -8420,7 +8421,7 @@ const CrateUi = {
     $('btnCrAll').querySelector('span').textContent = 'Alle öffnen' + (n > 1 ? ' (' + n + ')' : '');
     const hs = Crates.history(), hb = $('crHist'); hb.textContent = '';
     if (!hs.length) hb.innerHTML = '<p class="rankEmpty">Noch nichts gefunden – öffne deine erste Kiste!</p>';
-    hs.slice(0, 12).forEach(e => { const it = e.x && COS_BY_ID[e.x]; const d = document.createElement('div'); d.className = 'crHistRow t-' + e.t; d.innerHTML = '<i class="crSumIc" style="background-image:url(' + CrateArt.url(CRATE_TIERS.includes(e.t) ? e.t : 'common') + ')"></i><b class="crHistT">' + (RARITIES[e.t] ? RARITIES[e.t].name : '') + '</b><div class="crHistR">' + (e.c ? '<span><svg class="ci"><use href="#coin"/></svg>' + fmt(e.c) + '</span>' : '') + (e.g ? '<span><svg class="ci"><use href="#gem"/></svg>' + fmt(e.g) + '</span>' : '') + (it ? '<span class="crSumCos r-' + it.rarity + (e.sp ? ' sp' : '') + '">' + escapeHtml(it.name) + '</span>' : '') + '</div>'; hb.appendChild(d); });
+    hs.slice(0, CRATE_CONF.logShow).forEach(e => { const it = e.x && COS_BY_ID[e.x]; const d = document.createElement('div'); d.className = 'crHistRow t-' + e.t; d.innerHTML = '<i class="crSumIc" style="background-image:url(' + CrateArt.url(CRATE_TIERS.includes(e.t) ? e.t : 'common') + ')"></i><b class="crHistT">' + (RARITIES[e.t] ? RARITIES[e.t].name : '') + '</b><div class="crHistR">' + (e.c ? '<span><svg class="ci"><use href="#coin"/></svg>' + fmt(e.c) + '</span>' : '') + (e.g ? '<span><svg class="ci"><use href="#gem"/></svg>' + fmt(e.g) + '</span>' : '') + (it ? '<span class="crSumCos r-' + it.rarity + (e.sp ? ' sp' : '') + '">' + escapeHtml(it.name) + '</span>' : '') + '</div>'; hb.appendChild(d); });
     this.renderDev(); crFade();
   },
   renderHour() {
