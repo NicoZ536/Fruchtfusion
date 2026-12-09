@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-71">
+<meta name="app-version" content="2026.12.09-72">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1262,8 +1262,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .crInfoBody>.crInfoFrom{grid-column:1/-1}
 .pc .crTotGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .pc .crInfoTot{align-self:start}
+/* Kiste öffnen: der Bildschirm selbst wird NICHT gezoomt (sonst wächst die Zeichenfläche über das Fenster hinaus und die Kiste
+   sitzt nicht mehr in der Mitte – auf Ultraweit-Monitoren weit rechts unten); stattdessen wachsen die einzelnen Teile mit --k,
+   die Kiste im Canvas über uiK (CrateFx.size) */
+.pc .screen.crFx{zoom:1}
 .pc .crTop,.pc .crSum,.pc .crBtns,.pc .crLadWrap,.pc .crHand{zoom:var(--k,1)}
 .pc .crCard{zoom:var(--k,1)}
+.pc .crHint{top:calc(47% + min(23vw, 15vh, 125px * var(--k,1)) + 30px * var(--k,1));font-size:calc(26px * var(--k,1))}
+.pc .crHint.big{top:calc(47% - 40px * var(--k,1));font-size:min(16vw, 72px * var(--k,1))}
+.pc .crHint.low{top:auto;bottom:calc(96px * var(--k,1));font-size:calc(20px * var(--k,1))}
 .pc .crSkip:hover,.pc .crInfoBtn:hover{background:rgba(255,255,255,.26)}
 /* Erfolge am PC */
 .pc .achPanel{width:min(100%,860px);height:min(100%,700px);padding:52px 28px 26px}
@@ -7736,7 +7743,7 @@ const CrateFx = {
     this.next();
   },
   resize() {
-    const d = Math.min(2, window.devicePixelRatio || 1), w = innerWidth, h = innerHeight;
+    const w = innerWidth, h = innerHeight, d = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(4e6 / (w * h)));   // höchstens ~4 Mio. Bildpunkte (Ultraweit/4K bleiben flüssig)
     crCv.width = Math.round(w * d); crCv.height = Math.round(h * d); crCv.style.width = w + 'px'; crCv.style.height = h + 'px'; this.dpr = d;
   },
   /* nächste Kiste: aus der Warteschlange (Neuladen/Verlauf) oder frisch aus dem Vorrat */
@@ -7996,6 +8003,8 @@ const CrateFx = {
     Ach.flushPopups();
   },
   cy() { return innerHeight * 0.47; },
+  /* Größe der Kiste: am PC wächst sie auf großen Bildschirmen mit der Oberfläche (uiK), bleibt aber immer im Fenster */
+  size() { return Math.min(innerWidth * 0.46, innerHeight * 0.3, 250 * (isPc ? uiK : 1)); },
   squash(k) { const c = this.cur; if (c) { c.sq = 0.16 * k; c.sqT = 0; } },   // k < 0: Kiste streckt sich (Aufwertung)
   shake(a, d) { if (REDUCED) return; this.shakeA = Math.max(this.shakeA, a); this.shakeT = Math.max(this.shakeT, d); },
   add(k, x, y, vx, vy, r, life, col) {
@@ -8033,7 +8042,7 @@ const CrateFx = {
   },
   frame(now) {
     if (!this.on) return;
-    const raw = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    const real = Math.min(0.25, (now - this.last) / 1000), raw = Math.min(0.05, real); this.last = now;
     let dt = raw;
     this.load += (raw - this.load) * 0.05; if (this.load > 0.03) this.lite = true; else if (this.load < 0.021) this.lite = false;   // unter ~33 Bildern/s sparsamer zeichnen
     if (this.hit > 0) { this.hit -= raw; dt = 0; }                    // Treffer-Stopp: ein paar Bilder Stillstand machen den Schlag spürbar
@@ -8041,12 +8050,12 @@ const CrateFx = {
     const g = crCv.getContext('2d'), d = this.dpr, W = innerWidth, H = innerHeight, c = this.cur, time = now / 1000;
     if (crCv.width !== Math.round(W * d)) this.resize();
     g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
-    const X = W / 2, Y = this.cy(), S = Math.min(W * 0.46, H * 0.3, 250), fancy = !REDUCED && this.mode !== 'all', pk = this.lite ? 0.5 : 1;
+    const X = W / 2, Y = this.cy(), S = this.size(), fancy = !REDUCED && this.mode !== 'all', pk = this.lite ? 0.5 : 1;
     let live = !!c && c.phase !== 'gone' && c.phase !== 'done';
 
     // ---- Ablauf (Phasenwechsel zuerst, gezeichnet wird der neue Stand) ----
     if (live) {
-      c.pt += dt;
+      c.pt += c.phase === 'charge' || c.phase === 'hold' ? real : dt;   // Aufladen und Atempause laufen in Echtzeit: Trommelwirbel und Riser sind auf das Ende gelegt, auch wenn das Gerät Bilder auslässt
       if (c.phase === 'drop') {   // Auftakt: fällt mit leuchtender Spur, Wumms, Staubwelle
         const R0 = RARITIES[CRATE_TIERS[c.shown]];
         c.vy += 3000 * dt; c.y += c.vy * dt / H;
