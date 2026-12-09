@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-81">
+<meta name="app-version" content="2026.12.09-82">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -328,9 +328,17 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .rRow .nm b{font-size:18px;font-weight:700;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rRow .nm small{font-size:12.5px;font-weight:600;color:#7a6aa8}
 .rRow .sc{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+/* Treppchen: die ersten drei Plätze bekommen einen Hauch Gold, Silber, Bronze von links */
+.rRow:not(.me):not(.dark):has(>.medal.m1){background:linear-gradient(90deg,#ffeeb0,var(--cream) 62%)}
+.rRow:not(.me):not(.dark):has(>.medal.m2){background:linear-gradient(90deg,#e6e9f6,var(--cream) 62%)}
+.rRow:not(.me):not(.dark):has(>.medal.m3){background:linear-gradient(90deg,#ffdcc0,var(--cream) 62%)}
 .rRow.me{background:linear-gradient(180deg,#fff6c9,#ffe27a)}
 .rRow .you{display:inline-block;margin-left:6px;padding:0 6px 1px;border-radius:7px;background:#24a33c;color:#fff;font-size:11px;font-weight:700;vertical-align:2px;text-shadow:0 1px 0 var(--ink)}
-.rankEmpty{padding:18px 8px;font-size:16px;color:#e6dcff;font-weight:600}
+.rankEmpty{display:flex;flex-direction:column;align-items:center;gap:9px;margin:4px 0;padding:18px 16px 17px;border-radius:min(18px,var(--uRad,999px));border:3px dashed rgba(255,255,255,.28);background:rgba(20,8,70,.2);
+  font-size:15.5px;line-height:1.35;color:#e6dcff;font-weight:600;text-wrap:balance}
+/* Leere Liste: Stern in einer Plakette über dem Text (reines CSS, gilt für Bestenliste, Tageslisten, Erfolge, Kisten-Verlauf) */
+.rankEmpty::before{content:"";flex:none;width:46px;height:46px;border-radius:min(50%,var(--uRad,999px));border:3px solid var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 3px 0 var(--ink);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z' fill='%23ffd23f' stroke='%231b0f4a' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") center/26px no-repeat,linear-gradient(180deg,var(--pn1,#7d60f7),var(--pn3,#4127b2))}
 .rankPanel>.cb{flex:none;margin-top:14px}
 .rankPanel>.cb+.cb{margin-top:10px}
 
@@ -492,32 +500,95 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 
 
 /* ---------- Cosmetics-Shop ---------- */
-#cosmList{gap:10px}
-.cosTop{display:flex;flex-direction:column;gap:6px;flex:none}
+/* Eckenradius neuer Bausteine: min(Radius, --uRad). Ohne Theme unbegrenzt; ein eckiges UI-Design setzt --uRad selbst
+   (cosmetics/ui.js, Arcade: 0px), damit auch die neuen Bausteine eckig werden. */
+#cosmList{gap:0}
+#cosmList[hidden]{display:none}
+/* Im Cosmetics-Tab füllt das Fenster die Höhe: mehr Karten, kein Springen zwischen den Ansichten */
+.cosTab .shopPanel{height:calc(100% - 30px);padding-top:42px;padding-bottom:20px}
+.cosTab #cosmList{flex:1 1 auto}
+.cosTab .shopPanel>.cb{margin-top:10px}
+.cosTab .shopPanel .tabs{margin:8px 0 6px}
 #shopSub[hidden]{display:none}
-.cosNav,.cosSub{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+/* Navigation in zwei Zeilen (Überarbeitung 09.12.2026): Bereiche als Leiste, Kategorien als wischbare Reihe mit Filter-Knopf */
+.cosTop{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 6px;flex:none;margin-bottom:10px}
+.cosSide{display:contents}
+.cosNav,.cosSub{--fl:0px;--fr:0px;position:relative;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior-x:contain;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--fl),#000 calc(100% - var(--fr)),transparent)}
+.cosNav.fL,.cosSub.fL{--fl:22px}.cosNav.fR,.cosSub.fR{--fr:22px}
 .cosNav::-webkit-scrollbar,.cosSub::-webkit-scrollbar{display:none}
-.cosChip,.cosSubChip{appearance:none;flex:none;height:34px;padding:0 13px 2px;border-radius:12px;border:2.5px solid var(--ink);background:rgba(20,8,70,.45);color:#e6dcff;
+.cosChip,.cosSubChip{appearance:none;position:relative;flex:none;height:34px;padding:0 13px 2px;border-radius:12px;border:2.5px solid var(--ink);background:rgba(20,8,70,.45);color:#e6dcff;
   font:700 14.5px/1 var(--font);text-shadow:0 1.5px 0 var(--ink);white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .cosChip.on{background:linear-gradient(180deg,#ffd65c,#ff861c);color:#fff;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 2px 0 var(--ink)}
-.cosSubChip{height:30px;font-size:13.5px;border-radius:999px;background:rgba(255,255,255,.1)}
-.cosSubChip.on{background:#fff;color:var(--ink);text-shadow:none}
-.cosTools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cosSubChip{height:34px;font-size:14px;border-radius:999px;background:rgba(255,255,255,.1)}
+.cosSubChip.on{background:#fff;color:var(--ink);text-shadow:none;box-shadow:0 2px 0 var(--ink)}
+/* Zeile 1: Bereiche als zusammenhängende Leiste (füllt die Breite, auf schmalen Handys wischbar) */
+#cosmList .cosNav{grid-column:1/-1;gap:2px;padding:3px;border-radius:min(15px,var(--uRad,999px));background:var(--uIn,rgba(20,8,70,.38));box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
+#cosmList .cosNav .cosChip{flex:1 0 auto;height:38px;padding:0 2.5px 2px;font-size:13px}
+#cosmList .cosNav .cosChip:not(.on){border-width:0;padding:0 5px 2px;background:none}
+/* Die aktive Pille greift ein Stück in den Abstand der Nachbarn: mehr Luft um das Wort, ohne die Leiste zu verbreitern */
+#cosmList .cosNav .cosChip.on{z-index:1;margin:0 -4px;padding:0 6.5px 2px}
+#cosmList .cosNav .cosChip.on:first-child{margin:0 -6px 0 0;padding:0 5.5px 2px}#cosmList .cosNav .cosChip.on:last-child{margin:0 0 0 -6px;padding:0 5.5px 2px}
+@media (min-width:410px){#cosmList .cosNav .cosChip{font-size:14px}}
+/* Zeile 2: Kategorien der Gruppe; die Trefferfläche reicht über die sichtbare Pille hinaus (44 px) */
+#cosmList .cosSub{grid-column:1;gap:6px;padding:5px 2px;margin:-5px 0}
+#cosmList .cosSub.few .cosSubChip{flex:1 0 auto;padding:0 7px 2px}
+#cosmList .cosTop button::after{content:"";position:absolute;left:0;right:0;top:-5px;bottom:-5px}
+#cosmList .cosTop button>.hapHit{top:-5px;bottom:-5px}
+#cosmList .cosNav button::after,#cosmList .cosNav button>.hapHit{top:-3px;bottom:-3px}
+.cosFilt{appearance:none;position:relative;flex:none;grid-column:2;width:42px;height:34px;display:grid;place-items:center;border-radius:min(12px,var(--uRad,999px));border:2.5px solid var(--ink);background:var(--uIn,rgba(20,8,70,.45));color:#e6dcff;cursor:pointer;touch-action:manipulation}
+.cosFilt svg{width:20px;height:20px}
+.cosFilt.open{background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.cosFilt.act::before{content:"";position:absolute;top:-6px;right:-6px;width:13px;height:13px;border-radius:50%;background:var(--gold);border:2.5px solid var(--ink)}
+.cosTools{grid-column:1/-1;display:none;align-items:center;justify-content:space-between;gap:8px}
+.cosTools.open{display:flex}
 .cosSeg{display:flex;padding:3px;border-radius:12px;background:rgba(20,8,70,.38)}
-.cosSeg button{appearance:none;height:30px;padding:0 9px 1px;border:0;border-radius:9px;background:none;color:#d9ccff;font:700 13px/1 var(--font);cursor:pointer;white-space:nowrap}
+.cosSeg button{appearance:none;position:relative;height:32px;padding:0 9px 1px;border:0;border-radius:9px;background:none;color:#d9ccff;font:700 13px/1 var(--font);cursor:pointer;white-space:nowrap}
 .cosSeg button.on{background:#fff;color:var(--ink)}
-.cosSort{appearance:none;height:34px;padding:0 10px 1px;border-radius:10px;border:2.5px solid var(--ink);background:rgba(20,8,70,.45);color:#fff;font:700 13px/1 var(--font);cursor:pointer;white-space:nowrap}
+.cosSort{appearance:none;position:relative;display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 10px 1px 8px;border-radius:12px;border:2.5px solid var(--ink);background:rgba(20,8,70,.45);color:#fff;font:700 13px/1 var(--font);cursor:pointer;white-space:nowrap}
+.cosSort svg{width:16px;height:16px;flex:none}
+/* Niedrige Bildschirme (Handy mit Browser-Leisten): Kopf und Fuß des Fensters straffen, damit Karten Platz haben */
+@media (max-height:560px){
+  .cosTab .shopPanel{padding-top:40px;padding-bottom:16px}
+  .cosTab .shopPanel .wallet{zoom:.86;margin-bottom:0}
+  .cosTab .shopPanel .tabs{margin:6px 0 4px}
+  .cosTab .shopPanel>.cb{min-height:50px;margin-top:8px;font-size:20px}
+  .cosTab #cosmList{padding-top:8px}
+}
+/* Hohe Bildschirme: Navigation bleibt stehen, nur das Raster scrollt (CosUi.scroller) */
+@media (min-height:700px){
+  #cosmList{overflow:visible;padding:6px 8px 0;-webkit-mask-image:none;mask-image:none}
+  #cosmList .cosTop{margin-bottom:2px}
+  #cosmList .cosGrid{flex:1 1 auto;min-height:0;align-content:start;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;margin:0 -8px;padding:8px 8px 14px;
+    -webkit-mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 12px),transparent)}
+}
 .cosGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:6px}
-.cosGrid>.soon,.cosGrid>.cosHead,.cosGrid>.cosSlotRow{grid-column:1/-1}
-.cosHead{margin:6px 2px -2px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);text-shadow:0 1.5px 0 var(--ink);text-align:left}
-.cosCard{--c1:#f4f1ff;--c2:#b4aed0;appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 8px 10px;border-radius:18px;
+.cosGrid>.soon,.cosGrid>.cosHead,.cosGrid>.cosSlotRow,.cosGrid>.cosEmpty,.cosGrid>.cosLook{grid-column:1/-1}
+.cosGrid>.cosSlotRow.tile{grid-column:auto}
+/* Abschnitts-Überschrift mit Linie */
+.cosHead{display:flex;align-items:center;gap:10px;margin:6px 2px -2px;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);text-shadow:0 1.5px 0 var(--ink);text-align:left}
+.cosHead::after{content:"";flex:1 1 auto;height:3px;border-radius:2px;background:rgba(255,255,255,.16)}
+.cosGrid>.cosHead:first-child{margin-top:0}
+.cosPickHead{letter-spacing:.06em}
+.cosPickHead::after{display:none}
+.cosPickHead span{flex:1 1 auto;min-width:0}
+.cosBack{appearance:none;position:relative;flex:none;width:44px;height:38px;display:grid;place-items:center;border-radius:min(12px,var(--uRad,999px));border:2.5px solid var(--ink);background:var(--uIn,rgba(20,8,70,.45));color:#fff;cursor:pointer;touch-action:manipulation}
+.cosBack svg{width:20px;height:20px;filter:drop-shadow(0 1.5px 0 var(--ink))}
+/* Leerer Zustand: Symbol, Überschrift, ein Satz, nächster Schritt */
+.cosEmpty{display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px 16px 16px;border-radius:min(20px,var(--uRad,999px));border:3px dashed rgba(255,255,255,.3);background:rgba(20,8,70,.22);text-align:center}
+.cosEmptyIc{width:52px;height:52px;margin-bottom:4px;display:grid;place-items:center;border-radius:min(50%,var(--uRad,999px));border:3px solid var(--ink);background:linear-gradient(180deg,var(--pn1,#7d60f7),var(--pn3,#4127b2));box-shadow:inset 0 2px 0 rgba(255,255,255,.3),0 3px 0 var(--ink)}
+.cosEmptyIc svg{width:26px;height:26px;color:var(--gold);filter:drop-shadow(0 1.5px 0 var(--ink))}
+.cosEmpty b{font-size:19px;line-height:1.15;color:#fff;text-shadow:var(--ts-s)}
+.cosEmpty span{font-size:14px;font-weight:600;line-height:1.35;color:#e6dcff;text-wrap:balance}
+.cosEmpty .cb.small{width:auto;min-height:46px;margin-top:10px;padding:0 20px 3px;font-size:17px}
+.cosCard{--c1:#f4f1ff;--c2:#b4aed0;appearance:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 8px 8px;border-radius:18px;
   border:3px solid var(--ink);background:var(--cream);color:var(--ink);font-family:var(--font);cursor:pointer;touch-action:manipulation;text-align:center;
   box-shadow:inset 0 0 0 3px var(--c2),inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink);transition:transform .1s}
 .cosCard:active{transform:translateY(3px)}
 .r-common{--c1:#f4f1ff;--c2:#b4aed0;--ri:#5c5878}.r-rare{--c1:#8fd3ff;--c2:#2f7be8;--ri:#123c8a}.r-epic{--c1:#dcb0ff;--c2:#8b3ff0;--ri:#4a1590}
 .r-legendary{--c1:#ffe98a;--c2:#f0a000;--ri:#7a4a00}.r-mythic{--c1:#ff8fb0;--c2:#ff2f5f;--ri:#7a0f2a}
 .cosCard.r-mythic{box-shadow:inset 0 0 0 3px #ff2f5f,inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink),0 0 18px rgba(255,80,140,.55)}
-.cosThumb{position:relative;width:100%;height:104px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--c1),var(--c2));overflow:hidden;box-shadow:inset 0 0 0 2px rgba(27,15,74,.18),inset 0 -10px 16px rgba(27,15,74,.14)}
+.cosThumb{position:relative;flex:none;width:100%;height:94px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--c1),var(--c2));overflow:hidden;box-shadow:inset 0 0 0 2px rgba(27,15,74,.18),inset 0 -10px 16px rgba(27,15,74,.14)}
 /* Rarität sichtbar: Selten = Lichtkante, Episch = Schein, Legendär = Glanzlauf über dem Bild, Mythisch = Regenbogen (siehe ART_DIRECTION.md) */
 .cosCard.r-rare{box-shadow:inset 0 0 0 3px var(--c2),inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink),0 0 0 1.5px rgba(120,190,255,.55)}
 .cosCard.r-epic{box-shadow:inset 0 0 0 3px var(--c2),inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink),0 0 14px rgba(170,100,255,.6)}
@@ -534,7 +605,7 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .cosFoot .gi,.cosConfirm .gi,.cosPackCalc .gi,.cb .price .gi{width:18px;height:18px;filter:drop-shadow(0 1px 0 var(--ink))}
 .cosFoot.eq{color:#178a3a}.cosFoot.eq svg{width:16px;height:16px}
 .cosFoot.src{font-size:12px;color:#7a6aa8;line-height:1.2}
-.cthumb.loading{background:linear-gradient(110deg,rgba(255,255,255,.08) 30%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.08) 70%) 0 0/200% 100%;animation:cosLoad 1.2s linear infinite}
+.cthumb.loading{width:96px;height:96px;border-radius:14px;background:linear-gradient(110deg,rgba(255,255,255,.08) 30%,rgba(255,255,255,.22) 50%,rgba(255,255,255,.08) 70%) 0 0/200% 100%;animation:cosLoad 1.2s linear infinite}
 @keyframes cosLoad{to{background-position:-200% 0}}
 .cthumb{display:block}
 canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB), Module rendern in THUMB × Pixeldichte */
@@ -573,11 +644,29 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .cosPackPrice s{font-size:13px;color:#8a7bb8}
 .cosSave{font-style:normal;font-size:12px;padding:1px 7px;border-radius:7px;background:#ff861c;color:#fff;text-shadow:0 1px 0 var(--ink)}
 .cosDone{display:inline-flex;align-items:center;gap:4px;color:#178a3a}.cosDone svg{width:16px;height:16px}
-.cosSlotRow{appearance:none;display:grid;grid-template-columns:54px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px 8px 8px;border-radius:16px;border:3px solid var(--ink);
-  background:var(--cream);color:var(--ink);font-family:var(--font);text-align:left;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 var(--ink)}
-.cosSlotTx{display:flex;flex-direction:column;min-width:0}.cosSlotTx small{font-size:12px;font-weight:700;color:#7a6aa8;text-transform:uppercase;letter-spacing:.06em}
-.cosSlotTx b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cosCnt{font-size:12px;font-weight:700;color:#7a6aa8;white-space:nowrap}
+.cosSlotRow{appearance:none;position:relative;display:grid;grid-template-columns:58px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 30px 8px 8px;border-radius:16px;border:3px solid var(--ink);
+  background:var(--cream);color:var(--ink);font-family:var(--font);text-align:left;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 var(--ink);transition:transform .1s}
+.cosSlotRow:active{transform:translateY(3px)}
+/* Pfeil rechts: die Zeile führt zur Auswahl */
+.cosSlotRow:not(.tile)::after{content:"";position:absolute;right:13px;top:50%;width:9px;height:9px;margin-top:-6px;border-right:3px solid #7a6aa8;border-bottom:3px solid #7a6aa8;border-radius:2px;transform:rotate(-45deg)}
+.cosSlotRow .cosMini{width:58px;height:58px;border-radius:13px;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),linear-gradient(180deg,var(--c1),var(--c2))}
+.cosSlotRow .cosMini canvas.cthumb{transform:scale(.56);margin:-21px}
+.cosSlotRow{grid-template-areas:"th cap cnt" "th nm nm";grid-template-rows:auto auto;align-content:center;row-gap:2px}
+.cosSlotRow .cosMini{grid-area:th}
+.cosSlotTx{display:contents}.cosSlotTx small{grid-area:cap;align-self:end;font-size:11.5px;font-weight:700;color:#7a6aa8;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cosSlotTx b{grid-area:nm;align-self:start;font-size:16px;line-height:1.15;overflow-wrap:break-word}
+.cosCnt{grid-area:cnt;align-self:end;font-size:12px;font-weight:700;color:#7a6aa8;white-space:nowrap}
+/* Kachel: Kategorie oben, großes Bild des ausgerüsteten Teils, Name, Bestand */
+.cosSlotRow.tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 8px 8px;text-align:center;box-shadow:inset 0 0 0 3px var(--c2),inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 var(--ink)}
+.cosSlotRow.tile .cosSlotTx small,.cosSlotRow.tile .cosSlotTx b,.cosSlotRow.tile .cosCnt{align-self:center;max-width:100%}
+.cosSlotRow.tile .cosSlotTx small{order:0;line-height:1.3;white-space:nowrap}
+.cosSlotRow.tile .cosThumb{order:1;height:94px}
+.cosSlotRow.tile .cosSlotTx b{order:2;display:flex;align-items:center;justify-content:center;min-height:2.3em;font-size:14.5px;text-wrap:balance}
+.cosSlotRow.tile .cosCnt{order:3;display:inline-flex;align-items:center;gap:6px;min-height:20px}
+.cosSlotRow.tile .cosCnt::after{content:"";width:7px;height:7px;margin-top:1px;border-right:2.5px solid #7a6aa8;border-bottom:2.5px solid #7a6aa8;border-radius:1.5px;transform:rotate(-45deg)}
+/* So sehen dich andere: eigene Bestenlisten-Zeile auf dunklem Grund */
+.cosLook{display:flex;flex-direction:column;gap:7px;padding:9px 10px 12px;border-radius:min(18px,var(--uRad,999px));background:linear-gradient(180deg,rgba(20,8,70,.32),rgba(20,8,70,.5));box-shadow:inset 0 2px 0 rgba(0,0,0,.2)}
+.cosLookCap{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#d9ccff;text-align:left;padding-left:2px}
 /* Vorschau-Fenster */
 #scrCos{z-index:24}
 .cosPanel{--c1:#dcb0ff;--c2:#8b3ff0;display:flex;flex-direction:column;padding:44px 18px 18px}
@@ -619,7 +708,9 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .cosConfirm,.cosPackCalc{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:700;line-height:1.5}
 .cosConfirm b,.cosPackCalc b{color:#7dffb0;text-shadow:0 1.5px 0 var(--ink)}
 .cosPackCalc span{display:inline-flex;align-items:center;gap:4px}
-@media (max-width:370px){.cosGrid{gap:9px}.cosName{font-size:14px}.cosChip{padding:0 10px 2px;font-size:13.5px}.cosSeg button{padding:0 6px 1px;font-size:12px}}
+@media (max-width:389px){.cosGrid{gap:9px}.cosName{font-size:14px}.cosChip{padding:0 10px 2px;font-size:13.5px}.cosSeg button{padding:0 6px 1px;font-size:12px}
+  #cosmList .cosNav .cosChip{padding:0 2px 2px;font-size:12.5px}#cosmList .cosNav .cosChip:not(.on){padding:0 4.5px 2px}.cosSort{padding:0 8px 1px 6px;font-size:12px}.cosSlotRow.tile .cosSlotTx small{font-size:10.5px;letter-spacing:.03em}.cosSlotRow.tile .cosSlotTx b{font-size:14px}}
+@media (max-width:374px){#cosmList .cosNav .cosChip{font-size:12px}#cosmList .cosNav .cosChip:not(.on){padding:0 4px 2px}#cosmList .cosNav .cosChip.on{padding:0 5.5px 2px}}
 @media (max-height:700px){.cosScene{height:170px}.cosTitleH{font-size:21px}}
 
 /* ---------- Erfolge ---------- */
@@ -633,39 +724,59 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .cosChip.tc1.on{background:linear-gradient(180deg,#e9e6f5,#a9a3c4)}.cosChip.tc2.on{background:linear-gradient(180deg,#a6f08a,#2fa34a)}.cosChip.tc3.on{background:linear-gradient(180deg,#8fd3ff,#2f7be8)}
 .cosChip.tc4.on{background:linear-gradient(180deg,#dcb0ff,#8b3ff0)}.cosChip.tc5.on{background:linear-gradient(180deg,#ffd08a,#f07a00)}.cosChip.tc6.on{background:linear-gradient(100deg,#ff6b8a,#ffb347,#6bd3ff,#b46bff)}
 .achPanel{display:flex;flex-direction:column;padding:44px 16px 18px}
-.achSum{flex:none;margin:0 0 8px;font-size:14.5px;font-weight:600;color:#e6dcff}
-.achSum b{color:#fff;font-size:17px;text-shadow:0 1.5px 0 var(--ink)}
-.achOpen{color:var(--gold);font-weight:700}
+/* Kopf: Pokal, Zahl, Fortschritt über alle Erfolge, abholbare Belohnungen */
+.achSum{flex:none;display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:14.5px;font-weight:700;color:#e6dcff;white-space:nowrap}
+.achSum>svg{flex:none;width:22px;height:22px;color:var(--gold);filter:drop-shadow(0 1.5px 0 var(--ink))}
+.achSum b{color:#fff;font-size:20px;text-shadow:var(--ts-s);font-variant-numeric:tabular-nums}
+.achSumBar{flex:1 1 auto;height:14px;border-radius:min(8px,var(--uRad,999px));background:rgba(20,8,70,.5);border:2.5px solid var(--ink);overflow:hidden}
+.achSumBar i{display:block;height:100%;min-width:6px;border-radius:0 min(5px,var(--uRad,999px)) min(5px,var(--uRad,999px)) 0;background:linear-gradient(180deg,#ffe98a,#f0a000);box-shadow:inset 0 2px 0 rgba(255,255,255,.5)}
+.achOpen{flex:none;padding:3px 10px 4px;border-radius:min(999px,var(--uRad,999px));background:linear-gradient(180deg,#ffd65c,#ff861c);border:2.5px solid var(--ink);color:#fff;font-size:12.5px;font-weight:700;text-shadow:0 1.5px 0 var(--ink);box-shadow:0 2px 0 var(--ink)}
 .achTiers{flex:none;margin-bottom:6px}
+/* Stufen-Reihe: Farbpunkt je Stufe, damit man die Stufen auch unausgewählt unterscheidet */
+.achTiers .cosChip[class*=" tc"]:not(.on)::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:min(50%,var(--uRad,999px));border:2px solid var(--ink);vertical-align:-1px}
+.achTiers .tc1::before{background:#cfcae2}.achTiers .tc2::before{background:#5fd04e}.achTiers .tc3::before{background:#4fa3f5}.achTiers .tc4::before{background:#a866f5}.achTiers .tc5::before{background:#ff9d2e}.achTiers .tc6::before{background:linear-gradient(120deg,#ff6b8a,#ffb347,#6bd3ff,#b46bff)}
 .achStatus{flex:none;align-self:center;margin-bottom:4px}
 .achList{flex:1 1 auto;gap:10px}
-.achRow{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 10px 10px 8px;border-radius:18px;text-align:left;color:var(--ink);
-  background:var(--cream);border:3px solid var(--ink);box-shadow:inset 5px 0 0 var(--a2),inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 var(--ink)}
-.achRow.claimed{opacity:.72}
-.achRow.unlocked{box-shadow:inset 5px 0 0 var(--a2),inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 var(--ink),0 0 0 3px var(--gold)}
+/* Zeile: Stufenfarbe als Streifen und Medaille; Zustände offen (Balken), freigeschaltet (Goldrand, Abholen), abgeholt (ruhig, Haken) */
+.achRow{position:relative;display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 10px 10px 13px;border-radius:18px;text-align:left;color:var(--ink);
+  background:var(--cream);border:3px solid var(--ink);box-shadow:inset 6px 0 0 var(--a2),inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 var(--ink)}
+.achRow.unlocked{background:linear-gradient(180deg,#fffbea,#ffefb5);box-shadow:inset 6px 0 0 var(--a2),inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 var(--ink),0 0 0 3px var(--gold)}
+.achRow.claimed{background:#f4ecdd;box-shadow:inset 6px 0 0 var(--a2),0 2px 0 var(--ink)}
+.achRow.claimed .achTx b{color:#4a3d78}
+.achRow.claimed .achRews{opacity:.6}
 .achRow.t6{background:linear-gradient(160deg,#fff6e6 60%,#ffe0ea)}
+.achRow.t6.unlocked{background:linear-gradient(160deg,#fffbea 45%,#ffd9e6)}
 .achRow.t6 .achMedal{background:linear-gradient(120deg,#ff6b8a,#ffb347,#ffe66d,#6bff95,#6bd3ff,#b46bff);background-size:300% 100%;animation:mythShift 4s linear infinite}
 .achRow.flash{animation:achFlash 1.2s ease 2}
-@keyframes achFlash{50%{box-shadow:inset 5px 0 0 var(--a2),0 3px 0 var(--ink),0 0 0 5px #fff,0 0 20px 6px rgba(255,210,63,.8)}}
-.achMedal{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--a1),var(--a2));border:3px solid var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
-.achMedal svg{width:22px;height:22px;color:#fff;filter:drop-shadow(0 1.5px 0 var(--ink))}
-.achRow.open .achMedal{filter:grayscale(.55) brightness(.95)}
-.achTx{display:flex;flex-direction:column;min-width:0;gap:1px}
-.achTier{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--a2);filter:brightness(.8)}
-.achTx b{font-size:16px;line-height:1.15}
+@keyframes achFlash{50%{box-shadow:inset 6px 0 0 var(--a2),0 3px 0 var(--ink),0 0 0 5px #fff,0 0 20px 6px rgba(255,210,63,.8)}}
+.achMedal{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,var(--a1),var(--a2));border:3px solid var(--ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.45)}
+.achMedal svg{width:23px;height:23px;color:#fff;filter:drop-shadow(0 1.5px 0 var(--ink))}
+/* Aufwand der Medaille steigt mit der Stufe: ab Mittel ein heller Innenring, ab Sehr schwer zusätzlich ein Goldring */
+.t3 .achMedal,.t4 .achMedal,.achPop.t3 .achMedal,.achPop.t4 .achMedal{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 0 0 2.5px rgba(255,255,255,.6)}
+.t5 .achMedal,.t6 .achMedal,.achPop.t5 .achMedal,.achPop.t6 .achMedal{box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 0 0 2.5px rgba(255,255,255,.6),0 0 0 2.5px var(--gold),0 0 0 4.5px var(--ink)}
+.achRow.open .achMedal{filter:saturate(.3) brightness(1.03);opacity:.85}
+/* Abgeholt: grüner Haken an der Medaille */
+.achRow.claimed .achMedal::after{content:"";position:absolute;right:-7px;bottom:-6px;width:20px;height:20px;border-radius:min(50%,var(--uRad,999px));border:2.5px solid var(--ink);
+  background:#2fb24c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center/12px no-repeat}
+.achTx{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:2px}
+.achTier{padding:1px 7px 2px;border-radius:min(7px,var(--uRad,999px));border:1.5px solid var(--ink);background:linear-gradient(180deg,var(--a1) 35%,var(--a2) 190%);font-size:10.5px;font-weight:700;letter-spacing:.08em;line-height:1.2;text-transform:uppercase;color:var(--ink)}
+.t6 .achTier{background:linear-gradient(100deg,#ffb3c6,#ffd9a0,#b9e6ff,#dcc0ff)}
+.achTx b{font-size:16.5px;line-height:1.15;margin-top:1px}
 .achTx small{font-size:12.5px;font-weight:600;line-height:1.25;color:#6b5a99}
-.achBar{position:relative;height:16px;margin:5px 0 3px;border-radius:9px;background:#e6dcff;border:2px solid var(--ink);overflow:hidden}
-.achBar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(180deg,var(--a1),var(--a2))}
-.achBar span{position:relative;display:block;text-align:center;font-size:11px;font-weight:700;line-height:12px;color:var(--ink);font-variant-numeric:tabular-nums}
-.achRews{display:flex;flex-wrap:wrap;gap:4px}
-.achRew{display:inline-flex;align-items:center;gap:3px;padding:1px 7px 2px 4px;border-radius:8px;background:#efe8ff;font-size:11.5px;font-weight:700;color:#4a3a80;border:0;font-family:var(--font)}
-.achRew .ci{width:15px;height:15px}
-.achRew.crate .crIc{width:13px;height:11px;border-radius:3px;background:linear-gradient(180deg,var(--c1),var(--c2));border:1.5px solid var(--ink)}
-.achRew.special{background:linear-gradient(100deg,#ffd6e2,#ffe9c2,#d7f1ff);color:#7a0f2a;cursor:pointer;text-decoration:underline}
+.achBar{position:relative;align-self:stretch;height:18px;margin:5px 0 3px;border-radius:10px;background:#e6dcff;border:2px solid var(--ink);overflow:hidden}
+.achBar i{position:absolute;left:0;top:0;bottom:0;min-width:5px;background:linear-gradient(180deg,var(--a1),var(--a2));box-shadow:inset 0 2px 0 rgba(255,255,255,.45)}
+.achBar span{position:relative;display:block;text-align:center;font-size:11.5px;font-weight:700;line-height:14px;color:var(--ink);font-variant-numeric:tabular-nums;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff}
+.achRews{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.achRew{display:inline-flex;align-items:center;gap:4px;min-height:22px;padding:1px 8px 2px 5px;border-radius:9px;background:#efe8ff;font-size:12.5px;font-weight:700;color:#4a3a80;border:0;font-family:var(--font);font-variant-numeric:tabular-nums}
+.achRew .ci{width:16px;height:16px}
+.achRew.crate .ci{color:#7d45ea}
+.achRow.unlocked .achRew:not(.special){background:#fff;box-shadow:inset 0 0 0 1.5px rgba(240,160,0,.7)}
+.achRew.special{position:relative;background:linear-gradient(100deg,#ffd6e2,#ffe9c2,#d7f1ff);color:#7a0f2a;cursor:pointer;text-decoration:underline;min-height:26px;text-align:left;line-height:1.2}
+.achRew.special svg{flex:none}
 .achRew.special svg{width:13px;height:13px;color:#ff2f5f}
 .achRew.special.soon{cursor:default;text-decoration:none;opacity:.8}
 .achDone.soon{color:#9a6a00;font-size:11.5px;text-align:center;max-width:70px;line-height:1.15}
-.achClaim{min-height:42px;padding:0 12px 2px;font-size:16px}
+.achClaim{min-height:44px;padding:0 13px 2px;font-size:16.5px}
 .achDone{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;color:#178a3a}.achDone svg{width:15px;height:15px}
 .achPop{position:fixed;z-index:31;left:50%;top:calc(env(safe-area-inset-top) + 14px);display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);padding:9px 16px 10px 9px;
   border-radius:20px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:inset 5px 0 0 var(--a2),0 4px 0 var(--ink),0 14px 30px rgba(0,0,0,.45);
@@ -673,7 +784,8 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .achPop.show{transform:translate(-50%,0);opacity:1}
 .achPop span{display:flex;flex-direction:column}.achPop small{font-size:11.5px;font-weight:700;color:#7a6aa8;text-transform:uppercase;letter-spacing:.06em}.achPop b{font-size:18px}
 .achPop.t6{box-shadow:inset 5px 0 0 #ff2f5f,0 4px 0 var(--ink),0 0 30px 8px rgba(255,80,140,.6)}
-@media (max-width:370px){.achRow{grid-template-columns:38px minmax(0,1fr);}.achRow .achClaim,.achRow .achDone{grid-column:2;justify-self:start}.achMedal{width:36px;height:36px}}
+@media (max-width:370px){.achRow{grid-template-columns:38px minmax(0,1fr) auto;gap:8px;padding-right:8px}.achMedal{width:36px;height:36px}.achMedal svg{width:19px;height:19px}.achClaim{padding:0 9px 2px;font-size:15px}.achSum{gap:6px}}
+@media (max-width:340px){.achRow{grid-template-columns:38px minmax(0,1fr)}.achRow .achClaim,.achRow .achDone{grid-column:2;justify-self:start}}
 
 /* ---------- Lootkisten ---------- */
 .mTopR{display:flex;align-items:center;gap:12px}
@@ -720,7 +832,8 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 /* Scrollbereiche: weich ausblenden, wo noch Inhalt folgt (statt hart abgeschnitten) */
 .fadeY{--ft:0px;--fb:0px;-webkit-mask-image:linear-gradient(transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent);mask-image:linear-gradient(transparent,#000 var(--ft),#000 calc(100% - var(--fb)),transparent)}
 .fadeY.fT{--ft:18px}.fadeY.fB{--fb:26px}
-.crHist .rankEmpty{margin:6px 0;font-size:13.5px}
+.crHist .rankEmpty{margin:6px 0;padding:12px 14px;gap:6px;font-size:13.5px}
+.crHist .rankEmpty::before{width:36px;height:36px;background-size:20px,auto}
 .crHistRow,.crSumRow{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 6px;border-radius:12px;background:rgba(20,8,60,.3);color:#fff;font-size:14px;font-weight:700}
 .crHistRow>span,.crSumRow>div>span{display:inline-flex;align-items:center;gap:3px;font-variant-numeric:tabular-nums}
 .crHistRow .ci,.crSumRow .ci,.crTot .ci{width:17px;height:17px}
@@ -1046,6 +1159,7 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .stat{padding:10px 8px;border-radius:18px;background:var(--cream);color:var(--ink);border:3px solid var(--ink);box-shadow:inset 0 -4px 0 rgba(140,90,40,.14),0 4px 0 var(--ink);
   display:flex;flex-direction:column;align-items:center;gap:4px}
 .stat .lbl{color:#7a64c8;text-shadow:none;font-size:12px}
+.stats.std .stat>b{margin:auto 0}   /* Wert mittig in der Kachel, auch wenn die Nachbar-Kachel höher ist */
 .stat b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .stat .fr{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px}
 .stat .fr b{font-size:clamp(13px,3.8vw,17px);overflow-wrap:anywhere}
@@ -1200,8 +1314,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* ---------- Shop: Karten im Raster ---------- */
 .pc .shopPanel{width:min(100%,900px);min-height:min(100%,560px);padding:52px 32px 28px}
-.pc .shopPanel .wallet{margin:0 0 2px 22px;gap:18px}
-.pc .shopPanel .tabs{width:min(100%,520px);align-self:center;margin:16px 0 6px}
+/* Guthaben rechts neben den Reitern statt in einer eigenen Zeile (spart Höhe für die Listen) */
+.pc .shopPanel .wallet{position:absolute;top:56px;right:32px;margin:0;gap:18px;z-index:1}
+.pc .shopPanel .tabs{width:min(100%,480px);align-self:flex-start;margin:0 0 8px}
 .pc .shopPanel .tab{font-size:16px;height:40px}
 .pc .shopPanel .psub{font-size:16px;margin-bottom:6px}
 .pc .shopList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:20px;margin:0 -10px;padding:14px 10px 18px}
@@ -1297,16 +1412,39 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .achList .rankEmpty{grid-column:1/-1}
 .pc #btnAchBack{width:min(100%,340px);align-self:center}
 .pc .achPop{zoom:var(--k,1)}
-/* Cosmetics am PC: breiteres Raster, größere Vorschau */
-.pc #cosmList{display:flex;flex-direction:column;gap:12px}
+/* Cosmetics am PC: Bereiche als Leiste oben links, Filter und Sortierung daneben rechts (immer offen), Kategorien der Gruppe als
+   Liste links neben den Karten – die Breite trägt die Navigation, die Höhe bleibt den Karten. Nur das Raster scrollt. */
+.pc #cosmList{display:grid;grid-template-columns:176px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 20px;overflow:visible;margin:0;padding:8px 0 0;-webkit-mask-image:none;mask-image:none}
 .pc #cosmList[hidden]{display:none}
-.pc .cosGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.pc .cosGrid>.cosSlotRow{grid-column:auto/span 2}
-.pc .cosThumb{height:86px}
+.pc .cosTop,.pc .cosSide{display:contents}
+.pc #cosmList .cosNav{grid-column:1/-1;grid-row:1;justify-self:start;overflow:visible;gap:3px;padding:4px;-webkit-mask-image:none;mask-image:none}
+.pc #cosmList .cosNav .cosChip.cosChip{flex:none;height:38px;margin:0;padding:0 13px 2px;font-size:15px}
+.pc #cosmList .cosNav .cosChip:not(.on){padding:0 15.5px 2px}
+.pc .cosTools{grid-column:1/-1;grid-row:1;justify-self:end;display:flex;gap:10px}
+.pc .cosFilt{display:none}
+.pc #cosmList .cosSub{grid-column:1;grid-row:2;align-self:start;max-height:100%;flex-direction:column;gap:5px;overflow-x:visible;overflow-y:auto;margin:0;padding:8px 2px 12px;-webkit-mask-image:none;mask-image:none}
+.pc #cosmList .cosSub::before{content:attr(data-cap);flex:none;margin:0 0 3px 4px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);text-shadow:0 1.5px 0 var(--ink);text-align:left}
+.pc #cosmList .cosSub .cosSubChip.cosSubChip{flex:none;height:38px;padding:0 14px 2px;border-radius:min(12px,var(--uRad,999px));text-align:left;font-size:15px}
+.pc #cosmList .cosTop button::after{display:none}
+.pc #cosmList .cosGrid{grid-column:2;grid-row:2;min-height:0;align-content:start;overflow-y:auto;overscroll-behavior:contain;margin:0 -10px;padding:8px 10px 16px;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;
+  -webkit-mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 12px),transparent)}
+/* Ansichten ohne Kategorien-Liste (Packs, Meine Sachen, Auswahl) nutzen die ganze Breite */
+.pc #cosmList .cosGrid.packs,.pc #cosmList .cosGrid.pick{grid-column:1/-1;grid-template-columns:repeat(5,minmax(0,1fr))}
+.pc #cosmList .cosGrid.packs{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pc #cosmList .cosGrid.mine{grid-column:1/-1;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.pc .cosGrid.mine>.cosSlotRow.tile{grid-column:auto/span 2}
+.pc .cosGrid.mine>.cosSlotRow{grid-column:auto/span 4}
+.pc .cosGrid.mine>.cosLook{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,400px);align-items:center;justify-content:start;gap:18px;padding:10px 14px 12px}
+.pc .cosSlotRow.tile .cosSlotTx small{font-size:10.5px;letter-spacing:.02em}
+@media (max-height:700px){.pc #cosmList .cosSub .cosSubChip.cosSubChip{height:33px}.pc #cosmList .cosSub{gap:4px;padding-top:4px}}
+.pc .cosGrid>.cosPack{grid-column:auto/span 2}
+.pc .cosGrid>.cosEmpty{justify-self:center;width:min(100%,460px)}
+.pc .cosTab .shopPanel>.cb{margin-top:14px}
 .pc .cosPanel{width:min(100%,620px)}
 .pc .cosScene{max-width:440px;height:280px}
 .pc .cosActions{width:min(100%,400px);align-self:center}
-@media (hover:hover){.pc .cosCard:hover,.pc .cosPack:hover,.pc .cosSlotRow:hover{transform:translateY(-3px)}.pc .cosChip:hover,.pc .cosSubChip:hover{filter:brightness(1.12)}}
+@media (hover:hover){.pc .cosCard:hover,.pc .cosPack:hover,.pc .cosSlotRow:hover{transform:translateY(-3px)}.pc .cosChip:hover,.pc .cosSubChip:hover,.pc .cosSort:hover,.pc .cosBack:hover{filter:brightness(1.12)}
+  .pc #cosmList .cosNav .cosChip:not(.on):hover,.pc .cosSeg button:not(.on):hover{background:rgba(255,255,255,.1);color:#fff;filter:none}}
 
 
 @media (prefers-reduced-motion:reduce){#cur svg{transition:none}}
@@ -1355,6 +1493,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
   <symbol id="ic-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" fill="rgba(255,255,255,.25)"/><path d="M12 9v4.4l2.9 1.8M9.5 2.8h5"/></symbol>
   <symbol id="ic-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4.5c4-2.2 7 2.2 13 0v9c-6 2.2-9-2.2-13 0z" fill="currentColor"/></symbol>
   <symbol id="ic-drop" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="14.5" r="6.5"/><path d="M12 8.2c0-2.6 1.4-4.4 3.6-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="ic-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+  <symbol id="ic-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M4.5 15.5L8 19l3.5-3.5M16 19V5M12.5 8.5L16 5l3.5 3.5"/></symbol>
   <symbol id="ic-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8z"/></symbol>
 </svg>
 <div class="bg" id="bg"><i class="a"></i><i class="b"></i></div>
@@ -7460,31 +7600,63 @@ gemList.innerHTML = GEM_PACKS.map((k, i) => {
    ===================================================================== */
 const gemIcon = n => '<svg class="gi" aria-hidden="true"><use href="#gem"/></svg><b>' + fmt(n) + '</b>';
 const CosUi = {
-  view: 'slot', group: 'world', slot: 'fruitSkin', filter: 'all', sort: 'rarity',
+  view: 'slot', group: 'world', slot: 'fruitSkin', filter: 'all', sort: 'rarity', tools: false,
+  /* Navigation in zwei Zeilen: oben die Bereiche (Packs, Meine Sachen, Gruppen) als Leiste, darunter die Kategorien der Gruppe als
+     wischbare Reihe mit Filter-Knopf; Filter und Sortierung klappen darunter auf. Am PC steht die Navigation als Seitenleiste links,
+     Filter und Sortierung sind dort immer offen. Auf hohen Bildschirmen und am PC bleibt sie stehen, nur das Raster scrollt (scroller). */
   render() {
     const el = cosmList; el.textContent = '';
     const top = document.createElement('div'); top.className = 'cosTop';
-    // Hauptnavigation: Packs, Meine Sachen, Gruppen
-    const nav = document.createElement('div'); nav.className = 'cosNav';
-    const navBtn = (id, label, on) => { const b = document.createElement('button'); b.className = 'cosChip' + (on ? ' on' : ''); b.dataset.nav = id; b.textContent = label; return b; };
+    const side = document.createElement('div'); side.className = 'cosSide';
+    const nav = document.createElement('div'); nav.className = 'cosNav'; nav.setAttribute('role', 'group'); nav.setAttribute('aria-label', 'Bereich');
+    const navBtn = (id, label, on) => { const b = document.createElement('button'); b.className = 'cosChip' + (on ? ' on' : ''); b.dataset.nav = id; b.textContent = label; if (on) b.setAttribute('aria-current', 'true'); return b; };
     nav.append(navBtn('packs', 'Packs', this.view === 'packs'), navBtn('mine', 'Meine Sachen', this.view === 'mine' || this.view === 'pick'));
     COSMETIC_GROUPS.forEach(g => nav.append(navBtn('g:' + g.id, g.name, this.view === 'slot' && this.group === g.id)));
-    top.appendChild(nav);
+    side.appendChild(nav);
+    let sub = null;
     if (this.view === 'slot') {
-      const sub = document.createElement('div'); sub.className = 'cosSub';
+      sub = document.createElement('div'); sub.className = 'cosSub' + (COSMETIC_SLOTS.filter(s => s.group === this.group).length <= 3 ? ' few' : ''); sub.setAttribute('role', 'group'); sub.setAttribute('aria-label', 'Kategorie');   // few: wenige Kategorien teilen sich die Breite
+      sub.dataset.cap = (COSMETIC_GROUPS.find(g => g.id === this.group) || {}).name || '';   // Überschrift der Seitenleiste am PC
       COSMETIC_SLOTS.filter(s => s.group === this.group).forEach(s => { const b = navBtn('s:' + s.id, s.short, this.slot === s.id); b.className = 'cosSubChip' + (this.slot === s.id ? ' on' : ''); sub.appendChild(b); });
-      top.appendChild(sub);
-      const tools = document.createElement('div'); tools.className = 'cosTools';
+      side.appendChild(sub);
+    }
+    top.appendChild(side);
+    if (sub) {
+      // Filter und Sortierung: selten gebraucht, darum eingeklappt hinter einem Knopf (Punkt = Filter oder Sortierung aktiv)
+      const fb = document.createElement('button'); fb.className = 'cosFilt' + (this.tools ? ' open' : '') + (this.filter !== 'all' || this.sort !== 'rarity' ? ' act' : ''); fb.dataset.tools = '1';
+      fb.setAttribute('aria-label', 'Filter und Sortierung'); fb.setAttribute('aria-expanded', this.tools ? 'true' : 'false');
+      fb.innerHTML = '<svg aria-hidden="true"><use href="#ic-filter"/></svg>';
+      const tools = document.createElement('div'); tools.className = 'cosTools' + (this.tools ? ' open' : '');
       tools.innerHTML = '<div class="cosSeg" role="group" aria-label="Filter">' + [['all', 'Alle'], ['own', 'Besitze ich'], ['miss', 'Fehlt mir']].map(([k, l]) => '<button data-filter="' + k + '" class="' + (this.filter === k ? 'on' : '') + '">' + l + '</button>').join('') + '</div>'
-        + '<button class="cosSort" data-sort="1">' + (this.sort === 'rarity' ? 'Nach Rarität' : 'Nach Preis') + '</button>';
-      top.appendChild(tools);
+        + '<button class="cosSort" data-sort="1"><svg aria-hidden="true"><use href="#ic-sort"/></svg><span>' + (this.sort === 'rarity' ? 'Nach Rarität' : 'Nach Preis') + '</span></button>';
+      top.append(fb, tools);
     }
     el.appendChild(top);
-    const grid = document.createElement('div'); grid.className = 'cosGrid';
+    const grid = document.createElement('div'); grid.className = 'cosGrid' + (this.view !== 'slot' ? ' ' + this.view : '');   // packs | mine | pick: eigene Raster
     el.appendChild(grid);
     if (this.view === 'packs') this.renderPacks(grid);
     else if (this.view === 'mine') this.renderMine(grid);
     else this.renderItems(grid, this.view === 'pick');
+    this.keepOn(nav); if (sub) this.keepOn(sub);
+  },
+  /* Wischbare Reihe: aktiven Eintrag in die Mitte holen, Ränder nur dort ausblenden, wo noch etwas folgt */
+  keepOn(box) {
+    const on = box.querySelector('.on');
+    if (on && box.scrollWidth > box.clientWidth + 1) box.scrollLeft = on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2;
+    this.fadeX(box)();
+  },
+  fadeX(box) {
+    const f = () => { box.classList.toggle('fL', box.scrollLeft > 2); box.classList.toggle('fR', box.scrollLeft + box.clientWidth < box.scrollWidth - 2); };
+    box.addEventListener('scroll', f, { passive: true }); return f;
+  },
+  /* Der Bereich, der wirklich scrollt: das Raster (Navigation bleibt stehen) oder auf kleinen Bildschirmen die ganze Liste */
+  scroller() { const g = cosmList.querySelector('.cosGrid'); return g && /auto|scroll/.test(getComputedStyle(g).overflowY) ? g : cosmList; },
+  /* Leerer Zustand: Symbol, Überschrift, ein Satz und der nächste Schritt als Knopf (btn = [data-Schlüssel, Wert, Beschriftung]) */
+  emptyBox(icon, title, text, btn) {
+    const d = document.createElement('div'); d.className = 'cosEmpty'; d.setAttribute('role', 'note');
+    d.innerHTML = '<i class="cosEmptyIc" aria-hidden="true"><svg><use href="#' + icon + '"/></svg></i><b>' + title + '</b><span>' + text + '</span>';
+    if (btn) { const b = document.createElement('button'); b.className = 'cb small c-green'; b.dataset[btn[0]] = btn[1]; b.innerHTML = '<span>' + btn[2] + '</span>'; d.appendChild(b); }
+    return d;
   },
   items(slot) { return [COS_DEFAULT[slot]].concat(COSMETICS_CATALOG.filter(it => it.slot === slot && cosVisible(it))); },
   renderItems(grid, pick) {
@@ -7495,11 +7667,15 @@ const CosUi = {
     const ro = it => (it.id === 'default' ? -1 : RARITIES[it.rarity].order);
     list.sort((a, b) => (this.sort === 'price' && !pick ? ((a.price == null ? 1e9 : a.price) - (b.price == null ? 1e9 : b.price)) : 0) || ro(a) - ro(b) || a.name.localeCompare(b.name));
     if (pick) {
-      const h = document.createElement('p'); h.className = 'cosHead'; h.textContent = SLOT_BY_ID[this.slot].name + ': wähle aus deinen Sachen';
+      const h = document.createElement('div'); h.className = 'cosHead cosPickHead';
+      h.innerHTML = '<button class="cosBack" data-nav="mine" aria-label="Zurück zu Meine Sachen"><svg aria-hidden="true"><use href="#ic-back"/></svg></button><span>' + escapeHtml(SLOT_BY_ID[this.slot].name) + ': wähle aus deinen Sachen</span>';
       grid.appendChild(h);
     }
     list.forEach(it => grid.appendChild(this.card(it)));
-    if (!COSMETICS_CATALOG.some(it => it.slot === this.slot && cosVisible(it) && it.obtain === 'shop') && !pick) grid.appendChild(this.soon());   // nichts Kaufbares: Hinweis
+    const buyable = COSMETICS_CATALOG.some(it => it.slot === this.slot && cosVisible(it) && it.obtain === 'shop');
+    if (!buyable && !pick) grid.appendChild(this.soon());   // nichts Kaufbares: Hinweis
+    else if (!list.length) grid.appendChild(this.emptyBox('ic-check', 'Alles gesammelt!', 'In dieser Kategorie fehlt dir nichts mehr.', ['filter', 'all', 'Alle anzeigen']));
+    else if (pick && list.length === 1 && buyable) grid.appendChild(this.emptyBox('ic-bag', 'Bisher nur der Standard', 'Neue Designs für diese Kategorie findest du im Shop.', ['nav', 's:' + this.slot, 'Im Shop ansehen']));
   },
   soon() {
     const d = document.createElement('div'); d.className = 'soon'; d.setAttribute('role', 'note');
@@ -7541,18 +7717,32 @@ const CosUi = {
     });
   },
   renderMine(grid) {
+    // Noch nichts außer dem Standard: freundlicher Hinweis mit dem nächsten Schritt
+    if (!COSMETICS_CATALOG.some(it => cosVisible(it) && Cosmetics.owned(it.id))) grid.appendChild(this.emptyBox('ic-star', 'Noch alles Standard', 'Hol dir Skins, Gläser und Effekte – hier siehst du dann auf einen Blick, was du trägst.', ['nav', 'g:world', 'Im Shop stöbern']));
     COSMETIC_GROUPS.forEach(g => {
       const h = document.createElement('p'); h.className = 'cosHead'; h.textContent = g.name; grid.appendChild(h);
+      if (g.id === 'profile') grid.appendChild(this.lookRow());
       COSMETIC_SLOTS.filter(s => s.group === g.id).forEach(s => {
-        const it = Cosmetics.equipped(s.id), b = document.createElement('button');
-        b.className = 'cosSlotRow r-' + it.rarity; b.dataset.pick = s.id;
-        const th = document.createElement('div'); th.className = 'cosMini r-' + it.rarity; th.appendChild(cosThumb(it));
+        const it = Cosmetics.equipped(s.id), b = document.createElement('button'), tile = g.id === 'world';   // Spielwelt hat Bilder: große Kacheln; Sound und Profil als Zeilen
+        b.className = 'cosSlotRow r-' + it.rarity + (tile ? ' tile' : '') + (it.id === 'default' ? ' def' : ''); b.dataset.pick = s.id;
+        const th = document.createElement('div'); th.className = (tile ? 'cosThumb' : 'cosMini') + ' r-' + it.rarity; th.appendChild(cosThumb(it));
         const tx = document.createElement('span'); tx.className = 'cosSlotTx'; tx.innerHTML = '<small>' + escapeHtml(s.name) + '</small><b>' + escapeHtml(it.name) + '</b>';
         const n = this.items(s.id).filter(x => Cosmetics.owned(x.id)).length;
         const cnt = document.createElement('span'); cnt.className = 'cosCnt'; cnt.textContent = n + ' im Besitz';
+        b.setAttribute('aria-label', s.name + ': ' + it.name + ', ' + n + ' im Besitz – ändern');
         b.append(th, tx, cnt); grid.appendChild(b);
       });
     });
+  },
+  /* So sehen dich andere: Bestenlisten-Zeile mit Namensstil, Rahmen und Titel */
+  lookRow() {
+    const box = document.createElement('div'); box.className = 'cosLook';
+    const cap = document.createElement('small'); cap.className = 'cosLookCap'; cap.textContent = 'So sehen dich andere';
+    const row = document.createElement('div'); row.className = 'rRow';
+    row.innerHTML = '<i class="medal m1">1</i><span class="nm"><b></b><small>Bestenliste</small></span><span class="sc"></span>';
+    const b = row.querySelector('b'); b.textContent = Rank.name || 'Du'; row.querySelector('.sc').textContent = fmt(best);
+    decorateProfile(b, row, Cosmetics.profile());
+    box.append(cap, row); return box;
   },
   click(e) {
     const t = e.target.closest('button'); if (!t || !cosmList.contains(t)) return;
@@ -7561,8 +7751,13 @@ const CosUi = {
       const v = t.dataset.nav;
       if (v === 'packs' || v === 'mine') this.view = v;
       else if (v.startsWith('g:')) { this.view = 'slot'; this.group = v.slice(2); this.slot = COSMETIC_SLOTS.find(s => s.group === this.group).id; }
-      else if (v.startsWith('s:')) { this.view = 'slot'; this.slot = v.slice(2); }
+      else if (v.startsWith('s:')) { this.view = 'slot'; this.slot = v.slice(2); this.group = SLOT_BY_ID[this.slot].group; }
       this.render(); cosmList.scrollTop = 0; return;
+    }
+    if (t.dataset.tools) {   // Filter und Sortierung auf-/zuklappen (ohne die Liste neu aufzubauen)
+      this.tools = !this.tools; t.classList.toggle('open', this.tools); t.setAttribute('aria-expanded', this.tools ? 'true' : 'false');
+      const tl = cosmList.querySelector('.cosTools'); if (tl) tl.classList.toggle('open', this.tools);
+      return;
     }
     if (t.dataset.filter) { this.filter = t.dataset.filter; this.render(); return; }
     if (t.dataset.sort) { this.sort = this.sort === 'rarity' ? 'price' : 'rarity'; this.render(); return; }
@@ -7570,7 +7765,7 @@ const CosUi = {
     if (t.dataset.pack) { CosPreview.openPack(PACK_BY_ID[t.dataset.pack]); return; }
     if (t.dataset.id) CosPreview.openItem(cosItem(t.dataset.id, t.dataset.slot));
   },
-  refresh() { if (!cosmList.hidden) { const y = cosmList.scrollTop; this.render(); cosmList.scrollTop = y; } }
+  refresh() { if (!cosmList.hidden) { const y = this.scroller().scrollTop; this.render(); this.scroller().scrollTop = y; } }
 };
 function escapeHtml(s) { return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch])); }
 function achName(id) { const a = typeof ACH_BY_ID !== 'undefined' && ACH_BY_ID[id]; return a ? a.name : 'Erfolg'; }
@@ -7878,7 +8073,10 @@ const AchUi = {
   tier: 0, status: 'all', focus: null,
   render() {
     const total = ACHIEVEMENTS.length, done = ACHIEVEMENTS.filter(a => Ach.unlocked(a.id)).length, open = Ach.claimable().length;
-    $('achSum').innerHTML = '<b>' + done + '</b> von ' + total + ' freigeschaltet' + (open ? ' · <span class="achOpen">' + open + ' Belohnung' + (open > 1 ? 'en' : '') + ' abholbar</span>' : '');
+    // Kopf: Zahl, Fortschrittsbalken über alle Erfolge, abholbare Belohnungen als Marke
+    $('achSum').innerHTML = '<svg aria-hidden="true"><use href="#ic-trophy"/></svg><span class="achSumNum"><b>' + done + '</b> / ' + total + '</span><span class="achSumBar" aria-hidden="true"><i style="width:' + (total ? Math.round(done / total * 100) : 0) + '%"></i></span>'
+      + (open ? '<span class="achOpen">' + open + ' abholbar</span>' : '');
+    $('achSum').setAttribute('aria-label', done + ' von ' + total + ' freigeschaltet' + (open ? ', ' + open + ' Belohnung' + (open > 1 ? 'en' : '') + ' abholbar' : ''));
     const tb = $('achTiers'); tb.textContent = '';
     [0, 1, 2, 3, 4, 5, 6].forEach(t => { const b = document.createElement('button'); b.className = 'cosChip' + (this.tier === t ? ' on' : '') + (t ? ' tc' + t : ''); b.dataset.tier = t; b.textContent = t ? ACH_TIERS[t].name : 'Alle'; tb.appendChild(b); });
     $('achStatus').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.st === this.status));
@@ -7891,20 +8089,22 @@ const AchUi = {
     if (!list.length) { const p = document.createElement('p'); p.className = 'rankEmpty'; p.textContent = 'Keine Erfolge in dieser Auswahl.'; box.appendChild(p); }
     list.forEach(a => box.appendChild(this.row(a, st(a))));
     if (this.focus) { const el = box.querySelector('[data-ach="' + this.focus + '"]'); this.focus = null; if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); } }
+    achFade();
   },
   row(a, st) {
     const R = ERFOLG_REWARDS[a.tier] || {}, cur = Ach.progress(a), pct = Math.round(cur / a.goal * 100);
     const d = document.createElement('div'); d.className = 'achRow t' + a.tier + ' ' + st; d.dataset.ach = a.id; d.setAttribute('role', 'listitem');
     let rew = '';
     if (R.coins) rew += '<span class="achRew"><svg class="ci"><use href="#coin"/></svg>' + fmt(R.coins) + '</span>';
-    if (R.crates) rew += '<span class="achRew crate r-common"><i class="crIc"></i>' + R.crates + (R.crates === 1 ? ' Kiste' : ' Kisten') + '</span>';
+    if (R.crates) rew += '<span class="achRew crate"><svg class="ci" aria-hidden="true"><use href="#ic-crate"/></svg>' + R.crates + (R.crates === 1 ? ' Kiste' : ' Kisten') + '</span>';
     if (R.special && a.cosmetic && COS_BY_ID[a.cosmetic] && cosVisible(COS_BY_ID[a.cosmetic])) rew += '<button class="achRew special" data-prev="' + a.cosmetic + '"><svg aria-hidden="true"><use href="#ic-star"/></svg>' + escapeHtml(COS_BY_ID[a.cosmetic].name) + ' · Vorschau</button>';
     else if (R.special && a.cosmetic) rew += '<span class="achRew special soon"><svg aria-hidden="true"><use href="#ic-star"/></svg>Mythos-Special (folgt bald)</span>';
     const fmtv = v => (a.stat === 'playtime' ? (v >= 3600 ? fmt(Math.floor(v / 3600)) + ' h' : Math.floor(v / 60) + ' min') : a.stat === 'lb_top' ? (v > 0 ? 'Platz ' + (101 - v) : '–') : fmt(v));
     const goalTxt = a.stat === 'lb_top' ? 'Platz ' + (101 - a.goal) : fmtv(a.goal);
-    d.innerHTML = '<i class="achMedal"><svg aria-hidden="true"><use href="#' + (st === 'open' ? 'ic-trophy' : 'ic-check') + '"/></svg></i>'
+    // Medaille: Symbol steigt mit der Stufe (Stern, Pokal, Krone); der Balken steht nur bei offenen Erfolgen, danach zählt die Belohnung
+    d.innerHTML = '<i class="achMedal"><svg aria-hidden="true"><use href="#' + (a.tier >= 5 ? 'ic-crown' : a.tier >= 3 ? 'ic-trophy' : 'ic-star') + '"/></svg></i>'
       + '<div class="achTx"><span class="achTier">' + ACH_TIERS[a.tier].name + '</span><b>' + escapeHtml(a.name) + '</b><small>' + escapeHtml(a.desc) + '</small>'
-      + '<div class="achBar"><i style="width:' + pct + '%"></i><span>' + (st === 'open' ? fmtv(cur) + ' / ' + goalTxt : 'Geschafft') + '</span></div>'
+      + (st === 'open' ? '<div class="achBar"><i style="width:' + pct + '%"></i><span>' + fmtv(cur) + ' / ' + goalTxt + '</span></div>' : '')
       + '<div class="achRews">' + rew + '</div></div>'
       + (st === 'unlocked' && !Ach.ready(a) ? '<span class="achDone soon">Belohnung folgt</span>' : st === 'unlocked' ? '<button class="buy achClaim" data-claim="' + a.id + '"><span>Abholen</span></button>' : st === 'claimed' ? '<span class="achDone"><svg aria-hidden="true"><use href="#ic-check"/></svg>Abgeholt</span>' : '');
     return d;
@@ -7932,6 +8132,7 @@ function openAchievements(focus) {
   showScreen(scrAch); AchUi.render();
 }
 function closeAchievements() { hideScreen(scrAch); updateMenu(); showScreen(scrStart); }
+const achFade = CosUi.fadeX($('achTiers'));   // Stufen-Reihe: Ränder ausblenden, wo noch Stufen folgen
 scrAch.addEventListener('click', e => AchUi.click(e));
 $('btnAch').addEventListener('click', () => openAchievements());
 $('btnAchBack').addEventListener('click', closeAchievements);
@@ -8832,6 +9033,7 @@ function setShopTab(tab) {
   shopTab = tab;
   document.querySelectorAll('#scrShop .tab').forEach(b => { const on = b.dataset.shop === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   shopList.hidden = tab !== 'power'; gemList.hidden = tab !== 'gems'; cosmList.hidden = tab !== 'cosm';
+  scrShop.classList.toggle('cosTab', tab === 'cosm');   // Cosmetics: Fenster auf volle Höhe, damit es zwischen den Ansichten nicht springt
   if (tab === 'cosm') CosUi.render();
   $('shopSub').textContent = SHOP_SUB[tab];
   $('shopSub').hidden = tab === 'cosm';   // Platz für die Cosmetics-Navigation

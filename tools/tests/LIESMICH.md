@@ -11,5 +11,7 @@ Entwicklungs-Sitzung (`/tmp/claude-0/s/…/scratchpad`) und müssen in einer neu
   Darstellungs-Änderung Zahl für Zahl gleich sein.
 - `t_tunnel2.js` – Früchte dürfen nicht durcheinander durchfallen (`"deep":0`).
 - `t_pendloss.js` – vorgemerkte Kisten kommen trotz ständigem Fensterwechsel an (`OPEN=1` = erst alle Kisten öffnen).
+- `t_touch.js` – Cosmetics-Tab und Erfolge: echtes Touch-Wischen (CDP) in allen Reihen/Listen und Klick-Treffer mit `.hapHit` bei 390 × 844, 360 × 640, 320 × 460.
+- `t_lauf.js` – Durchlauf durch Shop, Meine Sachen, Erfolge, Kisten, Listen, Einstellungen und eine Runde (iPhone, PC 1440 × 900, PC 1000 × 600, reduzierte Bewegung); keine Seitenfehler.
 
 Vor jedem Veröffentlichen zusätzlich: `grep -o '^function [A-Za-z_$0-9]*' index.html | sort | uniq -d` muss leer sein.

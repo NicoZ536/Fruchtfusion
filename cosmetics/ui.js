@@ -120,7 +120,7 @@ ${pal('zucker')}
      ===================================================================== */
   const BL = '#05050f';
   css += `
-.uiT-retro{--ink:${BL};--cream:#e6f6dc;--gold:#ffd23f;--pn1:#1c1c4a;--pn2:#14143a;--pn3:#0c0c26;--ch1:#20205a;--ch2:#101036;--co1:#1a1a48;--co2:#0c0c2a;--scrim:rgba(2,2,12,.74);
+.uiT-retro{--uRad:0px;--ink:${BL};--cream:#e6f6dc;--gold:#ffd23f;--pn1:#1c1c4a;--pn2:#14143a;--pn3:#0c0c26;--ch1:#20205a;--ch2:#101036;--co1:#1a1a48;--co2:#0c0c2a;--scrim:rgba(2,2,12,.74);
   --bg1:#07071a;--bg2:#10103a;--bg3:#05050f;
   --uStage:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,rgba(255,255,255,0) 1px 3px),linear-gradient(rgba(57,255,106,.08) 1px,rgba(57,255,106,0) 1px) 50% 0/100% 26px,linear-gradient(90deg,rgba(57,255,106,.08) 1px,rgba(57,255,106,0) 1px) 50% 0/26px 100%,radial-gradient(120% 70% at 50% 34%,#2c2c92 0%,#151542 46%,#05050f 100%);
   --uRay:rgba(57,255,106,.05);
