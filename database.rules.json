@@ -98,7 +98,7 @@
         "i": {
           ".validate": "newData.hasChildren(['swap', 'shake', 'hammer'])",
           "$k": {
-            ".validate": "($k === 'swap' || $k === 'shake' || $k === 'hammer') && newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+            ".validate": "($k === 'swap' || $k === 'shake' || $k === 'hammer') && newData.isNumber() && newData.val() >= 0 && (newData.val() <= 15 || (data.exists() && newData.val() <= data.val()) || (!data.exists() && newData.val() <= 20))"
           }
         },
         "dp": {

@@ -91,6 +91,11 @@ const create = "!data.exists() && newData.child('sp').val() == 0 && newData.chil
   ") || (newData.child('c').val() <= 50 && newData.child('g').val() == 0 && " + Object.keys(PW).map(k => "newData.child('i').child('" + k + "').val() == 0").join(' && ') + '))';
 const num = (max) => ({ '.validate': 'newData.isNumber() && newData.val() >= 0 && newData.val() <= ' + max });
 const pw = { '.validate': "newData.hasChildren(['swap', 'shake', 'hammer'])", $k: { '.validate': "($k === 'swap' || $k === 'shake' || $k === 'hammer') && newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000" } };
+/* Vorrat je Power-up: höchstens PW_MAX gleichzeitig. Wer schon mehr hat (ältere Spielstände), darf nur noch verbrauchen;
+   beim Anlegen einer Geldbörse gilt die Übernahme-Grenze (20) aus der create-Regel. */
+const PW_MAX = +(html.match(/const PW_MAX = (\d+);/) || [])[1];
+if (!(PW_MAX > 0)) { console.error('PW_MAX fehlt in index.html'); process.exit(1); }
+const pwInv = { '.validate': "newData.hasChildren(['swap', 'shake', 'hammer'])", $k: { '.validate': "($k === 'swap' || $k === 'shake' || $k === 'hammer') && newData.isNumber() && newData.val() >= 0 && (newData.val() <= " + PW_MAX + " || (data.exists() && newData.val() <= data.val()) || (!data.exists() && newData.val() <= 20))" } };
 // Cosmetics: Besitz nur durch Kauf (Juwelen-Ausgabe ≥ 80 % des Katalogpreises), abgeholten Erfolg oder geöffnete Kiste
 const W = 'newData.parent().parent().parent()', Wo = 'data.parent().parent().parent()', R = "root.child('catalog').child('items').child($id)";
 const NR = 'newData.parent().parent().parent().parent().parent()';
@@ -131,7 +136,7 @@ const wallet = {
   '.validate': "newData.hasChildren(['c', 'g', 'cb', 'gb', 'sp', 'pg', 'b', 'i', 't', 'v', 'gs', 'crates']) && ((" + create + ') || (data.exists() && ((' + v1upgrade + ') || (' + v2update + ') || (' + crateMigrate + '))))',
   c: num(1000000000), g: num(1000000000), cb: num(2500), gb: num(40), sp: num(1000000000000), pg: num(1000000000), gs: num(1000000000),
   t: { '.validate': 'newData.val() === now' }, v: { '.validate': 'newData.val() === 2' },
-  b: pw, i: pw, dp: { $d: { '.validate': '$d.matches(/^[0-9]{5}$/) && newData.isBoolean()' } },
+  b: pw, i: pwInv, dp: { $d: { '.validate': '$d.matches(/^[0-9]{5}$/) && newData.isBoolean()' } },
   cosmetics: { owned: { $id: { '.validate': ownedRule } }, equipped: { $slot: { '.validate': eqRule } }, $other: { '.validate': false } },
   gifts: { $g: { '.validate': "$g.matches(/^[a-z0-9_]{1,40}$/) && newData.val() === true" } },   // einmalige Gutschriften (Merker)
   stats, crates, $other: { '.validate': false }
