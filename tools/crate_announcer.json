@@ -1,109 +1,74 @@
 {
- "_info": "Kisten-Ansager (Zusatz 04): feste epische Stimme, je Ansage genau 1 Datei audio/crate/announcer/<id>.mp3. Nicht Teil der Voice-Pack-Pflicht.",
+ "_info": "Kisten-Ansager (Entscheidung 09.12.2026): sagt NUR die Endstufe beim Aufgehen der Kiste und was drin war. Feste Stimme, je Ansage genau 1 Datei audio/crate/announcer/<id>.mp3 (192 kbit/s). Mehr Kraft bei höherer Seltenheit (Regie, Kompressor, Lautheit −18 … −13,5 LUFS, Hall ab Legendär). Nicht Teil der Voice-Pack-Pflicht.",
+ "voiceId": "ROTehqG6xSCK20XmBR4P",
+ "voiceName": "Manfred (ElevenLabs-Bibliothek, ultratiefe deutsche Männerstimme)",
+ "model": "eleven_v4",
  "lines": [
   {
-   "id": "crate_ready",
-   "anlass": "Stündliche Kiste ist da",
-   "text": "Eine Kiste wartet auf dich!",
-   "tags": "[excited]"
-  },
-  {
-   "id": "daily_crates_earned",
-   "anlass": "Challenge-Belohnung (Kisten) im Belohnungs-Popup",
-   "text": "Die Beute des Tages gehört dir!",
-   "tags": "[excited]"
-  },
-  {
-   "id": "crate_stack_full",
-   "anlass": "Vorrat der stündlichen Kisten voll",
-   "text": "Dein Vorrat ist voll!",
-   "tags": "[dramatically]"
-  },
-  {
-   "id": "crate_open_start",
-   "anlass": "Kiste landet zum Öffnen",
-   "text": "Öffne die Kiste!",
-   "tags": "[dramatically]"
-  },
-  {
-   "id": "crate_upgrade_rare",
-   "anlass": "Aufwertung auf Selten",
-   "text": "Aufgewertet: Selten!",
-   "tags": "[excited]"
-  },
-  {
-   "id": "crate_upgrade_epic",
-   "anlass": "Aufwertung auf Episch",
-   "text": "Aufgewertet: Episch!",
-   "tags": "[excited]"
-  },
-  {
-   "id": "crate_upgrade_legendary",
-   "anlass": "Aufwertung auf Legendär",
-   "text": "Aufgewertet: Legendär!",
-   "tags": "[excited]"
-  },
-  {
-   "id": "crate_upgrade_mythic",
-   "anlass": "Aufwertung auf Mythisch",
-   "text": "Aufgewertet: Mythisch!",
-   "tags": "[shouting]"
-  },
-  {
    "id": "crate_reveal_common",
-   "anlass": "Aufbruch, Endstufe Gewöhnlich",
-   "text": "Die Kiste bricht auf!",
-   "tags": "[dramatically]"
+   "anlass": "Kiste geht auf, Endstufe Gewöhnlich",
+   "tags": "[dramatically]",
+   "text": "Gewöhnlich.",
+   "lufs": -18
   },
   {
    "id": "crate_reveal_rare",
-   "anlass": "Aufbruch, Endstufe Selten",
-   "text": "Selten! Die Kiste ist offen!",
-   "tags": "[excited]"
+   "anlass": "Kiste geht auf, Endstufe Selten",
+   "tags": "[dramatically]",
+   "text": "Selten!",
+   "lufs": -17
   },
   {
    "id": "crate_reveal_epic",
-   "anlass": "Aufbruch, Endstufe Episch",
-   "text": "Episch! Spürst du diese Kraft?",
-   "tags": "[excited]"
+   "anlass": "Kiste geht auf, Endstufe Episch",
+   "tags": "[dramatically] [loudly]",
+   "text": "Episch!",
+   "lufs": -15.5
   },
   {
    "id": "crate_reveal_legendary",
-   "anlass": "Aufbruch, Endstufe Legendär",
-   "text": "Legendär! Ein Fund für die Ewigkeit!",
-   "tags": "[excited] … [dramatically]"
+   "anlass": "Kiste geht auf, Endstufe Legendär",
+   "tags": "[shouting]",
+   "text": "Legendär!",
+   "lufs": -14.5,
+   "hall": true
   },
   {
    "id": "crate_reveal_mythic",
-   "anlass": "Aufbruch, Endstufe Mythisch",
-   "text": "Mythisch! Die Legende wird wahr!",
-   "tags": "[shouting] … [dramatically]"
+   "anlass": "Kiste geht auf, Endstufe Mythisch",
+   "tags": "[shouting] [dramatically]",
+   "text": "Mythisch!!!",
+   "lufs": -13.5,
+   "hall": true
   },
   {
    "id": "crate_coins_found",
    "anlass": "Belohnung Münzen",
-   "text": "Münzen! Ein glänzender Schatz!",
-   "tags": "[excited]"
+   "tags": "[dramatically]",
+   "text": "Münzen!",
+   "lufs": -16
   },
   {
    "id": "crate_gems_found",
    "anlass": "Belohnung Juwelen",
-   "text": "Juwelen! Funkelnd und selten!",
-   "tags": "[excited]"
+   "tags": "[dramatically]",
+   "text": "Juwelen!",
+   "lufs": -16
   },
   {
    "id": "crate_cosmetic_found",
    "anlass": "Belohnung Cosmetic",
-   "text": "Ein neues Design gehört dir!",
-   "tags": "[excited]"
+   "tags": "[dramatically]",
+   "text": "Ein neues Design!",
+   "lufs": -16
   },
   {
    "id": "crate_special_found",
    "anlass": "Belohnung Special",
-   "text": "Ein Special! Nur die Glücklichsten finden es!",
-   "tags": "[excited] … [dramatically]"
+   "tags": "[shouting]",
+   "text": "Ein Special!",
+   "lufs": -14,
+   "hall": true
   }
- ],
- "voiceId": "RVGhIdYDt5rz6ZLqcVQq",
- "model": "eleven_v4"
+ ]
 }

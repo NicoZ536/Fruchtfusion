@@ -93,3 +93,10 @@ Dateien: `audio/crate/sfx/<id>.mp3` (MP3, auf den Pegel der Standard-Effekte nor
 | `kiste_bereit` | kiste_bereit_1.mp3 | 0,62 s |
 - **Kisten-Ansager: erzeugt** (08.12.2026). Stimme `RVGhIdYDt5rz6ZLqcVQq` (Voice Design, Runde 1, Vorschlag 3; Runde 2 „Arena-Ansager“ war zu übertrieben). 17 Ansagen mit `eleven_v4` und Regieanweisungen (siehe `tools/crate_announcer.json`), je Ansage die erste von 2 Aufnahmen, Stille abgeschnitten, −16,5 LUFS, Mono, 64 kbit/s. Alle 17 in `CRATE_VOICE_AVAIL`.
 - **Kisten-Ansager: Qualität verbessert** (09.12.2026). Neu aus den 128-kbit/s-Originalen von ElevenLabs aufbereitet (keine neue Generierung): Stille abgeschnitten, Hochpass 70 Hz, +2 dB Präsenz bei 3,2 kHz, +1,5 dB Glanz ab 9 kHz, −16 LUFS, Spitze −1,5 dBTP, Mono 44,1 kHz, **192 kbit/s** (vorher 64 kbit/s, doppelt verlustbehaftet kodiert). Laden mit `?v=<app-version>`, damit Geräte die neuen Dateien holen.
+
+## Neu ab 09.12.2026: nur Seltenheit und Fund
+
+- Entscheidung: Der Kisten-Ansager sagt nur noch die Endstufe beim Aufgehen und was drin war. Die 17 bisherigen Ansagen (Stimme `RVGhIdYDt5rz6ZLqcVQq`) sind entfernt.
+- Neue Stimme „Manfred“ (`ROTehqG6xSCK20XmBR4P`, ElevenLabs-Bibliothek; ausgewählt nach zwei Hörprobenrunden: KonradKlar, Mark, Meier, Frederick, Manfred, Felix – Manfred in normaler Stimmlage).
+- 9 Ansagen mit `eleven_v4`, je 2 Varianten, die bessere übernommen (Texte, Regie und Ziel-Lautheit in `tools/crate_announcer.json`): Gewöhnlich. · Selten! · Episch! · Legendär! · Mythisch!!! · Münzen! · Juwelen! · Ein neues Design! · Ein Special!
+- Aufbereitung: Stille abgeschnitten, Hochpass 55 Hz, ab Episch Kompressor, Hall ab Legendär und beim Special, Lautheit −18 (Gewöhnlich) bis −13,5 LUFS (Mythisch), Spitze −1 dBTP, Mono 44,1 kHz, 192 kbit/s.

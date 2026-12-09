@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-67">
+<meta name="app-version" content="2026.12.09-68">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1762,10 +1762,10 @@ const CRATE_ANNOUNCER = {
   name: 'Kisten-Ansager', voiceId: 'RVGhIdYDt5rz6ZLqcVQq',   // ElevenLabs Voice Design (08.12.2026), Ansagen mit eleven_v4 und Regieanweisungen
   profile: 'Tiefe, kraftvolle, trailerartige Männerstimme (ca. 45), sehr tief, episch und feierlich, mit Raumhall wie auf einer großen Bühne, klar verständlich; gesprochen mit Schwung (aufgeregt/dramatisch, bei Mythisch rufend), nie albern; Deutsch.'
 };
-const CRATE_VOICE_IDS = ['crate_ready', 'daily_crates_earned', 'crate_stack_full', 'crate_open_start', 'crate_upgrade_rare', 'crate_upgrade_epic',
-  'crate_upgrade_legendary', 'crate_upgrade_mythic', 'crate_reveal_common', 'crate_reveal_rare', 'crate_reveal_epic', 'crate_reveal_legendary',
-  'crate_reveal_mythic', 'crate_coins_found', 'crate_gems_found', 'crate_cosmetic_found', 'crate_special_found'];
-const CRATE_VOICE_AVAIL = CRATE_VOICE_IDS.slice();   // alle 17 vorhanden (08.12.2026); IDs ohne Datei hier weglassen
+/* Kisten-Ansager (Entscheidung 09.12.2026): sagt NUR die Endstufe, wenn die Kiste aufgeht, und was drin war – sonst nichts */
+const CRATE_VOICE_IDS = ['crate_reveal_common', 'crate_reveal_rare', 'crate_reveal_epic', 'crate_reveal_legendary', 'crate_reveal_mythic',
+  'crate_coins_found', 'crate_gems_found', 'crate_cosmetic_found', 'crate_special_found'];
+const CRATE_VOICE_AVAIL = CRATE_VOICE_IDS.slice();   // alle 9 vorhanden (09.12.2026, Stimme „Manfred“); IDs ohne Datei hier weglassen
 /* Kisten-Sounds (fest, nicht Teil der Soundeffekt-Packs): audio/crate/sfx/<id>.mp3, sonst Synth */
 const CRATE_SFX_IDS = ['kiste_landen', 'kiste_tipp', 'kiste_riss', 'kiste_aufwertung_rare', 'kiste_aufwertung_epic', 'kiste_aufwertung_legendary',
   'kiste_aufwertung_mythic', 'kiste_aufladen', 'kiste_aufbruch_common', 'kiste_aufbruch_rare', 'kiste_aufbruch_epic', 'kiste_aufbruch_legendary',
@@ -6759,7 +6759,7 @@ function maybeShowReward() {
   $('rewGems').textContent = '+' + fmt(gsum); $('rewGemRow').classList.toggle('none', gsum === 0);
   $('rewCrates').textContent = '+' + fmt(ksum); $('rewCrateRow').classList.toggle('none', ksum === 0); $('rewCrateLbl').textContent = ksum === 1 ? 'Kiste' : 'Kisten';
   showScreen(scrReward);
-  Sound.record(); Voice.say(ksum ? 'daily_crates_earned' : 'daily_belohnung', 5, 4); haptic([20, 30, 20, 30, 60]);
+  Sound.record(); Voice.say('daily_belohnung', 5, 4); haptic([20, 30, 20, 30, 60]);
   return true;
 }
 function collectReward() {
@@ -7405,9 +7405,9 @@ Crates = {
   resume() { const o = Wallet.q.op[0]; return o ? { id: o.id, res: o.res, p: this.waitFor(o.id) } : null; },
   afterWrite(sent) {
     if (sent.claim) {
-      Sound.crateReady(); Voice.say('crate_ready', 3, 3); haptic([14, 60, 22]);
+      Sound.crateReady(); haptic([14, 60, 22]);
       const h = this.hour();
-      if (h.full && !this.wasFull) { setTimeout(() => { Sound.crateFull(); Voice.say('crate_stack_full', 3, 4); }, 1600); }
+      if (h.full && !this.wasFull) { setTimeout(() => { Sound.crateFull(); }, 1600); }
       this.wasFull = h.full;
     }
     const op = sent.op && sent.op[0];
@@ -7656,7 +7656,7 @@ const CrateFx = {
       this.flashCrate = 1; this.shake(10 + (nx - prev) * 5, 0.32);
       this.emit(CRATE_TIERS[nx], X, Y, 26 + nx * 8, 'spark', 260);
       this.setTier(nx); this.ladder(Array.from({ length: nx - prev }, (_, k) => prev + k + 1));
-      haptic([24, 35, 30, 35, 40 + nx * 14 + (nx - prev - 1) * 20], 60 + nx * 10); Sound.crateUpgrade(T); Voice.say('crate_upgrade_' + T, 5, 2.5);
+      haptic([24, 35, 30, 35, 40 + nx * 14 + (nx - prev - 1) * 20], 60 + nx * 10); Sound.crateUpgrade(T);
     } else {
       const k = this.crack(c);
       this.shake(4 + k * 1.5, 0.16); this.emit(CRATE_TIERS[c.shown], X, Y, 8 + k * 3, 'spark', 160);
@@ -7824,7 +7824,6 @@ const CrateFx = {
           if (c.vy > 400) {
             c.vy = -c.vy * 0.25; this.shake(10, 0.25); haptic(18); Sound.crateLand(); this.squash(1.2);
             for (let i = 0; i < 26; i++) { const s = i % 2 ? 1 : -1; this.add('dust', X + s * S * 0.2, Y + S * 0.48, s * (120 + Math.random() * 240), -20 - Math.random() * 60, 6 + Math.random() * 8, 0.7, 'rgba(230,220,255,.5)'); }
-            Voice.say('crate_open_start', 4, 2);
           } else {
             c.vy = 0; c.phase = 'idle'; c.idle = 0;
             if (c.resume) { c.phase = 'resume'; this.hint('Deine Kiste wurde schon geöffnet', 'low'); this.setBtns([['Ergebnis anzeigen', 'c-green', () => this.startResume()]]); }
@@ -7995,7 +7994,7 @@ function openCrates() {
   Wallet.crateOff = 0; Wallet.claimRetry = false;
   SrvTime.ping().then(() => { CrateUi.refresh(); if (Crates.claimDue() || Crates.pendingGrants()) Wallet.schedule(100); });
   const h = Crates.hour();
-  if (h.full && performance.now() - Crates.lastSay > 60000) { Crates.lastSay = performance.now(); Sound.crateFull(); Voice.say('crate_stack_full', 3, 3); }
+  if (h.full && performance.now() - Crates.lastSay > 60000) { Crates.lastSay = performance.now(); Sound.crateFull(); }
 }
 function closeCrates() { hideScreen(scrCrates); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
 scrCrates.addEventListener('change', e => { const t = e.target.closest('select[data-dev]'); if (t) CrateDev[t.dataset.dev] = t.value; });
