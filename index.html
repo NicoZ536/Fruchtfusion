@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-83">
+<meta name="app-version" content="2026.12.09-84">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3829,8 +3829,14 @@ const CRATE_LIMITS = {
   coins: { common: 120, rare: 300, epic: 750, legendary: 1900, mythic: 5000 },    // höchstens so viele Münzen je Kiste (inkl. Ersatz)
   gems: { common: 1, rare: 3, epic: 7, legendary: 16, mythic: 40 },               // höchstens so viele Juwelen je Kiste
   hourMs: 3 * 3600000, hourStack: 3,                                               // Zeit-Kiste: alle 3 Stunden eine (Entscheidung 09.12.2026, vorher stündlich), höchstens 3 gestapelt
-  grantCap: 10, grantRate: 1 / 600                                                 // weitere Kisten: 10 auf einmal, 1 je 10 Minuten
+  grantCap: 10, grantRate: 1 / 600,                                                // nur noch für ältere Server-Regeln: 10 auf einmal, 1 je 10 Minuten
+  grantEpoch: 1793491200000, grantDay: 4, grantSlack: 30                           // Obergrenze je Konto insgesamt, siehe crateGrantCap (Epoch = 01.11.2026 UTC)
 };
+/* Kisten aus Challenge und Erfolgen kommen sofort in den Vorrat (Entscheidung 09.12.2026: kein Warten mehr, nur die Gratis-Kiste braucht ihre
+   3 Stunden). Schutz der Regeln ist seitdem eine Obergrenze für das ganze Konto statt eines Zeit-Budgets: alle Erfolgs-Kisten zusammen
+   + grantDay je Tag seit grantEpoch (mehr als Platz 1 der Tages-Challenge gibt es nicht) + grantSlack. Ehrlich ist das nie zu erreichen. */
+function crateGrantBase() { return ACHIEVEMENTS.reduce((a, x) => a + ((ERFOLG_REWARDS[x.tier] || {}).crates || 0), 0) + CRATE_LIMITS.grantSlack; }
+function crateGrantCap(now) { return crateGrantBase() + Math.floor(Math.max(0, now - CRATE_LIMITS.grantEpoch) / 86400000) * CRATE_LIMITS.grantDay; }
 /* Inhalt je Endstufe: drops = genau ein Fund (Gewicht w relativ; Menge min..max; cosmetic: Rarität nach Gewicht, nur kaufbare,
    noch nicht besessene Items), special = Chance auf ein mythisches Kisten-Special (obtain 'crate'; nur ab Episch) statt des Funds,
    fallback = Ersatz (genau eine Belohnung: coins ODER gems), wenn alle passenden Items besessen sind.
@@ -4482,6 +4488,7 @@ const Wallet = {
   /* Kisten kaufen: Münzen sind sofort abgezogen (Anzeige), die Kisten zählen erst im Vorrat, wenn der Server den Kauf gespeichert hat
      (Münzen und Kisten in einem Schreibvorgang). Lehnt der Server ab, wird der Kauf verworfen – die Münzen sind dann wieder da. */
   buyHold: false,
+  grantSlow: 0,   // Server hat noch die Regeln mit Zeit-Budget für Kisten-Gutschriften: so lange wie früher in Raten (neuer Versuch alle 3 Minuten)
   buyCrates(n) { const p = crateShopPrice(n); if (!p || this.q.kbq.length >= CRATE_BUY_QUEUE || !this.can(p)) return false; if (!this.q.kbq.length) this.buyHold = false; this.q.kbq.push(n); this.changed(); return true; },
   pending() {
     const q = this.q;
@@ -4564,7 +4571,7 @@ const Wallet = {
     if (!s || !Rank.uid || s.v !== 2 || this.legacy || this.crateLegacy || this.crateOff || this.giftOff || s.cr.mig) return null;
     const g = CRATE_GIFTS.find(x => x.uid === Rank.uid && !s.gifts[x.id]);
     if (!g) return null;
-    if (budget) { const dt = this.budgetDt(); if (Math.min(CRATE_LIMITS.grantCap, s.cr.kb + dt * CRATE_LIMITS.grantRate) < g.crates + this.q.kq.length) return null; }
+    if (budget && this.grantSlow) { const dt = this.budgetDt(); if (Math.min(CRATE_LIMITS.grantCap, s.cr.kb + dt * CRATE_LIMITS.grantRate) < g.crates + this.q.kq.length) return null; }
     return g;
   },
   /* Alte Geldbörse (v1) bzw. Kisten in früherer Form: sofort umstellen, auch wenn nichts anderes zu speichern ist
@@ -4701,6 +4708,8 @@ const Wallet = {
     if (!bad && sent.op && sent.op.length && !sent.opGone) { const o = this.q.op[0]; if (o && o.id === sent.op[0].id) { o.rj = (o.rj || 0) + 1; if (o.rj >= 2) { this.q.op.shift(); this.save(); if (cratesReady) Crates.failed(o); } } }
     // Kisten-Kauf abgelehnt (z. B. Regeln für den Kauf noch nicht veröffentlicht): einmal ohne den Kauf – geht das durch, wird er verworfen
     if (!bad && sent.kbuy && !this.buyHold) { this.buyHold = true; return this.run(); }
+    // Sofort-Gutschrift abgelehnt: Server hat noch das Zeit-Budget -> in Raten wie früher (alle 3 Minuten wird die Sofort-Gutschrift erneut versucht)
+    if (!bad && sent.kOver && !this.grantSlow) { this.grantSlow = Date.now(); return this.run(); }
     // Kisten-Gutschrift abgelehnt (z. B. neue Regeln noch nicht veröffentlicht): ohne sie erneut, Kisten bleiben vorgemerkt
     // Gutschrift abgelehnt (z. B. Regel für den Merker noch nicht veröffentlicht): nur sie zurückstellen – stündliche Kisten und andere Gutschriften laufen weiter
     if (!bad && sent.gift && !this.giftOff) { this.giftOff = Date.now(); return this.run(); }
@@ -4793,12 +4802,16 @@ const Wallet = {
         }
         if (q.op.length > 1 || q.kq.length) this.partial = true;
       } else if (!lite && !this.crateOff) {
-        const k = Math.min(q.kq.length, Math.floor(kAv));
+        // Gutschriften (Challenge, Erfolge) sofort und vollständig – begrenzt nur durch die Obergrenze des Kontos (crateGrantCap).
+        // grantSlow: Server hat noch die früheren Regeln (Zeit-Budget kb) -> wie früher höchstens so viele, wie das Budget hergibt
+        const est = SrvTime.now(), capLeft = Math.max(0, crateGrantCap((est === null ? Date.now() : est) - 60000) - c.kg);
+        const k = Math.min(q.kq.length, this.grantSlow ? Math.floor(kAv) : capLeft);
         out.k += k; out.kg += k; out.kb = Math.max(0, kAv - k); sent.kq = q.kq.slice(0, k);
+        sent.kOver = k > Math.floor(kAv);   // mehr als das frühere Budget: lehnt ein Server mit älteren Regeln ab
         if (k < q.kq.length) this.partial = true;
         // einmalige Gutschrift: komplett in einem Schreibvorgang (mit Merker), sonst später
         const gf = this.giftDue(false);
-        if (gf && out.kb >= gf.crates) { out.k += gf.crates; out.kg += gf.crates; out.kb = Math.max(0, out.kb - gf.crates); sent.gift = gf; }
+        if (gf && (this.grantSlow ? out.kb >= gf.crates : capLeft - k >= gf.crates)) { if (gf.crates > out.kb) sent.kOver = true; out.k += gf.crates; out.kg += gf.crates; out.kb = Math.max(0, out.kb - gf.crates); sent.gift = gf; }
         else if (gf) this.partial = true;
         const cl = cratesReady && !this.legacy ? Crates.claims(c, SrvTime.now()) : null;
         if (cl) { out.k += cl.k; out.hk += cl.k; out.hh += cl.k; out.h = cl.h; sent.claim = cl.k; }
@@ -8204,6 +8217,7 @@ Crates = {
      Zeit bis zur nächsten (ms), 0 = jetzt möglich, null = unbekannt */
   grantWait() {
     const s = Wallet.srv; if (!s || !Wallet.conf || s.v !== 2 || this.blocked()) return null;
+    if (!Wallet.grantSlow) return 0;   // Normalfall: Gutschriften kommen sofort (kein Zeit-Budget mehr)
     const L = CRATE_LIMITS, dt = Wallet.budgetDt(), av = Math.min(L.grantCap, s.cr.kb + dt * L.grantRate);
     return av >= 1 ? 0 : Math.ceil((1 - av) / L.grantRate) * 1000 + 1000;
   },
@@ -8230,7 +8244,7 @@ Crates = {
     const hEff = Math.max(c.h, est - (S - c.hh) * H), k = Math.max(0, Math.min(S - c.hh, Math.floor((est - hEff) / H)));
     return k ? { k, h: hEff + k * H } : null;
   },
-  grant(n, s) { for (let i = 0; i < n; i++) Wallet.q.kq.push({ s: String(s || '').slice(0, 12) }); Wallet.changed(); updateCrateBadge(); },
+  grant(n, s) { for (let i = 0; i < n; i++) Wallet.q.kq.push({ s: String(s || '').slice(0, 12) }); Wallet.changed(); Wallet.schedule(150); updateCrateBadge(); },   // gleich speichern: die Kisten sollen sofort im Vorrat sein
   /* Kisten kaufen (CRATE_SHOP): nur online und mit bestätigtem Guthaben; die Kisten kommen in den Vorrat, sobald der Server gespeichert hat */
   buying() { return Wallet.q.kbq.reduce((a, n) => a + n, 0); },
   canBuy() {
@@ -8317,6 +8331,7 @@ Crates = {
     // abgelehnte Kisten-Gutschrift bzw. einmalige Gutschrift: alle 3 Minuten neu versuchen (nicht für die ganze Sitzung abschalten)
     if (Wallet.crateOff && nowT - Wallet.crateOff > 180000) { Wallet.crateOff = 0; Wallet.schedule(300); }
     if (Wallet.giftOff && nowT - Wallet.giftOff > 180000) { Wallet.giftOff = 0; Wallet.schedule(300); }
+    if (Wallet.grantSlow && nowT - Wallet.grantSlow > 180000) { Wallet.grantSlow = 0; if (this.pendingGrants()) Wallet.schedule(300); }
     // Serverzeit noch unbekannt (z. B. Netz kurz weg): alle 10 Sekunden nachfragen
     if (SrvTime.off === null && Rank.on && nowT - this.pingT > 10000) { this.pingT = nowT; SrvTime.ping().then(() => { updateCrateBadge(); CrateUi.refresh(); }); }
     updateCrateBadge();

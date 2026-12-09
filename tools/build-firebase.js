@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const m = html.match(/\/\* CATALOG-START \*\/([\s\S]*?)\/\* CATALOG-END \*\//);
 if (!m) throw new Error('Katalog-Block nicht gefunden');
-const C = new Function(m[1] + '\nreturn { COSMETICS_CATALOG, COSMETIC_SLOTS, STAT_DEFS, CRATE_TIERS, CRATE_LIMITS, LOOT_TABLES, CRATE_CONF, CRATE_UPGRADE, CRATE_SHOP, crateTierDist, crateMaxTaps, crateUpgradePath, buildServerCatalog, ACHIEVEMENTS: typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : null };')();
+const C = new Function(m[1] + '\nreturn { COSMETICS_CATALOG, COSMETIC_SLOTS, STAT_DEFS, CRATE_TIERS, CRATE_LIMITS, LOOT_TABLES, CRATE_CONF, CRATE_UPGRADE, CRATE_SHOP, crateGrantBase, crateGrantCap, crateTierDist, crateMaxTaps, crateUpgradePath, buildServerCatalog, ACHIEVEMENTS: typeof ACHIEVEMENTS !== "undefined" ? ACHIEVEMENTS : null };')();
 /* Lootkisten (Zusatz 04): jede mögliche Belohnung muss in die Obergrenzen der Endstufe passen, Specials erst ab Episch,
    Specials insgesamt (ab Gewöhnlich mit Aufwertung) deutlich unter 1 % je Kiste */
 const DIST = C.crateTierDist();
@@ -74,6 +74,8 @@ if (!Array.isArray(C.CRATE_SHOP) || !C.CRATE_SHOP.length) throw new Error('CRATE
 C.CRATE_SHOP.forEach(x => { if (!(Number.isInteger(x.n) && x.n >= 1 && x.n <= 100 && Number.isInteger(x.price) && x.price >= 1)) throw new Error('CRATE_SHOP: ungültiges Angebot ' + JSON.stringify(x)); });
 if (new Set(C.CRATE_SHOP.map(x => x.n)).size !== C.CRATE_SHOP.length) throw new Error('CRATE_SHOP: jede Anzahl nur einmal');
 const buyOk = '(' + C.CRATE_SHOP.map(x => '(' + d('crates/k') + ' === ' + x.n + ' && ' + base('(' + E + ' + ' + x.price + ')', G2) + ')').join(' || ') + ')';
+const GRANT_BASE = C.crateGrantBase();
+if (!(GRANT_BASE > 0 && L.grantEpoch > 1e12 && L.grantDay > 0)) throw new Error('Kisten-Obergrenze (grantEpoch/grantDay/crateGrantBase) fehlt');
 const kEq = d('crates/k') + ' === ' + d('crates/hk') + ' + ' + d('crates/kg') + ' - ' + d('crates/o');
 const v2update = [
   o('v') + ' === 2', n('v') + ' === 2', "data.child('crates').child('k').exists()",
@@ -81,7 +83,8 @@ const v2update = [
     + ' || (' + d('crates/o') + ' === 0 && ' + d('crates/kg') + ' === 0 && ' + d('crates/hk') + ' === 0 && ' + buyOk + '))',
   d('gs') + ' >= 0',
   d('crates/o') + ' >= 0', d('crates/hk') + ' >= 0', d('crates/kg') + ' >= 0',
-  d('crates/kg') + ' + ' + n('crates/kb') + ' <= ' + o('crates/kb') + ' + ' + dtms + ' * ' + L.grantRate / 1000,
+  // Gutschriften (Challenge, Erfolge) ohne Wartezeit: begrenzt ist nur die Summe je Konto (alle Erfolgs-Kisten + grantDay je Tag seit grantEpoch + Reserve)
+  '(' + d('crates/kg') + ' === 0 || ' + n('crates/kg') + ' <= ' + GRANT_BASE + ' + (now - ' + L.grantEpoch + ') / 86400000 * ' + L.grantDay + ')',
   ...crateCommon
 ].join(' && ');
 // Umstellung der früheren Form (Zähler je Stufe n + Liste l) auf den einfachen Zähler k: nichts öffnen, nichts gutschreiben

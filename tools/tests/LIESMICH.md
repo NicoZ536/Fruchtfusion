@@ -12,6 +12,7 @@ Entwicklungs-Sitzung (`/tmp/claude-0/s/…/scratchpad`) und müssen in einer neu
 - `t_tunnel2.js` – Früchte dürfen nicht durcheinander durchfallen (`"deep":0`).
 - `t_pendloss.js` – vorgemerkte Kisten kommen trotz ständigem Fensterwechsel an (`OPEN=1` = erst alle Kisten öffnen).
 - `t_cratebuy.js` – Kisten kaufen: Anzeige (Handy, 320 × 460, PC), Kauf, „Sicher?“, Regel mit Manipulationsversuchen, ältere Regeln (zweiter Test-Server auf 8792 mit den Regeln vor dem Kauf: `PORT=8792 RULES=<alte Regeln> node mock3.js`), Schnellkauf, Neuladen mitten im Kauf.
+- `t_nowait.js` – Kisten aus Challenge/Erfolgen ohne Wartezeit: neue Regeln (alles sofort, Obergrenze je Konto), ältere Regeln auf 8792 (in Raten wie früher).
 - `t_touch.js` – Cosmetics-Tab und Erfolge: echtes Touch-Wischen (CDP) in allen Reihen/Listen und Klick-Treffer mit `.hapHit` bei 390 × 844, 360 × 640, 320 × 460.
 - `t_lauf.js` – Durchlauf durch Shop, Meine Sachen, Erfolge, Kisten, Listen, Einstellungen und eine Runde (iPhone, PC 1440 × 900, PC 1000 × 600, reduzierte Bewegung); keine Seitenfehler.
 
