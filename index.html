@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-80">
+<meta name="app-version" content="2026.12.09-81">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3029,6 +3029,7 @@ function buildSprites(k) {
   shadeSp = buildShade(k);
   shadowSp = buildSoft(k, 60, [0, 'rgba(10,2,40,.6)', 0.7, 'rgba(10,2,40,.52)', 0.86, 'rgba(10,2,40,.26)', 1, 'rgba(10,2,40,0)']);   // Kontaktschatten: dichter Kern, weicher Saum
   glowSp = buildSoft(Math.min(k, 2), 60, [0, 'rgba(255,255,255,1)', 0.3, 'rgba(255,255,255,.55)', 1, 'rgba(255,255,255,0)']);
+  FxArt.build(k);   // Bilder der Standard-Effekte (Tropfen, Funken, Blitz, Staub)
 }
 
 /* Münze für die Flug-Animation */
@@ -3242,21 +3243,33 @@ function spawnRing(kind, x, y, r0, r1, max, col, w) {
   let r = rings[0];
   for (let i = 0; i < rings.length; i++) { if (!rings[i].on) { r = rings[i]; break; } if (rings[i].life / rings[i].max > r.life / r.max) r = rings[i]; }
   r.on = true; r.kind = kind; r.x = x; r.y = y; r.r0 = r0; r.r1 = r1; r.life = 0; r.max = max; r.col = col; r.w = w;
+  return r;
 }
+/* Ring mit Verzögerung (Echo einer Druckwelle): läuft erst nach delay Sekunden los (life < 0 = noch unsichtbar) */
+function fxRing(kind, x, y, r0, r1, max, col, w, delay) { spawnRing(kind, x, y, r0, r1, max, col, w).life = -delay; }
 const pops = [];
-for (let i = 0; i < 24; i++) pops.push({ on: false, x: 0, y: 0, text: '', font: '', life: 0, max: 1, rot: 0, vr: 0, col: '#fff' });
+for (let i = 0; i < 24; i++) pops.push({ on: false, x: 0, y: 0, text: '', font: '', life: 0, max: 1, rot: 0, vr: 0, col: '#fff', sz: 24, c0: '#fff', c1: '#fff', cm: null, dirty: false, cv: null, w: 0, h: 0, pw: 0, ph: 0, k: 0 });
+/* Punkte-Popup: Größe wächst mit Stufe und Kettenlänge, die Farbe zeigt die Kette (×1 Fruchtfarbe, ab ×2 die Combo-Farben).
+   Das Schriftbild wird beim ersten Zeichnen einmal vorgerendert (paintPopup), danach nur noch als Bild bewegt.
+   Es startet über der neuen Frucht (nicht auf ihrem Gesicht) und bleibt im Glas. */
 function spawnPopup(x, y, text, tier, combo) {
   let p = pops[0];
   for (let i = 0; i < pops.length; i++) { if (!pops[i].on) { p = pops[i]; break; } if (pops[i].life > p.life) p = pops[i]; }
-  const size = Math.round(20 + tier * 2.2 + Math.min(combo, 6) * 2);
+  const size = Math.round(20 + tier * 2.2 + (Math.min(combo, 6) - 1) * 3.4), R = RADII[tier];
+  x = clamp(x, 30, W - 30); y = Math.max(34, y - R * 0.5);
+  // ein älteres Popup an derselben Stelle (Kette) blendet sofort aus, damit sich die Zahlen nicht überlagern
+  for (let i = 0; i < pops.length; i++) { const q = pops[i]; if (q.on && q !== p && Math.abs(q.x - x) < 80 && Math.abs(q.y - 46 - y) < 56 && q.life < q.max * 0.72) q.life = q.max * 0.72; }
   p.on = true; p.x = x; p.y = y; p.text = text; p.font = '700 ' + size + 'px ' + FONT;
   p.life = 0; p.max = 1.0; p.rot = (Math.random() - 0.5) * 0.2; p.vr = (Math.random() - 0.5) * 0.5; p.col = FRUITS[tier].light;
+  const cc = combo >= 2 ? COMBO_COLS[(combo - 2) % COMBO_COLS.length] : null;
+  p.sz = size; p.c0 = cc ? cc[0] : '#ffffff'; p.cm = cc ? null : FRUITS[tier].light; p.c1 = cc ? cc[1] : FRUITS[tier].base; p.dirty = true;
 }
 const combo = { on: false, t: 0, n: 0, text: '' };
 const banner = { on: false, t: 0, text: '' };
-const comboGrads = [];
-let bannerGrad = null;
-const COMBO_FONT = '700 80px ' + FONT, COMBO_LABEL = '700 20px ' + FONT, BANNER_FONT = '700 50px ' + FONT, HINT_FONT = '700 18px ' + FONT;
+/* Vorgerenderte Schriftbilder (einmal je Text gemalt, im Bild nur noch skaliert): Combo, Banner, „Letzter Zug“ */
+const comboArt = { cv: null, w: 0, h: 0, pw: 0, ph: 0, k: 0, n: -1 };
+const bannerArt = { cv: null, w: 0, h: 0, pw: 0, ph: 0, k: 0, key: '' };
+const lastArt = { cv: null, w: 0, h: 0, pw: 0, ph: 0, k: 0, c0: '', c1: '' };
 const COMBO_COLS = [['#ffe259', '#ff8a3d'], ['#ff9ab0', '#ff3d7f'], ['#f2a0ff', '#8f5bff'], ['#8fd3ff', '#2f8bff'], ['#9effc8', '#18c98a']];
 
 const AMB = [];
@@ -4714,6 +4727,7 @@ function collide(A, B, dt) {
 function firstImpact(b, force) {
   b.thud = true;
   if (force > 220) Sound.thud(b.tier, force);   // Vibration kommt aus Haptics.bump (jeder Stoß)
+  fxLand(b, force);   // nur Optik: Staubwölkchen unter der Frucht
 }
 /* Kontakt mit statischer Wand (Normale zeigt ins Gefäß) */
 function wallContact(b, nx, ny, pen, dt) {
@@ -5022,29 +5036,223 @@ function finishMerge(m) {
 /* =====================================================================
    9. EFFEKTE
    ===================================================================== */
-function burst(x, y, tier, n, speed, life) {
-  const f = FRUITS[tier];
+/* Eigener Zufall nur für die Optik: Effekte ziehen ihre zusätzlichen Zufallswerte hier, nie aus Math.random – die Zufallsfolge,
+   die auch die Physik benutzt (Drall beim Rückstoß, Startwinkel), bleibt so von neuen Effekten unberührt. */
+const fxRnd = rng(0x5eed1e);
+const FX_LITE = 1 / 40;        // geglättete Bildzeit, ab der Zusatzebenen entfallen (wie bei den Effekt-Modulen)
+const INK = '#1b0f4a';         // Tuschkontur der Schrift im Spielfeld
+const FLASH_R = 64;            // Halbmesser des Blitz-Sprites (Weltmaß)
+let fxK = 1, fxTx = 0, fxTy = 0;   // Grundtransformation der Spielwelt im aktuellen Bild (Sprites ohne save/restore zeichnen)
+
+/* Vorgerenderte Bilder der Standard-Effekte (einmal je Auflösung): Safttropfen und Funkelsterne je Stufe in der Fruchtfarbe,
+   Blitz mit Strahlen, Staubwölkchen, Saft/Schale/Fruchtfleisch der platzenden Wassermelone. Im Bild nur noch drawImage. */
+function paintDrop(c, R, hi, mid, lo) {
+  const g = c.createRadialGradient(-R * 0.34, -R * 0.38, R * 0.08, 0, 0, R);
+  g.addColorStop(0, hi); g.addColorStop(0.5, mid); g.addColorStop(1, lo);
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * 0.95, 0, TAU); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.88)'; c.beginPath(); c.ellipse(-R * 0.36, -R * 0.4, R * 0.25, R * 0.15, -0.6, 0, TAU); c.fill();   // Glanzpunkt oben links
+  c.fillStyle = 'rgba(255,255,255,.3)'; c.beginPath(); c.arc(R * 0.38, R * 0.42, R * 0.13, 0, TAU); c.fill();                        // Gegenlicht unten rechts
+}
+function paintSpark(c, R, col) {
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, R * 0.8);
+  g.addColorStop(0, hexA(col, 0.75)); g.addColorStop(0.45, hexA(col, 0.28)); g.addColorStop(1, hexA(col, 0));
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * 0.8, 0, TAU); c.fill();
+  c.fillStyle = '#ffffff'; c.beginPath();   // vierzackiger Stern mit eingezogenen Flanken
+  for (let i = 0; i < 4; i++) { const a = i * TAU / 4, b = a + TAU / 8; c.lineTo(Math.cos(a) * R, Math.sin(a) * R); c.lineTo(Math.cos(b) * R * 0.15, Math.sin(b) * R * 0.15); }
+  c.closePath(); c.fill();
+}
+function paintFlash(c, R) {
+  const g = c.createRadialGradient(0, 0, 0, 0, 0, R * 0.62);
+  g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.35, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * 0.62, 0, TAU); c.fill();
+  for (let i = 0; i < 12; i++) {   // Strahlen: abwechselnd lang und kurz, zur Spitze hin durchsichtig
+    const a = i * TAU / 12, len = R * (i % 2 ? 0.66 : 1), w = R * (i % 2 ? 0.035 : 0.055);
+    const lg = c.createLinearGradient(0, 0, Math.cos(a) * len, Math.sin(a) * len);
+    lg.addColorStop(0, 'rgba(255,255,255,.9)'); lg.addColorStop(0.35, 'rgba(255,255,255,.5)'); lg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = lg; c.beginPath();
+    c.moveTo(Math.cos(a + 1.57) * w, Math.sin(a + 1.57) * w); c.lineTo(Math.cos(a) * len, Math.sin(a) * len); c.lineTo(Math.cos(a - 1.57) * w, Math.sin(a - 1.57) * w);
+    c.closePath(); c.fill();
+  }
+}
+/* Stück der Schale: Kreisring-Ausschnitt mit Schale, hellem Rand und Fruchtfleisch */
+function paintRind(c, R, skin, stripe) {
+  const a0 = -2.25, a1 = -0.9, cy = R * 0.62;
+  const seg = (ro, ri) => { c.beginPath(); c.arc(0, cy, ro, a0, a1); c.arc(0, cy, ri, a1, a0, true); c.closePath(); };
+  c.lineJoin = 'round';
+  seg(R * 1.5, R * 0.72); c.fillStyle = '#ff4d6d'; c.fill(); c.strokeStyle = '#145f2f'; c.lineWidth = R * 0.13; c.stroke();
+  seg(R * 1.5, R * 1.18); c.fillStyle = '#eaffd9'; c.fill();
+  seg(R * 1.5, R * 1.27); c.fillStyle = skin; c.fill();
+  c.strokeStyle = stripe; c.lineWidth = R * 0.11;
+  for (let i = 0; i < 3; i++) { const a = a0 + (i + 0.5) * (a1 - a0) / 3; c.beginPath(); c.moveTo(Math.cos(a) * R * 1.29, cy + Math.sin(a) * R * 1.29); c.lineTo(Math.cos(a) * R * 1.47, cy + Math.sin(a) * R * 1.47); c.stroke(); }
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = R * 0.07; c.lineCap = 'round'; c.beginPath(); c.arc(0, cy, R * 1.4, a0 + 0.15, a0 + 0.6); c.stroke();
+  c.fillStyle = '#2a1016'; c.beginPath(); c.ellipse(R * 0.08, cy - R * 0.92, R * 0.07, R * 0.12, 0.3, 0, TAU); c.fill();
+}
+/* Stück Fruchtfleisch: runder Brocken mit Licht oben links und einem Kern */
+function paintFlesh(c, R, col) {
+  c.beginPath();   // weicher, unregelmäßiger Umriss: Bögen durch die Mitten von sieben Stützpunkten
+  for (let i = 0; i <= 7; i++) {
+    const a0 = i * TAU / 7, r0 = R * (0.7 + 0.22 * ((i * 5) % 3) / 2), a1 = (i + 1) * TAU / 7, r1 = R * (0.7 + 0.22 * (((i + 1) % 7 * 5) % 3) / 2);
+    const x0 = Math.cos(a0) * r0, y0 = Math.sin(a0) * r0, mx = (x0 + Math.cos(a1) * r1) / 2, my = (y0 + Math.sin(a1) * r1) / 2;
+    if (i) c.quadraticCurveTo(x0, y0, mx, my); else c.moveTo(mx, my);
+  }
+  c.closePath(); c.lineJoin = 'round';
+  const g = c.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R);
+  g.addColorStop(0, '#ffd2da'); g.addColorStop(0.4, col); g.addColorStop(1, '#d4203f');
+  c.fillStyle = g; c.strokeStyle = '#c2183a'; c.lineWidth = R * 0.14; c.stroke(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(-R * 0.28, -R * 0.32, R * 0.2, R * 0.11, -0.6, 0, TAU); c.fill();
+  c.fillStyle = '#2a1016'; c.beginPath(); c.ellipse(R * 0.22, R * 0.18, R * 0.09, R * 0.15, 0.5, 0, TAU); c.fill();
+}
+const FxArt = {
+  k: 0, drop: [], spark: [], flash: null, puff: null, byCol: {},
+  cvOf(R, k, fn, a, b, d, e) { const cv = makeCanvas(2 * R * k + 2, 2 * R * k + 2), c = cv.getContext('2d'); c.setTransform(k, 0, 0, k, cv.width / 2, cv.height / 2); fn(c, R, a, b, d, e); return cv; },
+  build(k0) {
+    const k = clamp(k0, 1, 2.5);
+    if (Math.abs(k - this.k) < 0.02) return;
+    this.k = k; this.drop = []; this.spark = []; this.byCol = {};
+    for (let t = 0; t < 10; t++) {
+      const f = FRUITS[t];
+      this.drop.push([this.cvOf(9, k, paintDrop, f.light, f.base, f.dark), this.cvOf(9, k, paintDrop, f.light, f.light, f.base)]);
+      this.spark.push(this.cvOf(12, k, paintSpark, f.light));
+    }
+    this.flash = this.cvOf(FLASH_R, Math.min(k, 2), paintFlash);
+    this.puff = buildSoft(Math.min(k, 2), 16, [0, 'rgba(226,218,255,.9)', 0.45, 'rgba(214,204,255,.5)', 1, 'rgba(206,196,255,0)']).cv;
+    for (let i = 0; i < JUICE.length; i++) this.byCol[JUICE[i]] = this.cvOf(9, k, paintDrop, '#ffc2cc', JUICE[i], '#c2183a');
+    const stripes = ['#145f2f', '#0d4a23', '#2fae5e'];
+    for (let i = 0; i < RIND.length; i++) this.byCol[RIND[i]] = this.cvOf(16, k, paintRind, RIND[i], stripes[i]);
+    for (let i = 0; i < FLESH.length; i++) this.byCol[FLESH[i]] = this.cvOf(12, k, paintFlesh, FLESH[i]);
+  }
+};
+/* Schrift mit Tuschkontur vorrendern (Punkte-Popups, Combo, Banner, „Letzter Zug“): harter Schatten nach unten, Verlauf von oben
+   nach unten, Glanz auf der oberen Hälfte – wie die Bänder der Oberfläche. L = { cv, w, h, pw, ph, k } wird wiederverwendet;
+   der Canvas wächst nur, wenn ein Text nicht hineinpasst (keine Allokation pro Bild). */
+const LBL_M = makeCanvas(4, 4).getContext('2d');
+function labelBegin(L, w, h) {
+  const k = clamp(fxK, 1, 3), pw = Math.ceil(w * k), ph = Math.ceil(h * k);
+  if (!L.cv) L.cv = makeCanvas(pw, ph);
+  else if (L.cv.width < pw || L.cv.height < ph) { L.cv.width = Math.max(L.cv.width, pw); L.cv.height = Math.max(L.cv.height, ph); }
+  const c = L.cv.getContext('2d');
+  c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, L.cv.width, L.cv.height);
+  c.setTransform(k, 0, 0, k, pw / 2, ph / 2);
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  L.w = w; L.h = h; L.pw = pw; L.ph = ph; L.k = k;
+  return c;
+}
+function labelWidth(text, px) { LBL_M.font = '700 ' + px + 'px ' + FONT; return LBL_M.measureText(text).width; }
+function labelText(c, text, px, x, y, c0, c1, ink, inkW, cMid) {
+  c.font = '700 ' + px + 'px ' + FONT;
+  c.strokeStyle = ink; c.lineWidth = inkW;
+  c.strokeText(text, x, y + px * 0.09);   // harter Schlagschatten nach unten
+  c.strokeText(text, x, y);
+  const g = c.createLinearGradient(0, y - px * 0.4, 0, y + px * 0.4);
+  g.addColorStop(0, c0); if (cMid) g.addColorStop(0.42, cMid); g.addColorStop(1, c1);
+  c.fillStyle = g; c.fillText(text, x, y);
+  c.save(); c.beginPath(); c.rect(x - 1200, y - px, 2400, px * 0.9); c.clip();   // Glanz: obere Hälfte heller
+  c.globalAlpha = 0.34; c.fillStyle = '#ffffff'; c.fillText(text, x, y); c.restore();
+}
+function paintPopup(p) {
+  const px = p.sz, c = labelBegin(p, labelWidth(p.text, px) + px * 0.8, px * 1.6);
+  labelText(c, p.text, px, 0, -px * 0.03, p.c0, p.c1, INK, Math.max(4.5, px * 0.24), p.cm);
+  p.dirty = false;
+}
+function paintCombo(n, text) {
+  const cols = COMBO_COLS[Math.max(0, n - 2) % COMBO_COLS.length], c = labelBegin(comboArt, Math.max(150, labelWidth(text, 70) + 60), 128);
+  labelText(c, 'C O M B O', 17, 0, -44, '#ffffff', '#ffe9a8', INK, 5.5, null);
+  labelText(c, text, 70, 0, 12, cols[0], cols[1], INK, 12, null);
+}
+const RECORD_TEXT = 'Neuer Rekord!', DAYBEST_TEXT = 'Tagesbest!';
+function paintBanner(text) {
+  const gold = text === RECORD_TEXT || text === DAYBEST_TEXT, px = 48, c = labelBegin(bannerArt, labelWidth(text, px) + 56, 84);
+  if (gold) labelText(c, text, px, 0, 0, '#fff6c2', '#ff9d2e', INK, 10, '#ffd23f');
+  else labelText(c, text, px, 0, 0, '#eaffd9', '#ff6b8a', INK, 10, '#7cf0a0');
+}
+function paintLast(L) {
+  const c = labelBegin(lastArt, labelWidth('LETZTER ZUG!', 24) + 34, 46);
+  labelText(c, 'LETZTER ZUG!', 24, 0, 0, '#ffffff', L.lastText, L.lastStroke, 7, L.lastText);
+}
+/* Vorgerendertes Schriftbild zeichnen: Mitte bei (x, y) in Weltmaß, Größe s, Drehung rot – ohne save/restore */
+function drawLabel(c, L, x, y, s, rot) {
+  const cs = Math.cos(rot) * s * fxK, sn = Math.sin(rot) * s * fxK;
+  c.setTransform(cs, sn, -sn, cs, fxK * x + fxTx, fxK * y + fxTy);
+  c.drawImage(L.cv, 0, 0, L.pw, L.ph, -L.w / 2, -L.h / 2, L.w, L.h);
+  c.setTransform(fxK, 0, 0, fxK, fxTx, fxTy);
+}
+/* Saft und Funken einer Frucht: Tropfen in der Fruchtfarbe (strecken sich in Flugrichtung) und Funkelsterne.
+   Die Zufallswerte aus Math.random bleiben in Zahl und Reihenfolge unverändert (siehe fxRnd). */
+function burst(x, y, tier, n, speed, life, rim) {
+  const f = FRUITS[tier], D = FxArt.drop[tier], S = FxArt.spark[tier], rr = rim || 0.5;   // rim: Startabstand vom Mittelpunkt (Anteil des Radius)
   for (let i = 0; i < n; i++) {
     const p = spawnP(), a = Math.random() * TAU, sp = speed * (0.35 + Math.random() * 0.65), R = RADII[tier];
-    p.x = x + Math.cos(a) * R * 0.5; p.y = y + Math.sin(a) * R * 0.5;
+    p.x = x + Math.cos(a) * R * rr; p.y = y + Math.sin(a) * R * rr;
     p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp - 120;
     p.life = 0; p.max = life * (0.6 + Math.random() * 0.7);
     p.kind = Math.random() < 0.28 ? 1 : 0;
     p.size = p.kind ? 1.5 + Math.random() * 2.5 : 2 + Math.random() * (2.5 + tier * 0.5);
     p.col = p.kind ? f.light : (Math.random() < 0.65 ? f.base : f.light);
     p.g = 900; p.drag = 0.985; p.rot = 0; p.vr = 0;
+    if (!D) continue;   // Sprites noch nicht gebaut: schlichte Punkte wie früher
+    if (p.kind) { p.kind = 6; p.img = S; p.size = 3.5 + p.size * 1.9; p.rot = fxRnd() * TAU; p.vr = (fxRnd() - 0.5) * 5; p.g = 420; }
+    else { p.kind = 5; p.img = p.col === f.base ? D[0] : D[1]; p.size = p.size * 1.12 + 0.6; }
   }
+}
+/* Aufkommen einer geworfenen Frucht: wenige blasse Staubwölkchen, die an der Berührungsstelle nach beiden Seiten wegziehen.
+   Die Stelle wird nur gelesen (nächste berührte Frucht, sonst Boden oder Wand) – an der Physik ändert das nichts.
+   Kräftiger Aufprall = mehr und schneller; bei Last oder reduzierter Bewegung entfällt es. */
+function fxLand(b, force) {
+  if (REDUCED || force < 260 || fxLoad > FX_LITE || !FxArt.puff) return;
+  const R = b.R, pw = Math.min(1, force / 1000), n = pw > 0.65 ? 6 : 4;
+  let nx = 0, ny = 1, best = H - b.y - R;                       // Vorgabe: Boden
+  if (b.x - R < best) { best = b.x - R; nx = -1; ny = 0; }
+  if (W - b.x - R < best) { best = W - b.x - R; nx = 1; ny = 0; }
+  for (let i = 0; i < bodies.length; i++) {
+    const o = bodies[i]; if (o === b || o.merging) continue;
+    const dx = o.x - b.x, dy = o.y - b.y, d = Math.sqrt(dx * dx + dy * dy) || 1, gap = d - o.r - R;
+    if (gap < best) { best = gap; nx = dx / d; ny = dy / d; }
+  }
+  const cx = b.x + nx * R, cy = b.y + ny * R;
+  for (let i = 0; i < n; i++) {
+    const p = spawnP(), dir = i % 2 ? 1 : -1, sp = (70 + 160 * pw) * (0.5 + fxRnd() * 0.7), off = R * (0.1 + fxRnd() * 0.3);
+    p.kind = 8; p.img = FxArt.puff; p.col = '#fff';
+    p.x = cx - ny * dir * off - nx * 2; p.y = cy + nx * dir * off - ny * 2;
+    p.vx = -ny * dir * sp - nx * 24; p.vy = nx * dir * sp - ny * 24 - 14;
+    p.g = -30; p.drag = 0.9; p.life = 0; p.max = 0.3 + fxRnd() * 0.2;
+    p.size = (4 + R * 0.12) * (0.7 + fxRnd() * 0.6); p.rot = 0; p.vr = 0;
+  }
+}
+/* Rekord während der Runde übertroffen: goldenes Banner und Konfetti von beiden Rändern (einmal je Runde, eigener Zufall) */
+function fxRecord() {
+  if (!banner.on) { banner.on = true; banner.t = 0; banner.text = daily ? DAYBEST_TEXT : RECORD_TEXT; }
+  const n = REDUCED ? 10 : 34;
+  for (let i = 0; i < n * 2; i++) {
+    const p = spawnP(), left = i < n, a = (left ? -0.9 : -2.24) + (fxRnd() - 0.5) * 0.9, sp = 360 + fxRnd() * 560;
+    p.x = left ? 6 : W - 6; p.y = WARN_Y + 70 + fxRnd() * 60;
+    p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp;
+    p.life = 0; p.max = 1.3 + fxRnd() * 1.0; p.kind = 2;
+    p.size = 5 + fxRnd() * 6; p.col = fxRnd() < 0.5 ? '#ffd36e' : CONFETTI[(fxRnd() * CONFETTI.length) | 0];
+    p.rot = fxRnd() * TAU; p.vr = (fxRnd() - 0.5) * 14; p.g = 620; p.drag = 0.972;
+  }
+  if (elScoreBox.animate && !REDUCED) elScoreBox.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12) rotate(-2deg)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' });
 }
 function fxMerge(x, y, tier, cmb) {
   const R = RADII[tier], f = FRUITS[tier], pw = tier / 9;
-  spawnRing(1, x, y, R * 0.6, R * (1.9 + pw), 0.28 + pw * 0.14, '#fff', 0);
   const fxc = CosFx.fx;
-  if (CosFx.fxMod) CosFx.fxMod.merge(x, y, tier, cmb);   // Fusions-Effekt (Modul): eigene Partikel, nur Optik
-  else {
-    spawnRing(0, x, y, R * 0.7, R * (1.7 + pw * 1.2) + cmb * 8, 0.45 + pw * 0.25, fxc ? fxc.color : f.light, 5 + tier * 0.9);
+  if (CosFx.fxMod) {   // Fusions-Effekt (Modul): weißer Blitz wie bisher, dazu eigene Partikel – nur Optik
+    spawnRing(1, x, y, R * 0.6, R * (1.9 + pw), 0.28 + pw * 0.14, '#fff', 0);
+    CosFx.fxMod.merge(x, y, tier, cmb);
+  } else {
+    /* Standard-Fusion in drei kurzen Phasen: Blitz → Druckwelle in der Fruchtfarbe → Saft und Funken.
+       Das Licht (Lichthof, ab Orange oder in einer Kette ein Strahlenkranz) liegt HINTER den Früchten, vorn blitzt es nur einen
+       Wimpernschlag – die neue Frucht ist also sofort zu sehen. Stufe und Kettenlänge machen alles größer; ab Birne bzw. Kette ×3
+       folgt der Druckwelle ein helles Echo. */
+    const col = fxc ? fxc.color : f.base, ch = Math.min(cmb, 8);
+    spawnRing(4, x, y, R * 0.9, R * (1.9 + pw * 0.6) + ch * 5, 0.3 + pw * 0.12, '#fff', 0);
+    if (!REDUCED) {
+      if (tier >= 3 || cmb >= 2) spawnRing(3, x, y, R, R * (2.05 + pw * 0.9) + ch * 6, 0.26 + pw * 0.1, '#fff', fxRnd() * TAU);
+      spawnRing(1, x, y, R * 0.5, R * 1.15, tier >= 7 ? 0.05 : 0.09, '#fff', 0);
+    }
+    spawnRing(2, x, y, R * 0.85, R * (1.4 + pw * 0.45) + ch * 6, 0.32 + pw * 0.14, col, 5 + tier * 1.5 + ch * 0.7);
     if (fxc && fxc.sparkle) spawnRing(0, x, y, R * 0.4, R * (2.3 + pw) + cmb * 6, 0.6 + pw * 0.2, fxc.color, 2 + fxc.sparkle * 0.25);
-    if (tier >= 5 || cmb >= 3) spawnRing(0, x, y, R * 0.5, R * (2.5 + pw), 0.75 + pw * 0.2, '#ffffff', 2.5);
-    burst(x, y, tier, Math.min(14 + tier * 5 + cmb * 6, 90), (300 + tier * 50) * (0.85 + cmb * 0.1), 0.6 + pw * 0.35);
+    if ((tier >= 5 && tier < 9) || cmb >= 3) fxRing(2, x, y, R * 0.7, R * (1.7 + pw * 0.5) + ch * 6, 0.4 + pw * 0.16, f.light, 2.5 + tier * 0.5, 0.08);
+    burst(x, y, tier, Math.min(14 + tier * 5 + cmb * 6, 90), (300 + tier * 50) * (0.85 + cmb * 0.1), 0.6 + pw * 0.35, 0.82);   // Saft spritzt vom Rand weg, nicht übers Gesicht
   }
   if (!REDUCED && (tier >= 5 || cmb >= 3)) shakeAmp = Math.max(shakeAmp, (tier - 4) * 2.4 + (cmb >= 3 ? cmb * 1.2 : 0));
   if (tier >= 7) slowT = Math.max(slowT, 0.1 + (tier - 7) * 0.05);
@@ -5056,19 +5264,21 @@ function part(x, y, a, sp, kind, col, size, g, life, drag) {
   p.x = x; p.y = y; p.vx = Math.cos(a) * sp; p.vy = Math.sin(a) * sp - 150;
   p.kind = kind; p.col = col; p.size = size; p.g = g; p.life = 0; p.max = life; p.drag = drag;
   p.rot = Math.random() * TAU; p.vr = (Math.random() - 0.5) * 16;
+  if (kind === 5 || kind === 7) { p.img = FxArt.byCol[col] || null; if (!p.img) p.kind = kind === 5 ? 0 : 2; else if (kind === 7) p.vr *= 0.5; }   // ohne Sprite: schlichte Form wie früher
 }
 const JUICE = ['#ff3b5c', '#ff6b81', '#e8213f', '#ff8fa3'], RIND = ['#2fae5e', '#145f2f', '#7be39a'], FLESH = ['#ff4d6d', '#ff7a90', '#ffb3c0'];
 /* Wassermelone platzt: Saft, Kerne, Schalen- und Fruchtfleischstücke, Spritzer */
 function fxMelonBurst(x, y) {
   const R = RADII[9], rnd = Math.random;
-  spawnRing(1, x, y, R * 0.6, R * 2.6, 0.4, '#fff', 0);
-  if (CosFx.fxMod) { CosFx.fxMod.burst(x, y); return; }   // eigene, größere Inszenierung des Effekts
-  spawnRing(0, x, y, R * 0.8, R * 2.8, 0.65, CosFx.fx ? CosFx.fx.color : '#ff4d6d', 12);
-  spawnRing(0, x, y, R * 0.5, R * 2.2, 0.5, '#7be39a', 6);
-  for (let i = 0; i < 50; i++) { const a = rnd() * TAU; part(x + Math.cos(a) * R * 0.6, y + Math.sin(a) * R * 0.6, a, 260 + rnd() * 700, 0, JUICE[(rnd() * 4) | 0], 3 + rnd() * 6, 1100, 0.7 + rnd() * 0.6, 0.985); }
+  if (CosFx.fxMod) { spawnRing(1, x, y, R * 0.6, R * 2.6, 0.4, '#fff', 0); CosFx.fxMod.burst(x, y); return; }   // eigene, größere Inszenierung des Effekts
+  // Strahlenkranz und Lichthof, eine rote Druckwelle; dann Saft (glänzende Tropfen), Kerne, Schalen- und Fruchtfleischstücke
+  spawnRing(4, x, y, R * 0.8, R * 2.2, 0.36, '#fff', 0);
+  if (!REDUCED) { spawnRing(3, x, y, R, R * 2.7, 0.34, '#fff', fxRnd() * TAU); spawnRing(1, x, y, R * 0.6, R * 1.6, 0.12, '#fff', 0); }
+  spawnRing(2, x, y, R * 0.8, R * 2.05, 0.42, CosFx.fx ? CosFx.fx.color : '#ff4d6d', 22);
+  for (let i = 0; i < 50; i++) { const a = rnd() * TAU; part(x + Math.cos(a) * R * 0.6, y + Math.sin(a) * R * 0.6, a, 260 + rnd() * 700, 5, JUICE[(rnd() * 4) | 0], 3 + rnd() * 6, 1100, 0.7 + rnd() * 0.6, 0.985); }
   for (let i = 0; i < 24; i++) { const a = rnd() * TAU; part(x + Math.cos(a) * R * 0.4, y + Math.sin(a) * R * 0.4, a, 220 + rnd() * 520, 3, '#1d0f12', 6 + rnd() * 4, 1000, 1.0 + rnd() * 0.6, 0.985); }
-  for (let i = 0; i < 16; i++) { const a = rnd() * TAU; part(x + Math.cos(a) * R * 0.85, y + Math.sin(a) * R * 0.85, a, 320 + rnd() * 560, 2, RIND[(rnd() * 3) | 0], 10 + rnd() * 8, 950, 1.2 + rnd() * 0.6, 0.98); }
-  for (let i = 0; i < 14; i++) { const a = rnd() * TAU; part(x, y, a, 200 + rnd() * 500, 2, FLESH[(rnd() * 3) | 0], 9 + rnd() * 6, 950, 1.1 + rnd() * 0.6, 0.98); }
+  for (let i = 0; i < 16; i++) { const a = rnd() * TAU; part(x + Math.cos(a) * R * 0.85, y + Math.sin(a) * R * 0.85, a, 320 + rnd() * 560, 7, RIND[(rnd() * 3) | 0], 10 + rnd() * 8, 950, 1.2 + rnd() * 0.6, 0.98); }
+  for (let i = 0; i < 14; i++) { const a = rnd() * TAU; part(x, y, a, 200 + rnd() * 500, 7, FLESH[(rnd() * 3) | 0], 9 + rnd() * 6, 950, 1.1 + rnd() * 0.6, 0.98); }
   for (let i = 0; i < 10; i++) { const a = rnd() * TAU; part(x + Math.cos(a) * R * rnd(), y + Math.sin(a) * R * rnd(), a, 40 + rnd() * 120, 0, 'rgba(255,60,90,.55)', 12 + rnd() * 12, 140, 1.6 + rnd() * 0.6, 0.9); }
 }
 function fxMelonFinale(x, y) {
@@ -5092,8 +5302,10 @@ function fxFinale(x, y, text) {
   confetti(x, y, 120, 2.4);
   confetti(30, H * 0.4, 40, 1.4);
   confetti(W - 30, H * 0.4, 40, 1.4);
-  spawnRing(0, x, y, 40, 420, 1.1, '#ffd36e', 10);
-  spawnRing(1, x, y, 60, 360, 0.6, '#fff', 0);
+  // Lichthof und Strahlenkranz hinter den Früchten, davor eine goldene Druckwelle – kein langer weißer Schein mehr, die neue Wassermelone ist sofort zu sehen
+  spawnRing(4, x, y, 110, 320, 0.5, '#fff', 0);
+  if (!REDUCED) spawnRing(3, x, y, 120, 400, 0.55, '#fff', fxRnd() * TAU);
+  fxRing(2, x, y, 100, 300, 0.62, '#ffc93c', 22, 0.05);
   banner.on = true; banner.t = 0; banner.text = text;
   slowT = Math.max(slowT, 0.45);
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 16);
@@ -5101,15 +5313,6 @@ function fxFinale(x, y, text) {
 }
 function showCombo(n) {
   combo.on = true; combo.t = 0; combo.n = n; combo.text = 'x' + n;
-}
-function comboGrad(c, n) {
-  const i = Math.min(n, 12);
-  if (!comboGrads[i]) {
-    const cols = COMBO_COLS[(n - 2) % COMBO_COLS.length], g = c.createLinearGradient(0, -38, 0, 38);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.25, cols[0]); g.addColorStop(1, cols[1]);
-    comboGrads[i] = g;
-  }
-  return comboGrads[i];
 }
 let fxSprites = 0, fxLoad = 0;   // aktive Effekt-Sprites (Obergrenze im Modul) und Last (geglättete Bildzeit)
 function updateFx(dt) {
@@ -5268,12 +5471,22 @@ function renderWarn(c) {
   c.beginPath(); c.moveTo(4, WARN_Y); c.lineTo(W - 4, WARN_Y); c.stroke();
   if (lvl > 0.02) {
     c.setLineDash(NO_DASH);
-    c.globalAlpha = lvl * 0.07 * (0.5 + pulse); c.fillStyle = L.warn; c.fillRect(0, -18, W, WARN_Y + 18);
+    // Gefahrenzone: rotes Licht steigt von der Linie auf (Verlauf, an der Linie am stärksten) statt einer gleichmäßigen Fläche
+    const wf = warnFade(c, L.warn);
+    if (wf) { c.globalAlpha = lvl * (0.2 + 0.16 * pulse); c.fillStyle = wf; c.save(); c.translate(0, WARN_Y); c.scale(1, WARN_Y + 18); c.fillRect(0, -1, W, 1); c.restore(); }
+    else { c.globalAlpha = lvl * 0.07 * (0.5 + pulse); c.fillStyle = L.warn; c.fillRect(0, -18, W, WARN_Y + 18); }
     c.strokeStyle = L.warn;
     c.globalAlpha = lvl * (0.1 + 0.18 * pulse); c.lineWidth = 16; c.beginPath(); c.moveTo(0, WARN_Y); c.lineTo(W, WARN_Y); c.stroke();
     c.globalAlpha = lvl * (0.2 + 0.3 * pulse); c.lineWidth = 6; c.stroke();
     c.setLineDash(DASH_W);
     c.globalAlpha = Math.min(1, lvl * (0.6 + 0.4 * pulse) + 0.1); c.strokeStyle = L.warn2; c.lineWidth = 2.4; c.stroke();
+    // Countdown sichtbar: ein heller Kern auf der Linie läuft von beiden Rändern zur Mitte zusammen (liest nur overMax)
+    if (overMax > 0 && state === 'playing') {
+      const hw = (W / 2 - 6) * clamp(1 - overMax / Mx.over, 0, 1);
+      c.setLineDash(NO_DASH); c.lineCap = 'round'; c.strokeStyle = '#ffffff';
+      c.globalAlpha = 0.35; c.lineWidth = 7; c.beginPath(); c.moveTo(W / 2 - hw, WARN_Y); c.lineTo(W / 2 + hw, WARN_Y); c.stroke();
+      c.globalAlpha = 0.95; c.lineWidth = 3; c.stroke(); c.lineCap = 'butt';
+    }
   }
   // Letzter Zug: gelbe Linie und Hinweis, solange der nächste Wurf noch aussteht
   if (grace === 1 && state === 'playing') {
@@ -5281,14 +5494,21 @@ function renderWarn(c) {
     c.strokeStyle = L.last;
     c.globalAlpha = a * (0.12 + 0.16 * p2); c.lineWidth = 14; c.beginPath(); c.moveTo(0, WARN_Y); c.lineTo(W, WARN_Y); c.stroke();
     c.setLineDash(DASH_W); c.globalAlpha = a * (0.7 + 0.3 * p2); c.lineWidth = 2.4; c.stroke(); c.setLineDash(NO_DASH);
-    const s = graceT < 0.4 ? Ease.outBack(graceT / 0.4) : 1 + 0.04 * p2;
-    c.save(); c.translate(W / 2, WARN_Y + 24); c.scale(s, s);
-    c.globalAlpha = a; c.font = HINT_FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
-    c.lineWidth = 6; c.strokeStyle = L.lastStroke; c.strokeText('LETZTER ZUG!', 0, 0);
-    c.fillStyle = L.lastText; c.fillText('LETZTER ZUG!', 0, 0);
-    c.restore();
+    // Hinweis: vorgerendertes Schriftbild, springt mit leichter Überschwingung herein und pocht dann ruhig
+    if (lastArt.c0 !== L.lastText || lastArt.c1 !== L.lastStroke || lastArt.k !== clamp(fxK, 1, 3)) { paintLast(L); lastArt.c0 = L.lastText; lastArt.c1 = L.lastStroke; }
+    const s = REDUCED ? 1 : graceT < 0.4 ? 0.4 + 0.6 * Ease.outBack(graceT / 0.4) : 1 + 0.04 * p2;
+    c.globalAlpha = a; drawLabel(c, lastArt, W / 2, WARN_Y + 29, s, 0);
   }
   c.setLineDash(NO_DASH); c.globalAlpha = 1;
+}
+/* Verlauf der Gefahrenzone (einmal je Farbe; in Einheitskoordinaten, damit eine wandernde Linie keinen neuen Verlauf braucht) */
+let warnFadeCol = '', warnFadeGrad = null;
+function warnFade(c, col) {
+  if (col !== warnFadeCol) {
+    warnFadeCol = col; warnFadeGrad = null;
+    if (/^#[0-9a-f]{6}$/i.test(col)) { const g = c.createLinearGradient(0, -1, 0, 0); g.addColorStop(0, hexA(col, 0)); g.addColorStop(0.6, hexA(col, 0.3)); g.addColorStop(1, hexA(col, 1)); warnFadeGrad = g; }
+  }
+  return warnFadeGrad;
 }
 /* Effekt-Sprite: vorgerendertes Bild, gedreht/skaliert, blendet aus (Fusions-Effekte aus Modulen) */
 function drawSpriteP(c, p, t) {
@@ -5297,24 +5517,56 @@ function drawSpriteP(c, p, t) {
   c.save(); c.transform(cs, sn, -sn, cs, p.x, p.y); c.drawImage(p.img, -0.5, -0.5, 1, 1); c.restore();
 }
 function renderFx(c) {
-  // Shockwaves und Flash (additiv)
+  const K = fxK, TX = fxTx, TY = fxTy, lite = fxLoad > FX_LITE, kk = clamp(K, 1, 3);
+  let tf = false;   // Transformation steht gerade auf einem Sprite (vor schlichten Formen zurücksetzen)
+  // Lichtblitze und schlichte Ringe (additiv)
   c.globalCompositeOperation = 'lighter';
   for (let i = 0; i < rings.length; i++) {
-    const r = rings[i]; if (!r.on) continue;
+    const r = rings[i]; if (!r.on || r.life < 0 || r.kind > 1) continue;
     const t = r.life / r.max, rad = lerp(r.r0, r.r1, Ease.outCubic(t));
     if (r.kind === 1) { c.globalAlpha = (1 - t) * (1 - t) * 0.85; c.drawImage(glowSp.cv, r.x - rad, r.y - rad, rad * 2, rad * 2); }
     else { c.globalAlpha = (1 - t) * 0.9; c.strokeStyle = r.col; c.lineWidth = r.w * (1 - t) + 0.6; c.beginPath(); c.arc(r.x, r.y, rad, 0, TAU); c.stroke(); }
   }
   c.globalCompositeOperation = 'source-over';
-  // Saft-Tropfen und Konfetti
+  // Druckwellen: sattes Band in der Fruchtfarbe, das beim Ausbreiten dünner wird und verblasst, bevor es zur Haarlinie würde;
+  // außen ein weicher Saum, innen eine helle Lichtkante
+  for (let i = 0; i < rings.length; i++) {
+    const r = rings[i]; if (!r.on || r.life < 0 || r.kind !== 2) continue;
+    const t = r.life / r.max, e = Ease.outCubic(t), a = 1 - t, w = r.w * (1 - t * 0.85);
+    c.strokeStyle = r.col; c.beginPath(); c.arc(r.x, r.y, lerp(r.r0, r.r1, e), 0, TAU);
+    const fade = (a > 0.6 ? 1 : a * a / 0.36) * (w < 3 ? w / 3 : 1);   // dünn = blass: nie eine harte Haarlinie
+    if (!lite) { c.globalAlpha = fade * 0.24; c.lineWidth = w * 2.4 + 2; c.stroke(); }
+    c.globalAlpha = fade; c.lineWidth = w; c.stroke();
+    c.strokeStyle = '#ffffff'; c.globalAlpha = fade * a * 0.8; c.lineWidth = w * 0.3; c.stroke();
+  }
+  // Saft-Tropfen, Stücke, Staub und Konfetti
   for (let i = 0; i < MAX_P; i++) {
-    const p = parts[i]; if (!p.on || p.kind === 1 || (p.kind === 4 && p.add)) continue;
+    const p = parts[i]; if (!p.on) continue;
+    const kd = p.kind; if (kd === 1 || kd === 6 || (kd === 4 && p.add)) continue;
     const t = p.life / p.max;
-    if (p.kind === 4) { drawSpriteP(c, p, t); continue; }
-    if (p.kind === 0) {
+    if (kd === 5) {   // Safttropfen: glänzendes Bild, streckt sich in Flugrichtung (schnell = lang und schmal)
+      const v2 = p.vx * p.vx + p.vy * p.vy, s = p.size * (1 - t * 0.45) * K;
+      c.globalAlpha = 1 - t * t * t;
+      if (v2 > 6400) { const v = Math.sqrt(v2), st = v > 550 ? 0.5 : v / 1100, ux = p.vx / v, uy = p.vy / v, sl = s * (1 + st), sw = s * (1 - st * 0.3); c.setTransform(ux * sl, uy * sl, -uy * sw, ux * sw, K * p.x + TX, K * p.y + TY); }
+      else c.setTransform(s, 0, 0, s, K * p.x + TX, K * p.y + TY);
+      c.drawImage(p.img, -1, -1, 2, 2); tf = true; continue;
+    }
+    if (kd === 7) {   // Stück Schale/Fruchtfleisch: dreht sich
+      const s = p.size * 1.15 * K, cs = Math.cos(p.rot) * s, sn = Math.sin(p.rot) * s;
+      c.globalAlpha = t > 0.8 ? (1 - t) * 5 : 1;
+      c.setTransform(cs, sn, -sn, cs, K * p.x + TX, K * p.y + TY); c.drawImage(p.img, -1, -1, 2, 2); tf = true; continue;
+    }
+    if (kd === 8) {   // Staubwölkchen: wächst und verblasst
+      const s = p.size * (1 + t * 1.7) * K;
+      c.globalAlpha = (1 - t) * (1 - t * 0.5) * 0.6;
+      c.setTransform(s, 0, 0, s, K * p.x + TX, K * p.y + TY); c.drawImage(p.img, -1, -1, 2, 2); tf = true; continue;
+    }
+    if (tf) { c.setTransform(K, 0, 0, K, TX, TY); tf = false; }
+    if (kd === 4) { drawSpriteP(c, p, t); continue; }
+    if (kd === 0) {
       c.globalAlpha = 1 - t * t; c.fillStyle = p.col;
       c.beginPath(); c.arc(p.x, p.y, p.size * (1 - t * 0.5), 0, TAU); c.fill();
-    } else if (p.kind === 3) {   // Melonenkern
+    } else if (kd === 3) {   // Melonenkern
       c.globalAlpha = t > 0.8 ? (1 - t) * 5 : 1; c.fillStyle = p.col;
       c.save(); c.translate(p.x, p.y); c.rotate(p.rot);
       c.beginPath(); c.ellipse(0, 0, p.size * 0.36, p.size * 0.6, 0, 0, TAU); c.fill();
@@ -5326,46 +5578,72 @@ function renderFx(c) {
       c.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.6); c.restore();
     }
   }
+  if (tf) { c.setTransform(K, 0, 0, K, TX, TY); tf = false; }
   // Funken (additiv)
   c.globalCompositeOperation = 'lighter';
   for (let i = 0; i < MAX_P; i++) {
-    const p = parts[i]; if (!p.on || (p.kind !== 1 && !(p.kind === 4 && p.add))) continue;
+    const p = parts[i]; if (!p.on) continue;
+    const kd = p.kind; if (kd !== 1 && kd !== 6 && !(kd === 4 && p.add)) continue;
     const t = p.life / p.max;
-    if (p.kind === 4) { drawSpriteP(c, p, t); continue; }
+    if (kd === 6) {   // Funkelstern in der Fruchtfarbe: dreht sich langsam, glimmt ruhig
+      const s = p.size * (1.1 - t * 0.6) * K, cs = Math.cos(p.rot) * s, sn = Math.sin(p.rot) * s;
+      c.globalAlpha = (1 - t) * (0.74 + 0.26 * Math.sin(p.life * 22 + p.rot));
+      c.setTransform(cs, sn, -sn, cs, K * p.x + TX, K * p.y + TY); c.drawImage(p.img, -1, -1, 2, 2); tf = true; continue;
+    }
+    if (tf) { c.setTransform(K, 0, 0, K, TX, TY); tf = false; }
+    if (kd === 4) { drawSpriteP(c, p, t); continue; }
     c.globalAlpha = (1 - t) * (0.6 + 0.4 * Math.sin(p.life * 40)); c.fillStyle = p.col;
     c.beginPath(); c.arc(p.x, p.y, p.size * (1.2 - t), 0, TAU); c.fill();
   }
+  if (tf) c.setTransform(K, 0, 0, K, TX, TY);
   c.globalCompositeOperation = 'source-over';
-  // Punkte-Popups
-  c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+  // Punkte-Popups: springen mit leichter Überschwingung auf, richten sich auf, steigen und verblassen
   for (let i = 0; i < pops.length; i++) {
     const p = pops[i]; if (!p.on) continue;
-    const t = p.life / p.max, s = t < 0.18 ? Ease.outBack(t / 0.18) : 1;
-    c.globalAlpha = t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35;
-    c.save(); c.translate(p.x, p.y - 64 * Ease.outCubic(t)); c.rotate(p.rot + p.vr * t); c.scale(s, s);
-    c.font = p.font; c.lineWidth = 5; c.strokeStyle = '#1b0f4a'; c.strokeText(p.text, 0, 0);
-    c.fillStyle = p.col; c.fillText(p.text, 0, 0); c.restore();
+    if (p.dirty || p.k !== kk) paintPopup(p);
+    const t = p.life / p.max, u = t < 0.2 ? t / 0.2 : 1;
+    let s = REDUCED ? 1 : 0.3 + 0.7 * Ease.outBack(u), a = u < 0.4 ? u / 0.4 : 1;
+    if (t > 0.72) { const o = (t - 0.72) / 0.28; a = 1 - o; s *= 1 - 0.14 * o; }
+    c.globalAlpha = a;
+    drawLabel(c, p, p.x, p.y - 8 - 38 * Ease.outCubic(t), s, REDUCED ? 0 : p.rot * 2.2 * (1 - Ease.outCubic(u)));
   }
-  // Combo-Text
+  // Combo: oben im Glas, wächst mit der Kettenlänge (×2 klein … ×8 groß), Farbe je Kettenlänge
   if (combo.on) {
-    const t = combo.t, s = t < 0.32 ? Ease.outBack(t / 0.32) * 1.05 : 1.05 - 0.05 * Ease.inOutCubic(Math.min(1, (t - 0.32) / 0.3));
-    c.globalAlpha = t > 0.8 ? Math.max(0, 1 - (t - 0.8) / 0.35) : 1;
-    c.save(); c.translate(W / 2, WARN_Y + 120 - t * 26); c.rotate(-0.06 + Math.sin(t * 9) * 0.02); c.scale(s, s);
-    c.font = COMBO_LABEL; c.fillStyle = 'rgba(255,255,255,.85)'; c.fillText('C O M B O', 0, -50);
-    c.font = COMBO_FONT; c.lineWidth = 10; c.strokeStyle = '#1b0f4a'; c.strokeText(combo.text, 0, 0);
-    c.fillStyle = comboGrad(c, combo.n); c.fillText(combo.text, 0, 0);
-    c.restore();
+    if (comboArt.n !== combo.n || comboArt.k !== kk) { paintCombo(combo.n, combo.text); comboArt.n = combo.n; }
+    const t = combo.t, u = t < 0.28 ? t / 0.28 : 1, sN = 0.66 + 0.065 * Math.min(combo.n, 8);
+    const out = t > 0.85 ? (t - 0.85) / 0.3 : 0, y = WARN_Y + 62 + 10 * sN - out * 12;
+    if (!REDUCED && !lite && u < 1 && FxArt.flash) {   // kurzer Strahlenkranz hinter der Zahl
+      const fr = 130 * sN;
+      c.globalCompositeOperation = 'lighter'; c.globalAlpha = (1 - u) * (1 - u) * 0.45;
+      c.drawImage(FxArt.flash, W / 2 - fr, y - fr, fr * 2, fr * 2); c.globalCompositeOperation = 'source-over';
+    }
+    c.globalAlpha = out > 0 ? Math.max(0, 1 - out) : (u < 0.4 ? u / 0.4 : 1);
+    drawLabel(c, comboArt, W / 2, y, REDUCED ? sN : sN * (0.5 + 0.5 * Ease.outBack(u)), REDUCED ? 0 : -0.05 - 0.12 * (1 - Ease.outCubic(u)));
   }
-  // Wassermelonen-Banner
+  // Banner (Wassermelone, Geplatzt, Rausgefallen, Rekord)
   if (banner.on) {
-    const t = banner.t, s = t < 0.45 ? Ease.outElastic(t / 0.45) : 1;
-    c.globalAlpha = t > 1.6 ? Math.max(0, 1 - (t - 1.6) / 0.4) : 1;
-    if (!bannerGrad) { bannerGrad = c.createLinearGradient(0, -24, 0, 24); bannerGrad.addColorStop(0, '#eaffd9'); bannerGrad.addColorStop(0.4, '#7cf0a0'); bannerGrad.addColorStop(1, '#ff6b8a'); }
-    c.save(); c.translate(W / 2, H * 0.42); c.scale(s, s);
-    c.font = BANNER_FONT; c.lineWidth = 9; c.strokeStyle = '#1b0f4a'; c.strokeText(banner.text, 0, 0);
-    c.fillStyle = bannerGrad; c.fillText(banner.text, 0, 0); c.restore();
+    if (bannerArt.key !== banner.text || bannerArt.k !== kk) { paintBanner(banner.text); bannerArt.key = banner.text; }
+    const t = banner.t, s = REDUCED ? 1 : t < 0.45 ? Math.max(0.02, Ease.outElastic(t / 0.45)) : 1;
+    c.globalAlpha = t > 1.6 ? Math.max(0, 1 - (t - 1.6) / 0.4) : (REDUCED ? Math.min(1, t / 0.15) : 1);
+    drawLabel(c, bannerArt, W / 2, H * 0.42, s * Math.min(1, (W - 12) / bannerArt.w), 0);
   }
   c.globalAlpha = 1;
+}
+/* Licht hinter den Früchten: Lichthof (kind 4) und Strahlenkranz (kind 3) einer Fusion. Liegt unter dem Stapel, verdeckt also nie
+   eine Frucht – die neue Frucht steht vor ihrem eigenen Licht. Vorgerenderte Bilder, additiv. */
+function renderFxBack(c) {
+  let any = false;
+  for (let i = 0; i < rings.length; i++) {
+    const r = rings[i]; if (!r.on || r.life < 0 || r.kind < 3) continue;
+    if (!any) { any = true; c.globalCompositeOperation = 'lighter'; }
+    const t = r.life / r.max, rad = lerp(r.r0, r.r1, Ease.outCubic(t));
+    if (r.kind === 4) { c.globalAlpha = (1 - t) * (1 - t) * 0.9; c.drawImage(glowSp.cv, r.x - rad, r.y - rad, rad * 2, rad * 2); continue; }
+    if (!FxArt.flash) continue;
+    const s = rad / FLASH_R * fxK, an = r.w + t * 0.4, cs = Math.cos(an) * s, sn = Math.sin(an) * s;   // r.w = Startwinkel, dreht sich leicht
+    c.globalAlpha = (1 - t) * (1 - t * 0.6);
+    c.setTransform(cs, sn, -sn, cs, fxK * r.x + fxTx, fxK * r.y + fxTy); c.drawImage(FxArt.flash, -FLASH_R, -FLASH_R, FLASH_R * 2, FLASH_R * 2); c.setTransform(fxK, 0, 0, fxK, fxTx, fxTy);
+  }
+  if (any) { c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; }
 }
 /* Drop-Trail (Cosmetic): Spur hinter der fallenden Frucht, verblasst nach dem Aufprall */
 function renderTrails(c, alpha) {
@@ -5406,26 +5684,33 @@ function render(alpha) {
     sy = (Math.cos(clock * 57.3) * 0.6 + Math.sin(clock * 29.9) * 0.4) * shakeAmp;
   }
   const k = scale * dpr;
-  c.setTransform(k, 0, 0, k, (offX + sx) * dpr, (offY + sy) * dpr);
+  fxK = k; fxTx = (offX + sx) * dpr; fxTy = (offY + sy) * dpr;
+  c.setTransform(k, 0, 0, k, fxTx, fxTy);
   c.drawImage(glassBack.cv, glassBack.x, glassBack.y, glassBack.w, glassBack.h);
   if (daily) renderModeFx(c);
   renderGuide(c);
   if (CosFx.trail || CosFx.trailMod) renderTrails(c, alpha);
+  renderFxBack(c);
   renderBodies(c, alpha);
   renderHeld(c);
   renderWarn(c);
   c.drawImage(glassFront.cv, glassFront.x, glassFront.y, glassFront.w, glassFront.h);
   if (CosFx.glassAnim) CosFx.glassAnim(c, clock, H);   // animierte Glasteile: wenige vorgerenderte Overlays
-  renderFx(c);
-  // Fliegende Münzen (Bildschirmkoordinaten, zur Münzanzeige unten)
+  // Fliegende Münzen (Bildschirmkoordinaten, zur Münzanzeige unten) – vor den Effekten, damit die Punkte-Popups lesbar darüber liegen
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   for (let i = 0; i < flyCoins.length; i++) {
     const f = flyCoins[i]; if (!f.on || f.t < 0) continue;
-    const u = Ease.inOutCubic(Math.min(1, f.t / f.dur)), v = 1 - u;
+    const q = Math.min(1, f.t / f.dur), u = Ease.inOutCubic(q), v = 1 - u, sp = (f.gem ? gemSp : coinSp).cv;
     const x = v * v * f.sx + 2 * v * u * f.cx + u * u * f.tx, y = v * v * f.sy + 2 * v * u * f.cy + u * u * f.ty;
-    const s = 11 * (Math.min(1, f.t / 0.12) * (1 + 0.35 * Math.sin(Math.PI * u)));
-    c.drawImage((f.gem ? gemSp : coinSp).cv, x - s, y - s, s * 2, s * 2);
+    // springt mit Überschwingung aus der Frucht, wird im Bogen größer und taucht verkleinert in die Anzeige ein
+    const s = 11 * (REDUCED ? Math.min(1, f.t / 0.12) : Ease.outBack(Math.min(1, f.t / 0.2))) * (1 + 0.35 * Math.sin(Math.PI * u)) * (q > 0.86 ? 1 - (q - 0.86) * 2.4 : 1);
+    // Münzen drehen sich um die Hochachse (nur die Breite ändert sich), Juwelen bleiben frontal
+    const fw = f.gem || REDUCED ? 1 : 0.28 + 0.72 * Math.abs(Math.cos(f.t * 8 + f.sx));
+    c.drawImage(sp, x - s * fw, y - s, s * 2 * fw, s * 2);
   }
+  c.setTransform(k, 0, 0, k, fxTx, fxTy);
+  renderFx(c);
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
 /* =====================================================================
@@ -5679,7 +5964,7 @@ function updateUi(dt) {
   else { const b = Math.max(best, score); if (b !== shownBest) { shownBest = b; elBest.textContent = fmt(b); } }
   // Persönlichen Highscore (in der Challenge: Tagesbestwert) während der Runde übertroffen (nicht beim allerersten Mal)
   const cur = daily ? dailyLive() : shownScore;
-  if (!hsSaid && state === 'playing' && bestAtStart > 0 && cur > bestAtStart) { hsSaid = true; Voice.say('highscore', 5, 3); }
+  if (!hsSaid && state === 'playing' && bestAtStart > 0 && cur > bestAtStart) { hsSaid = true; Voice.say('highscore', 5, 3); fxRecord(); }
   Rank.hud(cur);
   if (countUp.on) {
     countUp.t += dt;
@@ -5802,7 +6087,8 @@ function updateEnding(dt) {
   while (endPopT <= 0 && endIdx < endOrder.length) {
     const b = endOrder[endIdx++];
     burst(b.x, b.y, b.tier, 10 + b.tier * 2, 260 + b.tier * 20, 0.6);
-    spawnRing(0, b.x, b.y, b.R * 0.6, b.R * 1.5, 0.4, FRUITS[b.tier].light, 3);
+    spawnRing(2, b.x, b.y, b.R * 0.8, b.R * 1.18, 0.24, FRUITS[b.tier].base, 3 + b.R * 0.06);   // kurzer Plopp: knapper Ring und ein Lichtpunkt statt einer dünnen, weit laufenden Kreislinie
+    if (!REDUCED) spawnRing(1, b.x, b.y, b.R * 0.4, b.R * 1.1, 0.13, '#fff', 0);
     Sound.pop(endIdx); Haptics.light(8 + Math.min(10, endIdx), 60);
     freeBody(b);
     endPopT += Math.max(0.03, 0.4 / Math.max(6, endOrder.length));
@@ -7107,7 +7393,12 @@ function setBarGems() { $('barGems').textContent = fmt(shownGems); }
 function gemBump() {
   const el = $('barGemPill');
   if (el.animate) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  barIconPing($('barGemIcon'));
 }
+/* Ankommen einer Münze/eines Juwels: das Symbol der Anzeige hüpft kurz auf und kippt (nur transform, läuft im Compositor) */
+const BAR_PING = [{ transform: 'scale(1)' }, { transform: 'scale(1.42) rotate(-14deg)', offset: 0.35 }, { transform: 'scale(1)' }];
+const BAR_PING_OPT = { duration: 300, easing: 'cubic-bezier(.3,1.6,.5,1)' };
+function barIconPing(el) { if (!REDUCED && el && el.animate) el.animate(BAR_PING, BAR_PING_OPT); }
 /* Juwelen gutschreiben (sofort gespeichert) und als fliegende Juwelen zur Anzeige schicken */
 function earnGems(n, wx, wy) {
   if (n <= 0) return;
@@ -7129,6 +7420,7 @@ function earnGems(n, wx, wy) {
 }
 function coinBump() {
   if (barCoinPill.animate) barCoinPill.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'cubic-bezier(.3,1.6,.5,1)' });
+  barIconPing(barCoinIcon);
 }
 /* Münzen gutschreiben (sofort gespeichert) und als fliegende Münzen zur Anzeige schicken */
 function earnCoins(n, wx, wy) {
@@ -8706,15 +8998,15 @@ function blastBottom() {
   for (let i = 0; i < bodies.length; i++) { bodies[i].over = 0; bodies[i].surprise = 1.2; }
   grace = 0; graceDelay = 0; lineClearT = 0; warnLevel = 0; overMax = 0; jarSafeT = 1.2; calmT = 1.6; aboveT = 0; aboveGap = 0;
   if (banner.on && banner.text === 'Rausgefallen!') banner.on = false;
-  spawnRing(0, W / 2, H, 40, 460, 0.6, '#ff9ab8', 7);
+  spawnRing(2, W / 2, H, 40, 460, 0.6, '#ff9ab8', 14);
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 16);
   Sound.reviveBlast(); haptic([50, 30, 70, 30, 90]);
 }
 let blastN = 0;
 function explodeBody(b) {
   burst(b.x, b.y, b.tier, 16 + b.tier * 3, 320 + b.tier * 24, 0.75);
-  spawnRing(0, b.x, b.y, b.R * 0.5, b.R * 1.9, 0.45, FRUITS[b.tier].light, 5);
-  spawnRing(1, b.x, b.y, 0, b.R * 2.4, 0.3, '#fff', 0);
+  spawnRing(2, b.x, b.y, b.R * 0.6, b.R * 1.8, 0.42, FRUITS[b.tier].light, 5 + b.tier);
+  spawnRing(1, b.x, b.y, 0, b.R * 2.1, 0.22, '#fff', 0);
   Sound.pop(++blastN % 12); haptic(14);
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 6 + b.tier);
   freeBody(b);
@@ -8793,7 +9085,8 @@ function shakeJar() {
     b.w += (Math.random() - 0.5) * 10; b.surprise = 0.9; b.over = 0;
   }
   jarSafeT = 2.2;
-  spawnRing(0, W / 2, H, 60, 520, 0.7, '#c39bff', 8);
+  spawnRing(2, W / 2, H, 60, 520, 0.7, '#c39bff', 16);
+  fxRing(2, W / 2, H, 40, 400, 0.7, '#ffffff', 5, 0.12);
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 14);
   Sound.rumble(); haptic([40, 30, 40, 30, 60]);
 }
@@ -8815,8 +9108,9 @@ function applyTarget(cx, cy) {
 function smashBody(b) {
   const x = b.x, y = b.y, t = b.tier;
   burst(x, y, t, 22 + t * 4, 340 + t * 30, 0.75);
-  spawnRing(1, x, y, b.R * 0.5, b.R * 2, 0.3, '#fff', 0);
-  spawnRing(0, x, y, b.R * 0.6, b.R * 2.3, 0.5, '#ff6b84', 6);
+  spawnRing(1, x, y, b.R * 0.5, b.R * 1.9, 0.22, '#fff', 0);
+  if (!REDUCED) spawnRing(3, x, y, b.R * 0.9, b.R * 2.2, 0.24, '#fff', fxRnd() * TAU);
+  spawnRing(2, x, y, b.R * 0.7, b.R * 2, 0.42, '#ff6b84', 7 + b.tier);
   if (!REDUCED) shakeAmp = Math.max(shakeAmp, 7);
   Sound.smash(); haptic([25, 20, 40]);
   freeBody(b);
