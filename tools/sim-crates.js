@@ -70,9 +70,10 @@ const achN = C.ACHIEVEMENTS.reduce((a, x) => a + ((C.ERFOLG_REWARDS[x.tier] || {
 console.log('\nWirtschaft (Ø-Werte, „früher“ = Prompt 03):');
 console.log(pad('', 40) + lp('Münzen neu', 12) + lp('früher', 10) + lp('Juwelen neu', 13) + lp('früher', 10));
 const row = (l, n, oc, og) => console.log(pad(l, 40) + lp(de(n * P.c, 0), 12) + lp(de(oc, 0), 10) + lp(de(n * P.g, 2), 13) + lp(de(og, 2), 10));
-row('1 stündliche Kiste', 1, OLD.hour.c, OLD.hour.g);
-row('Tag, Kiste alle 3 h abgeholt (8)', 8, 8 * OLD.hour.c, 8 * OLD.hour.g);
-row('Tag, Höchstwert (24 stündliche)', 24, 24 * OLD.hour.c, 24 * OLD.hour.g);
+// Gratis-Kiste: Abstand aus CRATE_LIMITS.hourMs (seit 09.12.2026 alle 3 h; „früher“ = stündlich)
+const perDay = Math.floor(86400000 / C.CRATE_LIMITS.hourMs);
+row('1 Gratis-Kiste', 1, OLD.hour.c, OLD.hour.g);
+row('Tag, Höchstwert (' + perDay + ' Gratis-Kisten; früher 24)', perDay, 24 * OLD.hour.c, 24 * OLD.hour.g);
 row('Challenge Platz 1 (4 Kisten)', 4, 4 * OLD.daily.c, 4 * OLD.daily.g);
 row('Alle Erfolge (' + achN + ' statt ' + OLD.ach.n + ' Kisten)', achN, OLD.ach.c, OLD.ach.g);
 console.log('Vor den Kisten gab Platz 1 der Challenge 4 Juwelen direkt; im Spiel: 1 Juwel je Melone, 5 je Wassermelone, 10 je Platzen.');
