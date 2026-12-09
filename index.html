@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-78">
+<meta name="app-version" content="2026.12.09-79">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3213,7 +3213,6 @@ function spawnBody(tier, x, y, vx, vy, popIn) {
   b.pop = popIn ? 0 : 1; b.r = popIn ? R * 0.5 : R; b.vs = 1;
   b.sq = 0; b.sqv = 0; b.sqa = 0; b.merging = false; b.landed = false; b.over = 0; b.doom = -1;
   b.blink = 1 + Math.random() * 4; b.surprise = 0; b.pull = 0; b.tr = null;
-  b.ph = Math.random() * TAU;      // Takt für das Atmen (nur Darstellung)
   b.gen = 0; b.gt = -99;           // Kettenglied: Länge der Kette, aus der die Frucht entstanden ist, und wann (Spielzeit)
   b.fresh = false; b.freshT = 0;   // nur frisch geworfene Früchte (tryDrop) sind „frisch“, siehe finishMerge
   b.thud = !!popIn;   // geworfene Früchte machen beim ersten Aufprall ein Geräusch
@@ -5203,14 +5202,13 @@ function sortDrawOrder() {
 }
 function renderBodies(c, alpha) {
   sortDrawOrder();
-  const pulse = 0.5 + 0.5 * Math.sin(clock * 14), breathe = !REDUCED && state === 'playing';
+  const pulse = 0.5 + 0.5 * Math.sin(clock * 14);
   for (let i = 0; i < drawOrder.length; i++) {
     const b = drawOrder[i], x = lerp(b.px, b.x, alpha), y = lerp(b.py, b.y, alpha), a = lerp(b.pa, b.a, alpha);
     let s = bodyScale(b);
     // Kontaktschatten nach unten rechts (weich, dunkelviolett)
     const r = b.R * s * 1.3;
     c.globalAlpha = 0.62; c.drawImage(shadowSp.cv, x - r + b.R * 0.1, y - r + b.R * 0.16, r * 2, r * 2); c.globalAlpha = 1;
-    if (breathe && b.landed && !b.merging) s *= 1 + 0.011 * Math.sin(clock * 2.1 + b.ph);   // ruhiges Atmen, jede Frucht in ihrem eigenen Takt
     c.save(); c.translate(x, y);
     if (b.sq > 0.004 || b.sq < -0.004) { c.rotate(b.sqa); c.scale(s * (1 + b.sq), s * (1 - b.sq * 0.75)); c.rotate(-b.sqa); }
     else if (s !== 1) c.scale(s, s);
