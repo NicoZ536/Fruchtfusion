@@ -100,3 +100,14 @@ Dateien: `audio/crate/sfx/<id>.mp3` (MP3, auf den Pegel der Standard-Effekte nor
 - Neue Stimme „Manfred“ (`ROTehqG6xSCK20XmBR4P`, ElevenLabs-Bibliothek; ausgewählt nach zwei Hörprobenrunden: KonradKlar, Mark, Meier, Frederick, Manfred, Felix – Manfred in normaler Stimmlage).
 - 9 Ansagen mit `eleven_v4`, je 2 Varianten, die bessere übernommen (Texte, Regie und Ziel-Lautheit in `tools/crate_announcer.json`): Gewöhnlich. · Selten! · Episch! · Legendär! · Mythisch!!! · Münzen! · Juwelen! · Ein neues Design! · Ein Special!
 - Aufbereitung: Stille abgeschnitten, Hochpass 55 Hz, ab Episch Kompressor, Hall ab Legendär und beim Special, Lautheit −18 (Gewöhnlich) bis −13,5 LUFS (Mythisch), Spitze −1 dBTP, Mono 44,1 kHz, 192 kbit/s.
+
+## Inhalt mit 10 Varianten (09.12.2026)
+
+- Entscheidung: Die Inhalts-Ansagen (Münzen, Juwelen, Design, Special) haben je **mindestens 10 Varianten**; die Seltenheits-Ansagen bleiben bei genau einer.
+- 36 neue Aufnahmen mit „Manfred“ (`eleven_v4`, je 1 Generierung, Regie wie Variante 1: Inhalt `[dramatically]`, Special `[shouting]`). Texte je Dateinummer in `tools/crate_announcer.json` (`variants`).
+  - Münzen: Münzen! · Ein Haufen Münzen! · Goldmünzen! · Klingende Münzen! · Ein Sack voller Gold! · Münzregen! · Bares Gold! · Glänzende Münzen! · Ein Schatz aus Münzen! · Münzen, Münzen, Münzen!
+  - Juwelen: Juwelen! · Funkelnde Juwelen! · Edelsteine! · Strahlende Juwelen! · Ein Juwelenschatz! · Kostbare Juwelen! · Glitzernde Edelsteine! · Juwelen für dich! · Pure Edelsteine! · Ein Funkeln: Juwelen!
+  - Design: Ein neues Design! · Ein neues Cosmetic! · Frischer Look! · Ein neuer Style! · Neues Design freigeschaltet! · Ein neuer Look für dich! · Etwas Neues zum Ausrüsten! · Ein neues Aussehen! · Ein Design für deine Sammlung! · Ein frisches Design!
+  - Special: Ein Special! · Ein Special! Unglaublich! · Das ist ein Special! · Ein mythisches Special! · Special! Wahnsinn! · Ein echtes Special! · Ein Special! Was für ein Fund! · Unfassbar! Ein Special! · Ein Special für dich! · Ein extrem seltenes Special!
+- Aufbereitung wie Variante 1 (Inhalt −16 LUFS ohne Hall; Special −14 LUFS mit Kompressor und Hall).
+- Dateinamen jetzt einheitlich `<id>_<n>.mp3` (die bisherigen Einzeldateien wurden zu `<id>_1.mp3`).

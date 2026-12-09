@@ -1,7 +1,7 @@
 {
- "_info": "Kisten-Ansager (Entscheidung 09.12.2026): sagt NUR die Endstufe beim Aufgehen der Kiste und was drin war. Feste Stimme, je Ansage genau 1 Datei audio/crate/announcer/<id>.mp3 (192 kbit/s). Mehr Kraft bei höherer Seltenheit (Regie, Kompressor, Lautheit −18 … −13,5 LUFS, Hall ab Legendär). Nicht Teil der Voice-Pack-Pflicht.",
+ "_info": "Kisten-Ansager (Entscheidung 09.12.2026): sagt NUR die Endstufe beim Aufgehen der Kiste und was drin war. Feste Stimme, Dateien audio/crate/announcer/<id>_<n>.mp3 (192 kbit/s): Seltenheit genau 1 Variante, Inhalt (Münzen/Juwelen/Design/Special) 10 Varianten (text = Variante 1, weitere in variants, Reihenfolge = Dateinummer). Mehr Kraft bei höherer Seltenheit (Regie, Kompressor, Lautheit −18 … −13,5 LUFS, Hall ab Legendär und beim Special). Nicht Teil der Voice-Pack-Pflicht. Varianten-Anzahl im Code: CRATE_VOICE_VARIANTS.",
  "voiceId": "ROTehqG6xSCK20XmBR4P",
- "voiceName": "Manfred (ElevenLabs-Bibliothek, ultratiefe deutsche Männerstimme)",
+ "voiceName": "Manfred (ElevenLabs-Bibliothek, sehr tiefe deutsche Männerstimme)",
  "model": "eleven_v4",
  "lines": [
   {
@@ -46,21 +46,57 @@
    "anlass": "Belohnung Münzen",
    "tags": "[dramatically]",
    "text": "Münzen!",
-   "lufs": -16
+   "lufs": -16,
+   "variants": [
+    "Münzen!",
+    "Ein Haufen Münzen!",
+    "Goldmünzen!",
+    "Klingende Münzen!",
+    "Ein Sack voller Gold!",
+    "Münzregen!",
+    "Bares Gold!",
+    "Glänzende Münzen!",
+    "Ein Schatz aus Münzen!",
+    "Münzen, Münzen, Münzen!"
+   ]
   },
   {
    "id": "crate_gems_found",
    "anlass": "Belohnung Juwelen",
    "tags": "[dramatically]",
    "text": "Juwelen!",
-   "lufs": -16
+   "lufs": -16,
+   "variants": [
+    "Juwelen!",
+    "Funkelnde Juwelen!",
+    "Edelsteine!",
+    "Strahlende Juwelen!",
+    "Ein Juwelenschatz!",
+    "Kostbare Juwelen!",
+    "Glitzernde Edelsteine!",
+    "Juwelen für dich!",
+    "Pure Edelsteine!",
+    "Ein Funkeln: Juwelen!"
+   ]
   },
   {
    "id": "crate_cosmetic_found",
    "anlass": "Belohnung Cosmetic",
    "tags": "[dramatically]",
    "text": "Ein neues Design!",
-   "lufs": -16
+   "lufs": -16,
+   "variants": [
+    "Ein neues Design!",
+    "Ein neues Cosmetic!",
+    "Frischer Look!",
+    "Ein neuer Style!",
+    "Neues Design freigeschaltet!",
+    "Ein neuer Look für dich!",
+    "Etwas Neues zum Ausrüsten!",
+    "Ein neues Aussehen!",
+    "Ein Design für deine Sammlung!",
+    "Ein frisches Design!"
+   ]
   },
   {
    "id": "crate_special_found",
@@ -68,7 +104,19 @@
    "tags": "[shouting]",
    "text": "Ein Special!",
    "lufs": -14,
-   "hall": true
+   "hall": true,
+   "variants": [
+    "Ein Special!",
+    "Ein Special! Unglaublich!",
+    "Das ist ein Special!",
+    "Ein mythisches Special!",
+    "Special! Wahnsinn!",
+    "Ein echtes Special!",
+    "Ein Special! Was für ein Fund!",
+    "Unfassbar! Ein Special!",
+    "Ein Special für dich!",
+    "Ein extrem seltenes Special!"
+   ]
   }
  ]
 }

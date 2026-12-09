@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-68">
+<meta name="app-version" content="2026.12.09-69">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1756,16 +1756,18 @@ const VOICE_COUNTS = {           // Gruppen mit anderer Variantenzahl als die Ba
   achievement_unlocked_extreme: 5, achievement_claimed: 5
 };
 /* Kisten-Ansager (Zusatz 04): EINE feste, epische Stimme für alle Kisten-Ansagen – unabhängig von Voice-Packs, Skins und
-   Spracheinstellungen, nicht Teil der Voice-Pack-Pflicht. Je Ansage genau eine Datei audio/crate/announcer/<id>.mp3;
-   fehlt sie, spielt nur der Soundeffekt (kein Ersatz durch eine andere Stimme). Lautstärke/Stumm wie alle Ansagen. */
+   Spracheinstellungen, nicht Teil der Voice-Pack-Pflicht. Dateien audio/crate/announcer/<id>_<n>.mp3 (Seltenheit 1, Inhalt 10 Varianten);
+   fehlt eine, spielt nur der Soundeffekt (kein Ersatz durch eine andere Stimme). Lautstärke/Stumm wie alle Ansagen. */
 const CRATE_ANNOUNCER = {
-  name: 'Kisten-Ansager', voiceId: 'RVGhIdYDt5rz6ZLqcVQq',   // ElevenLabs Voice Design (08.12.2026), Ansagen mit eleven_v4 und Regieanweisungen
-  profile: 'Tiefe, kraftvolle, trailerartige Männerstimme (ca. 45), sehr tief, episch und feierlich, mit Raumhall wie auf einer großen Bühne, klar verständlich; gesprochen mit Schwung (aufgeregt/dramatisch, bei Mythisch rufend), nie albern; Deutsch.'
+  name: 'Kisten-Ansager', voiceId: 'ROTehqG6xSCK20XmBR4P',   // „Manfred“ (ElevenLabs-Bibliothek, 09.12.2026), eleven_v4 mit Regieanweisungen; Texte in tools/crate_announcer.json
+  profile: 'Sehr tiefe deutsche Männerstimme, normal und ruhig bei Gewöhnlich, mit mehr Kraft je höherer Seltenheit (dramatisch → gerufen, Kompressor ab Episch, Hall ab Legendär und beim Special); Deutsch.'
 };
 /* Kisten-Ansager (Entscheidung 09.12.2026): sagt NUR die Endstufe, wenn die Kiste aufgeht, und was drin war – sonst nichts */
 const CRATE_VOICE_IDS = ['crate_reveal_common', 'crate_reveal_rare', 'crate_reveal_epic', 'crate_reveal_legendary', 'crate_reveal_mythic',
   'crate_coins_found', 'crate_gems_found', 'crate_cosmetic_found', 'crate_special_found'];
 const CRATE_VOICE_AVAIL = CRATE_VOICE_IDS.slice();   // alle 9 vorhanden (09.12.2026, Stimme „Manfred“); IDs ohne Datei hier weglassen
+/* Varianten je Ansage (Dateien <id>_1 … <id>_n): Seltenheit genau 1, Inhalt mindestens 10 (Entscheidung 09.12.2026) */
+const CRATE_VOICE_VARIANTS = { crate_coins_found: 10, crate_gems_found: 10, crate_cosmetic_found: 10, crate_special_found: 10 };
 /* Kisten-Sounds (fest, nicht Teil der Soundeffekt-Packs): audio/crate/sfx/<id>.mp3, sonst Synth */
 const CRATE_SFX_IDS = ['kiste_landen', 'kiste_tipp', 'kiste_riss', 'kiste_aufwertung_rare', 'kiste_aufwertung_epic', 'kiste_aufwertung_legendary',
   'kiste_aufwertung_mythic', 'kiste_aufladen', 'kiste_aufbruch_common', 'kiste_aufbruch_rare', 'kiste_aufbruch_epic', 'kiste_aufbruch_legendary',
@@ -2115,13 +2117,14 @@ const VoiceBank = {
     if (!window.fetch || location.protocol === 'file:') return;
     const jobs = [];
     const groups = this.groups || VOICE_GROUPS, dir = this.dir || AUDIO_DIR;
-    const V = this.variants || VOICE_VARIANTS, cnt = g => Math.min(VOICE_COUNTS[g] || V, V);   // Variantenzahl je Bank (neue Sätze: 5)
+    const V = this.variants || VOICE_VARIANTS;   // Variantenzahl je Bank (neue Sätze: 5)
+    const cnt = g => (this.counts ? Math.min(this.counts[g] || 1, V) : Math.min(VOICE_COUNTS[g] || V, V));   // eigene Zählung je ID (Kisten-Ansager)
     for (let n = 1; n <= V; n++) groups.forEach(g => { if (n <= cnt(g)) jobs.push([g, n]); });   // erst je Gruppe eine, dann die nächste
     groups.forEach(g => { this.raw[g] = {}; this.ready[g] = []; this.decoding[g] = 0; this.inflight[g] = cnt(g); });
     const run = () => {
       const job = jobs.shift(); if (!job) return;
       const [g, n] = job;
-      fetch(dir + g + (this.single ? '' : '_' + n) + '.mp3' + (this.single ? '?v=' + encodeURIComponent((document.querySelector('meta[name="app-version"]') || {}).content || '') : ''))   // feste Einzeldateien (Kisten-Ansager): neu laden nach Updates
+      fetch(dir + g + '_' + n + '.mp3' + (this.bust ? '?v=' + encodeURIComponent((document.querySelector('meta[name="app-version"]') || {}).content || '') : ''))   // Kisten-Ansager: nach Updates neu laden
         .then(r => (r.ok ? r.arrayBuffer() : null))
         .then(ab => { if (ab && !this.dead) { this.raw[g][n] = ab; } })
         .catch(() => { /* Variante fehlt: die anderen reichen */ })
@@ -2243,12 +2246,12 @@ const VoiceSel = {
   fillAll() { Object.keys(this.sets).forEach(k => this.sets[k].fillAll()); },
   prefetch() { VOICE_NAMEBOUND.forEach(g => this.chain(g)); }   // nach Skin-/Pack-Wechsel: passende Sätze schon laden
 };
-/* Kisten-Audio: Ansager-Bank (eine Datei je ID) und feste Kisten-Sounds; geladen beim ersten Kisten-Bildschirm/Öffnen */
+/* Kisten-Audio: Ansager-Bank (Varianten je ID nach CRATE_VOICE_VARIANTS) und feste Kisten-Sounds; geladen beim ersten Kisten-Bildschirm/Öffnen */
 const CrateAudio = {
   vb: null, buf: {}, loaded: false,
   voice() {
     if (!this.vb && CRATE_VOICE_AVAIL.length && location.protocol !== 'file:') {
-      this.vb = Object.assign(Object.create(VoiceBank), { dir: AUDIO_DIR + 'crate/announcer/', groups: CRATE_VOICE_AVAIL.slice(), variants: 1, single: true, raw: {}, ready: {}, decoding: {}, inflight: {}, last: {}, pend: {}, dead: false });
+      this.vb = Object.assign(Object.create(VoiceBank), { dir: AUDIO_DIR + 'crate/announcer/', groups: CRATE_VOICE_AVAIL.slice(), variants: Math.max(1, ...Object.values(CRATE_VOICE_VARIANTS)), counts: CRATE_VOICE_VARIANTS, bust: true, raw: {}, ready: {}, decoding: {}, inflight: {}, last: {}, pend: {}, dead: false });
       this.vb.fetchAll(); if (Sound.ctx) setTimeout(() => this.vb.fillAll(), 0);
     }
     return this.vb;
