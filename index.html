@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-66">
+<meta name="app-version" content="2026.12.09-67">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -2121,7 +2121,7 @@ const VoiceBank = {
     const run = () => {
       const job = jobs.shift(); if (!job) return;
       const [g, n] = job;
-      fetch(dir + g + (this.single ? '' : '_' + n) + '.mp3')
+      fetch(dir + g + (this.single ? '' : '_' + n) + '.mp3' + (this.single ? '?v=' + encodeURIComponent((document.querySelector('meta[name="app-version"]') || {}).content || '') : ''))   // feste Einzeldateien (Kisten-Ansager): neu laden nach Updates
         .then(r => (r.ok ? r.arrayBuffer() : null))
         .then(ab => { if (ab && !this.dead) { this.raw[g][n] = ab; } })
         .catch(() => { /* Variante fehlt: die anderen reichen */ })
@@ -3959,13 +3959,21 @@ function normCrates(c) {
 const itemPrice = k => POWERUPS.find(p => p.id === k).price;
 /* Serverzeit (stündliche Kiste): Abstand zu performance.now() – Uhr-Umstellen am Gerät wirkt nicht */
 const SrvTime = {
-  off: null,
-  set(ms) { if (typeof ms === 'number' && ms > 1e12) this.off = ms - performance.now(); },
-  now() { return this.off === null ? null : Math.floor(performance.now() + this.off); },
+  off: null, p0: 0, w0: 0, busy: null,
+  set(ms) { if (typeof ms === 'number' && ms > 1e12) { this.p0 = performance.now(); this.w0 = Date.now(); this.off = ms - this.p0; } },
+  /* performance.now() steht still, solange das iPhone schläft: läuft sie der Wanduhr hinterher (oder umgekehrt), ist die Schätzung
+     veraltet -> als unbekannt behandeln und neu beim Server nachfragen (sonst lehnt der Server stündliche Kisten mit zu alter Zeit ab) */
+  now() {
+    if (this.off === null) return null;
+    const pn = performance.now();
+    if (Math.abs((Date.now() - this.w0) - (pn - this.p0)) > 3000) { this.off = null; this.ping(); return null; }
+    return Math.floor(pn + this.off);
+  },
   ping() {
     if (!Rank.on || !Rank.uid) return Promise.resolve();
-    return Rank.token().then(tok => fetch(FB_DB_URL + '/time/' + encodeURIComponent(Rank.uid) + '.json?auth=' + encodeURIComponent(tok), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ '.sv': 'timestamp' }) }))
-      .then(r => (r.ok ? r.json() : null)).then(v => this.set(v)).catch(() => { /* offline */ });
+    if (this.busy) return this.busy;
+    return (this.busy = Rank.token().then(tok => fetch(FB_DB_URL + '/time/' + encodeURIComponent(Rank.uid) + '.json?auth=' + encodeURIComponent(tok), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ '.sv': 'timestamp' }) }))
+      .then(r => (r.ok ? r.json() : null)).then(v => this.set(v)).catch(() => { /* offline */ }).finally(() => { this.busy = null; }));
   }
 };
 var Crates = null, cratesReady = false;   // Kisten-Modul (weiter unten)
@@ -4221,7 +4229,7 @@ const Wallet = {
     else extra = this.buildV2(body, s, q, sent, lite, dt);
     const bad = body.c < 0 || PW_IDS.some(k => body.i[k] < 0) || body.g < 0;
     if (!bad && (await this.put(tok, body, extra)) === 'ok') {
-      this.sub(sent); this.rejects = 0;
+      this.sub(sent); this.rejects = 0; if (sent.claim) this.claimRetry = false;
       const n = this.norm(this.lastPut || body);
       this.srv = n; this.fp = this.fprint(n); this.at = Date.now();
       this.apply(); this.save();
@@ -4243,6 +4251,8 @@ const Wallet = {
     // Kisten-Gutschrift abgelehnt (z. B. neue Regeln noch nicht veröffentlicht): ohne sie erneut, Kisten bleiben vorgemerkt
     // Gutschrift abgelehnt (z. B. Regel für den Merker noch nicht veröffentlicht): nur sie zurückstellen – stündliche Kisten und andere Gutschriften laufen weiter
     if (!bad && sent.gift && !this.giftOff) { this.giftOff = Date.now(); return this.run(); }
+    // stündliche Kiste abgelehnt: meist veraltete Serverzeit (Gerät hat geschlafen) -> Zeit neu holen und sofort noch einmal
+    if (!bad && sent.claim && !this.claimRetry) { this.claimRetry = true; SrvTime.off = null; await SrvTime.ping(); return this.run(); }
     if (!bad && ((sent.kq && sent.kq.length) || sent.claim) && !this.crateOff) { this.crateOff = Date.now(); return this.run(); }
     // Erfolgsteil abgelehnt (z. B. Katalog /catalog noch nicht eingespielt): ohne Erfolge erneut, diese bleiben vorgemerkt
     if (!bad && sent.ach && (sent.ach.unlock.length || sent.ach.claim.length) && !this.achOff) { this.achOff = true; return this.run(); }
@@ -7981,7 +7991,9 @@ const CrateUi = {
 };
 function openCrates() {
   hideScreen(scrStart); showScreen(scrCrates); CrateUi.render(); CrateAudio.load();
-  SrvTime.ping().then(() => CrateUi.refresh());
+  // Kisten-Menü geöffnet: Serverzeit frisch holen; zurückgestellte Kisten sofort erneut versuchen
+  Wallet.crateOff = 0; Wallet.claimRetry = false;
+  SrvTime.ping().then(() => { CrateUi.refresh(); if (Crates.claimDue() || Crates.pendingGrants()) Wallet.schedule(100); });
   const h = Crates.hour();
   if (h.full && performance.now() - Crates.lastSay > 60000) { Crates.lastSay = performance.now(); Sound.crateFull(); Voice.say('crate_stack_full', 3, 3); }
 }
