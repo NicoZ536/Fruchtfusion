@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.10-85">
+<meta name="app-version" content="2026.12.10-86">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -8614,6 +8614,7 @@ const scrCrateFx = $('scrCrateFx'), crCv = $('crCv');
 const CR_MAXP = 560;   // Partikel-Pool (feste Obergrenze, keine Allokation pro Bild)
 /* Inszenierung je Stufe (Gewöhnlich … Mythisch): je höher, desto länger wird die Spannung gehalten */
 const CR_CHARGE = [1.5, 1.8, 2.2, 2.7, 3.3];          // Aufladen nach dem letzten Tipp (s)
+const CR_ALL_TAP = 0.4;   // „Alle öffnen“: Dauer je Tipp in s (Wunsch 10.12.2026; vorher 0,11 s – zu schnell)
 const CR_HOLD = [0.16, 0.2, 0.26, 0.34, 0.48];        // Atempause: alles steht still und ist dunkel, dann der Aufbruch (s)
 const CR_BURST = [0.6, 0.65, 0.75, 0.9, 1.05];        // Aufbruch bis zur Belohnung (s)
 const CrateFx = {
@@ -8755,8 +8756,13 @@ const CrateFx = {
   autoTap() {
     const c = this.cur; if (!c || c.phase !== 'idle') return;
     if (!c.ready) { c.wait = true; this.hint('Wird gespeichert …', 'low'); return; }
+    if (this.mode === 'all') {   // „Alle öffnen“: jeder Tipp dauert CR_ALL_TAP – auch wenn er eine Aufwertung auslöst
+      const w = (c.tapAt || 0) + CR_ALL_TAP * 1000 - performance.now();
+      if (w > 1) { if (!c.tapT) c.tapT = setTimeout(() => { c.tapT = 0; if (this.cur === c) this.autoTap(); }, w); return; }
+      c.tapAt = performance.now();
+    }
     this.doTap();
-    if (c.phase === 'idle' && c.tap < c.res.u.length) setTimeout(() => { if (this.cur === c) this.autoTap(); }, this.mode === 'all' ? 110 : 180);   // nach einer Aufwertung geht es von dort weiter (frame)
+    if (c.phase === 'idle' && c.tap < c.res.u.length) setTimeout(() => { if (this.cur === c) this.autoTap(); }, this.mode === 'all' ? CR_ALL_TAP * 1000 : 180);   // nach einer Aufwertung geht es von dort weiter (frame)
   },
   quick() { const c = this.cur; if (!c || c.phase !== 'idle' && c.phase !== 'drop' && c.phase !== 'up') return; c.auto = true; $('crSkip').hidden = true; this.hand(false); if (c.phase === 'idle') this.autoTap(); },
   /* Neuladen während des Öffnens: Ergebnis ist gespeichert, nur noch zeigen */
