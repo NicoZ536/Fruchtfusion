@@ -15,5 +15,12 @@ Entwicklungs-Sitzung (`/tmp/claude-0/s/…/scratchpad`) und müssen in einer neu
 - `t_nowait.js` – Kisten aus Challenge/Erfolgen ohne Wartezeit: neue Regeln (alles sofort, Obergrenze je Konto), ältere Regeln auf 8792 (in Raten wie früher).
 - `t_touch.js` – Cosmetics-Tab und Erfolge: echtes Touch-Wischen (CDP) in allen Reihen/Listen und Klick-Treffer mit `.hapHit` bei 390 × 844, 360 × 640, 320 × 460.
 - `t_lauf.js` – Durchlauf durch Shop, Meine Sachen, Erfolge, Kisten, Listen, Einstellungen und eine Runde (iPhone, PC 1440 × 900, PC 1000 × 600, reduzierte Bewegung); keine Seitenfehler.
+- `t_save_exact.js` – Spielstand bitgenau: klassisch (auch mitten in einer Fusion und im Extra-Leben-Angebot) und 17 Challenge-Modi sichern, auf neuer Seite laden, weiterspielen – Endzustand Zahl für Zahl gleich, kein Zufallsaufruf beim Laden.
+- `t_save_flow.js` – Speichern & verlassen, Tab schließen, Fortsetzen auf dem zweiten Gerät, Rundenende löscht, Challenge vom Vortag; Münzen, Juwelen, Statistik und Versuche zählen genau einmal.
+- `t_lock.js` – Ein Gerät je Konto: zweites Gerät ausgesperrt und schreibt nichts, Übernahme nach Schließen/Absturz, laufende Runde geht vor, zwei Tabs, 18 Regel-Versuche (`sessions`, `games`, `prefs`).
+- `t_sync.js` – Zeit bis ins Konto (Münzen, Kauf, Einstellung, Pause), Bündelung, Einstellungen zwischen zwei Geräten, verlorene Antwort/Neuladen ohne Doppelbuchung, Schreibvorgänge je Minute.
+- `t_konto_alt.js` – ältere Regeln (8792): keine Sperre, alles wie -84; Version -84 (`mk_rel84.sh`, Port 8795) gegen die neuen Regeln.
+- `t_konto_ui.js` – neue Knöpfe und Dialoge (Fortsetzen, Pause-Menü, „Sicher?“, Rückfrage, Sperr-Hinweis, Abgleich) mit echten Tipps/Klicks auf iPhone 390 × 844, 320 × 460, PC 1440 × 900, 1000 × 600, reduzierte Bewegung, Retro-Design. Hilfen: `t_konto_lib.js`.
+- `t_own.js` – Sicherheitsnetz der Sperre: Sitzungsbeginn auf dem Gerät verloren bzw. im Konto abweichend → kein Selbst-Aussperren, Schreibvorgang geht sofort noch einmal; fremde Sitzung sperrt weiterhin aus.
 
 Vor jedem Veröffentlichen zusätzlich: `grep -o '^function [A-Za-z_$0-9]*' index.html | sort | uniq -d` muss leer sein.

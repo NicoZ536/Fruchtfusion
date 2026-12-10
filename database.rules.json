@@ -365,6 +365,130 @@
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.val() === now"
       }
+    },
+    "sessions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && newData.exists() && (!data.exists() || data.child('t').val() < now - 25000 || data.child('s').val() === newData.child('s').val() || (data.child('d').val() === newData.child('d').val() && newData.child('a').val() >= data.child('a').val()) || (newData.child('g').val() === true && data.child('g').val() !== true))",
+        ".validate": "newData.hasChildren(['s', 'd', 't', 'g', 'a'])",
+        "s": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{8,24}$/)"
+        },
+        "d": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{8,24}$/)"
+        },
+        "g": {
+          ".validate": "newData.isBoolean()"
+        },
+        "t": {
+          ".validate": "newData.val() === now || (newData.val() === 0 && data.parent().child('s').val() === newData.parent().child('s').val())"
+        },
+        "a": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now && (data.parent().child('s').val() !== newData.parent().child('s').val() || newData.val() === data.val())"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "games": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['v', 't', 'w', 'id', 'n', 'm', 'd', 'i', 's', 'z'])",
+        "v": {
+          ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 99"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "w": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{8,24}$/)"
+        },
+        "id": {
+          ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{6,24}$/)"
+        },
+        "n": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+        },
+        "m": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1"
+        },
+        "d": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999"
+        },
+        "i": {
+          ".validate": "newData.isNumber() && newData.val() >= -1 && newData.val() <= 999"
+        },
+        "s": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+        },
+        "z": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 60000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "prefs": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        "mo": {
+          ".validate": "newData.isBoolean()"
+        },
+        "so": {
+          ".validate": "newData.isBoolean()"
+        },
+        "vo": {
+          ".validate": "newData.isBoolean()"
+        },
+        "hp": {
+          ".validate": "newData.isBoolean()"
+        },
+        "mv": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "sv": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+        },
+        "ds": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999"
+        },
+        "dh": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 99999"
+        },
+        "cs": {
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000"
+        },
+        "dd": {
+          ".validate": "newData.isString() && newData.val().length <= 2800 && newData.val().matches(/^[0-9,]*$/)"
+        },
+        "dm": {
+          ".validate": "newData.isString() && newData.val().length <= 400 && newData.val().matches(/^[01]*$/)"
+        },
+        "t": {
+          ".validate": "newData.val() === now"
+        },
+        "wd": {
+          "$d": {
+            ".validate": "$d.matches(/^[A-Za-z0-9]{8,24}$/) && newData.hasChildren(['k', 't'])",
+            "k": {
+              ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9]{6,16}$/)"
+            },
+            "t": {
+              ".validate": "newData.val() === now"
+            },
+            "$other": {
+              ".validate": false
+            }
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
     }
   }
 }

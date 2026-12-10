@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.09-84">
+<meta name="app-version" content="2026.12.10-85">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -446,6 +446,65 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .dTries.none{background:rgba(234,88,12,.14)}.dTries.none svg,.dTries.none b{color:#c2410c}
 .ribbon.long{font-size:clamp(18px,6vw,26px);padding:10px 16px 12px}
 .cb.gone{display:none}
+/* Spielstand: „Fortsetzen“ im Hauptmenü, Pause-Menü, Rückfrage */
+.contBtn{min-height:66px;justify-content:flex-start;padding:0 22px 3px;gap:14px;text-align:left;border-radius:min(24px,var(--uRad,999px))}
+.contBtn svg{width:32px;height:32px;flex:none}
+.contBtn .contTxt{display:flex;flex-direction:column;gap:3px;min-width:0;line-height:1.05}
+.contBtn .contTxt b{font-size:25px;letter-spacing:.05em;text-transform:uppercase}
+.contBtn .contTxt small{font-size:15px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.96}
+#scrStart .mBottom .cb+.cb{margin-top:0}
+/* mit Spielstand: „Neues Spiel“ im selben Aufbau wie „Fortsetzen“ (Symbol links, zwei Zeilen: Beschriftung und Rekord) */
+#scrStart.hasSave .mBottom{gap:16px}
+#scrStart.hasSave #btnPlay{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:14px;row-gap:3px;align-content:center;justify-items:start;text-align:left;
+  min-height:66px;padding:0 22px 3px;font-size:25px;letter-spacing:.05em;line-height:1.05;animation:none;border-radius:min(24px,var(--uRad,999px))}
+#scrStart.hasSave #btnPlay>svg{grid-row:1/3;align-self:center;width:32px;height:32px}
+#scrStart.hasSave #btnPlay .playRec{position:static;grid-column:2;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:15px;line-height:1.05;letter-spacing:.01em;text-transform:none}
+@media (max-height:700px){#scrStart.hasSave .logoFruits{display:none}}
+@media (max-height:600px){#scrStart.hasSave .chain{display:none}}
+/* sehr niedrige Fenster: beide Knöpfe nebeneinander */
+@media (max-height:520px){
+  #scrStart.hasSave .mBottom{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px 10px}
+  #scrStart.hasSave .mTiles{grid-column:1/-1}
+  #scrStart.hasSave .contBtn,#scrStart.hasSave #btnPlay{min-height:56px;padding:0 10px 3px;column-gap:0}
+  #scrStart.hasSave .contBtn>svg,#scrStart.hasSave #btnPlay>svg{display:none}
+  #scrStart.hasSave .contBtn .contTxt b{font-size:19px;letter-spacing:.03em}
+  #scrStart.hasSave .contBtn .contTxt small{font-size:11.5px}
+  #scrStart.hasSave #btnPlay{grid-template-columns:minmax(0,1fr);font-size:14px;letter-spacing:.02em;white-space:nowrap}
+  #scrStart.hasSave #btnPlay .playRec{grid-column:1;font-size:11.5px;gap:3px}
+  #scrStart.hasSave #btnPlay .playRec svg{width:11px;height:11px}
+}
+.leaveBtn{font-size:22px;gap:8px;padding-left:14px;padding-right:14px;white-space:nowrap}
+.pauseRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.pauseRow.one{grid-template-columns:minmax(0,1fr)}
+.pauseRow .cb.small{margin:0;padding:0 8px 3px;font-size:17px;gap:6px;white-space:nowrap}
+.pauseRow .cb.small svg{width:22px;height:22px;flex:none}
+.pauseRow .cb.sure{animation:surePulse .7s ease-in-out infinite}
+@keyframes surePulse{0%,100%{filter:none}50%{filter:brightness(1.18)}}
+@media (prefers-reduced-motion:reduce){.pauseRow .cb.sure{animation:none;filter:brightness(1.12)}}
+@media (max-width:350px){.leaveBtn{font-size:16.5px;gap:5px;padding-left:8px;padding-right:8px}.leaveBtn svg{width:20px;height:20px}.pauseRow .cb.small{font-size:15px}.pauseRow .cb.small svg{display:none}}
+@media (max-height:520px){#scrPause .panel{padding-bottom:16px}#scrPause .psub{margin-bottom:12px;font-size:15px}#scrPause .cb{min-height:50px}#scrPause .cb+.cb{margin-top:10px}#scrPause .cb.small{min-height:44px;margin-top:10px}#scrPause .pauseRow{margin-top:10px}#scrPause .pauseRow .cb.small{margin-top:0}}
+/* Sitzungs-Sperre: Vollbild-Hinweis über allem (auch über dem Ton-Menü), Abgleich-Sperre beim Laden des Kontos */
+.lockScr{z-index:40;background:var(--scrim,rgba(14,6,44,.9))}
+.lockIcon{width:84px;height:84px;margin:2px auto 14px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 30%,#9be7ff,#2a82ec 65%,#1a5bb5);border:4px solid var(--ink);box-shadow:inset 0 3px 0 rgba(255,255,255,.4),0 5px 0 var(--ink)}
+.lockIcon svg{width:44px;height:44px;color:#fff;filter:drop-shadow(0 2px 0 var(--ink))}
+.lockText{margin-bottom:14px}.lockText b{display:block;margin-bottom:6px;color:#fff;font-size:19px;line-height:1.25}
+.lockWait{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 4px;color:#e6dcff;font-weight:600;font-size:15px}
+.lockDot{flex:none;width:12px;height:12px;border-radius:50%;background:var(--gold,#ffd65c);box-shadow:0 0 0 2px var(--ink);animation:lockPulse 1.2s ease-in-out infinite}
+@keyframes lockPulse{0%,100%{transform:scale(.7);opacity:.55}50%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.lockDot{animation:none}}
+.lockPanel .cb{margin-top:14px;white-space:nowrap}
+@media (max-height:520px){.lockIcon{width:60px;height:60px;margin-bottom:10px}.lockIcon svg{width:32px;height:32px}.lockText b{font-size:17px}.lockText{font-size:15px;margin-bottom:10px}.lockPanel{padding-bottom:18px}.lockPanel .cb{min-height:50px}}
+@media (max-width:350px){.lockPanel .cb{font-size:18px;gap:7px;padding-left:10px;padding-right:10px}.lockPanel .cb svg{width:22px;height:22px}.lockWait{font-size:13px;gap:7px}}
+#syncWait{position:fixed;inset:0;z-index:39;display:none;align-items:flex-end;justify-content:center;padding-bottom:calc(env(safe-area-inset-bottom) + 26px);touch-action:none}
+#syncWait.show{display:flex}
+.syncPill{display:flex;align-items:center;gap:9px;padding:9px 16px 10px;border-radius:min(999px,var(--uRad,999px));border:3px solid var(--ink);background:linear-gradient(180deg,var(--pn1,#7d60f7),var(--pn3,#4127b2));
+  box-shadow:0 4px 0 var(--ink),0 10px 20px rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:15px;opacity:0;animation:syncIn .25s ease .7s forwards}
+@keyframes syncIn{to{opacity:1}}
+.askPanel .psub{margin:0 0 10px}
+.askPanel .askQ{margin:0 0 16px;color:#fff}
+.askPanel .cb{white-space:nowrap}
+.askInfo{display:block;margin:0 auto 10px;padding:7px 14px;width:max-content;max-width:100%;border-radius:min(14px,var(--uRad,999px));background:rgba(20,8,70,.38);color:#fff;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-height:560px){.askPanel{padding-bottom:16px}.askPanel .askLead{display:none}.askPanel .askQ{margin-bottom:12px;font-size:16px}.askPanel .cb{min-height:50px}.askPanel .cb.small{min-height:44px;margin-top:10px;font-size:17px}}
 .tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:14px 0 4px;padding:4px;border-radius:16px;background:rgba(20,8,70,.38);box-shadow:inset 0 2px 0 rgba(0,0,0,.22)}
 .tab{appearance:none;position:relative;height:36px;border:2.5px solid transparent;border-radius:12px;background:transparent;color:#d9ccff;font:700 15px/1 var(--font);white-space:nowrap;
   text-shadow:0 1.5px 0 var(--ink);cursor:pointer;touch-action:manipulation;transition:background .15s}
@@ -1327,7 +1386,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 
 /* ---------- Pause: Weiter groß, darunter zwei Knöpfe nebeneinander ---------- */
 .pc #scrPause .panel{width:min(100%,560px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:52px 30px 30px}
-.pc #scrPause .psub,.pc #btnResume,.pc #btnSound2{grid-column:1/-1}
+.pc #scrPause .psub,.pc #btnResume,.pc #btnSound2,.pc #btnLeave,.pc #pauseRow{grid-column:1/-1}
+.pc #pauseRow{margin:0;gap:16px}.pc #pauseRow .cb.small{font-size:19px}
 .pc #scrPause .psub{margin:0 0 4px}
 .pc #scrPause .cb{margin:0}
 .pc #btnResume{min-height:72px;font-size:28px}
@@ -1432,7 +1492,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .achList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:12px}
 .pc .achList .rankEmpty{grid-column:1/-1}
 .pc #btnAchBack{width:min(100%,340px);align-self:center}
-.pc .achPop{zoom:var(--k,1)}
+.pc .achPop,.pc .syncPill{zoom:var(--k,1)}
 /* Cosmetics am PC: Bereiche als Leiste oben links, Filter und Sortierung daneben rechts (immer offen), Kategorien der Gruppe als
    Liste links neben den Karten – die Breite trägt die Navigation, die Höhe bleibt den Karten. Nur das Raster scrollt. */
 .pc #cosmList{display:grid;grid-template-columns:176px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:10px 20px;overflow:visible;margin:0;padding:8px 0 0;-webkit-mask-image:none;mask-image:none}
@@ -1569,7 +1629,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     </button>
   </div>
   <div class="mBottom">
-    <button class="cb big c-green" id="btnPlay"><svg><use href="#ic-play"/></svg><span>SPIELEN</span><small class="playRec"><svg aria-hidden="true"><use href="#ic-crown"/></svg>Rekord <b id="bestStart">0</b></small></button>
+    <button class="cb c-green contBtn gone" id="btnCont"><svg><use href="#ic-play"/></svg><span class="contTxt"><b>Fortsetzen</b><small id="contInfo"></small></span></button>
+    <button class="cb big c-green" id="btnPlay"><svg><use href="#ic-play"/></svg><span id="playLbl">SPIELEN</span><small class="playRec"><svg aria-hidden="true"><use href="#ic-crown"/></svg>Rekord <b id="bestStart">0</b></small></button>
     <div class="mTiles three">
       <button class="tileBtn c-orange" id="btnShop"><svg><use href="#ic-bag"/></svg><span>Shop</span></button>
       <button class="tileBtn c-purple" id="btnDaily" aria-label="Tages-Challenge"><svg><use href="#ic-cal"/></svg><small>Täglich</small><span>Challenge</span><i class="badge" id="dailyBadge">NEU</i></button>
@@ -1619,10 +1680,13 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 <section class="screen" id="scrPause" aria-hidden="true">
   <div class="panel">
     <div class="ribbon c-blue">Pause</div>
-    <p class="psub">Dein Spiel wartet auf dich.</p>
+    <p class="psub" id="pauseHint" aria-live="polite">Dein Spiel wartet auf dich.</p>
     <button class="cb c-green" id="btnResume"><svg><use href="#ic-play"/></svg><span>Weiter</span></button>
-    <button class="cb c-orange" id="btnRestart"><svg><use href="#ic-restart"/></svg><span id="restartLbl">Neu starten</span></button>
-    <button class="cb c-blue" id="btnHome1"><svg><use href="#ic-home"/></svg><span>Hauptmenü</span></button>
+    <button class="cb c-blue leaveBtn" id="btnLeave"><svg><use href="#ic-home"/></svg><span>Speichern &amp; verlassen</span></button>
+    <div class="pauseRow" id="pauseRow">
+      <button class="cb small c-orange" id="btnRestart"><svg><use href="#ic-restart"/></svg><span id="restartLbl">Neu starten</span></button>
+      <button class="cb small c-pink" id="btnHome1" aria-label="Runde beenden"><svg><use href="#ic-x"/></svg><span>Beenden</span></button>
+    </div>
     <button class="cb small c-purple" id="btnSound2" aria-haspopup="dialog"><svg><use href="#ic-gear"/></svg><span>Einstellungen</span></button>
   </div>
 </section>
@@ -1666,6 +1730,31 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <button class="cb small c-gray" id="btnGiveUp"><span>Nein danke</span></button>
   </div>
 </section>
+
+<!-- Rückfrage: neues Spiel, obwohl eine Runde gespeichert ist -->
+<section class="screen" id="scrAsk" aria-hidden="true" role="dialog" aria-labelledby="askTitle">
+  <div class="panel askPanel">
+    <div class="ribbon long c-orange" id="askTitle">Neue Runde?</div>
+    <p class="psub askLead">Du hast noch eine gespeicherte Runde:</p>
+    <b class="askInfo" id="askInfo"></b>
+    <p class="psub askQ">Gespeicherte Runde verwerfen?</p>
+    <button class="cb c-green" id="btnAskCont"><svg><use href="#ic-play"/></svg><span>Fortsetzen</span></button>
+    <button class="cb small c-pink" id="btnAskNew"><svg><use href="#ic-restart"/></svg><span>Verwerfen &amp; neu</span></button>
+    <button class="cb small c-gray" id="btnAskBack"><span>Abbrechen</span></button>
+  </div>
+</section>
+
+<!-- Konto ist auf einem anderen Gerät aktiv (Sitzungs-Sperre): nichts bedienbar, bis die Sperre wieder hier liegt -->
+<section class="screen lockScr" id="scrLock" aria-hidden="true" role="alertdialog" aria-labelledby="lockTitle">
+  <div class="panel lockPanel">
+    <div class="ribbon long c-blue" id="lockTitle">Anderes Gerät</div>
+    <div class="lockIcon"><svg aria-hidden="true"><use href="#ic-link"/></svg></div>
+    <p class="psub lockText"><b id="lockLead">Dein Konto ist gerade auf einem anderen Gerät aktiv.</b><span id="lockMore">Sobald es dort geschlossen wird, geht es hier von selbst weiter.</span></p>
+    <p class="lockWait" role="status"><i class="lockDot" aria-hidden="true"></i><span id="lockWaitTxt">Warte auf das andere Gerät …</span></p>
+    <button class="cb c-green gone" id="btnLockHere"><svg><use href="#ic-play"/></svg><span>Hier weiterspielen</span></button>
+  </div>
+</section>
+<div id="syncWait" aria-hidden="true"><span class="syncPill" role="status"><i class="lockDot" aria-hidden="true"></i>Konto wird abgeglichen …</span></div>
 
 <!-- Namensabfrage (erster Besuch) und Name ändern -->
 <section class="screen" id="scrName" aria-hidden="true" role="dialog" aria-labelledby="nameTitle">
@@ -2143,6 +2232,7 @@ const Sound = {
     if (on !== undefined) p[part + 'On'] = !!on;
     if (vol !== undefined) p[part + 'Vol'] = Math.max(0, Math.min(1, vol));
     Store.set(KEY_AUDIO, JSON.stringify(p));
+    if (prefsReady) Prefs.touch('mo', 'mv', 'so', 'sv', 'vo');
     this.applyLevels(false);
     if (!this.voiceAudible()) Voice.clear();
     Music.applyMute();
@@ -2727,7 +2817,8 @@ const Music = {
     });
     this.applyMute();
   },
-  applyMute() { Object.keys(this.tr).forEach(k => { this.tr[k].el.muted = !Sound.musicAudible(); }); },
+  hold: false,   // Konto auf einem anderen Gerät aktiv: Musik aus
+  applyMute() { Object.keys(this.tr).forEach(k => { this.tr[k].el.muted = this.hold || !Sound.musicAudible(); }); },
   kick() { this.update(0); },
   hold: false,
   /* Musik-Cosmetic: eigene Playlists (null = Standard) */
@@ -4399,7 +4490,7 @@ const SrvTime = {
     return Math.floor(pn + this.off);
   },
   ping() {
-    if (!Rank.on || !Rank.uid) return Promise.resolve();
+    if (!Rank.on || !Rank.uid || (prefsReady && !Konto.canWrite())) return Promise.resolve();
     if (this.busy) return this.busy;
     return (this.busy = Rank.token().then(tok => fetch(FB_DB_URL + '/time/' + encodeURIComponent(Rank.uid) + '.json?auth=' + encodeURIComponent(tok), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ '.sv': 'timestamp' }) }))
       .then(r => (r.ok ? r.json() : null)).then(v => this.set(v)).catch(() => { /* offline */ }).finally(() => { this.busy = null; }));
@@ -4409,6 +4500,7 @@ var Crates = null, cratesReady = false;   // Kisten-Modul (weiter unten)
 const crateId = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 20);
 const Wallet = {
   srv: null, at: 0, fp: '', q: emptyQ(), conf: false, legacy: false, crateLegacy: false,
+  rl: null,   // Runden-Buch { id, c, g, pc, pg, u, r }: bis wohin Münzen/Juwelen der laufenden Runde gutgeschrieben sind (c, g), Stand beim letzten Schreiben ins Konto (pc, pg), seither verbrauchte Power-ups (u) und Juwelen für Extra-Leben (r)
   state: '', ready: false, busy: null, again: false, timer: 0, fails: 0, rejects: 0,
   live: false, tried: false,   // live: in dieser Sitzung schon mit dem Server abgeglichen (vorher stammt der Stand aus dem Gerätespeicher)
 
@@ -4449,6 +4541,10 @@ const Wallet = {
       Q.hh = typeof q.hh === 'number' ? q.hh : null;
       Q.kbq = Array.isArray(q.kbq) ? q.kbq.map(Number).filter(n => crateShopPrice(n) > 0).slice(0, CRATE_BUY_QUEUE) : [];
       this.q = Q;
+      // unbestätigte Schreibvorgänge (Seite wurde geschlossen, bevor die Antwort kam): beim nächsten Abgleich klären (Konto.settle)
+      if (Array.isArray(w.fl)) { const fl = w.fl.filter(e => e && typeof e.k === 'string' && e.s && typeof e.s === 'object' && e.s.buy && e.s.use).slice(-4); this.fl = fl.length ? fl : null; }
+      const L = w.rl;
+      if (L && typeof L === 'object' && typeof L.id === 'string') this.rl = { id: L.id.slice(0, 24), c: num(L.c, 1e9), g: num(L.g, 1e9), pc: num(L.pc, 1e9), pg: num(L.pg, 1e9), u: pwMap(k => num(L.u && L.u[k], 1e4)), r: num(L.r, 1e4) };
     } else {
       // Erster Start mit Geldbörse: bisherigen lokalen Stand übernehmen
       let c = parseInt(Store.get(KEY_COINS, String(WAL.NEW_C)), 10); if (!(c >= 0)) c = 0;
@@ -4464,7 +4560,13 @@ const Wallet = {
     }
     this.apply(); this.save();
   },
-  save() { Store.set(KEY_WALLET, JSON.stringify({ srv: this.srv, at: this.at, fp: this.fp, q: this.q, conf: this.conf })); },
+  save() { Store.set(KEY_WALLET, JSON.stringify({ srv: this.srv, at: this.at, fp: this.fp, q: this.q, conf: this.conf, rl: this.rl, fl: this.fl })); },
+  fl: null,   // unbestätigte Schreibvorgänge (Antwort stand beim Schließen noch aus), siehe Konto.settle
+  /* Runden-Buch für die Runde id anlegen (c, g = bisher in dieser Runde gutgeschrieben) */
+  roundLedger(id, c, g) { if (this.rl && this.rl.id === id) return; this.rl = { id, c, g, pc: c, pg: g, u: pwMap(() => 0), r: 0 }; this.save(); },
+  /* Gewinn in der Runde: Gutschrift nur für das, was über den schon gutgeschriebenen Stand hinausgeht
+     (nach dem Fortsetzen eines älteren Stands wird so nichts doppelt gutgeschrieben). total = Rundenstand vor diesem Gewinn */
+  roundEarn(kind, total, n) { const L = this.rl; if (!L) return n; const add = Math.max(0, Math.min(n, total + n - L[kind])); if (total + n > L[kind]) L[kind] = total + n; return add; },
   cost(buy) { return PW_IDS.reduce((s, k) => s + buy[k] * itemPrice(k), 0); },
   crateCost(list) { return (list || []).reduce((a, n) => a + crateShopPrice(n), 0); },
   spent() { const q = this.q; return q.sc + this.cost(q.buy) + q.sp + this.crateCost(q.kbq); },
@@ -4479,7 +4581,7 @@ const Wallet = {
   /* Ausgeben geht nur vom bestätigten Guthaben (ohne Server: vom lokalen) */
   spendable() { return this.conf ? this.srv.c - this.spent() : coins; },
   can(n) { return this.spendable() >= n; },
-  changed() { this.apply(); this.save(); this.schedule(); },
+  changed() { this.apply(); this.save(); this.schedule(); if (saveReady) Save.mark(false); },
   earn(c, g) { if (c > 0) this.q.ec += c; if (g > 0) this.q.eg += g; this.changed(); },
   spend(n) { if (!this.can(n)) return false; this.q.sc += n; this.changed(); return true; },
   buyItem(id) { if (inv[id] >= PW_MAX || !this.can(itemPrice(id))) return false; this.q.buy[id]++; this.changed(); return true; },
@@ -4514,17 +4616,17 @@ const Wallet = {
   start() {
     if (!Rank.on) { this.ready = true; return; }
     window.addEventListener('online', () => this.sync());
-    document.addEventListener('visibilitychange', () => { if (!document.hidden || this.pending()) this.sync(); });   // sichtbar: Stand anderer Geräte holen
-    this.sync();
+    this.sync();   // Wechsel in den Hintergrund und zurück: Konto.hide / Konto.wake
   },
   schedule(ms) {
     if (!Rank.on) return;
     clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.sync(), ms || (state === 'playing' ? 8000 : 1500));
+    this.timer = setTimeout(() => this.sync(), ms || (state === 'playing' ? 3000 : 300));   // außerhalb der Runde ohne merkliche Wartezeit, in der Runde nach wenigen Sekunden (Käufe, Power-ups, Pause: sofort)
   },
   sync() {
     if (!Rank.on) return Promise.resolve();
     clearTimeout(this.timer);
+    if (prefsReady && Konto.state === 'locked') return Promise.resolve();   // Konto auf einem anderen Gerät aktiv: nichts lesen, nichts schreiben
     if (this.busy) { this.again = true; return this.busy; }
     this.busy = this.run()
       .then(() => { this.fails = 0; })
@@ -4532,6 +4634,7 @@ const Wallet = {
       .finally(() => {
         this.busy = null;
         if (!this.tried) { this.tried = true; crateViewsChanged(); }   // erster Versuch vorbei (auch ohne Erfolg): Kisten-Anzeige nicht mehr „wird geladen“
+        if (prefsReady) { Konto.block(false); if (Konto.state === 'held' && !this.pending() && Konto.needsBeat()) Konto.beat(); }   // Spielstand/Einstellungen, die nicht mit der Geldbörse mitgingen
         if (this.again) { this.again = false; if (this.pending()) this.schedule(1000); }
       });
     return this.busy;
@@ -4545,8 +4648,31 @@ const Wallet = {
     if (r.status === 401) Rank.idToken = '';
     throw new Error('wallet ' + r.status);
   },
+  /* Offene Änderungen ohne vorheriges Lesen abschicken (Pause, Hintergrund, Schließen): Wer die Sperre hält, kennt den Stand des Kontos.
+     Läuft bis zum Absenden ohne Unterbrechung, damit es auch beim Schließen der Seite noch hinausgeht. true = abgeschickt */
+  blind() {
+    if (this.busy) { this.again = true; return false; }
+    if (!Rank.idToken || Date.now() > Rank.idExp - 60000 || !this.conf || !this.live || this.state !== 'ok' || this.needsUp() || (this.fl && this.fl.length)) { this.sync(); return false; }
+    clearTimeout(this.timer);
+    this.busy = this.push(Rank.idToken)
+      .then(() => { this.fails = 0; })
+      .catch(() => { if (++this.fails <= 5) this.schedule(10000 * this.fails); })
+      .finally(() => { this.busy = null; if (this.again) { this.again = false; if (this.pending()) this.schedule(1000); } });
+    return true;
+  },
+  /* Runde wurde auf einem anderen Gerät fortgesetzt oder beendet: was dieses Gerät seit seinem letzten Schreiben in der Runde noch
+     vorgemerkt hat (Münzen, Juwelen, Power-ups, Extra-Leben), gehört zu einem überholten Verlauf und wird nicht mehr übertragen */
+  dropRound(id) {
+    const L = this.rl, q = this.q;
+    if (!L || L.id !== id) return;
+    q.ec = Math.max(0, q.ec - Math.max(0, L.c - L.pc)); q.eg = Math.max(0, q.eg - Math.max(0, L.g - L.pg));
+    PW_IDS.forEach(k => { q.use[k] = Math.max(0, q.use[k] - L.u[k]); }); q.gr = Math.max(0, q.gr - L.r);
+    this.rl = null; this.apply(); this.save(); walletShown();
+  },
   async run() {
     const tok = await Rank.token();
+    if (!(await Konto.ready())) return;        // Sitzungs-Sperre: erst holen; ausgesperrt -> nichts tun
+    await Konto.settle(tok);                    // Schreibvorgänge ohne Antwort klären, bevor neu gelesen und geschrieben wird
     const r = await fetch(this.url(tok), { cache: 'no-store' });
     if ((await this.check(r)) === 'denied') { this.state = 'norules'; this.setReady(); return; }   // Regeln noch nicht eingespielt
     const cur = await r.json(), got = Date.now();
@@ -4614,11 +4740,26 @@ const Wallet = {
     if (sent.hh !== undefined && sent.hh !== null && q.hh === sent.hh) q.hh = null;
   },
   /* Schreiben als Mehrfach-Update an der Wurzel: Geldbörse plus optionale weitere Pfade (z. B. Erfolge) – alles oder nichts */
-  async put(tok, body, extra) {
-    const upd = Object.assign({ ['wallets/' + Rank.uid]: body }, extra || {});
-    const r = await fetch(FB_DB_URL + '/.json?auth=' + encodeURIComponent(tok), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(upd) });
-    const st = await this.check(r);
-    if (st === 'ok') { const j = await r.json().catch(() => null); this.lastRes = j; this.lastPut = j && j['wallets/' + Rank.uid]; if (this.lastPut) SrvTime.set(this.lastPut.t); }
+  /* sent: Inhalt dieses Schreibvorgangs (für die spätere Zuordnung, falls die Antwort ausbleibt) */
+  async put(tok, body, extra, sent) {
+    const mk = () => Object.assign({ ['wallets/' + Rank.uid]: body }, extra || {});
+    const patch = upd => { const text = JSON.stringify(upd); return fetch(FB_DB_URL + '/.json?auth=' + encodeURIComponent(tok), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: text, keepalive: text.length < 60000 }); };
+    let upd = mk(), K = Konto.bundle(upd, sent || null);   // Sitzung (Sperre), Kennung, fälliger Spielstand, geänderte Einstellungen im selben Schreibvorgang
+    let r = await patch(upd), st = await this.check(r);
+    if (st === 'denied' && K) {
+      Konto.undo(K);
+      if (K.rel) throw new Error('closing');             // beim Schließen (Freigabe der Sperre) abgelehnt: nichts weiter versuchen, alles bleibt vorgemerkt
+      const why = await Konto.blame(tok);               // an der Sperre, an fehlenden Regeln oder am Inhalt?
+      if (why === 'locked') throw new Error('locked');   // Konto auf einem anderen Gerät aktiv: nichts verwerfen, nichts mehr schreiben
+      if (why === 'off' || why === 'own' || K.game || K.del || K.prefs) {   // ohne Spielstand/Einstellungen (bzw. ganz ohne die neuen Knoten) noch einmal; 'own': unverändert mit berichtigter Sitzung
+        upd = mk(); const K2 = why === 'off' ? null : Konto.bundle(upd, sent || null, why !== 'own');
+        r = await patch(upd); st = await this.check(r);
+        if (st === 'ok' && why === 'content') Konto.extraOff(K);   // es lag am Spielstand bzw. an den Einstellungen: 3 Minuten ruhen lassen
+        K = K2;
+      }
+    }
+    if (st === 'ok') { const j = await r.json().catch(() => null); this.lastRes = j; this.lastPut = j && j['wallets/' + Rank.uid]; if (this.lastPut) SrvTime.set(this.lastPut.t); Konto.done(K, j); }
+    else Konto.undo(K);
     return st;
   },
   /* Geldbörse v2: Grundzustand der neuen Felder (h = Serverzeit beim Anlegen) */
@@ -4683,7 +4824,7 @@ const Wallet = {
     else if (this.legacy || s.v !== 2) { ['gsp', 'cos', 'eq', 'st', 'kq', 'hq', 'op', 'hh', 'kbq'].forEach(f => { delete sent[f]; }); }   // nur alte Felder; Neues bleibt vorgemerkt
     else extra = this.buildV2(body, s, q, sent, lite, dt);
     const bad = body.c < 0 || PW_IDS.some(k => body.i[k] < 0) || body.g < 0;
-    if (!bad && (await this.put(tok, body, extra)) === 'ok') {
+    if (!bad && (await this.put(tok, body, extra, sent)) === 'ok') {
       this.sub(sent); this.rejects = 0; if (sent.claim) this.claimRetry = false;
       const n = this.norm(this.lastPut || body);
       this.srv = n; this.fp = this.fprint(n); this.at = Date.now();
@@ -4855,11 +4996,12 @@ const Stats = {
     const q = Wallet.q.st;
     ks.forEach(k => { if (STAT_DEFS[k].max) q[k] = Math.max(q[k] || 0, this.buf[k], Wallet.srv.stats[k] || 0); else q[k] = (q[k] || 0) + this.buf[k]; });
     this.buf = {}; Wallet.changed();
+    if (saveReady) Save.mark(true);
     if (typeof Ach !== 'undefined') Ach.check();
     return true;
   }
 };
-document.addEventListener('visibilitychange', () => { if (document.hidden) Stats.flush(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && !(saveReady && Save.live)) Stats.flush(); });   // in einer Runde bleibt die Statistik im Spielstand
 let shownCoins = coins, shownGems = gems;
 let targetMode = null;          // 'hammer' während der Fruchtauswahl
 const flyCoins = [];
@@ -6211,6 +6353,7 @@ function reset() {
 }
 function startGame() {
   Sound.unlock();
+  Save.begin();
   hideScreen(scrStart); hideScreen(scrPause); hideScreen(scrOver); hideScreen(scrShop); hideScreen(scrRevive); hideScreen($('scrRank'));
   hideScreen(scrDaily); clearInterval(Daily.timer);
   applyMode(daily ? daily.mode.m : null);
@@ -6220,8 +6363,8 @@ function startGame() {
   Voice.clear(); Voice.say(!daily ? 'start' : daily.lastTry ? 'daily_letzter_versuch' : 'daily_start', 3, 3);
   hudEl.classList.remove('off'); barEl.classList.toggle('off', !!daily);   // Challenge: ohne Power-ups
 }
-function goToMenu(quiet) {
-  saveBest();
+function goToMenu(quiet, keep) {
+  if (!keep) { saveBest(); Save.end(); }   // keep: „Speichern & verlassen“ – die Runde bleibt gespeichert
   hideScreen(scrPause); hideScreen(scrOver); hideScreen(scrShop);
   clearBoard(); hideToast(); Voice.clear(); cancelFruitSay();
   state = 'menu'; score = 0; shownScore = 0;
@@ -6230,7 +6373,8 @@ function goToMenu(quiet) {
   updateMenu(); showScreen(scrStart);
   if (!quiet) { maybeShowUpdate(); checkForUpdate(); }
 }
-function updateMenu() { $('bestStart').textContent = fmt(best); $('menuCoins').textContent = fmt(coins); $('menuGems').textContent = fmt(gems); if (achReady) updateAchBadge(); }
+function updateMenu() { $('bestStart').textContent = fmt(best); $('menuCoins').textContent = fmt(coins); $('menuGems').textContent = fmt(gems); if (achReady) updateAchBadge(); if (saveReady) Save.menu(); }
+var saveReady = false, prefsReady = false;  // Spielstand- und Konto-Module geladen
 var achReady = false;   // Erfolgs-Modul geladen (Menü wird schon vorher aktualisiert)
 function tryDrop() {
   if (state !== 'playing' || targetMode || cooldown > 0 || !heldVisible || held.appear < 0.6) return;
@@ -6248,24 +6392,26 @@ function tryDrop() {
   if (daily) { daily.hold = 0; if (daily.left > 0) daily.left--; }
   current = next; next = randomTier();
   drawNext(true);
+  Save.mark(true);
 }
 function pause() {
   if (state !== 'playing') return;
   cancelTarget(); hideToast();
   closeSndPop();
-  state = 'paused'; aiming = false; updateSoundUi();
-  // Challenge: Neustart kostet einen Versuch; ohne Versuche gibt es keinen
-  const left = daily ? Daily.triesLeft() : 0;
-  $('restartLbl').textContent = !daily ? 'Neu starten' : 'Neuer Versuch (' + left + ' übrig)';
-  $('btnRestart').classList.toggle('gone', !!daily && left === 0);
+  state = 'paused'; aiming = false;
+  pauseUi();
   showScreen(scrPause);
+  Save.local(); Konto.flush();   // Pause: Stand sofort sichern (lokal und im Konto)
 }
 function resume() {
   if (state !== 'paused') return;
+  resetPauseConfirm();
   hideScreen(scrPause); state = 'playing';
+  Save.cont();
 }
 function beginEnding() {
   if (state !== 'playing' && state !== 'revive') return;
+  Save.local(true);   // Runde ist entschieden: wird sie jetzt geschlossen, geht es beim Fortsetzen direkt zum Ergebnis
   cancelTarget(); barEl.classList.add('off');
   state = 'ending'; aiming = false; endT = 0; endIdx = 0; endPopT = 0; endDone = 0;
   endOrder.length = 0;
@@ -6306,7 +6452,7 @@ function showGameOver() {
   saveBest();
   // Rundenbonus: 1 Münze je 100 Punkte
   const bonus = Math.floor(score / 100);
-  if (bonus > 0) { Wallet.earn(bonus, 0); roundCoins += bonus; }
+  if (bonus > 0) { Wallet.earn(Wallet.roundEarn('c', roundCoins, bonus), 0); roundCoins += bonus; }   // über das Runden-Buch: auch der Bonus wird nie doppelt gutgeschrieben
   goScore.textContent = '0'; goCoins.textContent = '+0'; goBest.textContent = fmt(best);
   $('goGems').textContent = '+' + fmt(roundGems); $('goGemRow').classList.toggle('none', roundGems === 0);
   drawPreview(goFruit, maxTier, 34, 11);
@@ -6324,6 +6470,7 @@ function roundStats(isRecord) {
   Stats.add('games', 1); Stats.add('playtime', Math.max(0, Math.round(clock - roundClock0)));
   if (!daily) { Stats.add('score_total', score); Stats.max('score_best', score); if (isRecord) Stats.add('records', 1); }
   Stats.flush();
+  Save.end();   // Rundenende: Spielstand löschen (lokal und im Konto)
   setTimeout(() => Ach.flushPopups(), 1400);
 }
 /* Eigenen Rekord mit Datum lokal speichern und an die Bestenliste schicken */
@@ -6521,7 +6668,7 @@ const Rank = {
   },
   /* Eigenen Eintrag (Name + Rekord + Datum) schicken, wenn er sich geändert hat */
   sync() {
-    if (!this.on || !this.name || this.sending) return;
+    if (!this.on || !this.name || this.sending || (prefsReady && !Konto.canWrite())) return;
     if (!this.claimOk()) {                                // erst Namen reservieren, sonst lehnt der Server den Eintrag ab
       this.ensureClaim().then(st => { if (st === 'ok' || st === 'norules') { this.sync(); Daily.sync(); } });
       return;
@@ -6575,6 +6722,7 @@ const Rank = {
   claimName(n, local) {
     const k = nameKey(n);
     const localCheck = st => (local && this.knownName(k) ? 'taken' : st);
+    if (prefsReady && Konto.state === 'locked') return Promise.resolve(localCheck('offline'));
     return this.token()
       .then(tok => {
         const rec = readJson(KEY_NAME_CLAIM), body = {};
@@ -6820,7 +6968,9 @@ function dayLabel(d, long) {
 }
 function mulberry(seed) {
   let a = seed >>> 0;
-  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const f = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  f.get = () => a; f.set = v => { a = v >>> 0; };   // Zustand der Folge (Spielstand sichern/fortsetzen)
+  return f;
 }
 const fmtMs = ms => { const t = Math.floor(Math.max(0, ms) / 100), s = Math.floor(t / 10); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') + ',' + (t % 10); };
 const fmtClock = sec => { const s = Math.max(0, Math.ceil(sec)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -7092,11 +7242,11 @@ function laneX(x) {
 const KEY_DAILY_DAYS = 'fruchtfusion.dailyDays', KEY_DAILY_MODESET = 'fruchtfusion.dailyModes';
 function dailyStats(D) {
   const days = readJson(KEY_DAILY_DAYS) || [];
-  if (days.indexOf(D.day) < 0) { days.push(D.day); days.sort((a, b) => a - b); while (days.length > 400) days.shift(); Store.set(KEY_DAILY_DAYS, JSON.stringify(days)); Stats.add('daily_played', 1); }
+  if (days.indexOf(D.day) < 0) { days.push(D.day); days.sort((a, b) => a - b); while (days.length > 400) days.shift(); Store.set(KEY_DAILY_DAYS, JSON.stringify(days)); Prefs.touch('dd'); Stats.add('daily_played', 1); }
   let streak = 0; for (let d = D.day; days.indexOf(d) >= 0; d--) streak++;
   Stats.max('daily_streak', streak);
   const ms = readJson(KEY_DAILY_MODESET) || [];
-  if (ms.indexOf(D.mode.title) < 0) { ms.push(D.mode.title); Store.set(KEY_DAILY_MODESET, JSON.stringify(ms)); }
+  if (ms.indexOf(D.mode.title) < 0) { ms.push(D.mode.title); Store.set(KEY_DAILY_MODESET, JSON.stringify(ms)); Prefs.touch('dm'); }
   Stats.max('daily_modes', ms.length);
 }
 function showDailyOver() {
@@ -7280,7 +7430,7 @@ const Daily = {
       .catch(() => { /* offline: lokal zählen */ });
   },
   pushTries(v) {
-    if (!Rank.on || !Rank.uid) return;
+    if (!Rank.on || !Rank.uid || !Konto.canWrite()) return;
     const d = this.day;
     Rank.token().then(tok => fetch(FB_DB_URL + '/tries/' + encodeURIComponent(Rank.uid) + '/' + d + '.json?auth=' + encodeURIComponent(tok), {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(v)
@@ -7305,11 +7455,13 @@ const Daily = {
   updatePlay() {
     const left = this.triesLeft(), st = this.triesState(), btn = $('btnDailyPlay'), w = left === 0 ? this.refillIn() : null;
     const batch = st.a > DAILY_TRIES ? DAILY_REFILL : DAILY_TRIES, inBatch = Math.min(batch, left);
-    btn.disabled = left === 0;
+    const cont = saveReady && Save.dailySaved();   // gespeicherte Runde von heute: fortsetzen geht auch ohne freie Versuche
+    btn.disabled = left === 0 && !cont;
     const lbl = $('dPlayLbl');
-    if (left === 0 && w !== null && this.srvNow() + w < dayStart(this.day + 1)) lbl.innerHTML = '<small>Neue Versuche in</small>' + fmtDur(w);
+    if (cont) lbl.textContent = 'Fortsetzen';
+    else if (left === 0 && w !== null && this.srvNow() + w < dayStart(this.day + 1)) lbl.innerHTML = '<small>Neue Versuche in</small>' + fmtDur(w);
     else lbl.textContent = left > 0 ? 'Spielen' : 'Morgen wieder';
-    $('dPlayIc').setAttribute('href', left === 0 ? '#ic-clock' : '#ic-play');
+    $('dPlayIc').setAttribute('href', left === 0 && !cont ? '#ic-clock' : '#ic-play');
     $('dTries').textContent = inBatch + '/' + batch;
     const box = $('dTriesBox');
     box.setAttribute('aria-label', left === 0 ? 'Keine Versuche übrig' : 'Versuche: ' + inBatch + ' von ' + batch + ' übrig');
@@ -7317,7 +7469,7 @@ const Daily = {
     box.classList.toggle('none', left === 0);
   },
   sync() {
-    if (!Rank.on || !Rank.name || this.sending) return;
+    if (!Rank.on || !Rank.name || this.sending || !Konto.canWrite()) return;
     if (!Rank.claimOk()) { Rank.sync(); return; }        // Rank.sync reserviert den Namen und ruft danach Daily.sync
     const mine = readJson(KEY_DAILY_MINE);
     if (!mine || !(mine.s > 0) || mine.m !== modeForDay(mine.d).title) return;
@@ -7510,7 +7662,7 @@ function openDaily(tab) {
   const seen = parseInt(Store.get(KEY_DAILY_SEEN, '0'), 10) || 0;
   // Am ersten Besuch eines neuen Tages zuerst die Sieger von gestern zeigen
   Daily.tab = tab || (seen !== Daily.day && (Daily.hist[Daily.day - 1] || []).length ? 'yday' : 'today');
-  Store.set(KEY_DAILY_SEEN, Daily.day);
+  Store.set(KEY_DAILY_SEEN, Daily.day); Prefs.touch('ds');
   Daily.loadTries();
   if (seen !== Daily.day) Voice.say('daily_neu', 4, 3);   // erster Besuch heute
   Daily.scrollMe = true;
@@ -7521,8 +7673,9 @@ function openDaily(tab) {
 }
 function closeDaily() { clearInterval(Daily.timer); hideScreen(scrDaily); updateMenu(); showScreen(scrStart); maybeShowUpdate(); }
 function playDaily() {
+  if (Save.dailySaved()) { Save.resume(); return; }   // gespeicherte Runde der heutigen Challenge: fortsetzen (kostet keinen Versuch)
   if (Daily.triesLeft() <= 0) { Sound.error(); haptic([10, 30, 10]); Daily.updatePlay(); return; }
-  clearInterval(Daily.timer); hideScreen(scrDaily); startDaily();
+  Save.ask(() => { clearInterval(Daily.timer); hideScreen(scrDaily); startDaily(); });
 }
 /* Belohnungs-Popup (im Hauptmenü oder auf dem Challenge-Bildschirm) */
 function maybeShowReward() {
@@ -7575,7 +7728,7 @@ function dailyHint() {
     const blocked = !inMainMenu() || toastEl.classList.contains('show') || sndOpen || [...document.querySelectorAll('.screen.show')].some(el => el !== scrStart);
     if (blocked) { dailyHintT = setTimeout(tryHint, 1500); return; }
     if (!$('btnDaily').classList.contains('hot') || String(Store.get(KEY_DAILY_HINT, '')) === String(Daily.day)) return;
-    Store.set(KEY_DAILY_HINT, Daily.day);
+    Store.set(KEY_DAILY_HINT, Daily.day); Prefs.touch('dh');
     showToast('Neu: Jeden Tag eine Challenge – tippe auf „Challenge“!', 4200);
   }, 1600);
 }
@@ -7599,7 +7752,7 @@ function barIconPing(el) { if (!REDUCED && el && el.animate) el.animate(BAR_PING
 /* Juwelen gutschreiben (sofort gespeichert) und als fliegende Juwelen zur Anzeige schicken */
 function earnGems(n, wx, wy) {
   if (n <= 0) return;
-  Wallet.earn(0, n); roundGems += n;
+  Wallet.earn(0, Wallet.roundEarn('g', roundGems, n)); roundGems += n;
   const r = $('barGemIcon').getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2;
   const sx = offX + wx * scale, sy = offY + wy * scale, k = Math.min(n, 6);
   let left = n;
@@ -7622,7 +7775,7 @@ function coinBump() {
 /* Münzen gutschreiben (sofort gespeichert) und als fliegende Münzen zur Anzeige schicken */
 function earnCoins(n, wx, wy) {
   if (n <= 0) return;
-  Wallet.earn(n, 0); roundCoins += n;
+  Wallet.earn(Wallet.roundEarn('c', roundCoins, n), 0); roundCoins += n;
   const r = barCoinIcon.getBoundingClientRect(), tx = r.left + r.width / 2, ty = r.top + r.height / 2;
   const sx = offX + wx * scale, sy = offY + wy * scale, k = Math.min(n, 6);
   let left = n;
@@ -8206,7 +8359,7 @@ function crateEveryTxt() { const h = Math.round(CRATE_LIMITS.hourMs / 360000) / 
 Crates = {
   seen: null, waiters: {}, lastSay: 0, wasFull: false, tickTimer: 0, due: false,
   load() { const v = Store.get(KEY_CRATE_SEEN, ''); this.seen = v === '' ? null : (+v || 0); },
-  markSeen(o) { if (this.seen === null || o > this.seen) { this.seen = o; Store.set(KEY_CRATE_SEEN, o); } },
+  markSeen(o) { if (this.seen === null || o > this.seen) { this.seen = o; Store.set(KEY_CRATE_SEEN, o); if (prefsReady) Prefs.touch('cs'); } },
   /* Vorrat: einfacher Zähler (ohne Kisten, die gerade geöffnet werden) */
   count() { return Wallet.srv && Wallet.srv.cr ? Math.max(0, Wallet.srv.cr.k - Wallet.q.op.length) : 0; },
   /* Server hat noch Regeln vor Zusatz 04 (bzw. keine v2-Regeln): Kisten ruhen, alles andere läuft; neuer Versuch alle 3 Minuten */
@@ -9269,6 +9422,7 @@ function gameOverReached(fell) {
 function openRevive() {
   cancelTarget(); hideToast();
   state = 'revive'; aiming = false; Wallet.sync();   // frisch verdiente Juwelen für das Extra-Leben bestätigen
+  Save.mark(true);
   reviveT = REVIVE_TIME; reviveSec = 0;
   const price = REVIVE_PRICES[revives];
   $('revPrice').textContent = fmt(price);
@@ -9301,8 +9455,10 @@ function doRevive() {
   if (state !== 'revive') return;
   const price = REVIVE_PRICES[revives];
   if (!Wallet.payGems(price)) { payFailGems(price, btnRevive); return; }
+  if (Wallet.rl) { Wallet.rl.r += price; Wallet.save(); }
   shownGems = gems; setBarGems(); gemBump(); updateMenu();
   revives++; Stats.add('revives', 1);
+  Save.mark(true); Konto.soon();
   hideScreen(scrRevive); hideToast();
   state = 'playing'; acc = 0;
   Voice.cut('extraleben_popup');
@@ -9389,7 +9545,11 @@ function applyUpdate() {
 }
 function openShop() { hideScreen(scrStart); setShopTab('power'); updateShop(); showScreen(scrShop); }
 function closeShop() { resetConfirm(); hideScreen(scrShop); updateMenu(); showScreen(scrStart); maybeShowUpdate(); Ach.flushPopups(); }
-function consume(id) { Wallet.useItem(id); updateBar(); Stats.add('pw_' + id, 1); }
+function consume(id) {
+  if (Wallet.useItem(id) && Wallet.rl) { Wallet.rl.u[id]++; Wallet.save(); }
+  updateBar(); Stats.add('pw_' + id, 1);
+  Save.mark(true); Konto.soon();   // Power-up-Einsatz: sofort sichern
+}
 function setTarget(id) { if (daily) return; targetMode = id; pwBtns.forEach(b => b.classList.toggle('active', b.dataset.id === id)); aiming = false; }
 function cancelTarget() {
   if (!targetMode) return;
@@ -9504,14 +9664,19 @@ document.querySelectorAll('button').forEach(b => {
   const up = () => b.classList.remove('pressed');
   b.addEventListener('pointerup', up); b.addEventListener('pointerleave', up); b.addEventListener('pointercancel', up);
 });
-$('btnPlay').addEventListener('click', startClassic);
+$('btnPlay').addEventListener('click', () => Save.ask(startClassic));
+$('btnCont').addEventListener('click', () => Save.resume());
+$('btnLeave').addEventListener('click', () => Save.leave());
+$('btnAskCont').addEventListener('click', () => Save.askDone('cont'));
+$('btnAskNew').addEventListener('click', () => Save.askDone('new'));
+$('btnAskBack').addEventListener('click', () => Save.askDone(''));
 $('btnDaily').addEventListener('click', () => openDaily());
 $('btnDailyBack').addEventListener('click', closeDaily);
 $('btnDailyPlay').addEventListener('click', playDaily);
 $('btnReward').addEventListener('click', collectReward);
 document.querySelectorAll('#scrDaily .tab').forEach(b => b.addEventListener('click', () => { Daily.tab = b.dataset.tab; Daily.scrollMe = true; Daily.render(); }));
 $('btnAgain').addEventListener('click', restartRound);
-$('btnRestart').addEventListener('click', restartRound);
+$('btnRestart').addEventListener('click', () => pauseConfirm($('btnRestart'), daily ? 'Neuer Versuch? Die laufende Runde ist dann vorbei.' : 'Wirklich neu starten? Die laufende Runde ist dann vorbei.', restartRound));
 $('btnResume').addEventListener('click', resume);
 $('btnPause').addEventListener('click', () => (state === 'paused' ? resume() : pause()));
 ['btnSound', 'btnSound2', 'btnSound3'].forEach(id => $(id).addEventListener('click', () => openSndPop($(id))));
@@ -9532,7 +9697,7 @@ $('chkVoice').addEventListener('change', e => {
   Sound.click(); haptic(8, 'ui');
 });
 $('chkHaptic').addEventListener('change', e => {
-  Haptics.set(e.target.checked); updateSoundUi();
+  Haptics.set(e.target.checked); Prefs.touch('hp'); updateSoundUi();
   Sound.click(); if (e.target.checked) Haptics.play([14, 50, 22], 30);   // kurzer Doppelklopfer als Bestätigung
 });
 bindSlider($('slMusic'), 'm');
@@ -9548,7 +9713,7 @@ $('btnShopBack').addEventListener('click', closeShop);
 $('btnUpdate').addEventListener('click', applyUpdate);
 $('btnRevive').addEventListener('click', doRevive);
 $('btnGiveUp').addEventListener('click', giveUp);
-$('btnHome1').addEventListener('click', () => goToMenu());
+$('btnHome1').addEventListener('click', () => pauseConfirm($('btnHome1'), 'Runde wirklich beenden? Sie wird nicht gespeichert.', () => goToMenu()));
 $('btnHome2').addEventListener('click', () => { if (daily) { goToMenu(true); openDaily('today'); } else goToMenu(); });
 pwBtns.forEach(b => b.addEventListener('click', () => usePower(b.dataset.id, b)));
 shopList.addEventListener('click', e => { const b = e.target.closest('.buy'); if (b) buy(b.dataset.id, b); });
@@ -9584,6 +9749,7 @@ function frame(now) {
   let dt = (now - last) / 1000; last = now;
   if (dt > FRAME_MAX) dt = FRAME_MAX; else if (dt < 0) dt = 0;   // längere Lücken (Tab im Hintergrund, System-Dialog) gelten als Pause
   clock += dt;
+  if (Konto.state === 'locked') { render(1); return; }   // Konto auf einem anderen Gerät aktiv: Spiel und Zeit stehen
   Music.update(dt);
   let fxDt = dt, alpha = 1;
   const frozen = sndOpen && state === 'playing';
@@ -9614,6 +9780,7 @@ function frame(now) {
     held.appear = 1; tickBlink(held, dt);
   }
   if (state !== 'paused' && !frozen) updateFx(fxDt);
+  Save.tick();
   updateUi(dt);
   render(alpha);
 }
@@ -9855,7 +10022,7 @@ const Link = {
     if (!del.ok) throw new Error(del.status === 401 || del.status === 403 ? 'invalid' : 'net');
     // Lokale Kontodaten dieses Geräts verwerfen; Einstellungen bleiben
     [KEY_WALLET, KEY_COINS, KEY_GEMS, KEY_INV, KEY_SENT, KEY_NAME_CLAIM, KEY_BEST, KEY_BEST_T,
-      KEY_DAILY_MINE, KEY_DAILY_SENT, KEY_DAILY_PAID, KEY_DAILY_TRIES].forEach(k => Store.del(k));
+      KEY_DAILY_MINE, KEY_DAILY_SENT, KEY_DAILY_PAID, KEY_DAILY_TRIES, KEY_GAME, KEY_DAILY_SEEN, KEY_DAILY_HINT, KEY_CRATE_SEEN, KEY_DAILY_DAYS, KEY_DAILY_MODESET].forEach(k => Store.del(k));
     Store.set(KEY_AUTH, JSON.stringify({ uid: info.u, refresh: j.refresh_token || info.r }));
     if (info.n) { Store.set(KEY_NAME, info.n); Store.set(KEY_NAME_CLAIM, JSON.stringify({ uid: info.u, k: nameKey(info.n) })); }
     else Store.del(KEY_NAME);
@@ -10146,10 +10313,751 @@ const Cursor = {
   show(on) { this.on = on; document.documentElement.classList.toggle('curOn', on && isPc); }
 };
 
+/* KONTO-START */
+/* =====================================================================
+   16. SPIELSTAND: Runde sichern, verlassen und später fortsetzen (auch auf einem anderen Gerät)
+   Genau ein Spielstand je Konto: lokal in KEY_GAME (für Abstürze und den Betrieb ohne Netz) und in /games/<uid>.
+   Der Zustand `z` enthält alles, was die Runde exakt wiederherstellt: Zahlen bitgenau als Float64 (base64), dazu die Texte.
+   Reihenfolge der Früchte = Reihenfolge im Feld `bodies` (bestimmt die Kollisionsprüfung). Das Wiederherstellen zieht keinen
+   Zufall (weder Math.random noch fxRnd). Partikel, Popups und Ringe werden nicht gesichert.
+   Die Statistik einer Runde (Stats.buf) bleibt bis zum Rundenende im Spielstand und wird erst dann gutgeschrieben.
+   ===================================================================== */
+const KEY_GAME = 'fruchtfusion.game';
+const SAVE_VER = 1, SAVE_MAX = 60000;      // Version des Formats, größte Länge von z (Regel in der Datenbank)
+const SAVE_EVERY = 1.0, SAVE_GAP = 0.25;   // lokal: spätestens jede Sekunde, nach Änderungen frühestens nach 0,25 s (Wurf, Power-up, Extra-Leben: sofort)
+const SAVE_F = ['ver', 'H', 'score', 'current', 'next', 'maxTier', 'cooldown', 'heldVisible', 'aimX', 'heldX', 'heldAppear', 'heldBlink',
+  'comboCount', 'comboTimer', 'simT', 'warnLevel', 'overMax', 'warnBeep', 'grace', 'graceDelay', 'lineClearT', 'graceT', 'jarSafeT', 'aboveT', 'aboveGap',
+  'revives', 'reviveT', 'calmT', 'slowT', 'acc', 'roundCoins', 'roundGems', 'bestAtStart', 'hsSaid', 'elapsed', 'WARN_Y', 'st', 'blastN',
+  'sayCombo', 'sayTier', 'rankSaid', 'bannerOn', 'bannerT', 'nb', 'nm'];
+const SAVE_D = ['t', 'left', 'merges', 'maxCombo', 'reachMs', 'hold', 'quakeT', 'settle', 'windNow', 'done', 'lastSec', 'quakes', 'twin', 'rand', 'best', 'lastTry'];
+const SAVE_BF = 22, SAVE_MF = 9;           // Zahlen je Frucht / je laufender Fusion
+/* Zufällige Kennung (Runde, Sitzung, Gerät). Nie aus Math.random: die Zufallsfolge der Spiellogik bleibt unberührt. */
+const randId = n => {
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', u = new Uint8Array(n);
+  if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(u);
+  else { let x = (Date.now() ^ (performance.now() * 1000)) >>> 0; for (let i = 0; i < n; i++) { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; u[i] = x >>> 24; } }
+  let s = ''; for (let i = 0; i < n; i++) s += A[u[i] % 62];
+  return s;
+};
+const f64Pack = arr => { const u = new Uint8Array(new Float64Array(arr).buffer); let s = ''; for (let i = 0; i < u.length; i += 8184) s += String.fromCharCode.apply(null, u.subarray(i, i + 8184)); return btoa(s); };
+const f64Unpack = str => { const s = atob(str); if (s.length % 8) throw new Error('save'); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Float64Array(u.buffer); };
+const scrAsk = $('scrAsk');
+const Save = {
+  id: '', seq: 0,          // Kennung der Runde, Zähler ihrer Sicherungen
+  cur: null,               // letzter gesicherter Stand: { v, id, n, m, d, i, s, z }
+  live: false,             // eine Runde ist im Speicher (läuft, pausiert, Extra-Leben-Angebot, Auflösung)
+  dirty: false, crit: false, lastT: -9, lastSim: -1,
+  after: '', afterT: 0,    // nach „Weiter“: 'revive' = Extra-Leben-Angebot wieder öffnen (Restzeit afterT), 'end' = Runde war schon vorbei
+  pushed: null, del: null, // zuletzt selbst in die Datenbank geschriebener Stand { id, n, w } / dort noch zu löschender Stand (derselbe Stempel)
+
+  load() {
+    const r = readJson(KEY_GAME);
+    if (!r || typeof r !== 'object') return;
+    if (r.uid && Rank.uid && r.uid !== Rank.uid) { Store.del(KEY_GAME); return; }   // anderes Konto
+    const stamp = v => (v && typeof v === 'object' && typeof v.id === 'string' ? { id: v.id, n: +v.n || 0, w: String(v.w || '') } : null);
+    this.pushed = stamp(r.p); this.del = stamp(r.del);
+    if (r.g && this.valid(r.g)) this.cur = r.g;
+  },
+  store() { Store.set(KEY_GAME, JSON.stringify({ uid: Rank.uid || '', g: this.cur, p: this.pushed, del: this.del })); },
+  valid(g) { try { this.parse(g); return true; } catch (e) { return false; } },
+  /* Stand prüfen und zerlegen; wirft bei allem, was nicht exakt passt (dann gilt der Stand als unbrauchbar) */
+  parse(g) {
+    const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+    if (!g || typeof g !== 'object' || g.v !== SAVE_VER || typeof g.id !== 'string' || !/^[A-Za-z0-9]{6,24}$/.test(g.id) || typeof g.z !== 'string' || g.z.length > SAVE_MAX || !int(g.n, 0, 1e9)) throw new Error('save');
+    const o = JSON.parse(g.z), f = f64Unpack(String(o.f));
+    for (let i = 0; i < f.length; i++) if (!Number.isFinite(f[i])) throw new Error('save');
+    const S = {}; SAVE_F.forEach((k, i) => { S[k] = f[i]; });
+    let p = SAVE_F.length;
+    if (f.length < p + 20 + SAVE_D.length || S.ver !== SAVE_VER || !int(S.nb, 0, MAX_BODIES) || !int(S.nm, 0, 64)) throw new Error('save');
+    if (f.length !== p + 20 + SAVE_D.length + S.nb * SAVE_BF + S.nm * SAVE_MF) throw new Error('save');
+    if (!int(S.current, 0, 9) || !int(S.next, 0, 9) || !int(S.maxTier, 0, 9) || !int(S.grace, 0, 2) || !int(S.revives, 0, REVIVE_PRICES.length) || !int(S.st, 0, 2)) throw new Error('save');
+    if (!(S.H >= 300 && S.H <= 900) || !(S.score >= 0) || !(S.roundCoins >= 0) || !(S.roundGems >= 0) || !(S.elapsed >= 0)) throw new Error('save');
+    const tm = p; p += 10; const an = p; p += 10;
+    const D = {}; SAVE_D.forEach((k, i) => { D[k] = f[p + i]; }); p += SAVE_D.length;
+    const b0 = p, m0 = p + S.nb * SAVE_BF;
+    for (let i = 0; i < S.nb; i++) { const q = b0 + i * SAVE_BF; if (!int(f[q], 0, 9) || !(f[q + 7] > 0) || !int(f[q + 21], 0, 31)) throw new Error('save'); }
+    for (let i = 0; i < S.nm; i++) { const q = m0 + i * SAVE_MF, a = f[q], b = f[q + 1]; if (!int(a, 0, S.nb - 1) || !int(b, 0, S.nb - 1) || a === b) throw new Error('save'); }
+    let mode = null;
+    if (g.m) {
+      mode = MODES[g.i];
+      if (!mode || mode.title !== o.mt || !int(g.d, 10000, 99999) || !int(D.rand, 0, 4294967295) || !int(D.twin, -1, 9)) throw new Error('save');
+      if (S.st === 1) throw new Error('save');   // Challenge: kein Extra-Leben
+    }
+    return { S, D, f, o, tm, an, b0, m0, mode };
+  },
+  /* Aktuellen Zustand der Runde festhalten (reine Lese-Operation, verändert nichts am Spiel) */
+  capture(end) {
+    const D = daily, rev = state === 'revive' || (state === 'paused' && this.after === 'revive');
+    const st = end || (state === 'paused' && this.after === 'end') ? 2 : rev ? 1 : 0;
+    const rs = Rank.rankSaid;
+    const V = { ver: SAVE_VER, H, score, current, next, maxTier, cooldown, heldVisible: heldVisible ? 1 : 0, aimX, heldX: held.x, heldAppear: held.appear, heldBlink: held.blink,
+      comboCount, comboTimer, simT, warnLevel, overMax, warnBeep, grace, graceDelay, lineClearT, graceT, jarSafeT, aboveT, aboveGap,
+      revives, reviveT: state === 'revive' ? reviveT : rev ? this.afterT : 0, calmT, slowT, acc, roundCoins, roundGems, bestAtStart, hsSaid: hsSaid ? 1 : 0,
+      elapsed: Math.max(0, clock - roundClock0), WARN_Y, st, blastN, sayCombo: chainSay.combo, sayTier: chainSay.tier,
+      rankSaid: rs === null || rs === undefined ? -1 : rs === Infinity ? 1e9 : rs, bannerOn: banner.on ? 1 : 0, bannerT: banner.t, nb: bodies.length, nm: merges.length };
+    const f = SAVE_F.map(k => V[k]);
+    for (let i = 0; i < 10; i++) f.push(tierMade[i]);
+    for (let i = 0; i < 10; i++) f.push(announced[i]);
+    if (D) f.push(D.t, D.left, D.merges, D.maxCombo, D.reachMs, D.hold, D.quakeT, D.settle, D.windNow, D.done ? 1 : 0, D.lastSec, D.quakes || 0, D.twin, D.rand.get(), D.best, D.lastTry ? 1 : 0);
+    else for (let i = 0; i < SAVE_D.length; i++) f.push(0);
+    for (let i = 0; i < bodies.length; i++) {
+      const b = bodies[i];
+      f.push(b.tier, b.x, b.y, b.vx, b.vy, b.a, b.w, b.r, b.pop, b.vs, b.sq, b.sqv, b.sqa, b.over, b.blink, b.surprise, b.pull || 0, b.gen, b.gt, b.freshT, b.doom,
+        (b.merging ? 1 : 0) | (b.landed ? 2 : 0) | (b.fresh ? 4 : 0) | (b.thud ? 8 : 0) | (b.touch ? 16 : 0));
+    }
+    for (let i = 0; i < merges.length; i++) { const m = merges[i]; f.push(bodies.indexOf(m.a), bodies.indexOf(m.b), m.t, m.ax, m.ay, m.bx, m.by, m.vx, m.vy); }
+    const kind = D ? D.goal.kind : 'pts';
+    const s = !D || kind === 'pts' ? score : kind === 'merges' ? D.merges : kind === 'combo' ? D.maxCombo : Math.round((D.reachMs >= 0 ? D.reachMs : D.t * 1000));
+    const st2 = {}; Object.keys(Stats.buf).forEach(k => { const v = Stats.buf[k]; if (STAT_DEFS[k] && v > 0 && Number.isFinite(v)) st2[k] = v; });
+    return { v: SAVE_VER, id: this.id, n: ++this.seq, m: D ? 1 : 0, d: D ? D.day : 0, i: D ? D.mode.idx : -1, s: Math.max(0, Math.min(1e9, Math.floor(s) || 0)),
+      z: JSON.stringify({ f: f64Pack(f), bt: banner.on ? banner.text : '', et: D ? D.endText || '' : '', mt: D ? D.mode.title : '', st: st2 }) };
+  },
+  /* Lokal sichern (Gerätespeicher) */
+  local(end) {
+    if (!this.live) return;
+    this.cur = this.capture(end); this.store();
+    this.dirty = this.crit = false; this.lastT = clock; this.lastSim = simT;
+  },
+  mark(crit) { if (!this.live) return; this.dirty = true; if (crit) this.crit = true; Konto.ev++; },
+  /* Stand für die Datenbank: in der laufenden Runde frisch (im selben Augenblick wie die Geldbörse), sonst der gesicherte */
+  snap() { if (this.live && (state === 'playing' || state === 'revive')) this.local(); return this.cur; },
+  needPush(g) { const p = this.pushed; return !p || p.id !== g.id || p.n !== g.n; },
+  onHide() { if (this.live && (state === 'playing' || state === 'revive')) this.local(); },
+  /* Stand aus dem Konto übernehmen (nach dem Holen der Sperre). S = /games/<uid> oder null.
+     Hat das Konto einen anderen Stand als den, den dieses Gerät zuletzt geschrieben hat, wurde dort weitergespielt, beendet oder neu
+     begonnen: dann gilt das Konto. Was dieses Gerät seit seinem letzten Schreiben in derselben Runde noch gutgeschrieben, aber nicht
+     übertragen hat, gehört zu einem überholten Verlauf und wird verworfen (Wallet.dropRound) – sonst zählte es doppelt. */
+  adoptServer(S) {
+    S = S && typeof S === 'object' ? S : null;
+    const p = this.pushed;
+    // unverändert seit unserem letzten Schreiben bzw. nie geschrieben: der lokale Stand gilt (ein hier schon beendeter Stand wird mit dem nächsten Schreibvorgang gelöscht)
+    if ((S && p && S.id === p.id && S.n === p.n && S.w === p.w) || (!S && !p)) { if (!S) this.del = null; this.store(); return; }
+    this.del = null;                                                                          // das Konto hat einen anderen Stand: dort wird nichts gelöscht
+    const g = S ? { v: S.v, id: S.id, n: S.n, m: S.m, d: S.d, i: S.i, s: S.s, z: S.z } : null;
+    if (g && !this.valid(g)) { this.store(); return; }                                        // unbekanntes Format (neuere Version): nicht anfassen
+    let note = '';
+    if (this.live) {                                                                          // die Runde im Speicher dieses Geräts ist überholt
+      if (state === 'playing' || state === 'revive') this.local();
+      this.live = false; Stats.buf = {}; hideScreen(scrRevive); goToMenu(true, true);
+      note = g ? 'Die Runde wurde auf einem anderen Gerät weitergespielt' : 'Die Runde wurde auf einem anderen Gerät beendet';
+    }
+    const mine = !!this.cur && !!p && this.cur.id === p.id;                                   // lokaler Stand gehört zu der Runde, die wir zuletzt geschrieben hatten
+    this.pushed = null;
+    if (this.cur && !mine) {                                                                  // lokale Runde, die das Konto nie gesehen hat
+      if (!g) { this.store(); updateMenu(); return; }                                         // im Konto liegt nichts: sie bleibt und wird übertragen
+      this.discard();                                                                         // Rekord und Statistik bleiben erhalten
+    } else if (this.cur) Wallet.dropRound(this.cur.id);
+    else if (p) Wallet.dropRound(p.id);
+    this.cur = g; this.pushed = S ? { id: S.id, n: S.n, w: String(S.w || '') } : null; this.after = ''; this.del = null;
+    this.store(); updateMenu();
+    if (note) showToast(note, 3200);
+  },
+  /* Je Bild: fällige Sicherung (nur solange die Runde läuft; in der Pause ändert sich nichts) */
+  tick() {
+    if (!this.live || (state !== 'playing' && state !== 'revive')) return;
+    const dt = clock - this.lastT;
+    if (this.crit || (this.dirty && dt >= SAVE_GAP) || (dt >= SAVE_EVERY && (simT !== this.lastSim || state === 'revive'))) this.local();
+    Konto.gameTick();
+  },
+  /* Neue Runde beginnt (startGame) */
+  begin() {
+    if (this.live) this.end();                       // Neustart aus Pause oder Spielende: die alte Runde ist vorbei
+    else if (this.cur) this.discard();               // gespeicherte Runde wird ersetzt: Rekord und Statistik bleiben erhalten
+    Stats.flush();                                   // ab hier gehört die Statistik im Zwischenspeicher zur neuen Runde
+    this.id = randId(12); this.seq = 0; this.after = ''; this.live = true; this.cur = null; this.crit = true; this.dirty = true; this.lastT = -9;
+    Wallet.roundLedger(this.id, 0, 0);
+    Konto.roundChanged();
+  },
+  /* Runde ist vorbei (Game over, Ziel erreicht, aufgegeben, neu gestartet): Spielstand löschen – lokal und in der Datenbank */
+  end() {
+    if (!this.live) return;
+    this.live = false; this.forget();
+    Konto.roundChanged();
+  },
+  forget() {
+    if (this.pushed) this.del = this.pushed;
+    this.cur = null; this.after = ''; this.dirty = this.crit = false; this.store();
+  },
+  /* Gespeicherte (nicht laufende) Runde verwerfen: Rekord und Statistik der Runde bleiben erhalten */
+  discard() {
+    const g = this.cur; if (!g || this.live) return;
+    try {
+      const P = this.parse(g);
+      if (!g.m && P.S.score > best) { best = P.S.score; Store.set(KEY_BEST, best); Store.set(KEY_BEST_T, Date.now()); Rank.sync(); }
+      // Statistik nur übernehmen, wenn sicher ist, dass dieser Stand der gültige ist (frisch aus dem Konto bzw. nie dorthin geschrieben) –
+      // ein veralteter lokaler Stand (ohne Netz, Runde woanders beendet) würde sonst doppelt zählen
+      const sure = !this.pushed || this.pushed.id !== g.id || Konto.state === 'held' || Konto.state === 'off';
+      const st = sure && P.o.st && typeof P.o.st === 'object' ? P.o.st : {};
+      Object.keys(st).forEach(k => { if (!STAT_DEFS[k] || !(st[k] > 0)) return; if (STAT_DEFS[k].max) Stats.max(k, st[k]); else Stats.add(k, st[k]); });
+    } catch (e) { /* unbrauchbar: nur löschen */ }
+    this.forget(); Stats.flush(); updateMenu(); Konto.kick();
+  },
+  /* Challenge-Stand gilt nur am Tag seiner Challenge */
+  expired(g) { return !!g && !!g.m && g.d !== dayOf(Date.now()); },
+  dailySaved() { return !this.live && !!this.cur && !!this.cur.m && !this.expired(this.cur); },
+  checkDay() {
+    if (this.live || !this.cur || !this.expired(this.cur)) return false;
+    this.discard();
+    showToast('Die Challenge ist vorbei – die gespeicherte Runde wurde verworfen', 3200);
+    return true;
+  },
+  /* „Speichern & verlassen“ (Pause-Menü): zurück ins Hauptmenü, die Runde bleibt gespeichert */
+  leave() {
+    if (state !== 'paused' || !this.live) return;
+    this.local();
+    this.live = false; Stats.buf = {};               // die Statistik der Runde liegt jetzt im Spielstand
+    goToMenu(false, true);
+    Konto.roundChanged(); Konto.flush();
+    showToast('Runde gespeichert', 1500);
+  },
+  /* „Fortsetzen“: gespeicherte Runde laden; sie öffnet sich im Pause-Zustand */
+  resume() {
+    if (this.live || !this.cur || state !== 'menu' || this.busy) return;
+    if (this.checkDay()) return;
+    const g = this.cur;
+    this.busy = true;
+    Konto.claimRound().then(ok => {
+      this.busy = false;
+      if (!ok || this.live || this.cur !== g || state !== 'menu') return;
+      if (!this.apply(g)) { this.forget(); updateMenu(); Konto.kick(); showToast('Der Spielstand konnte nicht geladen werden', 2600); }
+    });
+  },
+  /* Stand wiederherstellen. Zieht keinen Zufall; Früchte kommen direkt aus dem Pool (spawnBody würde würfeln). */
+  apply(g) {
+    let P; try { P = this.parse(g); } catch (e) { return false; }
+    const S = P.S, f = P.f, o = P.o;
+    Stats.flush();
+    Sound.unlock();
+    [scrStart, scrPause, scrOver, scrShop, scrRevive, $('scrRank'), scrDaily, scrAsk].forEach(hideScreen); clearInterval(Daily.timer);
+    daily = P.mode ? { day: g.d, mode: P.mode, goal: P.mode.goal, lastTry: !!P.D.lastTry } : null;
+    applyMode(daily ? daily.mode.m : null);
+    clearBoard(); hideToast(); Voice.clear(); cancelFruitSay(); Rank.roundStart();
+    score = S.score; shownScore = score; bestAtStart = S.bestAtStart; hsSaid = !!S.hsSaid; roundCoins = S.roundCoins; roundGems = S.roundGems; maxTier = S.maxTier;
+    for (let i = 0; i < 10; i++) { tierMade[i] = f[P.tm + i]; announced[i] = f[P.an + i] ? 1 : 0; }
+    chainSay.combo = S.sayCombo; chainSay.tier = S.sayTier;
+    current = S.current; next = S.next; cooldown = S.cooldown; heldVisible = !!S.heldVisible; aimX = S.aimX; held.x = S.heldX; held.appear = S.heldAppear; held.blink = S.heldBlink;
+    comboCount = S.comboCount; comboTimer = S.comboTimer; simT = S.simT; warnLevel = S.warnLevel; overMax = S.overMax; warnBeep = S.warnBeep;
+    grace = S.grace; graceDelay = S.graceDelay; lineClearT = S.lineClearT; graceT = S.graceT; jarSafeT = S.jarSafeT; aboveT = S.aboveT; aboveGap = S.aboveGap;
+    revives = S.revives; calmT = S.calmT; slowT = S.slowT; acc = S.acc; shakeAmp = 0; blastN = S.blastN;
+    roundClock0 = clock - S.elapsed; WARN_Y = S.WARN_Y;
+    banner.on = !!S.bannerOn; banner.t = S.bannerT; banner.text = String(o.bt || '');
+    Rank.rankSaid = S.rankSaid < 0 ? null : S.rankSaid >= 1e9 ? Infinity : S.rankSaid;
+    countUp.on = false; goRecord.classList.remove('show');
+    if (daily) {
+      const D = daily, d = P.D;
+      D.rand = mulberry(daySeed(D.day)); D.rand.set(d.rand); D.twin = d.twin;
+      D.t = d.t; D.left = d.left; D.merges = d.merges; D.maxCombo = d.maxCombo; D.reachMs = d.reachMs; D.hold = d.hold; D.quakeT = d.quakeT; D.settle = d.settle;
+      D.windNow = d.windNow; D.done = !!d.done; D.lastSec = d.lastSec; D.quakes = d.quakes; D.endText = String(o.et || ''); D.best = d.best;
+      Daily.hMain = ''; Daily.hTxt = ''; Daily.hBest = '';
+    }
+    const trail = !!(CosFx.trail || CosFx.trailMod);
+    for (let i = 0; i < S.nb && bodyPool.length; i++) {
+      const q = P.b0 + i * SAVE_BF, b = bodyPool.pop(), fl = f[q + 21];
+      setTier(b, f[q]);
+      b.x = b.px = f[q + 1]; b.y = b.py = f[q + 2]; b.vx = f[q + 3]; b.vy = f[q + 4]; b.a = b.pa = f[q + 5]; b.w = f[q + 6]; b.r = f[q + 7]; b.pop = f[q + 8]; b.vs = f[q + 9];
+      b.sq = f[q + 10]; b.sqv = f[q + 11]; b.sqa = f[q + 12]; b.over = f[q + 13]; b.blink = f[q + 14]; b.surprise = f[q + 15]; b.pull = f[q + 16];
+      b.gen = f[q + 17]; b.gt = f[q + 18]; b.freshT = f[q + 19]; b.doom = f[q + 20];
+      b.merging = !!(fl & 1); b.landed = !!(fl & 2); b.fresh = !!(fl & 4); b.thud = !!(fl & 8); b.touch = !!(fl & 16);
+      b.tr = trail && !b.thud && !b.merging ? [] : null;
+      bodies.push(b);
+    }
+    for (let i = 0; i < S.nm && mergePool.length; i++) {
+      const q = P.m0 + i * SAVE_MF, m = mergePool.pop();
+      m.a = bodies[f[q]]; m.b = bodies[f[q + 1]]; m.t = f[q + 2]; m.ax = f[q + 3]; m.ay = f[q + 4]; m.bx = f[q + 5]; m.by = f[q + 6]; m.vx = f[q + 7]; m.vy = f[q + 8];
+      merges.push(m);
+    }
+    const st = {}; Object.keys(o.st && typeof o.st === 'object' ? o.st : {}).forEach(k => { const v = +o.st[k]; if (STAT_DEFS[k] && v > 0 && Number.isFinite(v)) st[k] = v; });
+    Stats.buf = st;
+    this.id = g.id; this.seq = g.n; this.cur = g; this.live = true; this.dirty = this.crit = false; this.lastT = clock; this.lastSim = simT;
+    this.after = S.st === 1 ? 'revive' : S.st === 2 ? 'end' : ''; this.afterT = S.reviveT;
+    Wallet.roundLedger(g.id, roundCoins, roundGems);
+    state = 'paused'; aiming = false;
+    H = S.H; glassKey = ''; layout();
+    if (!daily || daily.goal.kind === 'pts') setHudScore(score);
+    hudChainTier = -1; shownBest = -1; shownCoins = coins; shownGems = gems; setBarCoins(); setBarGems();
+    hudEl.classList.remove('off'); barEl.classList.toggle('off', !!daily);
+    updateBar(); drawNext(false);
+    pauseUi(); showScreen(scrPause);
+    Konto.roundChanged();
+    return true;
+  },
+  /* Nach „Weiter“ auf einen fortgesetzten Stand: Extra-Leben-Angebot bzw. Rundenende wieder aufnehmen */
+  cont() {
+    const a = this.after; this.after = '';
+    if (a === 'revive') { openRevive(); reviveT = clamp(this.afterT, 1, REVIVE_TIME); reviveSec = 0; updateReviveUi(); }
+    else if (a === 'end') beginEnding();
+    this.mark(true);
+  },
+  /* Hauptmenü: Knopf „Fortsetzen“ mit Modus und Punktestand */
+  info(g) {
+    if (!g.m) return 'Klassisch · ' + fmt(g.s) + (g.s === 1 ? ' Punkt' : ' Punkte');
+    const mode = MODES[g.i], kind = mode ? mode.goal.kind : 'pts';
+    return 'Challenge · ' + (kind === 'time' ? fmtMs(g.s) : kind === 'combo' ? 'Combo x' + fmt(g.s) : fmt(g.s) + (kind === 'merges' ? ' Fusionen' : g.s === 1 ? ' Punkt' : ' Punkte'));
+  },
+  menu() {
+    const has = !this.live && !!this.cur && !this.checkDay();
+    scrStart.classList.toggle('hasSave', has);
+    $('btnCont').classList.toggle('gone', !has);
+    const bp = $('btnPlay'); bp.classList.toggle('c-green', !has); bp.classList.toggle('c-blue', has); $('playLbl').textContent = has ? 'NEUES SPIEL' : 'SPIELEN';
+    if (has) { $('contInfo').textContent = this.info(this.cur); $('btnCont').setAttribute('aria-label', 'Gespeicherte Runde fortsetzen: ' + this.info(this.cur)); }
+    if (scrDaily.classList.contains('show')) Daily.updatePlay();
+  },
+  /* Neues Spiel bei vorhandenem Spielstand: erst fragen */
+  ask(go) {
+    if (this.live || !this.cur || this.checkDay()) { go(); return; }
+    this.askGo = go;
+    $('askInfo').textContent = this.info(this.cur);
+    showScreen(scrAsk);
+  },
+  askDone(how) {
+    const go = this.askGo; this.askGo = null;
+    hideScreen(scrAsk);
+    if (how === 'cont') this.resume();
+    else if (how === 'new' && go) { this.discard(); go(); }
+  }
+};
+/* Beschriftung des Pause-Menüs (Neustart kostet in der Challenge einen Versuch; ohne Versuche gibt es keinen) */
+const pauseUi = () => {
+  const left = daily ? Daily.triesLeft() : 0;
+  resetPauseConfirm();
+  $('restartLbl').textContent = !daily ? 'Neu starten' : 'Nochmal (' + left + ')';   // Challenge: neuer Versuch (Zahl = noch übrige)
+  $('btnRestart').setAttribute('aria-label', !daily ? 'Neu starten' : 'Neuer Versuch, ' + left + ' übrig');
+  $('btnRestart').classList.toggle('gone', !!daily && left === 0);
+  $('pauseRow').classList.toggle('one', !!daily && left === 0);
+  updateSoundUi();
+};
+/* Rückfrage im Pause-Menü: „Neu starten“ und „Runde beenden“ brauchen einen zweiten Tipp */
+let pauseConfirmBtn = null, pauseConfirmTimer = 0;
+const resetPauseConfirm = () => {
+  clearTimeout(pauseConfirmTimer);
+  if (pauseConfirmBtn) { pauseConfirmBtn.classList.remove('sure'); const l = pauseConfirmBtn.querySelector('span'); if (l && pauseConfirmBtn.dataset.lbl) l.textContent = pauseConfirmBtn.dataset.lbl; }
+  pauseConfirmBtn = null; $('pauseHint').textContent = 'Dein Spiel wartet auf dich.';
+};
+const pauseConfirm = (btn, hint, go) => {
+  if (pauseConfirmBtn === btn) { resetPauseConfirm(); go(); return; }
+  resetPauseConfirm();
+  pauseConfirmBtn = btn; btn.classList.add('sure');
+  const l = btn.querySelector('span'); btn.dataset.lbl = l.textContent; l.textContent = 'Sicher?';
+  $('pauseHint').textContent = hint;
+  haptic([10, 30, 10]);
+  pauseConfirmTimer = setTimeout(resetPauseConfirm, 4000);
+};
+
+/* =====================================================================
+   17. KONTO: ein Gerät je Konto (Sitzungs-Sperre), Spielstand und Einstellungen in der Datenbank, sofortiges Speichern
+   /sessions/<uid> = { s: Sitzung (je Seitenaufruf), d: Gerät (Gerätespeicher), t: Serverzeit des letzten Herzschlags (0 = freigegeben),
+                       g: Runde im Speicher, a: Serverzeit des Sitzungsbeginns }
+   Die Regel entscheidet atomar, wer die Sperre bekommt: frei · verwaist (t älter als 25 s) · eigene Sitzung · eigenes Gerät mit neuerer
+   Sitzung (Neuladen, zweiter Tab: der neuere gewinnt, kein Hin und Her) · laufende Runde gegen ein Gerät ohne Runde.
+   Jeder Schreibvorgang dieses Geräts (Geldbörse, Spielstand, Einstellungen) trägt die Sitzung im selben Mehrfach-Update mit: Ohne Sperre
+   lehnt der Server alles zusammen ab – ein ausgesperrtes Gerät kann nichts überschreiben. Jeder Schreibvorgang zählt als Herzschlag.
+   Zustände: init (noch offen) · held (Sperre gehört uns) · locked (anderes Gerät aktiv: Vollbild-Hinweis, nur Lese-Abfragen) ·
+             off (Server kennt die neuen Knoten noch nicht: alles wie früher, neuer Versuch alle 3 Minuten) · offline (kein Netz: wie früher)
+   /games/<uid>  = Spielstand (Save), /prefs/<uid> = Einstellungen und Merker (Prefs) samt wd/<gerät> = Kennung des letzten Schreibvorgangs
+   der Geldbörse von diesem Gerät (damit ein beim Schließen abgeschickter Schreibvorgang ohne Antwort später zugeordnet werden kann).
+   ===================================================================== */
+const KEY_DEVICE = 'fruchtfusion.device', KEY_PREFS = 'fruchtfusion.prefs';
+const KONTO_BEAT = 8000, KONTO_STALE = 25000, KONTO_POLL = 4000, KONTO_RETRY = 180000;   // Herzschlag, verwaist nach, Abfrage wenn ausgesperrt, neuer Versuch bei alten Regeln (ms)
+const KONTO_GAME = 4;                                                                     // Spielstand in der Datenbank höchstens so alt (s Spielzeit der Bildschleife)
+const scrLock = $('scrLock'), syncWait = $('syncWait');
+const fbUrl = (p, tok) => FB_DB_URL + '/' + p + '.json?auth=' + encodeURIComponent(tok);
+const JSON_HEAD = { 'Content-Type': 'application/json' };
+const Konto = {
+  sid: randId(12), dev: '', a: 0,
+  state: 'init', offAt: 0, tryAt: 0, pollAt: 0, lastBeat: 0, okAt: 0, hidAt: 0, acq: null, polling: null, beating: null, beatAgain: false, same: false,
+  seenT: -1, seenAt: 0,            // ausgesperrt: zuletzt gesehener Herzschlag des anderen Geräts und wann (eigene Uhr) – ohne Serverzeit gilt er nach 25 s Stillstand als verwaist
+  gameOff: 0, prefsOff: 0, gameT: 0, ev: 0, evPushed: -1, wantG: false, closing: false, released: false,
+  timer: 0, prefsTimer: 0, blockT: 0,
+
+  start() {
+    this.dev = Store.get(KEY_DEVICE, '');
+    if (!/^[A-Za-z0-9]{12}$/.test(this.dev)) { this.dev = randId(12); Store.set(KEY_DEVICE, this.dev); }
+    if (!Rank.on) { this.state = 'off'; return; }
+    this.timer = setInterval(() => this.tick(), 1000);
+    window.addEventListener('online', () => { if (this.state === 'offline' || this.state === 'init') this.acquire(); });
+    window.addEventListener('pagehide', e => this.hide(!e.persisted));
+    window.addEventListener('pageshow', e => { if (e.persisted) this.wake(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.hide(false); else this.wake(); });
+    $('btnLockHere').addEventListener('click', () => { $('btnLockHere').classList.add('gone'); this.acquire(true); });
+    if (Rank.uid) this.block(true);   // bekanntes Konto: erst abgleichen, dann spielen (höchstens 6 s, etwa ohne Netz)
+  },
+  /* Eingaben sperren, solange das Konto frisch geladen wird (Hinweis erscheint erst nach kurzer Zeit) */
+  block(on) {
+    clearTimeout(this.blockT);
+    syncWait.classList.toggle('show', !!on);
+    if (on) this.blockT = setTimeout(() => this.block(false), 6000);
+  },
+  /* Darf dieses Gerät gerade schreiben? (ausgesperrt: nie; noch offen: erst die Sperre holen) */
+  canWrite() {
+    if (this.state === 'held' || this.state === 'off') return true;
+    if (this.state !== 'locked') this.acquire();
+    return false;
+  },
+  sess(release) {
+    return { s: this.sid, d: this.dev, t: release ? 0 : { '.sv': 'timestamp' }, g: !release && (Save.live || this.wantG), a: this.a || { '.sv': 'timestamp' } };
+  },
+  /* Antwort: abgelehnt durch die Regeln? (Token-Fehler: Token verwerfen) */
+  async denied(r) {
+    if (r.status !== 401 && r.status !== 403) return false;
+    const j = await r.json().catch(() => ({}));
+    if (/permission/i.test(String(j.error || ''))) return true;
+    if (r.status === 401) Rank.idToken = '';
+    return false;
+  },
+  /* Sperre holen bzw. bestätigen; force = „Hier weiterspielen“ (neue Sitzung, gewinnt gegen den anderen Tab desselben Browsers) */
+  acquire(force) {
+    if (!Rank.on) return Promise.resolve('off');
+    if (this.acq) return this.acq;
+    this.acq = (async () => {
+      const tok = await Rank.token(), was = this.state;
+      if (force) this.a = 0;
+      const r = await fetch(fbUrl('sessions/' + Rank.uid, tok), { method: 'PUT', headers: JSON_HEAD, body: JSON.stringify(this.sess()) });
+      if (r.ok) { this.got(await r.json()); if (was !== 'held') { await this.fresh(tok); if (this.needsBeat()) this.kick(); } return 'held'; }
+      if (!(await this.denied(r))) throw new Error('net');
+      const g = await fetch(fbUrl('sessions/' + Rank.uid, tok), { cache: 'no-store' });
+      if (g.ok) {
+        const cur = await g.json();
+        if (this.own(cur)) { this.got(null); if (was !== 'held') { await this.fresh(tok); if (this.needsBeat()) this.kick(); } return 'held'; }
+        this.lost(cur); return 'locked';
+      }
+      if (await this.denied(g)) { this.setOff(); return 'off'; }   // Regeln kennen den Knoten nicht: alles wie früher
+      throw new Error('net');
+    })().catch(() => { if (this.state === 'init') this.state = 'offline'; if (this.state === 'offline') this.block(false); return this.state; })
+      .finally(() => { this.acq = null; });
+    return this.acq;
+  },
+  /* Vor jedem Abgleich der Geldbörse: true = weiter; false = ausgesperrt; wirft ohne Netz */
+  /* Länger als die Verfallszeit kein bestätigter Schreibvorgang (Netz weg): die Sperre kann inzwischen bei einem anderen Gerät gewesen sein -> neu holen und frisch laden */
+  /* Ebenso nach einer Freigabe (Seite sollte geschlossen werden, lebt aber weiter): nicht einfach weiterschreiben */
+  stale() { if (this.state === 'held' && (this.released || Date.now() - this.okAt > KONTO_STALE)) this.state = 'init'; return this.state !== 'held'; },
+  ready() {
+    if (Rank.on) this.stale();
+    if (!Rank.on || this.state === 'held') return Promise.resolve(true);
+    if (this.state === 'off' && Date.now() - this.offAt < KONTO_RETRY) return Promise.resolve(true);
+    if (this.state === 'locked') return Promise.resolve(false);
+    return this.acquire().then(st => { if (st === 'offline' || st === 'init') throw new Error('net'); return st === 'held' || st === 'off'; });
+  },
+  /* Die Sperre liegt laut Server bei dieser Sitzung, obwohl ihr Schreibvorgang abgelehnt wurde (Sitzungsbeginn hier unbekannt oder
+     abweichend): Sitzungsbeginn vom Server übernehmen, statt sich selbst auszusperren */
+  own(cur) { if (!cur || typeof cur !== 'object' || cur.s !== this.sid || !(cur.t > 0)) return false; if (cur.a > 1e12) this.a = cur.a; return true; },
+  got(v) {
+    const was = this.state;
+    if (v && typeof v === 'object') { if (v.a > 1e12) this.a = v.a; SrvTime.set(v.t); }
+    this.state = 'held'; this.lastBeat = this.okAt = Date.now(); this.released = false;
+    if (was === 'locked') { hideScreen(scrLock); Music.hold = false; Music.applyMute(); this.block(true); }
+  },
+  setOff() {
+    const was = this.state;
+    this.state = 'off'; this.offAt = Date.now(); this.block(false);
+    if (was === 'locked') { hideScreen(scrLock); Music.hold = false; Music.applyMute(); }
+  },
+  /* Sperre gehört einem anderen Gerät: Vollbild-Hinweis, nichts mehr schreiben, Musik aus */
+  lost(cur) {
+    const was = this.state;
+    this.state = 'locked'; this.pollAt = Date.now() + KONTO_POLL;
+    this.same = !!cur && cur.d === this.dev;
+    if (cur && cur.t !== this.seenT) { this.seenT = cur.t; this.seenAt = Date.now(); }
+    $('btnLockHere').classList.toggle('gone', !this.same);
+    $('lockTitle').textContent = this.same ? 'Anderes Fenster' : 'Anderes Gerät';
+    $('lockWaitTxt').textContent = this.same ? 'Warte auf das andere Fenster …' : 'Warte auf das andere Gerät …';
+    $('lockLead').textContent = this.same ? 'Dein Konto ist in einem anderen Fenster dieses Geräts aktiv.' : 'Dein Konto ist gerade auf einem anderen Gerät aktiv.';
+    $('lockMore').textContent = this.same ? 'Schließe es dort – oder spiel hier weiter.' : 'Sobald es dort geschlossen wird, geht es hier von selbst weiter.';
+    if (was === 'locked') return;
+    if (state === 'playing') pause();
+    closeSndPop(); hideToast(); Voice.clear();
+    Music.hold = true; Music.applyMute(); Music.suspend();
+    this.block(false); showScreen(scrLock);
+  },
+  /* Nach dem Holen der Sperre: Einstellungen und Spielstand frisch aus dem Konto, danach die Geldbörse (Wallet.run) */
+  async fresh(tok) {
+    const u = Rank.uid;
+    let pr = null, gm = null;
+    try { [pr, gm] = await Promise.all([fetch(fbUrl('prefs/' + u, tok), { cache: 'no-store' }), fetch(fbUrl('games/' + u, tok), { cache: 'no-store' })]); } catch (e) { /* ohne Netz: lokaler Stand */ }
+    try { if (pr && pr.ok) { this.prefsOff = 0; Prefs.adopt(await pr.json()); } else if (pr && await this.denied(pr)) this.prefsOff = Date.now(); } catch (e) { /* Einstellungen bleiben lokal */ }
+    try { if (gm && gm.ok) { this.gameOff = 0; Save.adoptServer(await gm.json()); } else if (gm && await this.denied(gm)) this.gameOff = Date.now(); } catch (e) { /* Spielstand bleibt lokal */ }
+    Ach.fetch(); Daily.loadTries(); Rank.sync(); Daily.sync(); updateMenu();
+    if (!Wallet.busy) Wallet.sync();
+  },
+  tick() {
+    const now = Date.now();
+    if (this.gameOff && now - this.gameOff > KONTO_RETRY) this.gameOff = 0;
+    if (this.prefsOff && now - this.prefsOff > KONTO_RETRY) this.prefsOff = 0;
+    if (document.hidden) return;
+    if (this.state === 'held' && this.stale()) this.acquire();
+    else if (this.state === 'held') { if (now - this.lastBeat >= KONTO_BEAT) this.beat(); }
+    else if (this.state === 'locked') { if (now >= this.pollAt) this.poll(); }
+    else if (this.state === 'off') { if (now - this.offAt >= KONTO_RETRY && !Wallet.busy) Wallet.sync(); }
+    else if (!this.acq && now >= this.tryAt) { this.tryAt = now + 10000; this.acquire(); }
+  },
+  /* Ausgesperrt: nur lesen. Ist die Sperre frei, freigegeben oder verwaist, wird sie geholt. */
+  poll() {
+    this.pollAt = Date.now() + KONTO_POLL;
+    if (this.acq || this.polling || !Rank.uid) return;
+    this.polling = Rank.token().then(tok => fetch(fbUrl('sessions/' + Rank.uid, tok), { cache: 'no-store' })).then(async r => {
+      if (!r.ok) { if (await this.denied(r)) this.setOff(); return; }
+      const cur = await r.json(), st = SrvTime.now();
+      if (cur && cur.t !== this.seenT) { this.seenT = cur.t; this.seenAt = Date.now(); }
+      const free = !cur || !(cur.t > 0) || cur.s === this.sid || (st !== null && cur.t < st - KONTO_STALE - 500) || Date.now() - this.seenAt > KONTO_STALE + 2500;
+      if (free || (Save.live && cur.g !== true)) { this.polling = null; return this.acquire(); }
+      this.lost(cur);
+    }).catch(() => { /* ohne Netz: später */ }).finally(() => { this.polling = null; });
+  },
+  /* Teile, die jeder Schreibvorgang mitnimmt: Sitzung (Sperre), bei Geldbörsen-Schreibvorgängen die Kennung, dazu fälliger Spielstand und geänderte Einstellungen */
+  bundle(upd, sent, lean) {
+    if (this.state !== 'held' || !Rank.uid) return null;
+    const u = Rank.uid, K = { k: '', game: null, del: '', prefs: null, rl: null, ev: this.ev, rel: this.closing };
+    upd['sessions/' + u] = this.sess(this.closing);
+    if (sent) {
+      K.k = randId(10);
+      upd['prefs/' + u + '/wd/' + this.dev] = { k: K.k, t: { '.sv': 'timestamp' } };
+    }
+    if (!lean && !this.gameOff) {
+      const g = Save.snap();
+      if (g && Save.needPush(g)) {
+        upd['games/' + u] = Object.assign({ t: { '.sv': 'timestamp' }, w: this.sid }, g);
+        K.game = { id: g.id, n: g.n, w: this.sid };
+        const L = Wallet.rl; if (L && L.id === g.id) K.rl = { c: L.c, g: L.g, u: Object.assign({}, L.u), r: L.r };
+      } else if (!g && Save.del) { upd['games/' + u] = null; K.del = Save.del.id; }
+    }
+    if (!lean && !this.prefsOff) { const p = Prefs.patch(); if (p) { Object.keys(p).forEach(k => { upd['prefs/' + u + '/' + k] = p[k]; }); K.prefs = p; } }
+    if (sent) { (Wallet.fl || (Wallet.fl = [])).push({ k: K.k, at: Date.now(), s: sent, game: K.game, del: K.del, rl: K.rl }); if (Wallet.fl.length > 4) Wallet.fl.shift(); Wallet.save(); }
+    this.gameT = clock;
+    return K;
+  },
+  /* Schreibvorgang bestätigt */
+  done(K, j) {
+    if (!K) return;
+    const s = j && j['sessions/' + Rank.uid];
+    if (s && typeof s === 'object') { if (s.a > 1e12) this.a = s.a; SrvTime.set(s.t); }
+    this.lastBeat = this.okAt = Date.now();
+    if (K.rel) this.released = true;
+    if (K.k) Wallet.fl = null;
+    this.gameDone(K);
+    if (K.prefs) Prefs.sent(K.prefs);
+  },
+  gameDone(K) {
+    const L = Wallet.rl;
+    if (K.game) {
+      // Ist die Runde inzwischen vorbei (Schreibvorgang war noch unterwegs), muss der eben geschriebene Stand wieder gelöscht werden
+      Save.pushed = K.game; Save.del = Save.cur ? null : K.game; Save.store();
+      if (Save.del) setTimeout(() => this.kick(), 0);
+      if (K.ev !== undefined) this.evPushed = K.ev;
+      if (L && K.rl && L.id === K.game.id) { L.pc = K.rl.c; L.pg = K.rl.g; PW_IDS.forEach(k => { L.u[k] = Math.max(0, L.u[k] - (K.rl.u[k] || 0)); }); L.r = Math.max(0, L.r - K.rl.r); Wallet.save(); }
+    }
+    if (K.del) {
+      if (Save.del && Save.del.id === K.del) Save.del = null;
+      if (Save.pushed && Save.pushed.id === K.del) Save.pushed = null;
+      Save.store();
+      if (L && L.id === K.del && !Save.live) { Wallet.rl = null; Wallet.save(); }
+    }
+  },
+  /* Schreibvorgang sicher nicht angekommen (abgelehnt) */
+  undo(K) { if (K && K.k && Wallet.fl) { Wallet.fl = Wallet.fl.filter(e => e.k !== K.k); if (!Wallet.fl.length) Wallet.fl = null; Wallet.save(); } },
+  /* Spielstand bzw. Einstellungen wurden vom Server abgelehnt (Sperre war in Ordnung): 3 Minuten ruhen lassen */
+  extraOff(K) { if (K.game || K.del) this.gameOff = Date.now(); if (K.prefs) this.prefsOff = Date.now(); },
+  /* Ein Mehrfach-Update mit Sitzung wurde abgelehnt: an der Sperre ('locked'), an fehlenden Regeln ('off'), am Inhalt ('content')
+     oder nur am hier falsch bekannten Sitzungsbeginn ('own', ist danach berichtigt)? */
+  async blame(tok) {
+    const r = await fetch(fbUrl('sessions/' + Rank.uid, tok), { method: 'PUT', headers: JSON_HEAD, body: JSON.stringify(this.sess()) });
+    if (r.ok) { this.got(await r.json()); return 'content'; }
+    if (!(await this.denied(r))) throw new Error('net');
+    const g = await fetch(fbUrl('sessions/' + Rank.uid, tok), { cache: 'no-store' });
+    if (g.ok) { const cur = await g.json(); if (this.own(cur)) { this.got(null); return 'own'; } this.lost(cur); return 'locked'; }   // 'own': Sperre liegt bei uns, nur der Sitzungsbeginn war hier falsch – gleich noch einmal
+    if (await this.denied(g)) { this.setOff(); return 'off'; }
+    throw new Error('net');
+  },
+  /* Herzschlag: Sitzung bestätigen, dazu fälliger Spielstand und geänderte Einstellungen (ein Schreibvorgang) */
+  beat() {
+    if (this.state !== 'held' || !Rank.uid || this.stale()) return Promise.resolve();
+    if (this.beating) { this.beatAgain = true; return this.beating; }
+    const go = tok => {
+      const upd = {}, K = this.bundle(upd, null);
+      if (!K) return null;
+      this.lastBeat = Date.now();
+      const text = JSON.stringify(upd);
+      return fetch(FB_DB_URL + '/.json?auth=' + encodeURIComponent(tok), { method: 'PATCH', headers: JSON_HEAD, body: text, keepalive: text.length < 60000 }).then(async r => {
+        if (r.ok) { this.done(K, await r.json().catch(() => null)); return; }
+        if (!(await this.denied(r))) throw new Error('net');
+        if (K.rel) return;   // Freigabe beim Schließen abgelehnt (Sperre liegt schon woanders): nichts weiter tun, vor allem nicht neu holen
+        if ((await this.blame(tok)) === 'content') this.extraOff(K);
+      });
+    };
+    const now = Rank.idToken && Date.now() < Rank.idExp - 60000;   // gültiges Token: sofort abschicken (wichtig beim Schließen der Seite)
+    const p = now ? go(Rank.idToken) : Rank.token().then(go);
+    this.beating = Promise.resolve(p).catch(() => { /* ohne Netz: nächster Herzschlag */ }).finally(() => { this.beating = null; if (this.beatAgain) { this.beatAgain = false; this.beat(); } });
+    return this.beating;
+  },
+  /* Gibt es etwas, das ohne die Geldbörse geschrieben werden muss? */
+  needsBeat() { const g = Save.snap(); return (!this.gameOff && ((g && Save.needPush(g)) || (!g && !!Save.del))) || (!this.prefsOff && Prefs.pending()); },
+  /* Sofort speichern (Pause, Verlassen, Hintergrund, Schließen). true = ein Schreibvorgang mit der Sitzung ist unterwegs */
+  flush() {
+    if (!Rank.on || this.state !== 'held' || this.stale()) return false;
+    if (Wallet.busy) { Wallet.again = true; return false; }
+    if (Wallet.pending()) return Wallet.blind();
+    if (this.needsBeat() || this.closing) { this.beat(); return !!this.beating; }
+    return false;
+  },
+  soon() { if (Rank.on) Wallet.schedule(150); },   // Power-up, Extra-Leben: ohne merkliche Wartezeit
+  /* Einstellungen kurz bündeln (Regler ziehen); ist ohnehin ein Schreibvorgang der Geldbörse unterwegs oder fällig, gehen sie dort mit */
+  prefsSoon() { clearTimeout(this.prefsTimer); this.prefsTimer = setTimeout(() => { if (this.state === 'held' && !this.prefsOff && Prefs.pending() && !Wallet.busy && !Wallet.pending()) this.beat(); }, 400); },
+  /* In der laufenden Runde (je Bild aus Save.tick): Spielstand in der Datenbank höchstens KONTO_GAME Sekunden alt */
+  gameTick() {
+    if (this.state !== 'held' || this.gameOff || clock - this.gameT < KONTO_GAME) return;
+    this.gameT = clock;
+    if (!this.worth()) return;
+    if (Wallet.pending()) { if (!Wallet.busy) Wallet.sync(); } else this.beat();
+  },
+  /* Hat sich seit dem letzten Schreiben etwas getan, das einen neuen Stand lohnt? (ruhendes Glas ohne Ereignis: nein) */
+  worth() {
+    if (this.ev !== this.evPushed || state === 'revive' || overMax > 0 || grace === 2 || merges.length) return true;   // Ereignis seit dem letzten Stand, oder ein Countdown läuft
+    if (daily && (daily.goal.time || daily.goal.reach)) return true;   // die Zeit läuft
+    for (let i = 0; i < bodies.length; i++) { const b = bodies[i]; if (b.vx * b.vx + b.vy * b.vy > 400) return true; }
+    return false;
+  },
+  /* Sitzung (g) und Spielstand ohne Wartezeit schreiben: mit der Geldbörse, wenn dort etwas offen ist, sonst als Herzschlag */
+  kick() { if (this.state !== 'held') return; if (Wallet.pending()) Wallet.schedule(150); else this.beat(); },
+  roundChanged() { this.ev++; this.kick(); },   // Runde beginnt, endet oder ruht
+  /* Vor „Fortsetzen“: die Sperre mit laufender Runde bestätigen (zwei Geräte können nicht dieselbe Runde aufnehmen) */
+  claimRound() {
+    if (!Rank.on || this.state === 'off' || this.state === 'offline' || this.state === 'init') return Promise.resolve(true);
+    if (this.state !== 'held') return Promise.resolve(false);
+    this.wantG = true;
+    return Rank.token().then(tok => fetch(fbUrl('sessions/' + Rank.uid, tok), { method: 'PUT', headers: JSON_HEAD, body: JSON.stringify(this.sess()) })).then(async r => {
+      if (r.ok) { this.got(await r.json()); return true; }
+      if (!(await this.denied(r))) return true;   // Netzfehler: lokal weiterspielen
+      const tok = await Rank.token(), why = await this.blame(tok);
+      return why !== 'locked';
+    }).catch(() => true).finally(() => { this.wantG = false; });
+  },
+  /* Seite geht in den Hintergrund (closing: sie wird geschlossen): alles Offene abschicken, beim Schließen die Sperre freigeben */
+  hide(closing) {
+    this.hidAt = Date.now();
+    if (!Rank.on) return;
+    this.stale();
+    if (this.state !== 'held') { if (this.state === 'off' && Wallet.pending()) Wallet.sync(); return; }
+    this.closing = !!closing;
+    Save.onHide();
+    this.flush();   // offene Änderungen samt Freigabe in einem Schreibvorgang
+    if (closing && this.a && Rank.idToken) {   // dazu immer die Freigabe allein: sie gilt auch, wenn der Schreibvorgang mit der Geldbörse abgelehnt wird
+      this.released = true;
+      try { fetch(fbUrl('sessions/' + Rank.uid, Rank.idToken), { method: 'PUT', headers: JSON_HEAD, body: JSON.stringify(this.sess(true)), keepalive: true }).catch(() => {}); } catch (e) { /* egal */ }
+    }
+    this.closing = false;
+  },
+  /* Seite ist wieder sichtbar: Sperre bestätigen; war sie länger weg, alles frisch laden */
+  wake() {
+    if (!Rank.on) return;
+    const away = Date.now() - this.hidAt;
+    if (this.state === 'off') { Wallet.sync(); return; }
+    if (this.state === 'locked') { this.poll(); return; }
+    if (this.state === 'held') {
+      if (away < 20000 && !this.released) { this.lastBeat = 0; Wallet.sync(); return; }
+      this.state = 'init'; this.block(true);
+    }
+    this.acquire();
+  },
+  /* Schreibvorgänge ohne Antwort (Seite wurde geschlossen, Netz brach ab): über die Kennung des Geräts im Konto klären, ob sie angekommen sind */
+  async settle(tok) {
+    const fl = Wallet.fl;
+    if (!fl || !fl.length) return;
+    if (this.state !== 'held') { Wallet.fl = null; Wallet.save(); return; }
+    const age = Date.now() - fl[fl.length - 1].at;
+    if (age >= 0 && age < 2500) await new Promise(r => setTimeout(r, 2500 - age));   // ein beim Schließen abgeschickter Schreibvorgang kann noch unterwegs sein
+    const r = await fetch(fbUrl('prefs/' + Rank.uid + '/wd/' + this.dev, tok), { cache: 'no-store' });
+    if (!r.ok) { if (await this.denied(r)) { Wallet.fl = null; Wallet.save(); return; } throw new Error('net'); }
+    const v = await r.json(), e = v && typeof v === 'object' ? fl.find(x => x.k === v.k) : null;
+    Wallet.fl = null;
+    if (e) {
+      Wallet.sub(e.s); Wallet.apply();
+      this.gameDone({ game: e.game, del: e.del, rl: e.rl });
+      Ach.afterWrite(e.s, null); if (cratesReady) Crates.afterWrite(e.s);
+    }
+    Wallet.save();
+  }
+};
+
+/* ---------- Einstellungen und Merker im Konto (/prefs/<uid>) ----------
+   Lokal bleibt alles wie bisher gespeichert (Start ohne Netz); jede Änderung geht nach kurzer Bündelung ins Konto.
+   Beim Laden gilt der Stand des Kontos – außer für Felder, die hier geändert, aber noch nicht übertragen wurden.
+   Merker (gesehene Hinweise, gespielte Tage/Modi) wachsen nur: der weitere Stand gilt. */
+const Prefs = {
+  FIELDS: ['mo', 'mv', 'so', 'sv', 'vo', 'hp', 'ds', 'dh', 'cs', 'dd', 'dm'],
+  dirty: {}, uid: '',
+  load() {
+    const m = readJson(KEY_PREFS) || {};
+    this.uid = String(m.uid || '');
+    (Array.isArray(m.d) ? m.d : []).forEach(k => { if (this.FIELDS.indexOf(k) >= 0) this.dirty[k] = 1; });
+  },
+  store() { Store.set(KEY_PREFS, JSON.stringify({ uid: this.uid, d: Object.keys(this.dirty) })); },
+  days() { return (readJson(KEY_DAILY_DAYS) || []).filter(d => Number.isInteger(d) && d >= 10000 && d <= 99999); },
+  modes() { const ms = readJson(KEY_DAILY_MODESET) || []; return Array.isArray(ms) ? ms : []; },
+  int(key) { const v = parseInt(Store.get(key, '0'), 10); return v >= 0 && v <= 99999 ? v : 0; },
+  /* aktueller lokaler Wert eines Felds, so wie er im Konto steht (null = nichts zu speichern) */
+  val(k) {
+    const p = Sound.pref;
+    if (k === 'mo') return !!p.mOn; if (k === 'so') return !!p.sOn; if (k === 'vo') return !!p.vOn;
+    if (k === 'mv') return Math.round(p.mVol * 100); if (k === 'sv') return Math.round(p.sVol * 100);
+    if (k === 'hp') return !!Haptics.on;
+    if (k === 'ds') return this.int(KEY_DAILY_SEEN) || null;
+    if (k === 'dh') return this.int(KEY_DAILY_HINT) || null;
+    if (k === 'cs') return cratesReady && Crates.seen !== null && Crates.seen >= 0 ? Math.min(1e9, Math.floor(Crates.seen)) : null;
+    if (k === 'dd') { const s = this.days().slice(-400).join(','); return s || null; }
+    if (k === 'dm') { const ms = this.modes(); let s = ''; for (let i = 0; i < MODES.length; i++) s += ms.indexOf(MODES[i].title) >= 0 ? '1' : '0'; return s.indexOf('1') >= 0 ? s : null; }
+    return null;
+  },
+  touch() { for (let i = 0; i < arguments.length; i++) this.dirty[arguments[i]] = 1; this.store(); Konto.prefsSoon(); },
+  pending() { return Object.keys(this.dirty).some(k => this.val(k) !== null); },
+  /* geänderte Felder für das Mehrfach-Update */
+  patch() {
+    const v = {}; let n = 0;
+    Object.keys(this.dirty).forEach(k => { const x = this.val(k); if (x !== null) { v[k] = x; n++; } });
+    if (!n) return null;
+    v.t = { '.sv': 'timestamp' };
+    return v;
+  },
+  sent(v) { Object.keys(v).forEach(k => { if (k !== 't' && this.val(k) === v[k]) delete this.dirty[k]; }); this.store(); },
+  /* Stand des Kontos übernehmen */
+  adopt(s) {
+    s = s && typeof s === 'object' ? s : null;
+    const me = Rank.uid || '';
+    if (this.uid !== me) { if (this.uid) this.dirty = {}; this.uid = me; }   // anderes Konto auf diesem Gerät: dessen Einstellungen gelten
+    const D = this.dirty;
+    if (!s) this.FIELDS.forEach(k => { D[k] = 1; });   // Konto hat noch keine Einstellungen: die dieses Geräts übernehmen
+    else {
+      const p = Sound.pref, before = JSON.stringify(p);
+      [['mo', 'mOn'], ['so', 'sOn'], ['vo', 'vOn']].forEach(a => { if (D[a[0]]) return; if (typeof s[a[0]] === 'boolean') p[a[1]] = s[a[0]]; else D[a[0]] = 1; });
+      [['mv', 'mVol'], ['sv', 'sVol']].forEach(a => { if (D[a[0]]) return; const v = s[a[0]]; if (Number.isInteger(v) && v >= 0 && v <= 100) p[a[1]] = v / 100; else D[a[0]] = 1; });
+      if (JSON.stringify(p) !== before) { Store.set(KEY_AUDIO, JSON.stringify(p)); Sound.applyLevels(false); if (!Sound.voiceAudible()) Voice.clear(); Music.applyMute(); }
+      if (!D.hp) { if (typeof s.hp === 'boolean') { if (Haptics.on !== s.hp) Haptics.set(s.hp); } else D.hp = 1; }
+      // Merker: der weitere Stand gilt
+      [['ds', KEY_DAILY_SEEN], ['dh', KEY_DAILY_HINT]].forEach(a => {
+        const loc = this.int(a[1]), srv = Number.isInteger(s[a[0]]) && s[a[0]] >= 0 && s[a[0]] <= 99999 ? s[a[0]] : 0;
+        if (srv > loc) Store.set(a[1], srv); else if (loc > srv) D[a[0]] = 1;
+      });
+      if (cratesReady) {
+        const loc = Crates.seen === null ? -1 : Crates.seen, srv = Number.isFinite(s.cs) && s.cs >= 0 ? s.cs : -1;
+        if (srv > loc) { Crates.seen = srv; Store.set(KEY_CRATE_SEEN, srv); } else if (loc > srv) D.cs = 1;
+      }
+      const ld = this.days(), sd = typeof s.dd === 'string' ? s.dd.split(',').map(Number).filter(d => Number.isInteger(d) && d >= 10000 && d <= 99999) : [];
+      const ud = Array.from(new Set(ld.concat(sd))).sort((a, b) => a - b).slice(-400);
+      if (ud.length > ld.length) Store.set(KEY_DAILY_DAYS, JSON.stringify(ud));
+      if (ld.some(d => sd.indexOf(d) < 0)) D.dd = 1;
+      const lm = this.modes(), sm = typeof s.dm === 'string' ? s.dm : ''; let add = false, more = false;
+      for (let i = 0; i < MODES.length; i++) { const t = MODES[i].title, inL = lm.indexOf(t) >= 0, inS = sm[i] === '1'; if (inS && !inL) { lm.push(t); add = true; } if (inL && !inS) more = true; }
+      if (add) Store.set(KEY_DAILY_MODESET, JSON.stringify(lm));
+      if (more) D.dm = 1;
+    }
+    this.store(); updateSoundUi(); Daily.updateTile(); crateViewsChanged();
+    if (this.pending()) Konto.prefsSoon();
+  }
+};
+/* KONTO-END */
+
 /* Start */
 let dailyNextCheck = 0;
 Haptics.init();
 Cursor.init();
+Prefs.load(); prefsReady = true; Konto.start();   // vor allem anderen: ohne Sitzungs-Sperre wird nichts geschrieben
 Rank.start();
 Daily.start();
 Wallet.start();
@@ -10165,6 +11073,7 @@ Sound.prefetch(); Music.init();
 cosStyleSheet(); Cosmetics.applyAll(true);
 Ach.load(); updateAchBadge(); Ach.fetch();
 Crates.load(); updateCrateBadge();
+Save.load(); saveReady = true; updateMenu();
 requestAnimationFrame(frame);
 }
 </script>

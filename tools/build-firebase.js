@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Erzeugt aus dem Katalog-Block in index.html:
    - catalog.json        -> in der Firebase-Konsole unter /catalog importieren (Realtime Database → ⋮ → JSON importieren, Pfad /catalog)
-   - database.rules.json -> Bereiche wallets, achievements, catalog, time und Profilfelder in scores (Rest bleibt unverändert)
+   - database.rules.json -> Bereiche wallets, achievements, catalog, time, sessions, games, prefs und Profilfelder in scores (Rest bleibt unverändert)
    Aufruf: node tools/build-firebase.js */
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -167,6 +167,49 @@ rules.rules.wallets = { $uid: wallet };
 rules.rules.achievements = achievements;
 rules.rules.catalog = { '.read': true, '.write': false };
 rules.rules.time = { $uid: { '.read': 'auth != null && auth.uid === $uid', '.write': 'auth != null && auth.uid === $uid', '.validate': 'newData.val() === now' } };
+/* ---------- Konto: Sitzungs-Sperre, Spielstand, Einstellungen (neue Knoten; ältere Spielversionen kennen sie nicht und brauchen sie nicht) ----------
+   sessions/<uid> = { s: Sitzung, d: Gerät, t: Serverzeit des letzten Herzschlags (0 = freigegeben), g: Runde im Speicher, a: Serverzeit des Sitzungsbeginns }
+   Überschreiben darf: wenn es keine Sperre gibt · sie verwaist ist (t älter als SESSION_STALE; t = 0 = freigegeben) · dieselbe Sitzung ·
+   dasselbe Gerät mit neuerer (oder gleich alter) Sitzung (Neuladen, zweiter Tab: der neuere gewinnt, der ältere nicht zurück) ·
+   ein Gerät mit laufender Runde (g = true) gegen eines ohne. Löschen ist verboten (freigeben = t auf 0, nur die eigene Sitzung). */
+const SESSION_STALE = 25000;
+const own = 'auth != null && auth.uid === $uid';
+const idRule = (lo, hi) => ({ '.validate': 'newData.isString() && newData.val().matches(/^[A-Za-z0-9]{' + lo + ',' + hi + '}$/)' });
+const rng = (lo, hi) => ({ '.validate': 'newData.isNumber() && newData.val() >= ' + lo + ' && newData.val() <= ' + hi });
+const bool = { '.validate': 'newData.isBoolean()' };
+rules.rules.sessions = { $uid: {
+  '.read': own,
+  '.write': own + " && newData.exists() && (!data.exists() || data.child('t').val() < now - " + SESSION_STALE + " || data.child('s').val() === newData.child('s').val()"
+    + " || (data.child('d').val() === newData.child('d').val() && newData.child('a').val() >= data.child('a').val())"
+    + " || (newData.child('g').val() === true && data.child('g').val() !== true))",
+  '.validate': "newData.hasChildren(['s', 'd', 't', 'g', 'a'])",
+  s: idRule(8, 24), d: idRule(8, 24), g: bool,
+  t: { '.validate': "newData.val() === now || (newData.val() === 0 && data.parent().child('s').val() === newData.parent().child('s').val())" },
+  a: { '.validate': "newData.isNumber() && newData.val() > 0 && newData.val() <= now && (data.parent().child('s').val() !== newData.parent().child('s').val() || newData.val() === data.val())" },
+  $other: { '.validate': false }
+} };
+/* games/<uid> = genau ein Spielstand: v Format, t Serverzeit, w schreibende Sitzung, id Runde, n Zähler, m 0 = klassisch / 1 = Challenge,
+   d Tag, i Modus, s Punktestand für die Anzeige, z Zustand (begrenzte Zeichenkette). Löschen erlaubt (Rundenende). */
+const SAVE_MAX = +(html.match(/SAVE_MAX = (\d+)/) || [])[1];
+if (!(SAVE_MAX >= 10000 && SAVE_MAX <= 200000)) throw new Error('SAVE_MAX nicht gefunden');
+rules.rules.games = { $uid: {
+  '.read': own, '.write': own,
+  '.validate': "newData.hasChildren(['v', 't', 'w', 'id', 'n', 'm', 'd', 'i', 's', 'z'])",
+  v: rng(1, 99), t: { '.validate': 'newData.val() === now' }, w: idRule(8, 24), id: idRule(6, 24), n: rng(0, 1000000000), m: rng(0, 1), d: rng(0, 99999), i: rng(-1, 999), s: rng(0, 1000000000),
+  z: { '.validate': 'newData.isString() && newData.val().length >= 2 && newData.val().length <= ' + SAVE_MAX },
+  $other: { '.validate': false }
+} };
+/* prefs/<uid> = Einstellungen und Merker (klein, flach): Ton (mo/so/vo an, mv/sv Lautstärke 0–100), hp Vibration, ds/dh/cs gesehene Hinweise,
+   dd gespielte Challenge-Tage, dm gespielte Modi (Bitfolge), t Serverzeit; wd/<gerät> = Kennung des letzten Geldbörsen-Schreibvorgangs dieses Geräts */
+rules.rules.prefs = { $uid: {
+  '.read': own, '.write': own,
+  mo: bool, so: bool, vo: bool, hp: bool, mv: rng(0, 100), sv: rng(0, 100), ds: rng(0, 99999), dh: rng(0, 99999), cs: rng(0, 1000000000),
+  dd: { '.validate': 'newData.isString() && newData.val().length <= 2800 && newData.val().matches(/^[0-9,]*$/)' },
+  dm: { '.validate': 'newData.isString() && newData.val().length <= 400 && newData.val().matches(/^[01]*$/)' },
+  t: { '.validate': 'newData.val() === now' },
+  wd: { $d: { '.validate': "$d.matches(/^[A-Za-z0-9]{8,24}$/) && newData.hasChildren(['k', 't'])", k: idRule(6, 16), t: { '.validate': 'newData.val() === now' }, $other: { '.validate': false } } },
+  $other: { '.validate': false }
+} };
 const prof = sl => ({ '.validate': "newData.isString() && root.child('catalog').child('items').child(newData.val()).child('s').val() === '" + sl + "' && root.child('wallets').child($uid).child('cosmetics').child('owned').child(newData.val()).val() === true" });
 Object.assign(rules.rules.scores.$uid, { ns: prof('nameStyle'), fr: prof('frame'), ti: prof('title') });
 fs.writeFileSync(rulesPath, JSON.stringify(rules, null, 2) + '\n');
