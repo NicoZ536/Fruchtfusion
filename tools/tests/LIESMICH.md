@@ -23,5 +23,6 @@ Entwicklungs-Sitzung (`/tmp/claude-0/s/…/scratchpad`) und müssen in einer neu
 - `t_konto_ui.js` – neue Knöpfe und Dialoge (Fortsetzen, Pause-Menü, „Sicher?“, Rückfrage, Sperr-Hinweis, Abgleich) mit echten Tipps/Klicks auf iPhone 390 × 844, 320 × 460, PC 1440 × 900, 1000 × 600, reduzierte Bewegung, Retro-Design. Hilfen: `t_konto_lib.js`.
 - `t_own.js` – Sicherheitsnetz der Sperre: Sitzungsbeginn auf dem Gerät verloren bzw. im Konto abweichend → kein Selbst-Aussperren, Schreibvorgang geht sofort noch einmal; fremde Sitzung sperrt weiterhin aus.
 - `t_alltap.js` – „Alle öffnen“: jeder Tipp dauert 0,4 s (auch nach einer Aufwertung), Handy und PC.
+- `t_bigloot.js` – höhere Funde ab Episch: neue Regeln nehmen die Höchstwerte an, ältere Regeln (8792) → Fund auf die frühere Grenze gekürzt, Manipulation abgelehnt, Info-Dialog auf 320 × 460 und PC.
 
 Vor jedem Veröffentlichen zusätzlich: `grep -o '^function [A-Za-z_$0-9]*' index.html | sort | uniq -d` muss leer sein.

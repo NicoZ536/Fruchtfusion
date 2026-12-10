@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.10-86">
+<meta name="app-version" content="2026.12.10-87">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3917,12 +3917,15 @@ const CRATE_UPGRADE = {
 };
 /* Serverseitige Obergrenzen je geöffneter Kiste nach Endstufe (Regeln) und Budget für Kisten aus Challenge/Erfolgen */
 const CRATE_LIMITS = {
-  coins: { common: 120, rare: 300, epic: 750, legendary: 1900, mythic: 5000 },    // höchstens so viele Münzen je Kiste (inkl. Ersatz)
-  gems: { common: 1, rare: 3, epic: 7, legendary: 16, mythic: 40 },               // höchstens so viele Juwelen je Kiste
+  coins: { common: 120, rare: 300, epic: 900, legendary: 3500, mythic: 18000 },   // höchstens so viele Münzen je Kiste (inkl. Ersatz)
+  gems: { common: 1, rare: 3, epic: 9, legendary: 35, mythic: 180 },              // höchstens so viele Juwelen je Kiste
   hourMs: 3 * 3600000, hourStack: 3,                                               // Zeit-Kiste: alle 3 Stunden eine (Entscheidung 09.12.2026, vorher stündlich), höchstens 3 gestapelt
   grantCap: 10, grantRate: 1 / 600,                                                // nur noch für ältere Server-Regeln: 10 auf einmal, 1 je 10 Minuten
   grantEpoch: 1793491200000, grantDay: 4, grantSlack: 30                           // Obergrenze je Konto insgesamt, siehe crateGrantCap (Epoch = 01.11.2026 UTC)
 };
+/* Grenzen vor der Erhöhung vom 10.12.2026 (ab Episch stärker steigend): Lehnt ein Server mit älteren Regeln eine Öffnung ab, deren Fund darüber
+   liegt, wird der Fund einmal auf diese Grenze gekürzt (gleiche Endstufe, gleiche Art) statt verworfen – siehe Wallet.push. */
+const CRATE_LIMITS_PREV = { coins: { common: 120, rare: 300, epic: 750, legendary: 1900, mythic: 5000 }, gems: { common: 1, rare: 3, epic: 7, legendary: 16, mythic: 40 } };
 /* Kisten aus Challenge und Erfolgen kommen sofort in den Vorrat (Entscheidung 09.12.2026: kein Warten mehr, nur die Gratis-Kiste braucht ihre
    3 Stunden). Schutz der Regeln ist seitdem eine Obergrenze für das ganze Konto statt eines Zeit-Budgets: alle Erfolgs-Kisten zusammen
    + grantDay je Tag seit grantEpoch (mehr als Platz 1 der Tages-Challenge gibt es nicht) + grantSlack. Ehrlich ist das nie zu erreichen. */
@@ -3942,16 +3945,16 @@ const LOOT_TABLES = {
     special: 0, fallback: { coins: 300 }
   },
   epic: {
-    drops: [{ type: 'coins', w: 860, min: 500, max: 750 }, { type: 'gems', w: 90, min: 5, max: 7 }, { type: 'cosmetic', w: 50, rarity: { common: 25, rare: 45, epic: 25, legendary: 5 } }],
-    special: 0.001, fallback: { gems: 7 }
+    drops: [{ type: 'coins', w: 860, min: 600, max: 900 }, { type: 'gems', w: 90, min: 6, max: 9 }, { type: 'cosmetic', w: 50, rarity: { common: 25, rare: 45, epic: 25, legendary: 5 } }],
+    special: 0.001, fallback: { gems: 9 }
   },
   legendary: {
-    drops: [{ type: 'coins', w: 700, min: 1300, max: 1900 }, { type: 'gems', w: 180, min: 12, max: 16 }, { type: 'cosmetic', w: 120, rarity: { rare: 30, epic: 45, legendary: 25 } }],
-    special: 0.008, fallback: { gems: 16 }
+    drops: [{ type: 'coins', w: 700, min: 2500, max: 3500 }, { type: 'gems', w: 180, min: 25, max: 35 }, { type: 'cosmetic', w: 120, rarity: { rare: 30, epic: 45, legendary: 25 } }],
+    special: 0.008, fallback: { gems: 35 }
   },
   mythic: {
-    drops: [{ type: 'coins', w: 350, min: 3500, max: 5000 }, { type: 'gems', w: 300, min: 30, max: 40 }, { type: 'cosmetic', w: 350, rarity: { epic: 40, legendary: 60 } }],
-    special: 0.04, fallback: { gems: 40 }
+    drops: [{ type: 'coins', w: 350, min: 12000, max: 18000 }, { type: 'gems', w: 300, min: 120, max: 180 }, { type: 'cosmetic', w: 350, rarity: { epic: 40, legendary: 60 } }],
+    special: 0.04, fallback: { gems: 180 }
   }
 };
 /* Einmalige Kisten-Gutschriften für einzelne Spieler (Ersatz für durch ein Update Verlorenes): id (eindeutig, [a-z0-9_]),
@@ -4845,6 +4848,10 @@ const Wallet = {
     if (up && !bad) { this.legacy = true; return this.run(); }
     // Umstellung der Kisten (frühere Form -> Zähler) abgelehnt: Server hat noch die Regeln vor Zusatz 04 -> Kisten unverändert lassen, alles andere speichern
     if (!bad && sent.crateMig && !this.crateLegacy) { this.crateLegacy = true; return this.run(); }
+    // Öffnen abgelehnt, Fund über den früheren Grenzen: Server hat vermutlich noch die Regeln vor der Erhöhung -> Fund einmal auf die frühere Grenze kürzen
+    // (gleiche Endstufe und Art; gezeigt wird erst nach dem Speichern, der Spieler sieht also den gekürzten Fund)
+    if (!bad && sent.op && sent.op.length && !sent.opGone) { const o = this.q.op[0], r = o && o.id === sent.op[0].id ? o.res : null, P = CRATE_LIMITS_PREV;
+      if (r && !o.cl && (r.c > P.coins[r.t] || r.g > P.gems[r.t])) { o.cl = true; r.c = Math.min(r.c, P.coins[r.t]); r.g = Math.min(r.g, P.gems[r.t]); this.save(); return this.run(); } }
     // Öffnen abgelehnt: zweimal -> Kiste bleibt im Vorrat, Ergebnis verworfen
     if (!bad && sent.op && sent.op.length && !sent.opGone) { const o = this.q.op[0]; if (o && o.id === sent.op[0].id) { o.rj = (o.rj || 0) + 1; if (o.rj >= 2) { this.q.op.shift(); this.save(); if (cratesReady) Crates.failed(o); } } }
     // Kisten-Kauf abgelehnt (z. B. Regeln für den Kauf noch nicht veröffentlicht): einmal ohne den Kauf – geht das durch, wird er verworfen
