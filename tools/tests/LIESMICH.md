@@ -26,5 +26,7 @@ Entwicklungs-Sitzung (`/tmp/claude-0/s/…/scratchpad`) und müssen in einer neu
 - `t_bigloot.js` – höhere Funde ab Episch: neue Regeln nehmen die Höchstwerte an, ältere Regeln (8792) → Fund auf die frühere Grenze gekürzt, Manipulation abgelehnt, Info-Dialog auf 320 × 460 und PC.
 - `t_pwlock.js` – Power-ups nur zwischen den Runden: laufende/gespeicherte klassische Runde sperrt den Kauf (Hinweis, graue Knöpfe, Wallet), Challenge sperrt nicht, nach Rundenende/Verwerfen frei; 390 × 844, 320 × 460, PC 1440 × 900, 1000 × 600.
 - `t_cosprice.js` – Cosmetics-Preise (früher × 0,8, aufgerundet): Anzeige, Einzelkauf und Pack gegen neuen und früheren Katalog, Pack mit einem fehlenden Teil, Manipulation.
+- `t_achdup.js` – Erfolge nur einmal abholbar: normales Abholen, schon woanders abgeholt (Belohnung zurückgenommen), offline vorgemerkt, Regel-Versuche, zwei Geräte gleichzeitig mit älteren Regeln (8792).
+- `t_allstop.js` – „Alle öffnen“ abbrechen: mitten im Lauf und direkt nach dem Start, Zusammenfassung, Rest im Vorrat, Konto stimmt; 390 × 844, 320 × 460, PC 1000 × 600.
 
 Vor jedem Veröffentlichen zusätzlich: `grep -o '^function [A-Za-z_$0-9]*' index.html | sort | uniq -d` muss leer sein.

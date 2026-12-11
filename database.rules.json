@@ -342,7 +342,7 @@
         ".read": "auth != null && auth.uid === $uid",
         ".write": "auth != null && auth.uid === $uid && newData.exists()",
         "$aid": {
-          ".validate": "newData.hasChildren(['t', 'c']) && root.child('catalog').child('ach').child($aid).exists() && newData.parent().parent().parent().child('wallets').child($uid).child('stats').child(root.child('catalog').child('ach').child($aid).child('k').val()).val() >= root.child('catalog').child('ach').child($aid).child('n').val() && ((!data.exists() && newData.child('t').val() === now) || (data.exists() && newData.child('t').val() === data.child('t').val() && (data.child('c').val() !== true || newData.child('c').val() === true)))",
+          ".validate": "newData.hasChildren(['t', 'c']) && root.child('catalog').child('ach').child($aid).exists() && newData.parent().parent().parent().child('wallets').child($uid).child('stats').child(root.child('catalog').child('ach').child($aid).child('k').val()).val() >= root.child('catalog').child('ach').child($aid).child('n').val() && ((!data.exists() && newData.child('t').val() === now) || (data.exists() && newData.child('t').val() === data.child('t').val() && data.child('c').val() !== true))",
           "t": {
             ".validate": "newData.isNumber()"
           },

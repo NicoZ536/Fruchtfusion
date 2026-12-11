@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.11-89">
+<meta name="app-version" content="2026.12.11-90">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -4542,7 +4542,7 @@ const Wallet = {
       Q.eq = q.eq && typeof q.eq === 'object' ? q.eq : {};
       Q.st = q.st && typeof q.st === 'object' ? q.st : {};
       ['kq', 'hq', 'op'].forEach(f => { Q[f] = Array.isArray(q[f]) ? q[f].slice(0, 200) : []; });
-      Q.kq = Q.kq.map(x => ({ s: String((x && x.s) || '').slice(0, 12) }));
+      Q.kq = Q.kq.map(x => { const o = { s: String((x && x.s) || '').slice(0, 12) }; if (x && typeof x.a === 'string' && /^[a-z0-9_]{1,40}$/.test(x.a)) o.a = x.a; return o; });
       Q.op = Q.op.filter(o => o && o.res && typeof o.res.u === 'string' && CRATE_TIERS.includes(o.res.t));   // Öffnungen im früheren Format: nie gespeichert -> Kiste bleibt im Vorrat
       Q.hh = typeof q.hh === 'number' ? q.hh : null;
       Q.kbq = Array.isArray(q.kbq) ? q.kbq.map(Number).filter(n => crateShopPrice(n) > 0).slice(0, CRATE_BUY_QUEUE) : [];
@@ -4595,6 +4595,8 @@ const Wallet = {
   buyPack(k) { if (!this.can(k.price)) return false; this.q.sp += k.price; this.q.pg += k.g; this.changed(); return true; },
   /* Kisten kaufen: Münzen sind sofort abgezogen (Anzeige), die Kisten zählen erst im Vorrat, wenn der Server den Kauf gespeichert hat
      (Münzen und Kisten in einem Schreibvorgang). Lehnt der Server ab, wird der Kauf verworfen – die Münzen sind dann wieder da. */
+  achOff: 0, claimChk: false, holdK: 0,
+  achOn() { if (this.achOff && Date.now() - this.achOff > 180000) this.achOff = 0; return !this.achOff; },   // Erfolgsteil vom Server abgelehnt: 3 Minuten ruhen lassen, dann neuer Versuch
   buyHold: false,
   grantSlow: 0,   // Server hat noch die Regeln mit Zeit-Budget für Kisten-Gutschriften: so lange wie früher in Raten (neuer Versuch alle 3 Minuten)
   buyCrates(n) { const p = crateShopPrice(n); if (!p || this.q.kbq.length >= CRATE_BUY_QUEUE || !this.can(p)) return false; if (!this.q.kbq.length) this.buyHold = false; this.q.kbq.push(n); this.changed(); return true; },
@@ -4658,7 +4660,7 @@ const Wallet = {
      Läuft bis zum Absenden ohne Unterbrechung, damit es auch beim Schließen der Seite noch hinausgeht. true = abgeschickt */
   blind() {
     if (this.busy) { this.again = true; return false; }
-    if (!Rank.idToken || Date.now() > Rank.idExp - 60000 || !this.conf || !this.live || this.state !== 'ok' || this.needsUp() || (this.fl && this.fl.length)) { this.sync(); return false; }
+    if (!Rank.idToken || Date.now() > Rank.idExp - 60000 || !this.conf || !this.live || this.state !== 'ok' || this.needsUp() || (this.fl && this.fl.length) || (achReady && Ach.hasClaims())) { this.sync(); return false; }   // offene Abholungen gehen nie ohne vorherige Prüfung hinaus
     clearTimeout(this.timer);
     this.busy = this.push(Rank.idToken)
       .then(() => { this.fails = 0; })
@@ -4679,6 +4681,7 @@ const Wallet = {
     const tok = await Rank.token();
     if (!(await Konto.ready())) return;        // Sitzungs-Sperre: erst holen; ausgesperrt -> nichts tun
     await Konto.settle(tok);                    // Schreibvorgänge ohne Antwort klären, bevor neu gelesen und geschrieben wird
+    if (achReady && Ach.hasClaims()) await Ach.pull(tok);   // offene Abholungen: erst prüfen, ob der Erfolg schon woanders abgeholt wurde
     const r = await fetch(this.url(tok), { cache: 'no-store' });
     if ((await this.check(r)) === 'denied') { this.state = 'norules'; this.setReady(); return; }   // Regeln noch nicht eingespielt
     const cur = await r.json(), got = Date.now();
@@ -4812,7 +4815,14 @@ const Wallet = {
     const gAv = Math.min(WAL.GB_CAP, s.gb + dt * WAL.GB_RATE) - 0.001;
     const lite = this.rejects > 0;                     // nach einer Ablehnung nur Ausgaben übertragen
     this.rejectsLite = lite;
-    const ec = lite ? 0 : Math.max(0, Math.min(q.ec, Math.floor(cAv + q.sc)));
+    // Belohnungen noch nicht bestätigter Erfolgs-Abholungen gehen nicht vor der Abholung hinaus (sonst ließen sie sich auf einem zweiten Gerät noch einmal holen)
+    const hold = achReady ? Ach.held(lite || s.v !== 2 || this.legacy || !this.achOn()) : { c: 0, ids: {} };
+    if (q.kq.some(e => e.a && hold.ids[e.a])) {         // zurückgehaltene Kisten ans Ende (übertragen wird immer von vorn)
+      this.q.kq = this.q.kq.filter(e => !(e.a && hold.ids[e.a])).concat(this.q.kq.filter(e => e.a && hold.ids[e.a]));
+      q.kq = JSON.parse(JSON.stringify(this.q.kq));
+    }
+    this.holdK = q.kq.filter(e => e.a && hold.ids[e.a]).length;
+    const ec = lite ? 0 : Math.max(0, Math.min(q.ec - hold.c, Math.floor(cAv + q.sc)));
     const eg = lite ? 0 : Math.max(0, Math.min(q.eg, Math.floor(gAv)));
     const up = s.v !== 2 && !this.legacy;              // alte Geldbörse: zuerst nur auf v2 umstellen (legacy: Server kennt v2 noch nicht)
     const sent = Object.assign({}, q, { ec, eg });
@@ -4831,7 +4841,7 @@ const Wallet = {
     else extra = this.buildV2(body, s, q, sent, lite, dt);
     const bad = body.c < 0 || PW_IDS.some(k => body.i[k] < 0) || body.g < 0;
     if (!bad && (await this.put(tok, body, extra, sent)) === 'ok') {
-      this.sub(sent); this.rejects = 0; if (sent.claim) this.claimRetry = false;
+      this.sub(sent); this.rejects = 0; if (sent.claim) this.claimRetry = false; this.claimChk = false;
       const n = this.norm(this.lastPut || body);
       this.srv = n; this.fp = this.fprint(n); this.at = Date.now();
       this.apply(); this.save();
@@ -4843,6 +4853,7 @@ const Wallet = {
       if (this.q.op.length || (sent.kbuy && this.q.kbq.length) || (((sent.op && sent.op.length) || sent.kbuy) && this.pending())) { this.schedule(this.q.op.length || this.q.kbq.length ? 40 : 600); return; }   // nächste Kiste / nächster Kauf / Rest gleich hinterher   // nächste Kiste / Rest gleich hinterher
       if (up && (this.pending() || this.needsUp())) { this.schedule(200); return; }
       if (this.q.kbq.length && this.srv.v === 2 && !this.legacy && !this.crateLegacy) { this.schedule(1500); return; }   // Kauf wartet noch (z. B. nach einem Nur-Ausgaben-Versuch)
+      if (sent.ach && sent.ach.claim.length && this.pending()) { this.schedule(200); return; }   // Abholung bestätigt: ihre zurückgehaltene Belohnung gleich hinterher
       if (this.pending() && (ec < q.ec || eg < q.eg || this.partial)) this.schedule(30000);   // Budget erschöpft: später weiter
       return;
     }
@@ -4868,7 +4879,9 @@ const Wallet = {
     if (!bad && sent.claim && !this.claimRetry) { this.claimRetry = true; SrvTime.off = null; await SrvTime.ping(); return this.run(); }
     if (!bad && ((sent.kq && sent.kq.length) || sent.claim) && !this.crateOff) { this.crateOff = Date.now(); return this.run(); }
     // Erfolgsteil abgelehnt (z. B. Katalog /catalog noch nicht eingespielt): ohne Erfolge erneut, diese bleiben vorgemerkt
-    if (!bad && sent.ach && (sent.ach.unlock.length || sent.ach.claim.length) && !this.achOff) { this.achOff = true; return this.run(); }
+    // Abholung abgelehnt: der Erfolg kann inzwischen woanders abgeholt sein -> einmal neu (run prüft das zuerst und nimmt die Belohnung dann zurück)
+    if (!bad && sent.ach && sent.ach.claim.length && !this.claimChk) { this.claimChk = true; return this.run(); }
+    if (!bad && sent.ach && (sent.ach.unlock.length || sent.ach.claim.length) && this.achOn()) { this.achOff = Date.now(); return this.run(); }
     // Abgelehnt (passt nicht zum Serverstand): einmal nur mit Ausgaben versuchen, sonst offene Änderungen verwerfen
     if (++this.rejects >= 2 || bad) { const ops = this.q.op; this.q = emptyQ(); this.rejects = 0; this.buyHold = false; if (cratesReady) ops.forEach(o => Crates.failed(o)); this.apply(); this.save(); walletShown(); return; }
     return this.run();
@@ -4895,7 +4908,7 @@ const Wallet = {
     const gifts = Object.assign({}, s.gifts, sent.gift ? { [sent.gift.id]: true } : {});
     if (Object.keys(gifts).length) body.gifts = gifts;
     // Erfolge: Freischaltungen und abgeholte Belohnungen im selben Schreibvorgang
-    if (!lite && !this.achOff) Ach.buildWrite(ex, sent, st); else sent.ach = { unlock: [], claim: [] };
+    if (!lite && this.achOn()) Ach.buildWrite(ex, sent, st); else sent.ach = { unlock: [], claim: [] };
     // Cosmetics: Juwelen ausgeben, Besitz und Ausrüstung (Erfolgs-Cosmetics nur zusammen mit der Abholung)
     body.gs = s.gs + L.gsp; body.g -= L.gsp;
     const cosIn = L.cos.filter(x => Ach.cosAllowed(x, sent)), owned = Object.assign({}, s.cos.owned);
@@ -4956,7 +4969,7 @@ const Wallet = {
         // Gutschriften (Challenge, Erfolge) sofort und vollständig – begrenzt nur durch die Obergrenze des Kontos (crateGrantCap).
         // grantSlow: Server hat noch die früheren Regeln (Zeit-Budget kb) -> wie früher höchstens so viele, wie das Budget hergibt
         const est = SrvTime.now(), capLeft = Math.max(0, crateGrantCap((est === null ? Date.now() : est) - 60000) - c.kg);
-        const k = Math.min(q.kq.length, this.grantSlow ? Math.floor(kAv) : capLeft);
+        const k = Math.min(q.kq.length - (this.holdK || 0), this.grantSlow ? Math.floor(kAv) : capLeft);
         out.k += k; out.kg += k; out.kb = Math.max(0, kAv - k); sent.kq = q.kq.slice(0, k);
         sent.kOver = k > Math.floor(kAv);   // mehr als das frühere Budget: lehnt ein Server mit älteren Regeln ab
         if (k < q.kq.length) this.partial = true;
@@ -8208,14 +8221,61 @@ const Ach = {
   claim(id) {
     const a = ACH_BY_ID[id];
     if (!a || !this.unlocked(id) || this.claimed(id) || !this.ready(a)) return false;
-    const R = ERFOLG_REWARDS[a.tier] || {};
-    this.pend.claim[id] = Date.now(); this.save();
+    const R = ERFOLG_REWARDS[a.tier] || {}, sp = R.special && a.cosmetic ? a.cosmetic : '';
+    // Belohnung ist sofort sichtbar, wird aber erst übertragen, wenn der Server die Abholung angenommen hat (Wallet.push hält sie so lange zurück);
+    // ist der Erfolg schon auf einem anderen Gerät abgeholt, wird sie wieder herausgenommen (revoke) – nie zweimal dieselbe Belohnung
+    this.pend.claim[id] = { at: Date.now(), c: R.coins || 0, k: R.crates || 0, x: sp }; this.save();
     if (R.coins) Wallet.earn(R.coins, 0);
-    if (R.crates) grantCrate(R.crates, 'ach');
-    if (R.special && a.cosmetic) grantCosmetic(a.cosmetic, 'achievement');
+    if (R.crates) Crates.grant(R.crates, 'ach', id);
+    if (sp) grantCosmetic(sp, 'achievement');
     Wallet.schedule(300);
     updateAchBadge(); updateMenu();
     return true;
+  },
+  hasClaims() { return Object.keys(this.pend.claim).length > 0; },
+  /* Belohnungen noch nicht bestätigter Abholungen, die in diesem Schreibvorgang NICHT mitgehen dürfen: alle, wenn der Erfolgsteil ruht (off);
+     sonst die, deren Erfolg der Server noch nicht kennt (Freischaltung und Abholung gehen dann zuerst, die Belohnung gleich danach) */
+  held(off) {
+    const H = { c: 0, ids: {} };
+    Object.keys(this.pend.claim).forEach(id => {
+      const p = this.pend.claim[id], sv = this.srv[id];
+      if (!p || typeof p !== 'object') return;                 // Vormerkung aus einer früheren Version: wie bisher
+      if (off || !sv || sv.c) { H.c += p.c || 0; H.ids[id] = 1; }
+    });
+    return H;
+  },
+  /* Erfolg ist schon abgeholt (anderes Gerät): Vormerkung und ihre Belohnung zurücknehmen */
+  revoke(id) {
+    const p = this.pend.claim[id]; if (!p) return false;
+    delete this.pend.claim[id];
+    if (typeof p !== 'object') return false;
+    const q = Wallet.q;
+    q.ec = Math.max(0, q.ec - (p.c || 0));
+    q.kq = q.kq.filter(e => e.a !== id);
+    if (p.x) q.cos = q.cos.filter(x => !(x.how === 'achievement' && x.id === p.x));
+    return true;
+  },
+  /* Stand des Servers übernehmen; schon woanders Abgeholtes zurücknehmen. Abgeholt bleibt abgeholt (eine ältere Antwort macht es nicht rückgängig). */
+  adopt(j) {
+    if (!j || typeof j !== 'object') return;
+    let gone = 0;
+    Object.keys(j).forEach(id => {
+      if (!ACH_BY_ID[id] || !j[id]) return;
+      const c = j[id].c === true;
+      this.srv[id] = { t: Number(j[id].t) || 0, c: c || !!(this.srv[id] && this.srv[id].c) };
+      delete this.pend.unlock[id];
+      if (c && this.pend.claim[id] && this.revoke(id)) gone++;
+      this.shown[id] = 1;
+    });
+    this.save();
+    if (gone) { Wallet.apply(); Wallet.save(); walletShown(); if (cratesReady) updateCrateBadge(); showToast(gone === 1 ? 'Dieser Erfolg wurde schon auf einem anderen Gerät abgeholt' : 'Diese Erfolge wurden schon auf einem anderen Gerät abgeholt', 2800); }
+    updateAchBadge(); updateMenu(); AchUi.refresh();
+  },
+  /* Vor jedem Schreibvorgang mit offenen Abholungen: Stand frisch vom Server (wirft ohne Netz – dann wird auch nichts geschrieben) */
+  async pull(tok) {
+    const r = await fetch(FB_DB_URL + '/achievements/' + encodeURIComponent(Rank.uid) + '.json?auth=' + encodeURIComponent(tok), { cache: 'no-store' });
+    if (!r.ok) { if (r.status === 401 || r.status === 403) return; throw new Error('ach ' + r.status); }
+    this.adopt(await r.json());
   },
   /* Teil des Mehrfach-Updates: Freischaltung nur, wenn der Zählerstand nach diesem Schreiben reicht (sonst später) */
   buildWrite(ex, sent, stats) {
@@ -8256,16 +8316,7 @@ const Ach = {
     if (!Rank.on || !Rank.uid) return;
     Rank.token().then(tok => fetch(FB_DB_URL + '/achievements/' + encodeURIComponent(Rank.uid) + '.json?auth=' + encodeURIComponent(tok), { cache: 'no-store' }))
       .then(r => (r.ok ? r.json() : null))
-      .then(j => {
-        if (!j || typeof j !== 'object') return;
-        Object.keys(j).forEach(id => {
-          if (!ACH_BY_ID[id] || !j[id]) return;
-          this.srv[id] = { t: Number(j[id].t) || 0, c: j[id].c === true };
-          delete this.pend.unlock[id]; if (j[id].c === true) delete this.pend.claim[id];
-          this.shown[id] = 1;
-        });
-        this.save(); updateAchBadge(); AchUi.refresh();
-      }).catch(() => { /* offline */ });
+      .then(j => { this.adopt(j); }).catch(() => { /* offline */ });
   },
   /* ---- Freischalt-Popup: gebündelt nach der Runde, nie mitten im Spiel ---- */
   flushPopups() {
@@ -8407,7 +8458,8 @@ Crates = {
     const hEff = Math.max(c.h, est - (S - c.hh) * H), k = Math.max(0, Math.min(S - c.hh, Math.floor((est - hEff) / H)));
     return k ? { k, h: hEff + k * H } : null;
   },
-  grant(n, s) { for (let i = 0; i < n; i++) Wallet.q.kq.push({ s: String(s || '').slice(0, 12) }); Wallet.changed(); Wallet.schedule(150); updateCrateBadge(); },   // gleich speichern: die Kisten sollen sofort im Vorrat sein
+  grant(n, s, ach) { for (let i = 0; i < n; i++) Wallet.q.kq.push(ach ? { s: String(s || '').slice(0, 12), a: ach } : { s: String(s || '').slice(0, 12) }); Wallet.changed();   // ach = Erfolgs-ID: die Kiste geht erst nach bestätigter Abholung hinaus
+    Wallet.schedule(150); updateCrateBadge(); },   // gleich speichern: die Kisten sollen sofort im Vorrat sein
   /* Kisten kaufen (CRATE_SHOP): nur online und mit bestätigtem Guthaben; die Kisten kommen in den Vorrat, sobald der Server gespeichert hat */
   buying() { return Wallet.q.kbq.reduce((a, n) => a + n, 0); },
   canBuy() {
@@ -8634,7 +8686,7 @@ const CrateFx = {
   pool: Array.from({ length: CR_MAXP }, () => ({ on: false, k: 0, x: 0, y: 0, vx: 0, vy: 0, r: 0, life: 0, max: 1, a: 0, col: '#fff' })),
   /* items: [{ res, p, id, o, resume }]; mode: 'one' | 'quick' | 'all' */
   start(items, mode) {
-    this.queue = items.slice(); this.mode = mode || 'one'; this.found = [];
+    this.queue = items.slice(); this.mode = mode || 'one'; this.found = []; this.stopped = false;
     if (!this.on) { this.on = true; showScreen(scrCrateFx); this.resize(); this.last = performance.now(); this.raf = requestAnimationFrame(t => this.frame(t)); this.dark = 0; this.zoom = 1; this.rayA = 0; CrateMix.enter(); }
     $('crSum').className = 'crSum'; $('crSum').textContent = '';
     this.next();
@@ -8647,9 +8699,9 @@ const CrateFx = {
   next() {
     const card = $('crCard'); card.className = 'crCard'; card.textContent = ''; this.setBtns([]); this.hand(false);
     let it = this.queue.shift();
-    if (!it && (this.mode === 'all' || this.cont) && Crates.count() > 0) it = { fresh: true };
+    if (!it && ((this.mode === 'all' && !this.stopped) || this.cont) && Crates.count() > 0) it = { fresh: true };   // abgebrochen: keine weitere Kiste anfangen
     this.cont = false;
-    if (!it) { if (this.mode === 'all' && this.found.length > 1) this.summary(); else this.close(); return; }
+    if (!it) { if (this.mode === 'all' && (this.found.length > 1 || (this.stopped && this.found.length))) this.summary(); else this.close(); return; }
     if (it.fresh) {
       const r = Crates.open();
       if (!r) { this.close(); return; }
@@ -8662,7 +8714,7 @@ const CrateFx = {
     this.rings.length = 0; this.bolts.length = 0; this.pillar = 0; this.rain = 0; this.fw = 0; this.rayFlare = 0; this.zoomKick = 0; this.hit = 0;
     Sound.crateFall(this.mode === 'all' ? 0.25 : 0.5);
     $('crLeft').textContent = this.mode === 'all' ? 'Noch ' + Crates.count() + ' im Vorrat' : '';
-    $('crSkip').hidden = auto; $('crSkip').textContent = 'Schnell';
+    $('crSkip').hidden = auto && this.mode !== 'all'; $('crSkip').textContent = this.mode === 'all' ? 'Abbrechen' : 'Schnell';   // „Alle öffnen“ lässt sich jederzeit abbrechen
     this.ladder(); this.hint('');
     if (it.p) {
       it.p.then(r => { if (this.cur !== c) return; c.res = r.res; c.o = r.o || c.o; c.ready = true; this.onReady(); })
@@ -8672,6 +8724,7 @@ const CrateFx = {
   onReady() {
     const c = this.cur;
     if (c.err) { this.fail(c.err); return; }
+    if (c.halt) { this.haltNow(c); return; }   // abgebrochen, während noch gespeichert wurde: jetzt zur Zusammenfassung
     if (c.wait) { c.wait = false; this.hint(''); if (c.auto) this.autoTap(); else this.doTap(); }
   },
   setTier(i) { scrCrateFx.dataset.tier = CRATE_TIERS[i]; },
@@ -8746,7 +8799,7 @@ const CrateFx = {
   /* letzter Tipp: Aufladen. Die Kiste hebt ab, zittert, saugt Licht an, Pulse werden dichter – je höher die Stufe, desto länger */
   charge() {
     const c = this.cur, lv = c.shown, D = this.tm('charge');
-    c.phase = 'charge'; c.pt = 0; c.chD = D; c.pulse = 0.12; c.inR = 0; c.zap = 0.35; $('crSkip').hidden = true; this.hand(false);
+    c.phase = 'charge'; c.pt = 0; c.chD = D; c.pulse = 0.12; c.inR = 0; c.zap = 0.35; if (this.mode !== 'all') $('crSkip').hidden = true; this.hand(false);
     Sound.crateCharge(CRATE_TIERS[lv]); CrateMix.charge(D, lv);
     if (!c.auto) {   // Vibration: Pulse werden über die ganze Dauer dichter und stärker
       const pat = []; let t = 0;
@@ -8775,6 +8828,24 @@ const CrateFx = {
     if (c.phase === 'idle' && c.tap < c.res.u.length) setTimeout(() => { if (this.cur === c) this.autoTap(); }, this.mode === 'all' ? CR_ALL_TAP * 1000 : 180);   // nach einer Aufwertung geht es von dort weiter (frame)
   },
   quick() { const c = this.cur; if (!c || c.phase !== 'idle' && c.phase !== 'drop' && c.phase !== 'up') return; c.auto = true; $('crSkip').hidden = true; this.hand(false); if (c.phase === 'idle') this.autoTap(); },
+  /* „Alle öffnen“ abbrechen: Es wird keine weitere Kiste angefangen. Die gerade laufende ist schon ausgewürfelt und wird (oder ist) gespeichert –
+     ihr Fund zählt mit; ohne weitere Animation geht es zur Zusammenfassung. Alle übrigen Kisten bleiben im Vorrat. */
+  stopAll() {
+    if (this.mode !== 'all' || this.stopped) return;
+    this.stopped = true; $('crSkip').hidden = true;
+    const c = this.cur;
+    if (!c || c.phase === 'gone' || c.phase === 'done') return;   // zwischen zwei Kisten bzw. Fehlermeldung offen
+    if (this.found.includes(c)) { this.done(); return; }           // schon aufgebrochen: Fund steht in der Liste
+    if (c.ready && !c.err) { this.haltNow(c); return; }
+    c.halt = true; c.wait = true; this.hint('Wird gespeichert …', 'low');   // Ergebnis kommt erst nach dem Speichern (onReady)
+  },
+  haltNow(c) {
+    if (c.o) Crates.markSeen(c.o);
+    this.found.push(c);
+    CrateMix.cut(); this.dark = 0; this.zoom = 1; this.zoomKick = 0; this.shakeT = 0; this.slow = 0; this.hit = 0; this.pillar = 0; this.rain = 0; this.fw = 0;
+    this.rings.length = 0; this.bolts.length = 0; this.pool.forEach(p => { p.on = false; });
+    this.hint(''); this.done();
+  },
   /* Neuladen während des Öffnens: Ergebnis ist gespeichert, nur noch zeigen */
   startResume() { const c = this.cur; c.phase = 'idle'; this.setBtns([]); this.hint(''); this.autoTap(); },
   ringAdd(inward, R, a, dur, size, delay) { if (this.rings.length < 12) this.rings.push({ in: inward, col: R.rainbow ? '#ffffff' : R.c1, a, dur, size, t: -(delay || 0) }); },
@@ -8870,14 +8941,15 @@ const CrateFx = {
   },
   summary() {
     this.cur = null; this.setTier(0); scrCrateFx.classList.remove('open', 'reward', 'special'); scrCrateFx.classList.add('sum');
-    $('crCard').className = 'crCard'; this.hint(''); $('crLeft').textContent = ''; $('crSkip').hidden = true; $('crLadder').classList.add('off');
+    $('crCard').className = 'crCard'; this.hint(''); $('crSkip').hidden = true; $('crLadder').classList.add('off');
+    $('crLeft').textContent = this.stopped && Crates.count() > 0 ? 'Noch ' + Crates.count() + ' im Vorrat' : '';
     let sc = 0, sg = 0;
     const cells = this.found.map(f => {
       const r = f.res, it = r.x && COS_BY_ID[r.x]; sc += r.c; sg += r.g;
       return '<div class="crGridCell t-' + r.t + (r.sp ? ' sp' : '') + '"><img src="' + CrateArt.url(r.t) + '" alt=""><b>' + RARITIES[r.t].name + '</b><span>' + (r.c ? '<svg class="ci"><use href="#coin"/></svg>' + fmt(r.c) : r.g ? '<svg class="ci"><use href="#gem"/></svg>' + fmt(r.g) : it ? escapeHtml(it.name) : '') + '</span></div>';
     });
     const s = $('crSum'); s.className = 'crSum show grid';
-    s.innerHTML = '<p class="crSumHead">' + this.found.length + ' Kisten geöffnet <span class="crTot"><span><svg class="ci"><use href="#coin"/></svg>' + fmt(sc) + '</span><span><svg class="ci"><use href="#gem"/></svg>' + fmt(sg) + '</span></span></p><div class="crGrid">' + cells.join('') + '</div>';
+    s.innerHTML = '<p class="crSumHead">' + (this.found.length === 1 ? '1 Kiste' : this.found.length + ' Kisten') + ' geöffnet <span class="crTot"><span><svg class="ci"><use href="#coin"/></svg>' + fmt(sc) + '</span><span><svg class="ci"><use href="#gem"/></svg>' + fmt(sg) + '</span></span></p><div class="crGrid">' + cells.join('') + '</div>';
     this.setBtns([['Fertig', 'c-green', () => this.close()]]);
   },
   fail(err) {
@@ -9149,7 +9221,7 @@ scrCrateFx.addEventListener('pointerdown', e => {
   if (e.target.closest('button')) return;
   CrateFx.tap();
 });
-$('crSkip').addEventListener('click', e => { e.stopPropagation(); CrateFx.quick(); });
+$('crSkip').addEventListener('click', e => { e.stopPropagation(); if (CrateFx.mode === 'all') { Sound.click && Sound.click(); CrateFx.stopAll(); } else CrateFx.quick(); });
 $('crMore').addEventListener('click', e => { e.stopPropagation(); Sound.click && Sound.click(); CrateFx.close(); });
 window.addEventListener('resize', () => { if (CrateFx.on) CrateFx.resize(); });
 

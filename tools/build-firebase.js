@@ -152,11 +152,13 @@ const wallet = {
   gifts: { $g: { '.validate': "$g.matches(/^[a-z0-9_]{1,40}$/) && newData.val() === true" } },   // einmalige Gutschriften (Merker)
   stats, crates, $other: { '.validate': false }
 };
+/* Erfolge: anlegen (t = jetzt) oder abholen (c: false -> true). Ein abgeholter Erfolg ist unveränderlich: Ein zweites Abholen (anderes Gerät mit
+   älterem Stand) wird samt der Belohnung im selben Schreibvorgang abgelehnt (seit 11.12.2026; vorher war true -> true erlaubt). */
 const achievements = {
   $uid: {
     '.read': 'auth != null && auth.uid === $uid', '.write': 'auth != null && auth.uid === $uid && newData.exists()',
     $aid: {
-      '.validate': "newData.hasChildren(['t', 'c']) && root.child('catalog').child('ach').child($aid).exists() && newData.parent().parent().parent().child('wallets').child($uid).child('stats').child(root.child('catalog').child('ach').child($aid).child('k').val()).val() >= root.child('catalog').child('ach').child($aid).child('n').val() && ((!data.exists() && newData.child('t').val() === now) || (data.exists() && newData.child('t').val() === data.child('t').val() && (data.child('c').val() !== true || newData.child('c').val() === true)))",
+      '.validate': "newData.hasChildren(['t', 'c']) && root.child('catalog').child('ach').child($aid).exists() && newData.parent().parent().parent().child('wallets').child($uid).child('stats').child(root.child('catalog').child('ach').child($aid).child('k').val()).val() >= root.child('catalog').child('ach').child($aid).child('n').val() && ((!data.exists() && newData.child('t').val() === now) || (data.exists() && newData.child('t').val() === data.child('t').val() && data.child('c').val() !== true))",
       t: { '.validate': 'newData.isNumber()' }, c: { '.validate': 'newData.isBoolean()' }, $other: { '.validate': false }
     }
   }
