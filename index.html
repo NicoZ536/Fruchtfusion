@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.11-96">
+<meta name="app-version" content="2026.12.11-97">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3889,7 +3889,7 @@ const ACHIEVEMENTS = [
   { id: 'merges_10', tier: 1, name: 'Warm geworden', desc: 'Schaffe 10 Fusionen.', stat: 'merges', goal: 10 },
   { id: 'first_orange', tier: 1, name: 'Orangen-Zeit', desc: 'Erschaffe eine Orange.', stat: 'm3', goal: 1 },
   { id: 'games_3', tier: 1, name: 'Dreierpack', desc: 'Spiele 3 Runden.', stat: 'games', goal: 3 },
-  { id: 'score_500', tier: 1, name: 'Fünfhundert', desc: 'Erreiche 500 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 500 },
+  { id: 'score_500', tier: 1, name: 'Fünfhundert', desc: 'Erreiche 500 Grundpunkte (Fusionswert × Combo) in einer Runde.', stat: 'score_best', goal: 500 },
   { id: 'first_pear', tier: 1, name: 'Birnenstark', desc: 'Erschaffe eine Birne.', stat: 'm5', goal: 1 },
   { id: 'pw_swap_1', tier: 1, name: 'Tauschbörse', desc: 'Benutze das Power-up Tauschen.', stat: 'pw_swap', goal: 1 },
   { id: 'daily_first', tier: 1, name: 'Tagesgast', desc: 'Spiele eine Tages-Challenge.', stat: 'daily_played', goal: 1 },
@@ -3897,7 +3897,7 @@ const ACHIEVEMENTS = [
   // 2 Leicht
   { id: 'merges_100', tier: 2, name: 'Fusions-Fan', desc: 'Schaffe 100 Fusionen.', stat: 'merges', goal: 100 },
   { id: 'games_10', tier: 2, name: 'Stammgast', desc: 'Spiele 10 Runden.', stat: 'games', goal: 10 },
-  { id: 'score_2000', tier: 2, name: 'Zweitausender', desc: 'Erreiche 2.000 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 2000 },
+  { id: 'score_2000', tier: 2, name: 'Zweitausender', desc: 'Erreiche 2.000 Grundpunkte (Fusionswert × Combo) in einer Runde.', stat: 'score_best', goal: 2000 },
   { id: 'first_pineapple', tier: 2, name: 'Ananas-Alarm', desc: 'Erschaffe eine Ananas.', stat: 'm7', goal: 1 },
   { id: 'oranges_25', tier: 2, name: 'Orangen-Plantage', desc: 'Erschaffe 25 Orangen.', stat: 'm3', goal: 25 },
   { id: 'pears_10', tier: 2, name: 'Birnenbaum', desc: 'Erschaffe 10 Birnen.', stat: 'm5', goal: 10 },
@@ -3908,11 +3908,11 @@ const ACHIEVEMENTS = [
   { id: 'daily_3', tier: 2, name: 'Dranbleiber', desc: 'Spiele an 3 Tagen die Tages-Challenge.', stat: 'daily_played', goal: 3 },
   { id: 'cos_1', tier: 2, name: 'Neuer Look', desc: 'Besitze dein erstes Cosmetic.', stat: 'cos_owned', goal: 1 },
   { id: 'records_3', tier: 2, name: 'Rekordjäger', desc: 'Stelle 3 Mal einen neuen Rekord auf.', stat: 'records', goal: 3 },
-  { id: 'score_total_20k', tier: 2, name: 'Punktesammler', desc: 'Sammle insgesamt 20.000 Grundpunkte (ohne Combo-Potenz).', stat: 'score_total', goal: 20000 },
+  { id: 'score_total_20k', tier: 2, name: 'Punktesammler', desc: 'Sammle insgesamt 20.000 Grundpunkte (Fusionswert × Combo).', stat: 'score_total', goal: 20000 },
   // 3 Mittel
   { id: 'merges_1000', tier: 3, name: 'Fusions-Meister', desc: 'Schaffe 1.000 Fusionen.', stat: 'merges', goal: 1000 },
   { id: 'games_50', tier: 3, name: 'Dauergast', desc: 'Spiele 50 Runden.', stat: 'games', goal: 50 },
-  { id: 'score_5000', tier: 3, name: 'Fünftausender', desc: 'Erreiche 5.000 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 5000 },
+  { id: 'score_5000', tier: 3, name: 'Fünftausender', desc: 'Erreiche 5.000 Grundpunkte (Fusionswert × Combo) in einer Runde.', stat: 'score_best', goal: 5000 },
   { id: 'first_melon', tier: 3, name: 'Melonen-Moment', desc: 'Erschaffe eine Melone.', stat: 'm8', goal: 1 },
   { id: 'pineapples_10', tier: 3, name: 'Ananas-Farm', desc: 'Erschaffe 10 Ananas.', stat: 'm7', goal: 10 },
   { id: 'combo_5', tier: 3, name: 'Combo-König', desc: 'Schaffe eine 5er-Combo.', stat: 'combo_max', goal: 5 },
@@ -3928,7 +3928,7 @@ const ACHIEVEMENTS = [
   // 4 Schwer
   { id: 'merges_5000', tier: 4, name: 'Fusions-Großmeister', desc: 'Schaffe 5.000 Fusionen.', stat: 'merges', goal: 5000 },
   { id: 'games_200', tier: 4, name: 'Glas-Veteran', desc: 'Spiele 200 Runden.', stat: 'games', goal: 200 },
-  { id: 'score_10000', tier: 4, name: 'Zehntausender', desc: 'Erreiche 10.000 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 10000 },
+  { id: 'score_10000', tier: 4, name: 'Zehntausender', desc: 'Erreiche 10.000 Grundpunkte (Fusionswert × Combo) in einer Runde.', stat: 'score_best', goal: 10000 },
   { id: 'first_watermelon', tier: 4, name: 'Wassermelone!', desc: 'Erschaffe eine Wassermelone.', stat: 'm9', goal: 1 },
   { id: 'melons_10', tier: 4, name: 'Melonenfeld', desc: 'Erschaffe 10 Melonen.', stat: 'm8', goal: 10 },
   { id: 'combo_7', tier: 4, name: 'Siebener-Kette', desc: 'Schaffe eine 7er-Combo.', stat: 'combo_max', goal: 7 },
@@ -3941,7 +3941,7 @@ const ACHIEVEMENTS = [
   { id: 'crate_rare_3', tier: 4, name: 'Glückspilz', desc: 'Finde 3 seltene Schätze in Kisten (Episch oder besser).', stat: 'crate_rare', goal: 3 },
   // 5 Sehr schwer
   { id: 'merges_25000', tier: 5, name: 'Fusions-Legende', desc: 'Schaffe 25.000 Fusionen.', stat: 'merges', goal: 25000 },
-  { id: 'score_20000', tier: 5, name: 'Zwanzigtausender', desc: 'Erreiche 20.000 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 20000 },
+  { id: 'score_20000', tier: 5, name: 'Zwanzigtausender', desc: 'Erreiche 20.000 Grundpunkte (Fusionswert × Combo) in einer Runde.', stat: 'score_best', goal: 20000 },
   { id: 'watermelons_10', tier: 5, name: 'Melonen-Magnat', desc: 'Erschaffe 10 Wassermelonen.', stat: 'm9', goal: 10 },
   { id: 'bursts_10', tier: 5, name: 'Platzregen', desc: 'Lass 10 Mal zwei Wassermelonen platzen.', stat: 'bursts', goal: 10 },
   { id: 'daily_wins_5', tier: 5, name: 'Tagessieger', desc: 'Gewinne 5 Tages-Challenges (Platz 1).', stat: 'daily_wins', goal: 5 },
@@ -3950,7 +3950,7 @@ const ACHIEVEMENTS = [
   { id: 'cos_30', tier: 5, name: 'Modeikone', desc: 'Besitze 30 Cosmetics.', stat: 'cos_owned', goal: 30 },
   { id: 'crates_100', tier: 5, name: 'Kistenkönig', desc: 'Öffne 100 Kisten.', stat: 'crates_opened', goal: 100 },
   // 6 Extrem (je ein Special-Cosmetic)
-  { id: 'score_50000', tier: 6, name: 'Fruchtgott', desc: 'Erreiche 50.000 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 50000, cosmetic: 'title_mythos' },
+  { id: 'score_50000', tier: 6, name: 'Fruchtgott', desc: 'Erreiche 50.000 Grundpunkte (Fusionswert × Combo) in einer Runde.', stat: 'score_best', goal: 50000, cosmetic: 'title_mythos' },
   { id: 'bursts_300', tier: 6, name: 'Melonen-Feuerwerk', desc: 'Lass 300 Mal zwei Wassermelonen platzen.', stat: 'bursts', goal: 300, cosmetic: 'fusionFx_mythos' },
   { id: 'daily_modes_110', tier: 6, name: 'Alle Modi', desc: 'Spiele alle 110 Challenge-Modi.', stat: 'daily_modes', goal: 110, cosmetic: 'voice_mythos' },
   { id: 'daily_streak_100', tier: 6, name: 'Hundert Tage', desc: 'Spiele die Tages-Challenge 100 Tage hintereinander.', stat: 'daily_streak', goal: 100, cosmetic: 'frame_mythos' },
@@ -6569,7 +6569,7 @@ function showGameOver() {
   const isRecord = score > bestAtStart && score > 0;
   saveBest();
   // Rundenbonus: 1 Münze je 100 Punkte
-  const bonus = Math.floor(basePts / 100);   // aus den Grundpunkten (ohne Combo-Potenz), sonst gäbe es Millionen Münzen
+  const bonus = Math.floor(basePts / 100);   // aus den Grundpunkten (Fusionswert × Combo), sonst gäbe es Millionen Münzen
   if (bonus > 0) { Wallet.earn(Wallet.roundEarn('c', roundCoins, bonus), 0); roundCoins += bonus; }   // über das Runden-Buch: auch der Bonus wird nie doppelt gutgeschrieben
   goScore.textContent = '0'; goCoins.textContent = '+0'; goBest.textContent = fmt(best);
   $('goGems').textContent = '+' + fmt(roundGems); $('goGemRow').classList.toggle('none', roundGems === 0);
