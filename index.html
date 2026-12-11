@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.11-92">
+<meta name="app-version" content="2026.12.11-93">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -2043,10 +2043,17 @@ const Ease = {
 };
 const FONT = '"Fredoka", ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 const $ = id => document.getElementById(id);
-/* Zahlen: bis 9.999.999 ausgeschrieben, darüber gekürzt mit drei Stellen (12,3 Mio. · 480 Mio. · 4,08 Mrd. · 16,8 Bio. · 4,61 Brd.) */
+/* Zahlen: bis 9.999.999 ausgeschrieben, darüber gekürzt mit drei Stellen (12,3 Mio. · 480 Mio. · 4,08 Mrd. · 16,8 Bio. · 4,61 Brd.),
+   ab 1.000 Brd. als Zehnerpotenz („5,60 E27“ = 5,60 mal 10 hoch 27). Keine hochgestellten Ziffern: die Spielschrift hat sie nicht. */
 const FMT_UNITS = [[1e15, 'Brd.'], [1e12, 'Bio.'], [1e9, 'Mrd.'], [1e6, 'Mio.']];
 const fmt = n => {
   if (!(n >= 1e7)) return n.toLocaleString('de-DE');
+  if (n >= 1e18) {
+    if (!Number.isFinite(n)) return '∞';
+    let e = Math.floor(Math.log10(n)), m = n / Math.pow(10, e);
+    if (m >= 10) { m /= 10; e++; } else if (m < 1) { m *= 10; e--; }
+    return (Math.floor(m * 100 + 1e-7) / 100).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' E' + e;
+  }
   for (let i = 0; i < FMT_UNITS.length; i++) {
     const u = FMT_UNITS[i];
     if (n >= u[0]) { const v = n / u[0], d = v >= 100 ? 0 : v >= 10 ? 1 : 2, f = Math.pow(10, d); return (Math.floor(v * f) / f).toLocaleString('de-DE', { maximumFractionDigits: d }) + ' ' + u[1]; }
@@ -3023,20 +3030,27 @@ const CR = 16;                 // Eckenradius des Gefäßes
 const RADII_BASE = [17, 23, 30, 37, 46, 56, 66, 78, 92, 110];
 const RADII = RADII_BASE.slice();   // Challenges skalieren die Größen
 const POINTS = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55];
-/* Combo-Punkte (Entscheidung 11.12.2026): Die n-te Fusion eines Zugs zählt Grundwert hoch n (x2 = Wert², x3 = Wert³ …).
-   Je Fusion höchstens PTS_MAX, der Punktestand höchstens SCORE_MAX (bleibt als ganze Zahl exakt; Regel der Bestenlisten). */
-const PTS_MAX = 1e15, SCORE_MAX = 9000000000000000, SCORE_MAX_OLD = 100000000;   // SCORE_MAX_OLD: Grenze der Bestenlisten-Regeln vor dem 11.12.2026
-/* Bestenlisten: Lehnt der Server einen Punktestand über der früheren Obergrenze ab (Regeln noch nicht veröffentlicht), wird er
-   3 Minuten lang gekappt gesendet und danach wieder in voller Höhe versucht. */
-let scoreOldAt = 0;
-const scoreCap = () => { if (scoreOldAt && Date.now() - scoreOldAt > 180000) scoreOldAt = 0; return scoreOldAt ? SCORE_MAX_OLD : SCORE_MAX; };
-const scoreDenied = async r => {
-  if (scoreOldAt || (r.status !== 401 && r.status !== 403)) return false;
+/* Combo-Punkte (Entscheidung 11.12.2026, -93): Die Combo-Potenz gilt für die Punkte des laufenden Zugs –
+   Zug-Punkte = (Summe der Fusionswerte dieses Zugs) hoch Combo (x2 = Punkte², x3 = Punkte³ …), nie für den Gesamtstand.
+   Je Zug höchstens PTS_MAX, der Punktestand höchstens SCORE_MAX (Regel der Bestenlisten; praktisch unerreichbar). */
+const PTS_MAX = 1e140, SCORE_MAX = 1e150;
+/* Bestenlisten: Lehnt der Server einen Punktestand ab, weil seine Regeln noch eine frühere Obergrenze haben (bis -92: 9 Brd.,
+   vor dem 11.12.2026: 100 Mio.), wird er 3 Minuten lang auf die nächstkleinere Grenze gekappt gesendet und danach wieder voll versucht. */
+const SCORE_MAX_92 = 9000000000000000, SCORE_MAX_OLD = 100000000, SCORE_CAPS = [SCORE_MAX, SCORE_MAX_92, SCORE_MAX_OLD];
+let scoreLvl = 0, scoreOldAt = 0;
+const scoreCap = () => { if (scoreLvl && Date.now() - scoreOldAt > 180000) scoreLvl = 0; return SCORE_CAPS[scoreLvl]; };
+const scoreDenied = async (r, sent) => {   // sent = der abgelehnte Wert; true = mit kleinerer Grenze noch einmal senden
+  if (r.status !== 401 && r.status !== 403) return false;
   const j = await r.clone().json().catch(() => ({}));
   if (!/permission/i.test(String(j.error || ''))) return false;
-  scoreOldAt = Date.now(); return true;
+  scoreCap(); let l = scoreLvl + 1;
+  while (l < SCORE_CAPS.length && !(SCORE_CAPS[l] < sent)) l++;
+  if (l >= SCORE_CAPS.length) return false;
+  scoreLvl = l; scoreOldAt = Date.now(); return true;
 };
-const comboPts = (base, cmb) => Math.min(PTS_MAX, Math.round(Math.pow(base, Math.max(1, cmb))));
+/* Sehr große Punktestände als Gleitkommazahl schreiben (1.38e+20 statt 21 Ziffern): so liest sie jeder Server als Zahl */
+const scoreJson = o => JSON.stringify(o).replace(/"s":(\d{16,})(?=[,}])/, (m, d) => '"s":' + Number(d).toExponential());
+const comboPts = (base, cmb) => base > 0 ? Math.min(PTS_MAX, Math.round(Math.pow(base, Math.max(1, cmb)))) : 0;
 const SPAWN_W = [0.34, 0.3, 0.22, 0.14];
 const FRUITS = [
   { name: 'Kirsche',      base: '#e0253f', light: '#ff7385', dark: '#860b22' },
@@ -3595,7 +3609,7 @@ for (let i = 0; i < 40; i++) AMB.push({ x: Math.random(), y: Math.random(), z: 0
    ===================================================================== */
 let state = 'menu';            // menu | playing | paused | ending | over
 let basePts = 0;   // Grundpunkte der Runde (Wert × Combo, ohne Potenz): Rundenbonus in Münzen und Punkte-Erfolge rechnen damit – wie vor der Potenz-Regel
-let score = 0, shownScore = 0, shownBest = -1, best = parseInt(Store.get(KEY_BEST, '0'), 10) || 0, bestAtStart = 0, hsSaid = false;
+let score = 0, shownScore = 0, shownBest = -1, best = Math.max(0, Math.floor(Number(Store.get(KEY_BEST, '0'))) || 0), bestAtStart = 0, hsSaid = false;
 let current = 0, next = 1, maxTier = 0;
 let hudChainTier = -1;
 let roundClock0 = 0;            // Spielzeit der Runde (Erfolge)          // PC-Fusionskette: zuletzt angezeigte höchste Frucht
@@ -3603,7 +3617,7 @@ const tierMade = new Int32Array(10); // wie oft jede Stufe in der Runde entstand
 function noteTier(t) { tierMade[t]++; if (t > maxTier) maxTier = t; }
 let cooldown = 0, heldVisible = true, aimX = W / 2, aiming = false, pointerId = -1;
 const held = { x: W / 2, appear: 1, blink: 2 };
-let comboCount = 0, comboTimer = 0, simT = 0;   // simT: Spielzeit in Physikschritten (für Ketten)
+let comboCount = 0, comboTimer = 0, simT = 0, turnBase = 0, turnPts = 0;   // simT: Spielzeit in Physikschritten (für Ketten)
 let warnLevel = 0, overMax = 0, warnBeep = 0;
 // Letzter Zug: 0 = Linie frei, 1 = Frucht über der Linie, wartet auf den nächsten Wurf, 2 = Zug gemacht, Countdown aktiv
 let grace = 0, graceDelay = 0, lineClearT = 0, graceT = 0, jarSafeT = 0;
@@ -5411,19 +5425,21 @@ function finishMerge(m) {
   const a = m.a, b = m.b, t = a.tier;
   const x = (m.ax + m.bx) * 0.5, y = (m.ay + m.by) * 0.5;
   /* Combo = alle Fusionen eines Zugs (Entscheidung 11.12.2026, ersetzt die Abstammungs-Kette vom 09.12.2026): Die Combo beginnt mit
-     dem Wurf und endet erst mit dem nächsten Wurf – kein Zeitfenster mehr. Jede Fusion bis dahin zählt eins höher (comboCount),
-     ihre Punkte sind Grundwert hoch Combo (comboPts). Wer wartet, bis das Glas ausreagiert hat, behält die Combo; wer sofort
-     weiterwirft, beendet sie. Die Münzen je Fusion und der Rundenbonus rechnen weiter linear (lin, basePts). */
+     dem Wurf und endet erst mit dem nächsten Wurf – kein Zeitfenster mehr. Jede Fusion bis dahin zählt eins höher (comboCount).
+     Die Potenz gilt nur für die Punkte dieses Zugs (-93): Zug-Punkte = (Summe der Fusionswerte des Zugs, turnBase) hoch Combo;
+     jede Fusion schreibt gut, was gegenüber dem bisherigen Zug-Stand (turnPts) dazukommt – der Gesamtstand wird nie potenziert.
+     Wer wartet, bis das Glas ausreagiert hat, behält die Combo; wer sofort weiterwirft, beendet sie. Die Münzen je Fusion und
+     der Rundenbonus rechnen weiter linear (lin, basePts). */
   freeBody(a); freeBody(b);
   const cmb = ++comboCount;      // die wievielte Fusion dieses Zugs
   comboTimer = COMBO_WINDOW;     // nur für Ansage und „Glas kommt zur Ruhe“
-  let pts, nt, lin;
+  let pts, nt, lin, bv;
   if (t < 9) {
     nt = t + 1;
     const nb = spawnBody(nt, x, y, m.vx * 0.35, m.vy * 0.35 - 40, true);
     if (nb) { nb.landed = true; nb.surprise = 0.7; nb.pull = PULL_TIME; nb.gen = cmb; nb.gt = simT; }
     recoil([[m.ax, m.ay, RADII[t]], [m.bx, m.by, RADII[t]], [x, y, RADII[nt]]], nt, nb);
-    pts = comboPts(POINTS[nt], cmb); lin = POINTS[nt] * cmb;
+    bv = POINTS[nt]; lin = bv * cmb;
     noteTier(nt); announceFruit(nt);
     Stats.add('merges', 1); if (nt === 3 || nt === 5 || nt === 7 || nt === 8 || nt === 9) Stats.add('m' + nt, 1);
     if (cmb === 5) Stats.add('combos5', 1);
@@ -5433,13 +5449,17 @@ function finishMerge(m) {
     Haptics.merge(nt, cmb);
     if (nt === 9) fxFinale(x, y, 'Wassermelone!');
   } else {
-    nt = 9; pts = comboPts(100, cmb); lin = 100 * cmb;
+    nt = 9; bv = 100; lin = bv * cmb;
     Stats.add('merges', 1); Stats.add('bursts', 1); Stats.max('combo_max', cmb);
     fxMelonBurst(m.ax, m.ay); fxMelonBurst(m.bx, m.by);
     recoil([[m.ax, m.ay, RADII[9] * 1.15], [m.bx, m.by, RADII[9] * 1.15]], 9, null);
     fxMelonFinale(x, y);
   }
-  if (daily) { pts = Math.min(PTS_MAX, dailyPoints(pts, nt, cmb)); lin = dailyPoints(lin, nt, cmb); daily.merges++; if (cmb > daily.maxCombo) daily.maxCombo = cmb; }
+  if (daily) { bv = dailyPoints(bv, nt, cmb); lin = dailyPoints(lin, nt, cmb); daily.merges++; if (cmb > daily.maxCombo) daily.maxCombo = cmb; }
+  // Punkte des Zugs = (Summe der Fusionswerte dieses Zugs) hoch Combo; gutgeschrieben wird, was gegenüber dem bisherigen Zug-Stand dazukommt
+  turnBase += bv;
+  const tp = comboPts(turnBase, cmb);
+  pts = Math.max(0, tp - turnPts); if (tp > turnPts) turnPts = tp;
   score = Math.min(SCORE_MAX, score + pts); basePts += lin;
   if (pts > 0 || !daily) { spawnPopup(x, y - RADII[nt] * 0.2, '+' + fmt(pts), nt, cmb); bumpScore(); }
   if (cmb >= 2) { showCombo(cmb); noteComboSay(cmb); }
@@ -6389,7 +6409,7 @@ function setHudScore(v) {
 function updateUi(dt) {
   if (shownScore !== score) {
     if (shownScore > score) shownScore = score;
-    else shownScore = Math.min(score, shownScore + Math.max(1, Math.ceil((score - shownScore) * Math.min(1, dt * 9))));
+    else { const nx = Math.min(score, shownScore + Math.max(1, Math.ceil((score - shownScore) * Math.min(1, dt * 9)))); shownScore = nx > shownScore && score - nx > score * 1e-7 ? nx : score; }   // sehr große Zahlen: kleine Schritte gehen in der Genauigkeit unter
     if (!daily || daily.goal.kind === 'pts') setHudScore(shownScore);
   }
   if (daily) Daily.hud();
@@ -6428,7 +6448,7 @@ function clearBoard() {
   combo.on = banner.on = false;
   cancelTarget();
   shownCoins = coins; setBarCoins(); shownGems = gems; setBarGems();
-  comboCount = 0; comboTimer = 0; simT = 0; warnLevel = 0; overMax = 0; warnBeep = 0;
+  comboCount = 0; comboTimer = 0; simT = 0; turnBase = 0; turnPts = 0; warnLevel = 0; overMax = 0; warnBeep = 0;
   grace = 0; graceDelay = 0; lineClearT = 0; graceT = 0; jarSafeT = 0; revives = 0; calmT = 0; aboveT = 0; aboveGap = 0;
   slowT = 0; shakeAmp = 0; acc = 0; cooldown = 0;
 }
@@ -6471,7 +6491,7 @@ var saveReady = false, prefsReady = false;  // Spielstand- und Konto-Module gela
 var achReady = false;   // Erfolgs-Modul geladen (Menü wird schon vorher aktualisiert)
 /* Neuer Zug: Wurf oder tatsächlich eingesetztes Power-up (Wunsch 11.12.2026). Die Combo des vorigen Zugs ist damit vorbei;
    eine noch offene Ansage kommt jetzt. */
-function newTurn() { comboCount = 0; if (comboTimer > 0) { comboTimer = 0; flushChainSay(); } }
+function newTurn() { comboCount = 0; turnBase = 0; turnPts = 0; if (comboTimer > 0) { comboTimer = 0; flushChainSay(); } }
 function tryDrop() {
   if (state !== 'playing' || targetMode || cooldown > 0 || !heldVisible || held.appear < 0.6) return;
   if (daily && (daily.done || daily.left === 0)) return;
@@ -6770,7 +6790,7 @@ const Rank = {
       this.ensureClaim().then(st => { if (st === 'ok' || st === 'norules') { this.sync(); Daily.sync(); } });
       return;
     }
-    const want = { n: this.name, s: Math.min(best, scoreCap()), t: parseInt(Store.get(KEY_BEST_T, '0'), 10) || 0 };   // ältere Regeln nehmen höchstens 100 Mio. an
+    const want = { n: this.name, s: Math.min(best, scoreCap()), t: parseInt(Store.get(KEY_BEST_T, '0'), 10) || 0 };   // ältere Regeln nehmen höchstens 9 Brd. bzw. 100 Mio. an
     const prof = Cosmetics.profile();                  // nur Nicht-Standard-Teile (für andere sichtbar)
     if (prof.nameStyle) want.ns = prof.nameStyle; if (prof.frame) want.fr = prof.frame; if (prof.title) want.ti = prof.title;
     const sent = readJson(KEY_SENT), pk = [want.ns, want.fr, want.ti].join('|');
@@ -6782,10 +6802,10 @@ const Rank = {
     this.sending = true;
     this.token()
       .then(tok => fetch(FB_DB_URL + '/scores/' + encodeURIComponent(this.uid) + '.json?auth=' + encodeURIComponent(tok), {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(want)
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: scoreJson(want)
       }))
       .then(async r => {
-        if (!r.ok && want.s > SCORE_MAX_OLD && await scoreDenied(r)) { setTimeout(() => this.sync(), 50); return; }   // Regeln mit der früheren Obergrenze: gekappt noch einmal
+        if (!r.ok && want.s > SCORE_MAX_OLD && await scoreDenied(r, want.s)) { setTimeout(() => this.sync(), 50); return; }   // Regeln mit der früheren Obergrenze: gekappt noch einmal
         if (r.status === 401) { this.idToken = ''; throw new Error('auth'); }
         if (!r.ok) throw new Error('put ' + r.status);
         this.fails = 0;
@@ -7391,7 +7411,7 @@ function validList(map, d) {
     const e = map[id];
     if (!e || typeof e !== 'object') return;
     const n = cleanName(e.n), s = Number(e.s), t = Number(e.t);
-    if (!n || n.length > NAME_MAX * 2 || !isFinite(s) || s <= 0 || s > 1e8 || !(t >= lo && t <= hi)) return;
+    if (!n || n.length > NAME_MAX * 2 || !isFinite(s) || s <= 0 || s > SCORE_MAX || !(t >= lo && t <= hi)) return;   // bis -92 stand hier 100 Mio.: höhere Tagesergebnisse fielen aus Liste und Belohnung
     out.push({ id, n, s: Math.floor(s), t });
   });
   return out.sort((a, b) => b.s - a.s || a.t - b.t);
@@ -7579,14 +7599,14 @@ const Daily = {
     const sent = readJson(KEY_DAILY_SENT);
     if (sent && sent.d === mine.d && sent.s >= Math.min(mine.s, scoreCap()) && sent.n === Rank.name && sent.uid === Rank.uid) return;
     const srv = mine.d === this.day && Rank.uid ? this.map[Rank.uid] : null, srvS = srv ? Number(srv.s) || 0 : 0;
-    const want = { n: Rank.name, s: Math.min(Math.max(mine.s, srvS), Math.max(scoreCap(), srvS)), t: { '.sv': 'timestamp' } };   // ältere Regeln: höchstens 100 Mio.
+    const want = { n: Rank.name, s: Math.min(Math.max(mine.s, srvS), Math.max(scoreCap(), srvS)), t: { '.sv': 'timestamp' } };   // ältere Regeln: höchstens 9 Brd. bzw. 100 Mio.
     this.sending = true;
     Rank.token()
       .then(tok => fetch(FB_DB_URL + '/daily/' + mine.d + '/' + encodeURIComponent(Rank.uid) + '.json?auth=' + encodeURIComponent(tok), {
-        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(want)
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: scoreJson(want)
       }))
       .then(async r => {
-        if (!r.ok && want.s > SCORE_MAX_OLD && await scoreDenied(r)) { setTimeout(() => this.sync(), 50); return; }
+        if (!r.ok && want.s > SCORE_MAX_OLD && await scoreDenied(r, want.s)) { setTimeout(() => this.sync(), 50); return; }
         if (r.status === 401) { Rank.idToken = ''; throw new Error('auth'); }
         if (!r.ok) throw new Error('put ' + r.status);
         this.fails = 0;
@@ -10543,12 +10563,15 @@ const Cursor = {
    Die Statistik einer Runde (Stats.buf) bleibt bis zum Rundenende im Spielstand und wird erst dann gutgeschrieben.
    ===================================================================== */
 const KEY_GAME = 'fruchtfusion.game';
-const SAVE_VER = 2, SAVE_MAX = 60000;   // v2 (11.12.2026): + basePts; v1-Stände werden weiter gelesen (basePts = Punktestand, damals linear)      // Version des Formats, größte Länge von z (Regel in der Datenbank)
+const SAVE_VER = 3, SAVE_MAX = 60000;   // Version des Formats, größte Länge von z (Regel in der Datenbank)
+/* v3 (-93): + turnBase, turnPts (Punkte des laufenden Zugs); v2 (-91): + basePts. Ältere Stände werden weiter gelesen:
+   SAVE_OLD[version] = Zahl der Felder am Ende von SAVE_F, die es damals noch nicht gab. */
+const SAVE_OLD = { 1: 3, 2: 2 };
 const SAVE_EVERY = 1.0, SAVE_GAP = 0.25;   // lokal: spätestens jede Sekunde, nach Änderungen frühestens nach 0,25 s (Wurf, Power-up, Extra-Leben: sofort)
 const SAVE_F = ['ver', 'H', 'score', 'current', 'next', 'maxTier', 'cooldown', 'heldVisible', 'aimX', 'heldX', 'heldAppear', 'heldBlink',
   'comboCount', 'comboTimer', 'simT', 'warnLevel', 'overMax', 'warnBeep', 'grace', 'graceDelay', 'lineClearT', 'graceT', 'jarSafeT', 'aboveT', 'aboveGap',
   'revives', 'reviveT', 'calmT', 'slowT', 'acc', 'roundCoins', 'roundGems', 'bestAtStart', 'hsSaid', 'elapsed', 'WARN_Y', 'st', 'blastN',
-  'sayCombo', 'sayTier', 'rankSaid', 'bannerOn', 'bannerT', 'nb', 'nm', 'basePts'];   // neue Felder nur hinten anhängen (v1 = ohne das letzte)
+  'sayCombo', 'sayTier', 'rankSaid', 'bannerOn', 'bannerT', 'nb', 'nm', 'basePts', 'turnBase', 'turnPts'];   // neue Felder nur hinten anhängen (ältere Versionen: SAVE_OLD)
 const SAVE_D = ['t', 'left', 'merges', 'maxCombo', 'reachMs', 'hold', 'quakeT', 'settle', 'windNow', 'done', 'lastSec', 'quakes', 'twin', 'rand', 'best', 'lastTry'];
 const SAVE_BF = 22, SAVE_MF = 9;           // Zahlen je Frucht / je laufender Fusion
 /* Zufällige Kennung (Runde, Sitzung, Gerät). Nie aus Math.random: die Zufallsfolge der Spiellogik bleibt unberührt. */
@@ -10583,17 +10606,18 @@ const Save = {
   /* Stand prüfen und zerlegen; wirft bei allem, was nicht exakt passt (dann gilt der Stand als unbrauchbar) */
   parse(g) {
     const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
-    if (!g || typeof g !== 'object' || (g.v !== 1 && g.v !== SAVE_VER) || typeof g.id !== 'string' || !/^[A-Za-z0-9]{6,24}$/.test(g.id) || typeof g.z !== 'string' || g.z.length > SAVE_MAX || !int(g.n, 0, 1e9)) throw new Error('save');
+    if (!g || typeof g !== 'object' || (g.v !== SAVE_VER && !SAVE_OLD[g.v]) || typeof g.id !== 'string' || !/^[A-Za-z0-9]{6,24}$/.test(g.id) || typeof g.z !== 'string' || g.z.length > SAVE_MAX || !int(g.n, 0, 1e9)) throw new Error('save');
     const o = JSON.parse(g.z), f = f64Unpack(String(o.f));
     for (let i = 0; i < f.length; i++) if (!Number.isFinite(f[i])) throw new Error('save');
-    const F = g.v === 1 ? SAVE_F.slice(0, SAVE_F.length - 1) : SAVE_F;
+    const F = SAVE_OLD[g.v] ? SAVE_F.slice(0, SAVE_F.length - SAVE_OLD[g.v]) : SAVE_F;
     const S = {}; F.forEach((k, i) => { S[k] = f[i]; });
     if (g.v === 1) S.basePts = S.score;
+    if (g.v < 3) { S.turnBase = 0; S.turnPts = 0; }   // laufender Zug eines älteren Stands: die nächste Fusion zählt ab ihrem eigenen Wert
     let p = F.length;
     if (f.length < p + 20 + SAVE_D.length || S.ver !== g.v || !int(S.nb, 0, MAX_BODIES) || !int(S.nm, 0, 64)) throw new Error('save');
     if (f.length !== p + 20 + SAVE_D.length + S.nb * SAVE_BF + S.nm * SAVE_MF) throw new Error('save');
     if (!int(S.current, 0, 9) || !int(S.next, 0, 9) || !int(S.maxTier, 0, 9) || !int(S.grace, 0, 2) || !int(S.revives, 0, REVIVE_PRICES.length) || !int(S.st, 0, 2)) throw new Error('save');
-    if (!(S.H >= 300 && S.H <= 900) || !(S.score >= 0) || !(S.roundCoins >= 0) || !(S.roundGems >= 0) || !(S.elapsed >= 0) || !(S.basePts >= 0)) throw new Error('save');
+    if (!(S.H >= 300 && S.H <= 900) || !(S.score >= 0) || !(S.roundCoins >= 0) || !(S.roundGems >= 0) || !(S.elapsed >= 0) || !(S.basePts >= 0) || !(S.turnBase >= 0) || !(S.turnPts >= 0)) throw new Error('save');
     const tm = p; p += 10; const an = p; p += 10;
     const D = {}; SAVE_D.forEach((k, i) => { D[k] = f[p + i]; }); p += SAVE_D.length;
     const b0 = p, m0 = p + S.nb * SAVE_BF;
@@ -10616,7 +10640,7 @@ const Save = {
       comboCount, comboTimer, simT, warnLevel, overMax, warnBeep, grace, graceDelay, lineClearT, graceT, jarSafeT, aboveT, aboveGap,
       revives, reviveT: state === 'revive' ? reviveT : rev ? this.afterT : 0, calmT, slowT, acc, roundCoins, roundGems, bestAtStart, hsSaid: hsSaid ? 1 : 0,
       elapsed: Math.max(0, clock - roundClock0), WARN_Y, st, blastN, sayCombo: chainSay.combo, sayTier: chainSay.tier,
-      rankSaid: rs === null || rs === undefined ? -1 : rs === Infinity ? 1e9 : rs, bannerOn: banner.on ? 1 : 0, bannerT: banner.t, nb: bodies.length, nm: merges.length, basePts };
+      rankSaid: rs === null || rs === undefined ? -1 : rs === Infinity ? 1e9 : rs, bannerOn: banner.on ? 1 : 0, bannerT: banner.t, nb: bodies.length, nm: merges.length, basePts, turnBase, turnPts };
     const f = SAVE_F.map(k => V[k]);
     for (let i = 0; i < 10; i++) f.push(tierMade[i]);
     for (let i = 0; i < 10; i++) f.push(announced[i]);
@@ -10758,7 +10782,7 @@ const Save = {
     for (let i = 0; i < 10; i++) { tierMade[i] = f[P.tm + i]; announced[i] = f[P.an + i] ? 1 : 0; }
     chainSay.combo = S.sayCombo; chainSay.tier = S.sayTier;
     current = S.current; next = S.next; cooldown = S.cooldown; heldVisible = !!S.heldVisible; aimX = S.aimX; held.x = S.heldX; held.appear = S.heldAppear; held.blink = S.heldBlink;
-    comboCount = S.comboCount; comboTimer = S.comboTimer; simT = S.simT; warnLevel = S.warnLevel; overMax = S.overMax; warnBeep = S.warnBeep;
+    comboCount = S.comboCount; comboTimer = S.comboTimer; simT = S.simT; turnBase = S.turnBase; turnPts = S.turnPts; warnLevel = S.warnLevel; overMax = S.overMax; warnBeep = S.warnBeep;
     grace = S.grace; graceDelay = S.graceDelay; lineClearT = S.lineClearT; graceT = S.graceT; jarSafeT = S.jarSafeT; aboveT = S.aboveT; aboveGap = S.aboveGap;
     revives = S.revives; calmT = S.calmT; slowT = S.slowT; acc = S.acc; shakeAmp = 0; blastN = S.blastN;
     roundClock0 = clock - S.elapsed; WARN_Y = S.WARN_Y;

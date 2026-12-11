@@ -32,7 +32,7 @@ const mergePair = async (p, tier, x) => { await ev(p, 'spawnBody(' + tier + ', '
   let m = await ev(A, '({ state, live: Save.live, has: !!Save.cur, cont: !document.getElementById("btnCont").classList.contains("gone"), info: document.getElementById("contInfo").textContent, buf: Object.keys(Stats.buf).length, play: document.getElementById("playLbl").textContent })');
   ok(m.state === 'menu' && !m.live && m.has && m.cont && /Klassisch · [0-9.,]+( (Mio|Mrd|Bio|Brd)\.)? Punkte?/.test(m.info) && m.play === 'NEUES SPIEL', 'Hauptmenü: „Fortsetzen“ mit Modus und Punktestand', m);
   let g = await L.dbGet('games/' + uid);
-  ok(g && g.v === 2 && g.m === 0 && g.s === Math.min(1e9, JSON.parse(s1).score) && g.z.length > 500 && g.t > 1e12, 'Datenbank: games/<uid> gespeichert (Punkte ' + (g && g.s) + ', z ' + (g && g.z.length) + ' Zeichen)');
+  ok(g && g.v === 3 && g.m === 0 && g.s === Math.min(1e9, JSON.parse(s1).score) && g.z.length > 500 && g.t > 1e12, 'Datenbank: games/<uid> gespeichert (Punkte ' + (g && g.s) + ', z ' + (g && g.z.length) + ' Zeichen)');
   ok((await L.dbGet('sessions/' + uid)).g === false, 'Sitzung: g = false (Runde ruht)');
   const cLeft = await ev(A, 'coins');
   await tap(A, '#btnCont'); await sleep(900);

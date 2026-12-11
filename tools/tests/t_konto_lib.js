@@ -25,7 +25,8 @@ async function open(b, opt) {
   const ctx = opt.ctx || await b.newContext(Object.assign({}, DEV[opt.dev || 'iphone'], opt.ctxOpt || {}));
   if (!opt.ctx) {
     await ctx.route(/firebase|identitytoolkit|securetoken/, r => r.abort());
-    if (opt.old) await ctx.route('http://localhost:8791/**', r => r.continue({ url: r.request().url().replace(':8791', ':8792') }));
+    const alt = opt.port || (opt.old ? 8792 : 0);   // port: anderer Test-Server (z. B. 8793 mit den Regeln von -92)
+    if (alt) await ctx.route('http://localhost:8791/**', r => r.continue({ url: r.request().url().replace(':8791', ':' + alt) }));
     await ctx.addInitScript(o => {
       if (localStorage.getItem('t.init')) return; localStorage.setItem('t.init', '1');
       if (o.name) localStorage.setItem('fruchtfusion.name', o.name);
