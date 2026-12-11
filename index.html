@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.11-95">
+<meta name="app-version" content="2026.12.11-96">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -3030,8 +3030,9 @@ const CR = 16;                 // Eckenradius des Gefäßes
 const RADII_BASE = [17, 23, 30, 37, 46, 56, 66, 78, 92, 110];
 const RADII = RADII_BASE.slice();   // Challenges skalieren die Größen
 const POINTS = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55];
-/* Combo-Punkte (Entscheidung 11.12.2026, -93): Die Combo-Potenz gilt für die Punkte des laufenden Zugs –
-   Zug-Punkte = (Summe der Fusionswerte dieses Zugs) hoch Combo (x2 = Punkte², x3 = Punkte³ …), nie für den Gesamtstand.
+/* Combo-Punkte (Entscheidung 11.12.2026, -96): Der Combo-Faktor gilt für die Punkte des laufenden Zugs –
+   Zug-Punkte = (Summe der Fusionswerte dieses Zugs) mal Combo (2er-Combo ×2, 3er ×3, 4er ×4 …), nie für den Gesamtstand.
+   (-91 bis -95: hoch Combo.)
    Je Zug höchstens PTS_MAX, der Punktestand höchstens SCORE_MAX (Regel der Bestenlisten; praktisch unerreichbar). */
 const PTS_MAX = 1e140, SCORE_MAX = 1e150;
 /* Bestenlisten: Lehnt der Server einen Punktestand ab, weil seine Regeln noch eine frühere Obergrenze haben (bis -92: 9 Brd.,
@@ -3050,7 +3051,7 @@ const scoreDenied = async (r, sent) => {   // sent = der abgelehnte Wert; true =
 };
 /* Sehr große Punktestände als Gleitkommazahl schreiben (1.38e+20 statt 21 Ziffern): so liest sie jeder Server als Zahl */
 const scoreJson = o => JSON.stringify(o).replace(/"s":(\d{16,})(?=[,}])/, (m, d) => '"s":' + Number(d).toExponential());
-const comboPts = (base, cmb) => base > 0 ? Math.min(PTS_MAX, Math.round(Math.pow(base, Math.max(1, cmb)))) : 0;
+const comboPts = (base, cmb) => base > 0 ? Math.min(PTS_MAX, Math.round(base * Math.max(1, cmb))) : 0;   // seit -96: Zug-Summe mal Combo (vorher hoch Combo)
 const SPAWN_W = [0.34, 0.3, 0.22, 0.14];
 const FRUITS = [
   { name: 'Kirsche',      base: '#e0253f', light: '#ff7385', dark: '#860b22' },
@@ -5426,7 +5427,7 @@ function finishMerge(m) {
   const x = (m.ax + m.bx) * 0.5, y = (m.ay + m.by) * 0.5;
   /* Combo = alle Fusionen eines Zugs (Entscheidung 11.12.2026, ersetzt die Abstammungs-Kette vom 09.12.2026): Die Combo beginnt mit
      dem Wurf und endet erst mit dem nächsten Wurf – kein Zeitfenster mehr. Jede Fusion bis dahin zählt eins höher (comboCount).
-     Die Potenz gilt nur für die Punkte dieses Zugs (-93): Zug-Punkte = (Summe der Fusionswerte des Zugs, turnBase) hoch Combo;
+     Die Potenz gilt nur für die Punkte dieses Zugs (-93): Zug-Punkte = (Summe der Fusionswerte des Zugs, turnBase) mal Combo;
      jede Fusion schreibt gut, was gegenüber dem bisherigen Zug-Stand (turnPts) dazukommt – der Gesamtstand wird nie potenziert.
      Wer wartet, bis das Glas ausreagiert hat, behält die Combo; wer sofort weiterwirft, beendet sie. Die Münzen je Fusion und
      der Rundenbonus rechnen weiter linear (lin, basePts). */
@@ -5456,7 +5457,7 @@ function finishMerge(m) {
     fxMelonFinale(x, y);
   }
   if (daily) { bv = dailyPoints(bv, nt, cmb); lin = dailyPoints(lin, nt, cmb); daily.merges++; if (cmb > daily.maxCombo) daily.maxCombo = cmb; }
-  // Punkte des Zugs = (Summe der Fusionswerte dieses Zugs) hoch Combo; gutgeschrieben wird, was gegenüber dem bisherigen Zug-Stand dazukommt
+  // Punkte des Zugs = (Summe der Fusionswerte dieses Zugs) mal Combo; gutgeschrieben wird, was gegenüber dem bisherigen Zug-Stand dazukommt
   turnBase += bv;
   const tp = comboPts(turnBase, cmb);
   pts = Math.max(0, tp - turnPts); if (tp > turnPts) turnPts = tp;

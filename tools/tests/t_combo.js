@@ -1,5 +1,5 @@
 // Combo je Zug (11.12.2026, -93): alle Fusionen zwischen zwei Würfen zählen hoch, kein Zeitfenster;
-// Zug-Punkte = (Summe der Fusionswerte des Zugs) hoch Combo – nur die Punkte des Zugs, nie der Gesamtstand;
+// Zug-Punkte = (Summe der Fusionswerte des Zugs) mal Combo (-96) – nur die Punkte des Zugs, nie der Gesamtstand;
 // neuer Wurf und eingesetztes Power-up beginnen einen neuen Zug; Münz-Bonus und Punkte-Erfolge aus den Grundpunkten; Zahlformat; Spielstand v1.
 const { chromium, devices } = require('playwright');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -24,10 +24,10 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'OK   ' : 'FAIL ') + m
     const a = { d: score - s0, combo: comboCount, base: basePts, seq, tb: turnBase, tp: turnPts };
     steps(900);   // 15 Sekunden ohne Wurf: der Zug läuft noch
     const c1 = comboCount; spawnBody(3, 60, H - 37, 0, 0); spawnBody(3, 126, H - 37, 0, 0); steps(120);
-    return { a, c1, combo: comboCount, d: score - s0, want: Math.pow(P[1] + P[2] + P[4], 3), base: basePts, wantBase: P[1] + 2 * P[2] + 3 * P[4], tb: turnBase, tp: turnPts }; }`);
-  ok(r.a.combo === 2 && r.a.d === 81 && r.a.seq.join() === '3,78' && r.a.tb === 9 && r.a.tp === 81, 'Kette im Zug: erst 3, dann (3 + 6)² = 81 – gutgeschrieben wird der Zuwachs (+3, +78); 1.000 Punkte von vorher bleiben unberührt', r.a);
-  ok(r.c1 === 2 && r.combo === 3 && r.d === r.want, 'Kein Zeitfenster: 15 s später zählt die nächste Fusion desselben Zugs als ×3 – Zug = (3 + 6 + 15)³ = 13.824', r);
-  ok(r.tb === 24 && r.tp === 13824, 'Zug-Stand: Summe 24, Zug-Punkte 13.824', [r.tb, r.tp]);
+    return { a, c1, combo: comboCount, d: score - s0, want: (P[1] + P[2] + P[4]) * 3, base: basePts, wantBase: P[1] + 2 * P[2] + 3 * P[4], tb: turnBase, tp: turnPts }; }`);
+  ok(r.a.combo === 2 && r.a.d === 18 && r.a.seq.join() === '3,15' && r.a.tb === 9 && r.a.tp === 18, 'Kette im Zug: erst 3, dann (3 + 6) × 2 = 18 – gutgeschrieben wird der Zuwachs (+3, +15); 1.000 Punkte von vorher bleiben unberührt', r.a);
+  ok(r.c1 === 2 && r.combo === 3 && r.d === r.want, 'Kein Zeitfenster: 15 s später zählt die nächste Fusion desselben Zugs als ×3 – Zug = (3 + 6 + 15) × 3 = 72', r);
+  ok(r.tb === 24 && r.tp === 72, 'Zug-Stand: Summe 24, Zug-Punkte 72', [r.tb, r.tp]);
   ok(r.base === r.wantBase, 'Grundpunkte bleiben linear (Wert × Combo)', [r.base, r.wantBase]);
   // 3) der nächste Wurf beendet die Combo
   r = await run(`(steps, drop, P) => { spawnBody(1, 152, H - 23, 0, 0); spawnBody(1, 196, H - 23, 0, 0); steps(120); const c1 = comboCount; spawnBody(0, 320, H - 17, 0, 0); steps(30);
@@ -51,8 +51,8 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'OK   ' : 'FAIL ') + m
   ok(r.bonus === 43 && r.best === 5e12, 'Rundenbonus = Grundpunkte / 100 (43 Münzen statt 50 Mrd.), Rekord = Punktestand', r);
   ok(r.sb === 4321 || r.buf === 4321, 'Punkte-Erfolge zählen die Grundpunkte', r);
   // 6) Obergrenzen und Zahlformat
-  r = await p.evaluate(() => window.__t.ev(`JSON.stringify({ p9: comboPts(55, 8), cap: comboPts(1e30, 9), inf: comboPts(3000, 100), zero: comboPts(0, 4), one: comboPts(21, 1), pm: PTS_MAX, sm: SCORE_MAX, f: [9999999, 1e7, 12345678, 480358912, 4084101000, 78364164096, 16815125390625, 4605366583984375, 9e15, 1234, 0, 999.4e15, 1e18, 138808138130192780000, 5.608707800388747e27, 1.2345e150, 9.999e99].map(fmt) })`)).then(JSON.parse);
-  ok(r.p9 === 83733937890625 && r.cap === r.pm && r.inf === r.pm && r.pm === 1e140 && r.sm === 1e150 && r.zero === 0 && r.one === 21, 'Potenz exakt (55⁸), je Zug höchstens 1e140 (auch bei Überlauf), 0 bleibt 0', r);
+  r = await p.evaluate(() => window.__t.ev(`JSON.stringify({ p9: comboPts(55, 8), cap: comboPts(1e139, 11), inf: comboPts(3000, 100), zero: comboPts(0, 4), one: comboPts(21, 1), pm: PTS_MAX, sm: SCORE_MAX, f: [9999999, 1e7, 12345678, 480358912, 4084101000, 78364164096, 16815125390625, 4605366583984375, 9e15, 1234, 0, 999.4e15, 1e18, 138808138130192780000, 5.608707800388747e27, 1.2345e150, 9.999e99].map(fmt) })`)).then(JSON.parse);
+  ok(r.p9 === 440 && r.cap === r.pm && r.inf === 300000 && r.pm === 1e140 && r.sm === 1e150 && r.zero === 0 && r.one === 21, 'Faktor: 55 × 8 = 440, 3000 × 100 = 300.000, 0 bleibt 0, Obergrenze je Zug 1e140', r);
   ok(r.f.join('|') === '9.999.999|10 Mio.|12,3 Mio.|480 Mio.|4,08 Mrd.|78,3 Mrd.|16,8 Bio.|4,6 Brd.|9 Brd.|1.234|0|999 Brd.|1,00 E18|1,38 E20|5,60 E27|1,23 E150|9,99 E99', 'Zahlformat (ab 1.000 Brd. als Zehnerpotenz)', r.f);
   // 6b) Punktestand-Anzeige holt auch bei riesigen Zahlen auf (kein Hängen in der Rechengenauigkeit)
   r = await run(`(steps, drop, P) => { score = 5.6e27; let n = 0; while (shownScore !== score && n < 600) { updateUi(1 / 60); n++; }
@@ -76,7 +76,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'OK   ' : 'FAIL ') + m
     turnBase = Q.S.turnBase; turnPts = Q.S.turnPts; comboCount = Q.S.comboCount;
     const s0 = score; spawnBody(2, 60, H - 30, 0, 0); spawnBody(2, 118, H - 30, 0, 0); steps(160);
     return { d: score - s0, combo: comboCount, tb: turnBase, tp: turnPts }; }`);
-  ok(r.combo === 2 && r.tb === 13 && r.tp === 169 && r.d === 166, 'Nach dem Laden: zweite Fusion des Zugs = (3 + 10)² − 3 = +166', r);
+  ok(r.combo === 2 && r.tb === 13 && r.tp === 26 && r.d === 23, 'Nach dem Laden: zweite Fusion des Zugs = (3 + 10) × 2 − 3 = +23', r);
   // 9) Challenge mit „Punkte nur für Combos“: die erste Fusion des Zugs zählt nicht, auch nicht in der Zug-Summe
   r = await run(`(steps, drop, P) => { const m = MODES.find(q => q.m.score === 'combo' && !q.m.fill && q.title === 'Kettenreaktion') || MODES.find(q => q.m.score === 'combo');
     if (!m) return { err: 'kein Modus' };
@@ -86,7 +86,7 @@ let fails = 0; const ok = (c, m, x) => { console.log((c ? 'OK   ' : 'FAIL ') + m
     const s0 = score; drop(0, 196); steps(300);
     const out = { sc, d: score - s0, combo: comboCount, tb: turnBase, tp: turnPts, name: m.title };
     daily = null; state = 'menu'; return out; }`).catch(e => ({ err: String(e).slice(0, 200) }));
-  ok(!r.err && r.sc === 'combo' && r.combo === 2 && r.tb === 6 && r.d === 36, 'Challenge „nur Combos“: ×1 zählt 0, ×2 zählt 6² = 36', r);
+  ok(!r.err && r.sc === 'combo' && r.combo === 2 && r.tb === 6 && r.d === 12, 'Challenge „nur Combos“: ×1 zählt 0, ×2 zählt 6 × 2 = 12', r);
   // 10) Tagesliste: große Ergebnisse bleiben in der Liste (bis -92 wurde alles über 100 Mio. verworfen – keine Belohnung)
   r = await p.evaluate(() => window.__t.ev(`(() => { const d = dayOf(Date.now()), t = dayStart(d) + 60000;
     const L = validList({ a: { n: 'Anna', s: 5.6e27, t }, b: { n: 'Ben', s: 2.8e17, t: t + 1 }, c: { n: 'Cem', s: 4000, t: t + 2 }, x: { n: 'Zu', s: 1e151, t }, y: { n: 'Null', s: 0, t } }, d);
