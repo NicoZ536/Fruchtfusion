@@ -24,5 +24,7 @@ Entwicklungs-Sitzung (`/tmp/claude-0/s/…/scratchpad`) und müssen in einer neu
 - `t_own.js` – Sicherheitsnetz der Sperre: Sitzungsbeginn auf dem Gerät verloren bzw. im Konto abweichend → kein Selbst-Aussperren, Schreibvorgang geht sofort noch einmal; fremde Sitzung sperrt weiterhin aus.
 - `t_alltap.js` – „Alle öffnen“: jeder Tipp dauert 0,4 s (auch nach einer Aufwertung), Handy und PC.
 - `t_bigloot.js` – höhere Funde ab Episch: neue Regeln nehmen die Höchstwerte an, ältere Regeln (8792) → Fund auf die frühere Grenze gekürzt, Manipulation abgelehnt, Info-Dialog auf 320 × 460 und PC.
+- `t_pwlock.js` – Power-ups nur zwischen den Runden: laufende/gespeicherte klassische Runde sperrt den Kauf (Hinweis, graue Knöpfe, Wallet), Challenge sperrt nicht, nach Rundenende/Verwerfen frei; 390 × 844, 320 × 460, PC 1440 × 900, 1000 × 600.
+- `t_cosprice.js` – Cosmetics-Preise (früher × 0,8, aufgerundet): Anzeige, Einzelkauf und Pack gegen neuen und früheren Katalog, Pack mit einem fehlenden Teil, Manipulation.
 
 Vor jedem Veröffentlichen zusätzlich: `grep -o '^function [A-Za-z_$0-9]*' index.html | sort | uniq -d` muss leer sein.

@@ -4,77 +4,77 @@
    "s": "fruitSkin",
    "r": "common",
    "o": "shop",
-   "p": 60,
+   "p": 48,
    "k": true
   },
   "fruitSkin_retro": {
    "s": "fruitSkin",
    "r": "common",
    "o": "shop",
-   "p": 60,
+   "p": 48,
    "k": true
   },
   "fruitSkin_eis": {
    "s": "fruitSkin",
    "r": "common",
    "o": "shop",
-   "p": 60,
+   "p": 48,
    "k": true
   },
   "fruitSkin_dschungel": {
    "s": "fruitSkin",
    "r": "common",
    "o": "shop",
-   "p": 60,
+   "p": 48,
    "k": true
   },
   "fruitSkin_tiefsee": {
    "s": "fruitSkin",
    "r": "rare",
    "o": "shop",
-   "p": 150,
+   "p": 120,
    "k": true
   },
   "fruitSkin_sakura": {
    "s": "fruitSkin",
    "r": "rare",
    "o": "shop",
-   "p": 150,
+   "p": 120,
    "k": true
   },
   "fruitSkin_geister": {
    "s": "fruitSkin",
    "r": "rare",
    "o": "shop",
-   "p": 150,
+   "p": 120,
    "k": true
   },
   "fruitSkin_neon": {
    "s": "fruitSkin",
    "r": "epic",
    "o": "shop",
-   "p": 375,
+   "p": 300,
    "k": true
   },
   "fruitSkin_vulkan": {
    "s": "fruitSkin",
    "r": "epic",
    "o": "shop",
-   "p": 375,
+   "p": 300,
    "k": true
   },
   "fruitSkin_weltall": {
    "s": "fruitSkin",
    "r": "legendary",
    "o": "shop",
-   "p": 900,
+   "p": 720,
    "k": true
   },
   "fruitSkin_gold": {
    "s": "fruitSkin",
    "r": "legendary",
    "o": "shop",
-   "p": 900,
+   "p": 720,
    "k": true
   },
   "fruitSkin_mythos": {
@@ -87,77 +87,77 @@
    "s": "glass",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "glass_retro": {
    "s": "glass",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "glass_eis": {
    "s": "glass",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "glass_dschungel": {
    "s": "glass",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "glass_tiefsee": {
    "s": "glass",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "glass_sakura": {
    "s": "glass",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "glass_geister": {
    "s": "glass",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "glass_neon": {
    "s": "glass",
    "r": "epic",
    "o": "shop",
-   "p": 250,
+   "p": 200,
    "k": true
   },
   "glass_vulkan": {
    "s": "glass",
    "r": "epic",
    "o": "shop",
-   "p": 250,
+   "p": 200,
    "k": true
   },
   "glass_weltall": {
    "s": "glass",
    "r": "legendary",
    "o": "shop",
-   "p": 600,
+   "p": 480,
    "k": true
   },
   "glass_gold": {
    "s": "glass",
    "r": "legendary",
    "o": "shop",
-   "p": 600,
+   "p": 480,
    "k": true
   },
   "glass_mythos": {
@@ -170,77 +170,77 @@
    "s": "background",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "background_retro": {
    "s": "background",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "background_eis": {
    "s": "background",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "background_dschungel": {
    "s": "background",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "background_tiefsee": {
    "s": "background",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "background_sakura": {
    "s": "background",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "background_geister": {
    "s": "background",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "background_neon": {
    "s": "background",
    "r": "epic",
    "o": "shop",
-   "p": 250,
+   "p": 200,
    "k": true
   },
   "background_vulkan": {
    "s": "background",
    "r": "epic",
    "o": "shop",
-   "p": 250,
+   "p": 200,
    "k": true
   },
   "background_weltall": {
    "s": "background",
    "r": "legendary",
    "o": "shop",
-   "p": 600,
+   "p": 480,
    "k": true
   },
   "background_gold": {
    "s": "background",
    "r": "legendary",
    "o": "shop",
-   "p": 600,
+   "p": 480,
    "k": true
   },
   "background_mythos": {
@@ -253,77 +253,77 @@
    "s": "fusionFx",
    "r": "common",
    "o": "shop",
-   "p": 32,
+   "p": 26,
    "k": true
   },
   "fusionFx_retro": {
    "s": "fusionFx",
    "r": "common",
    "o": "shop",
-   "p": 32,
+   "p": 26,
    "k": true
   },
   "fusionFx_eis": {
    "s": "fusionFx",
    "r": "common",
    "o": "shop",
-   "p": 32,
+   "p": 26,
    "k": true
   },
   "fusionFx_dschungel": {
    "s": "fusionFx",
    "r": "common",
    "o": "shop",
-   "p": 32,
+   "p": 26,
    "k": true
   },
   "fusionFx_tiefsee": {
    "s": "fusionFx",
    "r": "rare",
    "o": "shop",
-   "p": 80,
+   "p": 64,
    "k": true
   },
   "fusionFx_sakura": {
    "s": "fusionFx",
    "r": "rare",
    "o": "shop",
-   "p": 80,
+   "p": 64,
    "k": true
   },
   "fusionFx_geister": {
    "s": "fusionFx",
    "r": "rare",
    "o": "shop",
-   "p": 80,
+   "p": 64,
    "k": true
   },
   "fusionFx_neon": {
    "s": "fusionFx",
    "r": "epic",
    "o": "shop",
-   "p": 200,
+   "p": 160,
    "k": true
   },
   "fusionFx_vulkan": {
    "s": "fusionFx",
    "r": "epic",
    "o": "shop",
-   "p": 200,
+   "p": 160,
    "k": true
   },
   "fusionFx_weltall": {
    "s": "fusionFx",
    "r": "legendary",
    "o": "shop",
-   "p": 480,
+   "p": 384,
    "k": true
   },
   "fusionFx_gold": {
    "s": "fusionFx",
    "r": "legendary",
    "o": "shop",
-   "p": 480,
+   "p": 384,
    "k": true
   },
   "fusionFx_mythos": {
@@ -336,77 +336,77 @@
    "s": "trail",
    "r": "common",
    "o": "shop",
-   "p": 24,
+   "p": 20,
    "k": true
   },
   "trail_retro": {
    "s": "trail",
    "r": "common",
    "o": "shop",
-   "p": 24,
+   "p": 20,
    "k": true
   },
   "trail_eis": {
    "s": "trail",
    "r": "common",
    "o": "shop",
-   "p": 24,
+   "p": 20,
    "k": true
   },
   "trail_dschungel": {
    "s": "trail",
    "r": "common",
    "o": "shop",
-   "p": 24,
+   "p": 20,
    "k": true
   },
   "trail_tiefsee": {
    "s": "trail",
    "r": "rare",
    "o": "shop",
-   "p": 60,
+   "p": 48,
    "k": true
   },
   "trail_sakura": {
    "s": "trail",
    "r": "rare",
    "o": "shop",
-   "p": 60,
+   "p": 48,
    "k": true
   },
   "trail_geister": {
    "s": "trail",
    "r": "rare",
    "o": "shop",
-   "p": 60,
+   "p": 48,
    "k": true
   },
   "trail_neon": {
    "s": "trail",
    "r": "epic",
    "o": "shop",
-   "p": 150,
+   "p": 120,
    "k": true
   },
   "trail_vulkan": {
    "s": "trail",
    "r": "epic",
    "o": "shop",
-   "p": 150,
+   "p": 120,
    "k": true
   },
   "trail_weltall": {
    "s": "trail",
    "r": "legendary",
    "o": "shop",
-   "p": 360,
+   "p": 288,
    "k": true
   },
   "trail_gold": {
    "s": "trail",
    "r": "legendary",
    "o": "shop",
-   "p": 360,
+   "p": 288,
    "k": true
   },
   "trail_mythos": {
@@ -419,77 +419,77 @@
    "s": "nameStyle",
    "r": "common",
    "o": "shop",
-   "p": 32,
+   "p": 26,
    "k": true
   },
   "nameStyle_retro": {
    "s": "nameStyle",
    "r": "common",
    "o": "shop",
-   "p": 32,
+   "p": 26,
    "k": true
   },
   "nameStyle_eis": {
    "s": "nameStyle",
    "r": "common",
    "o": "shop",
-   "p": 32,
+   "p": 26,
    "k": true
   },
   "nameStyle_dschungel": {
    "s": "nameStyle",
    "r": "common",
    "o": "shop",
-   "p": 32,
+   "p": 26,
    "k": true
   },
   "nameStyle_tiefsee": {
    "s": "nameStyle",
    "r": "rare",
    "o": "shop",
-   "p": 80,
+   "p": 64,
    "k": true
   },
   "nameStyle_sakura": {
    "s": "nameStyle",
    "r": "rare",
    "o": "shop",
-   "p": 80,
+   "p": 64,
    "k": true
   },
   "nameStyle_geister": {
    "s": "nameStyle",
    "r": "rare",
    "o": "shop",
-   "p": 80,
+   "p": 64,
    "k": true
   },
   "nameStyle_neon": {
    "s": "nameStyle",
    "r": "epic",
    "o": "shop",
-   "p": 200,
+   "p": 160,
    "k": true
   },
   "nameStyle_vulkan": {
    "s": "nameStyle",
    "r": "epic",
    "o": "shop",
-   "p": 200,
+   "p": 160,
    "k": true
   },
   "nameStyle_weltall": {
    "s": "nameStyle",
    "r": "legendary",
    "o": "shop",
-   "p": 480,
+   "p": 384,
    "k": true
   },
   "nameStyle_gold": {
    "s": "nameStyle",
    "r": "legendary",
    "o": "shop",
-   "p": 480,
+   "p": 384,
    "k": true
   },
   "nameStyle_mythos": {
@@ -502,77 +502,77 @@
    "s": "frame",
    "r": "common",
    "o": "shop",
-   "p": 24,
+   "p": 20,
    "k": true
   },
   "frame_retro": {
    "s": "frame",
    "r": "common",
    "o": "shop",
-   "p": 24,
+   "p": 20,
    "k": true
   },
   "frame_eis": {
    "s": "frame",
    "r": "common",
    "o": "shop",
-   "p": 24,
+   "p": 20,
    "k": true
   },
   "frame_dschungel": {
    "s": "frame",
    "r": "common",
    "o": "shop",
-   "p": 24,
+   "p": 20,
    "k": true
   },
   "frame_tiefsee": {
    "s": "frame",
    "r": "rare",
    "o": "shop",
-   "p": 60,
+   "p": 48,
    "k": true
   },
   "frame_sakura": {
    "s": "frame",
    "r": "rare",
    "o": "shop",
-   "p": 60,
+   "p": 48,
    "k": true
   },
   "frame_geister": {
    "s": "frame",
    "r": "rare",
    "o": "shop",
-   "p": 60,
+   "p": 48,
    "k": true
   },
   "frame_neon": {
    "s": "frame",
    "r": "epic",
    "o": "shop",
-   "p": 150,
+   "p": 120,
    "k": true
   },
   "frame_vulkan": {
    "s": "frame",
    "r": "epic",
    "o": "shop",
-   "p": 150,
+   "p": 120,
    "k": true
   },
   "frame_weltall": {
    "s": "frame",
    "r": "legendary",
    "o": "shop",
-   "p": 360,
+   "p": 288,
    "k": true
   },
   "frame_gold": {
    "s": "frame",
    "r": "legendary",
    "o": "shop",
-   "p": 360,
+   "p": 288,
    "k": true
   },
   "frame_mythos": {
@@ -585,77 +585,77 @@
    "s": "title",
    "r": "common",
    "o": "shop",
-   "p": 20,
+   "p": 16,
    "k": true
   },
   "title_retro": {
    "s": "title",
    "r": "common",
    "o": "shop",
-   "p": 20,
+   "p": 16,
    "k": true
   },
   "title_eis": {
    "s": "title",
    "r": "common",
    "o": "shop",
-   "p": 20,
+   "p": 16,
    "k": true
   },
   "title_dschungel": {
    "s": "title",
    "r": "common",
    "o": "shop",
-   "p": 20,
+   "p": 16,
    "k": true
   },
   "title_tiefsee": {
    "s": "title",
    "r": "rare",
    "o": "shop",
-   "p": 50,
+   "p": 40,
    "k": true
   },
   "title_sakura": {
    "s": "title",
    "r": "rare",
    "o": "shop",
-   "p": 50,
+   "p": 40,
    "k": true
   },
   "title_geister": {
    "s": "title",
    "r": "rare",
    "o": "shop",
-   "p": 50,
+   "p": 40,
    "k": true
   },
   "title_neon": {
    "s": "title",
    "r": "epic",
    "o": "shop",
-   "p": 125,
+   "p": 100,
    "k": true
   },
   "title_vulkan": {
    "s": "title",
    "r": "epic",
    "o": "shop",
-   "p": 125,
+   "p": 100,
    "k": true
   },
   "title_weltall": {
    "s": "title",
    "r": "legendary",
    "o": "shop",
-   "p": 300,
+   "p": 240,
    "k": true
   },
   "title_gold": {
    "s": "title",
    "r": "legendary",
    "o": "shop",
-   "p": 300,
+   "p": 240,
    "k": true
   },
   "title_mythos": {
@@ -668,105 +668,105 @@
    "s": "ui",
    "r": "common",
    "o": "shop",
-   "p": 48,
+   "p": 39,
    "k": true
   },
   "ui_retro": {
    "s": "ui",
    "r": "common",
    "o": "shop",
-   "p": 48,
+   "p": 39,
    "k": true
   },
   "ui_neon": {
    "s": "ui",
    "r": "epic",
    "o": "shop",
-   "p": 300,
+   "p": 240,
    "k": true
   },
   "ui_gold": {
    "s": "ui",
    "r": "legendary",
    "o": "shop",
-   "p": 720,
+   "p": 576,
    "k": true
   },
   "music_zucker": {
    "s": "music",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "music_retro": {
    "s": "music",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "music_eis": {
    "s": "music",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "music_dschungel": {
    "s": "music",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "music_tiefsee": {
    "s": "music",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "music_sakura": {
    "s": "music",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "music_geister": {
    "s": "music",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "music_neon": {
    "s": "music",
    "r": "epic",
    "o": "shop",
-   "p": 250,
+   "p": 200,
    "k": true
   },
   "music_vulkan": {
    "s": "music",
    "r": "epic",
    "o": "shop",
-   "p": 250,
+   "p": 200,
    "k": true
   },
   "music_weltall": {
    "s": "music",
    "r": "legendary",
    "o": "shop",
-   "p": 600,
+   "p": 480,
    "k": true
   },
   "music_gold": {
    "s": "music",
    "r": "legendary",
    "o": "shop",
-   "p": 600,
+   "p": 480,
    "k": true
   },
   "music_mythos": {
@@ -779,77 +779,77 @@
    "s": "sfx",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "sfx_retro": {
    "s": "sfx",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "sfx_eis": {
    "s": "sfx",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "sfx_dschungel": {
    "s": "sfx",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "sfx_tiefsee": {
    "s": "sfx",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "sfx_sakura": {
    "s": "sfx",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "sfx_geister": {
    "s": "sfx",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "sfx_neon": {
    "s": "sfx",
    "r": "epic",
    "o": "shop",
-   "p": 250,
+   "p": 200,
    "k": true
   },
   "sfx_vulkan": {
    "s": "sfx",
    "r": "epic",
    "o": "shop",
-   "p": 250,
+   "p": 200,
    "k": true
   },
   "sfx_weltall": {
    "s": "sfx",
    "r": "legendary",
    "o": "shop",
-   "p": 600,
+   "p": 480,
    "k": true
   },
   "sfx_gold": {
    "s": "sfx",
    "r": "legendary",
    "o": "shop",
-   "p": 600,
+   "p": 480,
    "k": true
   },
   "sfx_mythos": {
@@ -862,77 +862,77 @@
    "s": "voice",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "voice_retro": {
    "s": "voice",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "voice_eis": {
    "s": "voice",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "voice_dschungel": {
    "s": "voice",
    "r": "common",
    "o": "shop",
-   "p": 40,
+   "p": 32,
    "k": true
   },
   "voice_tiefsee": {
    "s": "voice",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "voice_sakura": {
    "s": "voice",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "voice_geister": {
    "s": "voice",
    "r": "rare",
    "o": "shop",
-   "p": 100,
+   "p": 80,
    "k": true
   },
   "voice_neon": {
    "s": "voice",
    "r": "epic",
    "o": "shop",
-   "p": 250,
+   "p": 200,
    "k": true
   },
   "voice_vulkan": {
    "s": "voice",
    "r": "epic",
    "o": "shop",
-   "p": 250,
+   "p": 200,
    "k": true
   },
   "voice_weltall": {
    "s": "voice",
    "r": "legendary",
    "o": "shop",
-   "p": 600,
+   "p": 480,
    "k": true
   },
   "voice_gold": {
    "s": "voice",
    "r": "legendary",
    "o": "shop",
-   "p": 600,
+   "p": 480,
    "k": true
   },
   "voice_mythos": {
