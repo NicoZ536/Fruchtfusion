@@ -1,4 +1,4 @@
-// Kisten kaufen (500 / 2.000 / 3.200 Münzen): Anzeige (Handy, kleines Handy, PC), Kauf, „Sicher?“, zu wenig Münzen, Regel mit
+// Kisten kaufen (350 / 1.400 / 2.240 Münzen): Anzeige (Handy, kleines Handy, PC), Kauf, „Sicher?“, zu wenig Münzen, Regel mit
 // Manipulationsversuchen, ältere Regeln (Kauf abgelehnt -> Münzen wieder da), mehrere Käufe hintereinander
 const { chromium, devices } = require('playwright');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -28,7 +28,7 @@ const clickBuy = (p, n) => p.evaluate(n => document.querySelector('#crShop .buy[
   // ---------- A: Anzeige und Kauf auf drei Geräten ----------
   for (const [n, o] of [['i13', Object.assign({}, devices['iPhone 13'])], ['klein', { viewport: { width: 320, height: 460 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2, userAgent: UA }], ['pc', { viewport: { width: 1440, height: 900 } }], ['pcklein', { viewport: { width: 1000, height: 600 } }]]) {
     const { c, p, errs, uid } = await open(b, o, 'K' + n);
-    await seed(p, uid, 6000, 2);
+    await seed(p, uid, 4000, 2);
     await p.evaluate(() => { document.getElementById('toast').style.display = 'none'; document.getElementById('btnCrates').click(); }); await sleep(1200);
     await p.evaluate(() => { const s = document.getElementById('crScroll'); const e = document.getElementById('crShop'); s.scrollTop = Math.max(0, e.offsetTop - s.offsetTop - 60); }); await sleep(300);
     const lay = await p.evaluate(() => {
@@ -43,8 +43,8 @@ const clickBuy = (p, n) => p.evaluate(n => document.querySelector('#crShop .buy[
         hap: [...box.querySelectorAll('.buy')].map(e => !!e.querySelector('.hapHit')), head: document.querySelector('.crShopHead').textContent.replace(/\s+/g, ' ').trim(),
         saveVis: [...box.querySelectorAll('.crOfferSave')].map(e => { const r = e.getBoundingClientRect(); return r.right <= sc.right + 1 && r.top >= sc.top - 1; }) };
     });
-    ok(lay.txt.length === 3 && /^1 Kiste\s*500$/.test(lay.txt[0]) && /−20 %.*5 Kisten.*je 400.*2\.000/.test(lay.txt[1]) && /−36 %.*10 Kisten.*je 320.*3\.200/.test(lay.txt[2]), n + ': drei Angebote mit Anzahl, Preis, Stückpreis und Rabatt', lay.txt);
-    ok(lay.head === 'Kisten kaufen6.000', n + ': Überschrift mit Guthaben', lay.head);
+    ok(lay.txt.length === 3 && /^1 Kiste\s*350$/.test(lay.txt[0]) && /−20 %.*5 Kisten.*je 280.*1\.400/.test(lay.txt[1]) && /−36 %.*10 Kisten.*je 224.*2\.240/.test(lay.txt[2]), n + ': drei Angebote mit Anzahl, Preis, Stückpreis und Rabatt', lay.txt);
+    ok(lay.head === 'Kisten kaufen4.000', n + ': Überschrift mit Guthaben', lay.head);
     ok(!lay.over.some(Boolean) && lay.inside && lay.sameTop && lay.sameH, n + ': Kacheln nebeneinander, gleich hoch, nichts läuft über', { over: lay.over, inside: lay.inside, sameTop: lay.sameTop, sameH: lay.sameH });
     ok(lay.hit.every(Boolean) && lay.saveVis.every(Boolean), n + ': Klick trifft jeden Kaufknopf, Rabatt-Marken sichtbar', { hit: lay.hit, hap: lay.hap, btnH: lay.btnH, btnW: lay.btnW });
     if (n === 'i13' || n === 'klein') ok(lay.hap.every(Boolean), n + ': jeder Kaufknopf hat eine Vibrations-Fläche');
@@ -52,25 +52,25 @@ const clickBuy = (p, n) => p.evaluate(n => document.querySelector('#crShop .buy[
     // 1 Kiste: sofort
     await clickBuy(p, 1); await sleep(60);
     let v = await view(p);
-    ok(v.coins === '5.500', n + ': Münzen sofort abgezogen', v.coins);
+    ok(v.coins === '3.650', n + ': Münzen sofort abgezogen', v.coins);
     await sleep(1500); v = await view(p);
     let w = await dbGet('wallets/' + uid);
-    ok(w.c === 5500 && w.crates.k === 3, n + ': 1 Kiste gekauft – Server: 500 Münzen weniger, 1 Kiste mehr', { c: w.c, k: w.crates.k });
-    ok(v.num === '3' && v.coins === '5.500' && v.kbq === 0 && /1 Kiste gekauft/.test(v.toast), n + ': Vorrat und Guthaben stimmen, Hinweis „1 Kiste gekauft“', v);
+    ok(w.c === 3650 && w.crates.k === 3, n + ': 1 Kiste gekauft – Server: 500 Münzen weniger, 1 Kiste mehr', { c: w.c, k: w.crates.k });
+    ok(v.num === '3' && v.coins === '3.650' && v.kbq === 0 && /1 Kiste gekauft/.test(v.toast), n + ': Vorrat und Guthaben stimmen, Hinweis „1 Kiste gekauft“', v);
     // 5 Kisten: erst „Sicher?“
     await clickBuy(p, 5); await sleep(200); v = await view(p); w = await dbGet('wallets/' + uid);
     const sOver = await p.evaluate(() => { const e = document.querySelector('#crShop .buy.confirm'); return e ? e.scrollWidth - e.clientWidth : 99; });
-    ok(/Sicher\?\?/.test(v.btn[1]) && w.c === 5500 && v.kbq === 0 && sOver <= 1, n + ': Paket fragt erst „Sicher?“ (passt in den Knopf), noch nichts gekauft', { btn: v.btn, sOver });
+    ok(/Sicher\?\?/.test(v.btn[1]) && w.c === 3650 && v.kbq === 0 && sOver <= 1, n + ': Paket fragt erst „Sicher?“ (passt in den Knopf), noch nichts gekauft', { btn: v.btn, sOver });
     await p.screenshot({ path: S + n + '_sicher.png' });
     await clickBuy(p, 5); await sleep(1500); v = await view(p); w = await dbGet('wallets/' + uid);
-    ok(w.c === 3500 && w.crates.k === 8 && v.num === '8' && v.coins === '3.500', n + ': 5 Kisten für 2.000', { c: w.c, k: w.crates.k, num: v.num });
+    ok(w.c === 2250 && w.crates.k === 8 && v.num === '8' && v.coins === '2.250', n + ': 5 Kisten für 1.400', { c: w.c, k: w.crates.k, num: v.num });
     // 10 Kisten
     await clickBuy(p, 10); await sleep(150); await clickBuy(p, 10); await sleep(1500); await p.evaluate(() => { document.getElementById('toast').textContent = ''; }); v = await view(p); w = await dbGet('wallets/' + uid);
-    ok(w.c === 300 && w.crates.k === 18 && v.num === '18' && v.coins === '300', n + ': 10 Kisten für 3.200', { c: w.c, k: w.crates.k, num: v.num });
+    ok(w.c === 10 && w.crates.k === 18 && v.num === '18' && v.coins === '10', n + ': 10 Kisten für 2.240', { c: w.c, k: w.crates.k, num: v.num });
     ok(v.btn.every(t => /!/.test(t)), n + ': Knöpfe grau, wenn die Münzen nicht reichen', v.btn);
     // zu wenig Münzen
     await clickBuy(p, 1); await sleep(400); v = await view(p); w = await dbGet('wallets/' + uid);
-    ok(/fehlen 200 Münzen/.test(v.toast) && w.c === 300 && w.crates.k === 18 && v.kbq === 0, n + ': zu wenig Münzen -> Hinweis, nichts gekauft', v.toast);
+    ok(/fehlen 340 Münzen/.test(v.toast) && w.c === 10 && w.crates.k === 18 && v.kbq === 0, n + ': zu wenig Münzen -> Hinweis, nichts gekauft', v.toast);
     await p.screenshot({ path: S + n + '_nach.png' });
     // Zeitstempel sonst: gekaufte Kisten lassen sich öffnen (Vorrat sinkt)
     if (n === 'i13') {
@@ -80,7 +80,7 @@ const clickBuy = (p, n) => p.evaluate(n => document.querySelector('#crShop .buy[
       // Info-Dialog
       await p.evaluate(() => document.getElementById('btnCrInfo').click()); await sleep(600);
       const info = await p.evaluate(() => document.getElementById('crInfoBody').textContent);
-      ok(/Kaufen1 für 500 · 5 für 2\.000 · 10 für 3\.200 Münzen\./.test(info), n + ': „Was ist drin?“ nennt die Preise', (info.match(/Kaufen.{0,60}/) || [''])[0]);
+      ok(/Kaufen1 für 350 · 5 für 1\.400 · 10 für 2\.240 Münzen\./.test(info), n + ': „Was ist drin?“ nennt die Preise', (info.match(/Kaufen.{0,60}/) || [''])[0]);
     }
     ok(errs.length === 0, n + ': keine Seitenfehler', errs.slice(0, 2));
     await c.close();
@@ -97,20 +97,20 @@ const clickBuy = (p, n) => p.evaluate(n => document.querySelector('#crShop .buy[
     };
     await attempt('1 Kiste ohne zu zahlen', x => { x.crates.k += 1; }, false);
     await attempt('1 Kiste für 100 Münzen', x => { x.crates.k += 1; x.c -= 100; }, false);
-    await attempt('5 Kisten für 1.000 Münzen', x => { x.crates.k += 5; x.c -= 1000; }, false);
-    await attempt('10 Kisten zum Preis von 5', x => { x.crates.k += 10; x.c -= 2000; }, false);
-    await attempt('3 Kisten für 1.500 (kein Angebot)', x => { x.crates.k += 3; x.c -= 1500; }, false);
+    await attempt('5 Kisten für 700 Münzen', x => { x.crates.k += 5; x.c -= 700; }, false);
+    await attempt('10 Kisten zum Preis von 5', x => { x.crates.k += 10; x.c -= 1750; }, false);
+    await attempt('3 Kisten für 1.050 (kein Angebot)', x => { x.crates.k += 3; x.c -= 1050; }, false);
     await attempt('20 Kisten für 6.400 in einem Schreibvorgang', x => { x.crates.k += 20; x.c -= 6400; }, false);
-    await attempt('Kauf plus Gutschrift im selben Schreibvorgang', x => { x.crates.k += 6; x.crates.kg += 1; x.c -= 2000; }, false);
-    await attempt('Kauf plus Gratis-Kiste im selben Schreibvorgang', x => { x.crates.k += 2; x.crates.hk += 1; x.crates.hh += 1; x.crates.h = Date.now(); x.c -= 500; }, false);
+    await attempt('Kauf plus Gutschrift im selben Schreibvorgang', x => { x.crates.k += 6; x.crates.kg += 1; x.c -= 1400; }, false);
+    await attempt('Kauf plus Gratis-Kiste im selben Schreibvorgang', x => { x.crates.k += 2; x.crates.hk += 1; x.crates.hh += 1; x.crates.h = Date.now(); x.c -= 350; }, false);
     await attempt('Kauf plus Öffnen im selben Schreibvorgang', x => { x.crates.k += 1; x.crates.o += 1; x.crates.last = { t: 'common', o: x.crates.o, u: '00000', c: 100, g: 0 }; x.c -= 400; }, false);
-    await attempt('Kisten zurückgeben (Vorrat −5, Münzen +2.000)', x => { x.crates.k = Math.max(0, x.crates.k - 5); x.c += 2000; }, false);
-    await attempt('ehrlich: 1 Kiste für 500', x => { x.crates.k += 1; x.c -= 500; }, true);
-    await attempt('ehrlich: 5 Kisten für 2.000', x => { x.crates.k += 5; x.c -= 2000; }, true);
-    await attempt('ehrlich: 10 Kisten für 3.200', x => { x.crates.k += 10; x.c -= 3200; }, true);
+    await attempt('Kisten zurückgeben (Vorrat −5, Münzen +1.400)', x => { x.crates.k = Math.max(0, x.crates.k - 5); x.c += 1400; }, false);
+    await attempt('ehrlich: 1 Kiste für 350', x => { x.crates.k += 1; x.c -= 350; }, true);
+    await attempt('ehrlich: 5 Kisten für 1.400', x => { x.crates.k += 5; x.c -= 1400; }, true);
+    await attempt('ehrlich: 10 Kisten für 2.240', x => { x.crates.k += 10; x.c -= 2240; }, true);
     await attempt('normales Schreiben ohne Kauf (ältere Spielversion)', x => { x.c -= 10; }, true);
     const w = await dbGet('wallets/' + uid);
-    ok(w.crates.k === 16 && w.c === 20000 - 500 - 2000 - 3200 - 10, 'Regel: Endstand passt (16 Kisten, 14.290 Münzen)', { k: w.crates.k, c: w.c });
+    ok(w.crates.k === 16 && w.c === 20000 - 350 - 1400 - 2240 - 10, 'Regel: Endstand passt (16 Kisten, 16.000 Münzen)', { k: w.crates.k, c: w.c });
     // ---------- D: mehrere Käufe schnell hintereinander ----------
     await p.evaluate(() => window.__t.Wallet.sync()); await sleep(900);
     await p.evaluate(() => { document.getElementById('toast').style.display = 'none'; document.getElementById('btnCrates').click(); }); await sleep(1000);
@@ -118,14 +118,14 @@ const clickBuy = (p, n) => p.evaluate(n => document.querySelector('#crShop .buy[
     let v = await view(p);
     ok(/Kisten? (wird|werden) gekauft/.test(v.pend) || v.kbq === 0, 'Schnellkauf: Hinweis „werden gekauft …“ solange gespeichert wird', v.pend);
     await sleep(3000); v = await view(p); const w2 = await dbGet('wallets/' + uid);
-    ok(w2.crates.k === 19 && w2.c === 14290 - 1500 && v.kbq === 0 && v.num === '19', 'Schnellkauf: drei einzelne Käufe kommen alle an', { k: w2.crates.k, c: w2.c, num: v.num });
+    ok(w2.crates.k === 19 && w2.c === 16000 - 1050 && v.kbq === 0 && v.num === '19', 'Schnellkauf: drei einzelne Käufe kommen alle an', { k: w2.crates.k, c: w2.c, num: v.num });
     // Neuladen mitten im Kauf: Kauf bleibt vorgemerkt und wird nachgeholt
     await p.evaluate(() => { const W = window.__t.Wallet; W.schedule = () => {}; W.sync = () => Promise.resolve(); });
     await clickBuy(p, 1); await sleep(200);
     const q = await p.evaluate(() => window.__t.Wallet.q.kbq.slice());
     await p.reload(); await sleep(3500);
     const w3 = await dbGet('wallets/' + uid), q3 = await p.evaluate(() => window.__t.Wallet.q.kbq.length);
-    ok(q.length === 1 && w3.crates.k === 20 && w3.c === 14290 - 2000 && q3 === 0, 'Neuladen mitten im Kauf: wird nachgeholt, nichts doppelt', { vorher: q, k: w3.crates.k, c: w3.c });
+    ok(q.length === 1 && w3.crates.k === 20 && w3.c === 16000 - 1400 && q3 === 0, 'Neuladen mitten im Kauf: wird nachgeholt, nichts doppelt', { vorher: q, k: w3.crates.k, c: w3.c });
     await c.close();
   }
   // ---------- C: ältere Regeln (Kauf noch nicht veröffentlicht) ----------
