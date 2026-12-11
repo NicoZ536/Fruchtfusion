@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.11-93">
+<meta name="app-version" content="2026.12.11-94">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -1800,7 +1800,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="ribbon c-green" id="nameTitle">Willkommen!</div>
     <p class="psub" id="nameText">Wie heißt du? Dein Name erscheint in der Bestenliste.</p>
     <form id="nameForm" autocomplete="off" novalidate>
-      <div class="nameField"><input id="nameInput" type="text" inputmode="text" enterkeyhint="done" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="7" placeholder="Dein Name" aria-label="Dein Name, höchstens 7 Zeichen" aria-describedby="nameHint"><span class="cnt" id="nameCnt">0/7</span></div>
+      <div class="nameField"><input id="nameInput" type="text" inputmode="text" enterkeyhint="done" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="14" placeholder="Dein Name" aria-label="Dein Name, höchstens 7 Zeichen" aria-describedby="nameHint"><span class="cnt" id="nameCnt">0/7</span></div>
       <p class="nameHint" id="nameHint" aria-live="polite"></p>
       <button class="cb c-green" id="btnNameOk" type="submit" disabled><svg><use href="#ic-play"/></svg><span id="nameOkLabel">Los geht's</span></button>
     </form>
@@ -6612,7 +6612,14 @@ const FB_DB_URL = 'https://fruchtfusion-ebefb-default-rtdb.europe-west1.firebase
 const FB_API_KEY = 'AIzaSyBHrpkCEg17L4W9w0yNOtvnNCWlpwY0eiM';   // Web-API-Schlüssel (öffentlich, kein Geheimnis; geschützt wird über die Regeln)
 const FB_SIGNUP_URL = 'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=';
 const FB_TOKEN_URL = 'https://securetoken.googleapis.com/v1/token?key=';
-const NAME_MAX = 7, NAME_RE = /^[\p{L}\p{N} ._!-]+$/u;
+/* Namen (-94): höchstens 7 sichtbare Zeichen (Emojis zählen je Symbol, auch mit Hautton/Flagge/Variante als eines) und höchstens
+   NAME_UNITS = 14 UTF-16-Einheiten – das ist die Grenze in den Datenbank-Regeln (scores/daily `n`, vorher 7 Einheiten). */
+const NAME_MAX = 7, NAME_UNITS = 14;
+const NAME_RE = /^(?:[\p{L}\p{N} ._!-]|\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3])+$/u;
+const nameLen = (() => {
+  let seg = null; try { if (typeof Intl !== 'undefined' && Intl.Segmenter) seg = new Intl.Segmenter(undefined, { granularity: 'grapheme' }); } catch (e) {}
+  return s => seg ? Array.from(seg.segment(s)).length : Array.from(s).length;
+})();
 const RANK_POLL = 20;     // Sekunden zwischen Abrufen, falls Live-Verbindung (EventSource) fehlt
 
 function cleanName(v) { const s = String(v || '').replace(/\s+/g, ' ').trim(); return s.normalize ? s.normalize('NFC') : s; }
@@ -6622,8 +6629,8 @@ function nameKey(v) { return cleanName(v).toLowerCase().replace(/\./g, ','); }
 function nameError(v) {
   const n = cleanName(v);
   if (!n) return 'Bitte gib einen Namen ein.';
-  if (Array.from(n).length > NAME_MAX || n.length > NAME_MAX) return 'Höchstens 7 Zeichen.';
-  if (!NAME_RE.test(n)) return 'Nur Buchstaben, Zahlen, Leerzeichen und . _ - !';
+  if (nameLen(n) > NAME_MAX || n.length > NAME_UNITS) return 'Höchstens 7 Zeichen.';
+  if (!NAME_RE.test(n)) return 'Nur Buchstaben, Zahlen, Emojis, Leerzeichen und . _ - !';
   return '';
 }
 function fmtDate(t) {
@@ -6718,7 +6725,7 @@ const Rank = {
       const e = this.map[id];
       if (!e || typeof e !== 'object') return;
       const n = cleanName(e.n), sc = Number(e.s), t = Number(e.t) || 0;
-      if (!n || n.length > NAME_MAX * 2 || !isFinite(sc) || sc < 0) return;
+      if (!n || n.length > NAME_UNITS * 2 || !isFinite(sc) || sc < 0) return;
       const p = {}; [['ns', 'nameStyle'], ['fr', 'frame'], ['ti', 'title']].forEach(([f, sl]) => { if (typeof e[f] === 'string' && COS_BY_ID[e[f]] && COS_BY_ID[e[f]].slot === sl) p[sl] = e[f]; });
       out.push({ id, n, s: Math.floor(sc), t, p });
     });
@@ -6741,7 +6748,7 @@ const Rank = {
     }
     const n = cleanName(me.n), sent = readJson(KEY_SENT);
     // Name auf dem anderen Gerät geändert (hier keine eigene, noch nicht gesendete Änderung)
-    if (n && n.length <= NAME_MAX && n !== this.name && (!this.name || (sent && sent.uid === this.uid && sent.n === this.name))) {
+    if (n && n.length <= NAME_UNITS && n !== this.name && (!this.name || (sent && sent.uid === this.uid && sent.n === this.name))) {
       this.name = n; Store.set(KEY_NAME, n);
       Store.set(KEY_NAME_CLAIM, JSON.stringify({ uid: this.uid, k: nameKey(n) })); this.claimState = 'ok';
       Store.set(KEY_SENT, JSON.stringify({ uid: this.uid, n, s: Math.max(s, best) }));
@@ -6987,7 +6994,7 @@ function openNameScreen(edit) {
 }
 let nameBusy = false;
 function onNameInput() {
-  const n = cleanName(nameInput.value), len = Array.from(n).length;
+  const n = cleanName(nameInput.value), len = nameLen(n);
   const err = !n ? '' : nameError(n) || (Rank.takenKeys.has(nameKey(n)) ? 'Diesen Namen gibt es schon.' : '');
   $('nameCnt').textContent = Math.min(len, NAME_MAX) + '/' + NAME_MAX;
   $('nameHint').textContent = err;
@@ -7411,7 +7418,7 @@ function validList(map, d) {
     const e = map[id];
     if (!e || typeof e !== 'object') return;
     const n = cleanName(e.n), s = Number(e.s), t = Number(e.t);
-    if (!n || n.length > NAME_MAX * 2 || !isFinite(s) || s <= 0 || s > SCORE_MAX || !(t >= lo && t <= hi)) return;   // bis -92 stand hier 100 Mio.: höhere Tagesergebnisse fielen aus Liste und Belohnung
+    if (!n || n.length > NAME_UNITS * 2 || !isFinite(s) || s <= 0 || s > SCORE_MAX || !(t >= lo && t <= hi)) return;   // bis -92 stand hier 100 Mio.: höhere Tagesergebnisse fielen aus Liste und Belohnung
     out.push({ id, n, s: Math.floor(s), t });
   });
   return out.sort((a, b) => b.s - a.s || a.t - b.t);
@@ -7659,7 +7666,7 @@ const Daily = {
     return Object.keys(cnt).map(id => {
       const c = cnt[id], g = Rank.map[id];
       const gn = g && cleanName(g.n);
-      if (gn && gn.length <= NAME_MAX * 2) c.n = gn;   // aktueller Name aus der Bestenliste
+      if (gn && gn.length <= NAME_UNITS * 2) c.n = gn;   // aktueller Name aus der Bestenliste
       return c;
     }).sort((a, b) => b.w - a.w || b.last - a.last);
   },

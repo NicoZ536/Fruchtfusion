@@ -34,3 +34,4 @@ Entwicklungs-Sitzung (`/tmp/claude-0/s/…/scratchpad`) und müssen in einer neu
 - `t_dailyrew.js` – Tages-Challenge: Belohnungen ×5, Anzeige je Platz auf vier Größen, Auszahlung (Kisten sofort, Münzen über das Budget), `MOCK2=` für einen eigenen Test-Server.
 
 Vor jedem Veröffentlichen zusätzlich: `grep -o '^function [A-Za-z_$0-9]*' index.html | sort | uniq -d` muss leer sein.
+- `t_emoji.js` – Namen mit Emojis: Prüfung (7 Symbole, Hautton/Flagge zählen als eins, zu lang/ungültig), Eingabefeld, Reservierung und Bestenlisten-Eintrag gegen die echten Regeln.

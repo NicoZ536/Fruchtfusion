@@ -13,7 +13,7 @@
         ".write": "auth != null && auth.uid === $uid",
         ".validate": "newData.hasChildren(['n', 's', 't'])",
         "n": {
-          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 7 && root.child('names').child(newData.val().toLowerCase().replace('.', ',')).val() === auth.uid"
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14 && root.child('names').child(newData.val().toLowerCase().replace('.', ',')).val() === auth.uid"
         },
         "s": {
           ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 && (!data.exists() || newData.val() >= data.val())"
@@ -43,7 +43,7 @@
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "newData.hasChildren(['n', 's', 't'])",
           "n": {
-            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 7 && root.child('names').child(newData.val().toLowerCase().replace('.', ',')).val() === auth.uid"
+            ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14 && root.child('names').child(newData.val().toLowerCase().replace('.', ',')).val() === auth.uid"
           },
           "s": {
             ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 * 1000000000000000 && (!data.exists() || newData.val() >= data.val())"
