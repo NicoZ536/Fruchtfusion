@@ -28,5 +28,7 @@ Entwicklungs-Sitzung (`/tmp/claude-0/s/…/scratchpad`) und müssen in einer neu
 - `t_cosprice.js` – Cosmetics-Preise (früher × 0,8, aufgerundet): Anzeige, Einzelkauf und Pack gegen neuen und früheren Katalog, Pack mit einem fehlenden Teil, Manipulation.
 - `t_achdup.js` – Erfolge nur einmal abholbar: normales Abholen, schon woanders abgeholt (Belohnung zurückgenommen), offline vorgemerkt, Regel-Versuche, zwei Geräte gleichzeitig mit älteren Regeln (8792).
 - `t_allstop.js` – „Alle öffnen“ abbrechen: mitten im Lauf und direkt nach dem Start, Zusammenfassung, Rest im Vorrat, Konto stimmt; 390 × 844, 320 × 460, PC 1000 × 600.
+- `t_combo.js` – Combo je Zug (kein Zeitfenster), Punkte = Grundwert hoch Combo, neuer Wurf und eingesetztes Power-up = neuer Zug, Grundpunkte für Rundenbonus und Punkte-Erfolge, Zahlformat, Spielstand im Format 1.
+- `t_scorecap.js` – Bestenliste mit großen Punkteständen: neue Regeln bis 9 Brd., ältere Regeln (8792) gekappt auf 100 Mio. ohne Dauerfeuer.
 
 Vor jedem Veröffentlichen zusätzlich: `grep -o '^function [A-Za-z_$0-9]*' index.html | sort | uniq -d` muss leer sein.

@@ -16,7 +16,7 @@
           ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 7 && root.child('names').child(newData.val().toLowerCase().replace('.', ',')).val() === auth.uid"
         },
         "s": {
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000 && (!data.exists() || newData.val() >= data.val())"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9000000000000000 && (!data.exists() || newData.val() >= data.val())"
         },
         "t": {
           ".validate": "newData.isNumber() && newData.val() <= now + 600000"
@@ -46,7 +46,7 @@
             ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 7 && root.child('names').child(newData.val().toLowerCase().replace('.', ',')).val() === auth.uid"
           },
           "s": {
-            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000000 && (!data.exists() || newData.val() >= data.val())"
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9000000000000000 && (!data.exists() || newData.val() >= data.val())"
           },
           "t": {
             ".validate": "newData.val() === now"

@@ -29,7 +29,7 @@ const put = (path, v) => fetch(MOCK + '/__put', { method: 'POST', body: JSON.str
   const A = await mk({ ...devices['iPhone 13'] }, 'Anna'); all.push(A);
   await T(A, () => window.__t.Wallet.sync()); await sleep(800);
   await T(A, () => { window.__t.Wallet.earn(500, 3); return window.__t.Wallet.sync(); }); await sleep(800);
-  await T(A, () => { const t = window.__t; t.startClassic(); t.setScore(1234); t.beginEnding(); }); await sleep(5500);
+  await T(A, () => { const t = window.__t; t.startClassic(); t.setScore(1234); t.ev('basePts = 1234'); t.beginEnding(); }); await sleep(5500);   // Rundenbonus rechnet seit -91 mit den Grundpunkten
   await A.click('#btnHome2', { force: true }); await sleep(1500);
   const a0 = await T(A, () => ({ uid: window.__t.Rank.uid, coins: window.__t.coins, gems: window.__t.gems, best: window.__t.best, name: window.__t.Rank.name }));
   ok(a0.coins === 562 && a0.gems === 3 && a0.best === 1234, 'A: Konto mit Fortschritt', a0);

@@ -30,9 +30,9 @@ const mergePair = async (p, tier, x) => { await ev(p, 'spawnBody(' + tier + ', '
   const s1 = await snapState(A);
   await tap(A, '#btnLeave'); await sleep(900);
   let m = await ev(A, '({ state, live: Save.live, has: !!Save.cur, cont: !document.getElementById("btnCont").classList.contains("gone"), info: document.getElementById("contInfo").textContent, buf: Object.keys(Stats.buf).length, play: document.getElementById("playLbl").textContent })');
-  ok(m.state === 'menu' && !m.live && m.has && m.cont && /Klassisch · [0-9.]+ Punkte?/.test(m.info) && m.play === 'NEUES SPIEL', 'Hauptmenü: „Fortsetzen“ mit Modus und Punktestand', m);
+  ok(m.state === 'menu' && !m.live && m.has && m.cont && /Klassisch · [0-9.,]+( (Mio|Mrd|Bio|Brd)\.)? Punkte?/.test(m.info) && m.play === 'NEUES SPIEL', 'Hauptmenü: „Fortsetzen“ mit Modus und Punktestand', m);
   let g = await L.dbGet('games/' + uid);
-  ok(g && g.v === 1 && g.m === 0 && g.s === JSON.parse(s1).score && g.z.length > 500 && g.t > 1e12, 'Datenbank: games/<uid> gespeichert (Punkte ' + (g && g.s) + ', z ' + (g && g.z.length) + ' Zeichen)');
+  ok(g && g.v === 2 && g.m === 0 && g.s === Math.min(1e9, JSON.parse(s1).score) && g.z.length > 500 && g.t > 1e12, 'Datenbank: games/<uid> gespeichert (Punkte ' + (g && g.s) + ', z ' + (g && g.z.length) + ' Zeichen)');
   ok((await L.dbGet('sessions/' + uid)).g === false, 'Sitzung: g = false (Runde ruht)');
   const cLeft = await ev(A, 'coins');
   await tap(A, '#btnCont'); await sleep(900);
@@ -46,12 +46,12 @@ const mergePair = async (p, tier, x) => { await ev(p, 'spawnBody(' + tier + ', '
   const s2 = JSON.parse(await snapState(A)), c2 = await ev(A, 'coins'), rc2 = s2.roundCoins;
   const ctxA = A.ctx; await A.close(); await sleep(700);
   g = await L.dbGet('games/' + uid);
-  ok(g && g.s === s2.score && (await L.dbGet('sessions/' + uid)).t === 0, 'Tab geschlossen: Spielstand in der Datenbank (Punkte ' + s2.score + '), Sperre freigegeben');
+  ok(g && g.s === Math.min(1e9, s2.score) && (await L.dbGet('sessions/' + uid)).t === 0, 'Tab geschlossen: Spielstand in der Datenbank (Punkte ' + s2.score + '), Sperre freigegeben');
   const wSrv = await L.dbGet('wallets/' + uid);
   ok(wSrv.c === c2, 'Tab geschlossen: Münzen der Runde beim Schließen gespeichert (Server ' + wSrv.c + ' = Anzeige ' + c2 + ')');
   A = await open(b, { ctx: ctxA, wait: 2500 });
   m = await ev(A, '({ state, has: !!Save.cur, cont: !document.getElementById("btnCont").classList.contains("gone"), info: document.getElementById("contInfo").textContent, coins })');
-  ok(m.state === 'menu' && m.cont && m.info.indexOf(String(s2.score).replace(/\B(?=(\d{3})+(?!\d))/g, '.')) >= 0 && m.coins === c2, 'neu geöffnet: Hauptmenü mit „Fortsetzen“ (' + m.info + '), kein automatisches Game over, Guthaben gleich', m);
+  ok(m.state === 'menu' && m.cont && m.info.indexOf(await ev(A, 'fmt(' + s2.score + ')')) >= 0 && m.coins === c2, 'neu geöffnet: Hauptmenü mit „Fortsetzen“ (' + m.info + '), kein automatisches Game over, Guthaben gleich', m);
   await tap(A, '#btnCont'); await sleep(900);
   const r2 = JSON.parse(await snapState(A));
   ok(await ev(A, 'state === "paused"') && r2.score === s2.score && r2.roundCoins === rc2 && r2.n === s2.n, 'Fortsetzen öffnet die Runde im Pause-Zustand (Punkte ' + r2.score + ', ' + r2.n + ' Früchte)');
@@ -69,11 +69,11 @@ const mergePair = async (p, tier, x) => { await ev(p, 'spawnBody(' + tier + ', '
   await B.click('#btnResume', { force: true }); await sleep(600);
   await mergePair(B, 4, 150);
   // ---------- 4. Rundenende löscht den Stand; nichts doppelt ----------
-  const before = await ev(B, '({ coins, roundCoins, score, merges: Stats.buf.merges || 0 })');
+  const before = await ev(B, '({ coins, roundCoins, score, basePts, merges: Stats.buf.merges || 0 })');
   const stats0 = (await L.dbGet('wallets/' + uid + '/stats')) || {};
   await ev(B, 'beginEnding()'); await sleep(5500);
   const over = await ev(B, '({ state, coins, roundCoins, has: !!Save.cur, live: Save.live })');
-  const bonus = Math.floor(before.score / 100);
+  const bonus = Math.floor(before.basePts / 100);   // Rundenbonus aus den Grundpunkten (seit -91)
   ok(over.state === 'over' && !over.has && !over.live && over.coins === before.coins + bonus, 'Rundenende: Spielstand lokal gelöscht, Rundenbonus genau einmal (' + bonus + ')', over);
   await sleep(1500);
   const wEnd = await L.dbGet('wallets/' + uid), stats1 = wEnd.stats || {};
@@ -180,7 +180,7 @@ const mergePair = async (p, tier, x) => { await ev(p, 'spawnBody(' + tier + ', '
   await sleep(3000);
   ok(!(await L.dbGet('games/' + uid)), 'Datenbank: Challenge-Stand vom Vortag gelöscht', await ev(A, '({ del: Save.del, pushed: Save.pushed, cur: !!Save.cur, k: Konto.state, off: Konto.gameOff })'));
   // ---------- 8. Runde in der Auflösung geschlossen: Ergebnis beim Fortsetzen, Bonus genau einmal ----------
-  await ev(A, 'startClassic(); setTimeout(() => { score = 900; }, 0)'); await L.drops(A, 3); await sleep(500);
+  await ev(A, 'startClassic(); setTimeout(() => { score = 900; basePts = 900; }, 0)'); await L.drops(A, 3); await sleep(500);
   const cE = await ev(A, 'coins');
   await ev(A, 'beginEnding()'); await sleep(400);
   await A.close(); await sleep(600);

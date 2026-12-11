@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.11-90">
+<meta name="app-version" content="2026.12.11-91">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -158,7 +158,7 @@ button:disabled>.hapHit{pointer-events:none}
 #hud>*{pointer-events:auto}
 .scoreBox{flex:1;padding:5px 14px 7px;display:flex;flex-direction:column;transform-origin:left center}
 .lbl{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--gold);text-transform:uppercase;text-shadow:0 2px 0 var(--ink);white-space:nowrap}
-#score{font-size:32px;font-weight:700;line-height:1.05;color:#fff;text-shadow:var(--ts);font-variant-numeric:tabular-nums;margin:1px 0 3px}
+#score{font-size:32px;font-weight:700;line-height:33.6px;color:#fff;text-shadow:var(--ts);font-variant-numeric:tabular-nums;margin:1px 0 3px;white-space:nowrap}   /* feste Zeilenhöhe (= 32 px × 1,05): die Tafel bleibt gleich hoch, wenn setHudScore die Schrift für lange Werte verkleinert */
 .bestRow{display:flex;align-items:center;gap:5px;font-size:14px;font-weight:700;color:#d9ccff;white-space:nowrap}
 .bestRow svg{width:17px;height:17px;color:var(--gold);filter:drop-shadow(0 1.5px 0 var(--ink))}
 .bestRow b{color:#fff;text-shadow:0 1.5px 0 var(--ink);font-variant-numeric:tabular-nums}
@@ -1298,7 +1298,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .hudL{position:absolute;top:var(--pcT);left:var(--pcLx);width:var(--pcW);display:flex;flex-direction:column;align-items:stretch;gap:26px;pointer-events:auto}
 .pc .scoreBox{flex:none;padding:12px 20px 15px;transform-origin:center}
 .pc .scoreBox .lbl{font-size:14px}
-.pc #score{font-size:50px;margin:2px 0 5px}
+.pc #score{font-size:50px;line-height:52.5px;margin:2px 0 5px}
 .pc .bestRow{font-size:17px}.pc .bestRow svg{width:20px;height:20px}
 .pc .nextRow,.pc .modeRow{font-size:15px;margin-top:5px}
 .pc .nextBox{align-self:center;width:124px;height:124px;margin:0 0 6px}
@@ -2008,7 +2008,16 @@ const Ease = {
 };
 const FONT = '"Fredoka", ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
 const $ = id => document.getElementById(id);
-const fmt = n => n.toLocaleString('de-DE');
+/* Zahlen: bis 9.999.999 ausgeschrieben, darüber gekürzt mit drei Stellen (12,3 Mio. · 480 Mio. · 4,08 Mrd. · 16,8 Bio. · 4,61 Brd.) */
+const FMT_UNITS = [[1e15, 'Brd.'], [1e12, 'Bio.'], [1e9, 'Mrd.'], [1e6, 'Mio.']];
+const fmt = n => {
+  if (!(n >= 1e7)) return n.toLocaleString('de-DE');
+  for (let i = 0; i < FMT_UNITS.length; i++) {
+    const u = FMT_UNITS[i];
+    if (n >= u[0]) { const v = n / u[0], d = v >= 100 ? 0 : v >= 10 ? 1 : 2, f = Math.pow(10, d); return (Math.floor(v * f) / f).toLocaleString('de-DE', { maximumFractionDigits: d }) + ' ' + u[1]; }
+  }
+  return n.toLocaleString('de-DE');
+};
 /* Deterministischer Zufall für reproduzierbare Sprite-Muster */
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2979,6 +2988,20 @@ const CR = 16;                 // Eckenradius des Gefäßes
 const RADII_BASE = [17, 23, 30, 37, 46, 56, 66, 78, 92, 110];
 const RADII = RADII_BASE.slice();   // Challenges skalieren die Größen
 const POINTS = [1, 3, 6, 10, 15, 21, 28, 36, 45, 55];
+/* Combo-Punkte (Entscheidung 11.12.2026): Die n-te Fusion eines Zugs zählt Grundwert hoch n (x2 = Wert², x3 = Wert³ …).
+   Je Fusion höchstens PTS_MAX, der Punktestand höchstens SCORE_MAX (bleibt als ganze Zahl exakt; Regel der Bestenlisten). */
+const PTS_MAX = 1e15, SCORE_MAX = 9000000000000000, SCORE_MAX_OLD = 100000000;   // SCORE_MAX_OLD: Grenze der Bestenlisten-Regeln vor dem 11.12.2026
+/* Bestenlisten: Lehnt der Server einen Punktestand über der früheren Obergrenze ab (Regeln noch nicht veröffentlicht), wird er
+   3 Minuten lang gekappt gesendet und danach wieder in voller Höhe versucht. */
+let scoreOldAt = 0;
+const scoreCap = () => { if (scoreOldAt && Date.now() - scoreOldAt > 180000) scoreOldAt = 0; return scoreOldAt ? SCORE_MAX_OLD : SCORE_MAX; };
+const scoreDenied = async r => {
+  if (scoreOldAt || (r.status !== 401 && r.status !== 403)) return false;
+  const j = await r.clone().json().catch(() => ({}));
+  if (!/permission/i.test(String(j.error || ''))) return false;
+  scoreOldAt = Date.now(); return true;
+};
+const comboPts = (base, cmb) => Math.min(PTS_MAX, Math.round(Math.pow(base, Math.max(1, cmb))));
 const SPAWN_W = [0.34, 0.3, 0.22, 0.14];
 const FRUITS = [
   { name: 'Kirsche',      base: '#e0253f', light: '#ff7385', dark: '#860b22' },
@@ -3536,6 +3559,7 @@ for (let i = 0; i < 40; i++) AMB.push({ x: Math.random(), y: Math.random(), z: 0
    7. SPIELZUSTAND
    ===================================================================== */
 let state = 'menu';            // menu | playing | paused | ending | over
+let basePts = 0;   // Grundpunkte der Runde (Wert × Combo, ohne Potenz): Rundenbonus in Münzen und Punkte-Erfolge rechnen damit – wie vor der Potenz-Regel
 let score = 0, shownScore = 0, shownBest = -1, best = parseInt(Store.get(KEY_BEST, '0'), 10) || 0, bestAtStart = 0, hsSaid = false;
 let current = 0, next = 1, maxTier = 0;
 let hudChainTier = -1;
@@ -3820,7 +3844,7 @@ const ACHIEVEMENTS = [
   { id: 'merges_10', tier: 1, name: 'Warm geworden', desc: 'Schaffe 10 Fusionen.', stat: 'merges', goal: 10 },
   { id: 'first_orange', tier: 1, name: 'Orangen-Zeit', desc: 'Erschaffe eine Orange.', stat: 'm3', goal: 1 },
   { id: 'games_3', tier: 1, name: 'Dreierpack', desc: 'Spiele 3 Runden.', stat: 'games', goal: 3 },
-  { id: 'score_500', tier: 1, name: 'Fünfhundert', desc: 'Erreiche 500 Punkte in einer Runde.', stat: 'score_best', goal: 500 },
+  { id: 'score_500', tier: 1, name: 'Fünfhundert', desc: 'Erreiche 500 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 500 },
   { id: 'first_pear', tier: 1, name: 'Birnenstark', desc: 'Erschaffe eine Birne.', stat: 'm5', goal: 1 },
   { id: 'pw_swap_1', tier: 1, name: 'Tauschbörse', desc: 'Benutze das Power-up Tauschen.', stat: 'pw_swap', goal: 1 },
   { id: 'daily_first', tier: 1, name: 'Tagesgast', desc: 'Spiele eine Tages-Challenge.', stat: 'daily_played', goal: 1 },
@@ -3828,7 +3852,7 @@ const ACHIEVEMENTS = [
   // 2 Leicht
   { id: 'merges_100', tier: 2, name: 'Fusions-Fan', desc: 'Schaffe 100 Fusionen.', stat: 'merges', goal: 100 },
   { id: 'games_10', tier: 2, name: 'Stammgast', desc: 'Spiele 10 Runden.', stat: 'games', goal: 10 },
-  { id: 'score_2000', tier: 2, name: 'Zweitausender', desc: 'Erreiche 2.000 Punkte in einer Runde.', stat: 'score_best', goal: 2000 },
+  { id: 'score_2000', tier: 2, name: 'Zweitausender', desc: 'Erreiche 2.000 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 2000 },
   { id: 'first_pineapple', tier: 2, name: 'Ananas-Alarm', desc: 'Erschaffe eine Ananas.', stat: 'm7', goal: 1 },
   { id: 'oranges_25', tier: 2, name: 'Orangen-Plantage', desc: 'Erschaffe 25 Orangen.', stat: 'm3', goal: 25 },
   { id: 'pears_10', tier: 2, name: 'Birnenbaum', desc: 'Erschaffe 10 Birnen.', stat: 'm5', goal: 10 },
@@ -3839,11 +3863,11 @@ const ACHIEVEMENTS = [
   { id: 'daily_3', tier: 2, name: 'Dranbleiber', desc: 'Spiele an 3 Tagen die Tages-Challenge.', stat: 'daily_played', goal: 3 },
   { id: 'cos_1', tier: 2, name: 'Neuer Look', desc: 'Besitze dein erstes Cosmetic.', stat: 'cos_owned', goal: 1 },
   { id: 'records_3', tier: 2, name: 'Rekordjäger', desc: 'Stelle 3 Mal einen neuen Rekord auf.', stat: 'records', goal: 3 },
-  { id: 'score_total_20k', tier: 2, name: 'Punktesammler', desc: 'Sammle insgesamt 20.000 Punkte.', stat: 'score_total', goal: 20000 },
+  { id: 'score_total_20k', tier: 2, name: 'Punktesammler', desc: 'Sammle insgesamt 20.000 Grundpunkte (ohne Combo-Potenz).', stat: 'score_total', goal: 20000 },
   // 3 Mittel
   { id: 'merges_1000', tier: 3, name: 'Fusions-Meister', desc: 'Schaffe 1.000 Fusionen.', stat: 'merges', goal: 1000 },
   { id: 'games_50', tier: 3, name: 'Dauergast', desc: 'Spiele 50 Runden.', stat: 'games', goal: 50 },
-  { id: 'score_5000', tier: 3, name: 'Fünftausender', desc: 'Erreiche 5.000 Punkte in einer Runde.', stat: 'score_best', goal: 5000 },
+  { id: 'score_5000', tier: 3, name: 'Fünftausender', desc: 'Erreiche 5.000 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 5000 },
   { id: 'first_melon', tier: 3, name: 'Melonen-Moment', desc: 'Erschaffe eine Melone.', stat: 'm8', goal: 1 },
   { id: 'pineapples_10', tier: 3, name: 'Ananas-Farm', desc: 'Erschaffe 10 Ananas.', stat: 'm7', goal: 10 },
   { id: 'combo_5', tier: 3, name: 'Combo-König', desc: 'Schaffe eine 5er-Combo.', stat: 'combo_max', goal: 5 },
@@ -3859,7 +3883,7 @@ const ACHIEVEMENTS = [
   // 4 Schwer
   { id: 'merges_5000', tier: 4, name: 'Fusions-Großmeister', desc: 'Schaffe 5.000 Fusionen.', stat: 'merges', goal: 5000 },
   { id: 'games_200', tier: 4, name: 'Glas-Veteran', desc: 'Spiele 200 Runden.', stat: 'games', goal: 200 },
-  { id: 'score_10000', tier: 4, name: 'Zehntausender', desc: 'Erreiche 10.000 Punkte in einer Runde.', stat: 'score_best', goal: 10000 },
+  { id: 'score_10000', tier: 4, name: 'Zehntausender', desc: 'Erreiche 10.000 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 10000 },
   { id: 'first_watermelon', tier: 4, name: 'Wassermelone!', desc: 'Erschaffe eine Wassermelone.', stat: 'm9', goal: 1 },
   { id: 'melons_10', tier: 4, name: 'Melonenfeld', desc: 'Erschaffe 10 Melonen.', stat: 'm8', goal: 10 },
   { id: 'combo_7', tier: 4, name: 'Siebener-Kette', desc: 'Schaffe eine 7er-Combo.', stat: 'combo_max', goal: 7 },
@@ -3872,7 +3896,7 @@ const ACHIEVEMENTS = [
   { id: 'crate_rare_3', tier: 4, name: 'Glückspilz', desc: 'Finde 3 seltene Schätze in Kisten (Episch oder besser).', stat: 'crate_rare', goal: 3 },
   // 5 Sehr schwer
   { id: 'merges_25000', tier: 5, name: 'Fusions-Legende', desc: 'Schaffe 25.000 Fusionen.', stat: 'merges', goal: 25000 },
-  { id: 'score_20000', tier: 5, name: 'Zwanzigtausender', desc: 'Erreiche 20.000 Punkte in einer Runde.', stat: 'score_best', goal: 20000 },
+  { id: 'score_20000', tier: 5, name: 'Zwanzigtausender', desc: 'Erreiche 20.000 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 20000 },
   { id: 'watermelons_10', tier: 5, name: 'Melonen-Magnat', desc: 'Erschaffe 10 Wassermelonen.', stat: 'm9', goal: 10 },
   { id: 'bursts_10', tier: 5, name: 'Platzregen', desc: 'Lass 10 Mal zwei Wassermelonen platzen.', stat: 'bursts', goal: 10 },
   { id: 'daily_wins_5', tier: 5, name: 'Tagessieger', desc: 'Gewinne 5 Tages-Challenges (Platz 1).', stat: 'daily_wins', goal: 5 },
@@ -3881,7 +3905,7 @@ const ACHIEVEMENTS = [
   { id: 'cos_30', tier: 5, name: 'Modeikone', desc: 'Besitze 30 Cosmetics.', stat: 'cos_owned', goal: 30 },
   { id: 'crates_100', tier: 5, name: 'Kistenkönig', desc: 'Öffne 100 Kisten.', stat: 'crates_opened', goal: 100 },
   // 6 Extrem (je ein Special-Cosmetic)
-  { id: 'score_50000', tier: 6, name: 'Fruchtgott', desc: 'Erreiche 50.000 Punkte in einer Runde.', stat: 'score_best', goal: 50000, cosmetic: 'title_mythos' },
+  { id: 'score_50000', tier: 6, name: 'Fruchtgott', desc: 'Erreiche 50.000 Grundpunkte (ohne Combo-Potenz) in einer Runde.', stat: 'score_best', goal: 50000, cosmetic: 'title_mythos' },
   { id: 'bursts_300', tier: 6, name: 'Melonen-Feuerwerk', desc: 'Lass 300 Mal zwei Wassermelonen platzen.', stat: 'bursts', goal: 300, cosmetic: 'fusionFx_mythos' },
   { id: 'daily_modes_110', tier: 6, name: 'Alle Modi', desc: 'Spiele alle 110 Challenge-Modi.', stat: 'daily_modes', goal: 110, cosmetic: 'voice_mythos' },
   { id: 'daily_streak_100', tier: 6, name: 'Hundert Tage', desc: 'Spiele die Tages-Challenge 100 Tage hintereinander.', stat: 'daily_streak', goal: 100, cosmetic: 'frame_mythos' },
@@ -5281,7 +5305,7 @@ function step(dt) {
   if (grace === 1) graceT += dt;
   const target = maxOver > 0 ? 0.55 + 0.45 * Math.min(1, maxOver / Mx.over) : (grace === 1 ? 0 : near * 0.45);
   warnLevel += (target - warnLevel) * Math.min(1, dt * 8);
-  if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) { comboCount = 0; flushChainSay(); } }
+  if (comboTimer > 0) { comboTimer -= dt; if (comboTimer <= 0) flushChainSay(); }   // nur noch die Ansage: die Combo selbst endet erst mit dem nächsten Wurf (tryDrop)
   if (maxOver > 0) {
     warnBeep -= dt;
     if (warnBeep <= 0) { const u = Math.min(1, maxOver / Mx.over); Sound.warn(u); haptic(8); warnBeep = 0.5 - 0.25 * u; }
@@ -5344,24 +5368,20 @@ function recoil(circles, tier, skip) {
 function finishMerge(m) {
   const a = m.a, b = m.b, t = a.tier;
   const x = (m.ax + m.bx) * 0.5, y = (m.ay + m.by) * 0.5;
-  /* Combo = echte Kettenreaktion (Entscheidung 09.12.2026): Es zählt nur die Abstammung. Jede Fusion hat die Kettenlänge 1 –
-     außer eine der beiden Früchte ist selbst gerade erst aus einer Fusion entstanden (höchstens CHAIN_WINDOW Sekunden alt): dann
-     ist sie das nächste Glied ihrer Kette (Länge + 1). Eine gerade geworfene Frucht beginnt immer bei 1. Fusionen, die nur
-     zufällig zur selben Zeit woanders im Glas passieren, hängen sich nicht mehr an – schnelles Werfen erzeugt also keinen
-     Multiplikator, eine geplante Treppe (Kirsche → Erdbeere → Traube → …) schon. */
-  const direct = a.fresh || b.fresh;
-  const ga = simT - a.gt <= CHAIN_WINDOW ? a.gen : 0, gb = simT - b.gt <= CHAIN_WINDOW ? b.gen : 0;
+  /* Combo = alle Fusionen eines Zugs (Entscheidung 11.12.2026, ersetzt die Abstammungs-Kette vom 09.12.2026): Die Combo beginnt mit
+     dem Wurf und endet erst mit dem nächsten Wurf – kein Zeitfenster mehr. Jede Fusion bis dahin zählt eins höher (comboCount),
+     ihre Punkte sind Grundwert hoch Combo (comboPts). Wer wartet, bis das Glas ausreagiert hat, behält die Combo; wer sofort
+     weiterwirft, beendet sie. Die Münzen je Fusion und der Rundenbonus rechnen weiter linear (lin, basePts). */
   freeBody(a); freeBody(b);
-  const cmb = direct ? 1 : Math.max(ga, gb) + 1;
-  if (cmb >= comboCount || comboTimer <= 0) comboCount = cmb;   // Anzeige/Ansage: die längste gerade laufende Kette
-  comboTimer = COMBO_WINDOW;
-  let pts, nt;
+  const cmb = ++comboCount;      // die wievielte Fusion dieses Zugs
+  comboTimer = COMBO_WINDOW;     // nur für Ansage und „Glas kommt zur Ruhe“
+  let pts, nt, lin;
   if (t < 9) {
     nt = t + 1;
     const nb = spawnBody(nt, x, y, m.vx * 0.35, m.vy * 0.35 - 40, true);
     if (nb) { nb.landed = true; nb.surprise = 0.7; nb.pull = PULL_TIME; nb.gen = cmb; nb.gt = simT; }
     recoil([[m.ax, m.ay, RADII[t]], [m.bx, m.by, RADII[t]], [x, y, RADII[nt]]], nt, nb);
-    pts = POINTS[nt] * cmb;
+    pts = comboPts(POINTS[nt], cmb); lin = POINTS[nt] * cmb;
     noteTier(nt); announceFruit(nt);
     Stats.add('merges', 1); if (nt === 3 || nt === 5 || nt === 7 || nt === 8 || nt === 9) Stats.add('m' + nt, 1);
     if (cmb === 5) Stats.add('combos5', 1);
@@ -5371,15 +5391,15 @@ function finishMerge(m) {
     Haptics.merge(nt, cmb);
     if (nt === 9) fxFinale(x, y, 'Wassermelone!');
   } else {
-    nt = 9; pts = 100 * cmb;
+    nt = 9; pts = comboPts(100, cmb); lin = 100 * cmb;
     Stats.add('merges', 1); Stats.add('bursts', 1); Stats.max('combo_max', cmb);
     fxMelonBurst(m.ax, m.ay); fxMelonBurst(m.bx, m.by);
     recoil([[m.ax, m.ay, RADII[9] * 1.15], [m.bx, m.by, RADII[9] * 1.15]], 9, null);
     fxMelonFinale(x, y);
   }
-  if (daily) { pts = dailyPoints(pts, nt, cmb); daily.merges++; if (cmb > daily.maxCombo) daily.maxCombo = cmb; }
-  score += pts;
-  if (pts > 0 || !daily) { spawnPopup(x, y - RADII[nt] * 0.2, '+' + pts, nt, cmb); bumpScore(); }
+  if (daily) { pts = Math.min(PTS_MAX, dailyPoints(pts, nt, cmb)); lin = dailyPoints(lin, nt, cmb); daily.merges++; if (cmb > daily.maxCombo) daily.maxCombo = cmb; }
+  score = Math.min(SCORE_MAX, score + pts); basePts += lin;
+  if (pts > 0 || !daily) { spawnPopup(x, y - RADII[nt] * 0.2, '+' + fmt(pts), nt, cmb); bumpScore(); }
   if (cmb >= 2) { showCombo(cmb); noteComboSay(cmb); }
   // Münzen: Fusionen erst ab Apfel, Combo-Bonus dagegen bei jeder Stufe, Extra für Wassermelonen
   let cc = (nt >= 4 ? nt - 3 : 0) + (cmb - 1);
@@ -6315,7 +6335,15 @@ function bindSlider(el, part) {
     updateSoundUi(); preview();
   });
 }
-function setHudScore(v) { elScore.textContent = fmt(v); }
+/* Punktestand im HUD: einzeilig; passt ein langer Wert (z. B. „80,5 Mrd.“ auf einem schmalen Handy) nicht in die Tafel, wird die Schrift
+   passend verkleinert. Gemessen wird nur, wenn sich die Länge des Textes ändert (nicht in jedem Bild des Hochzählens). */
+let hudScoreLen = -1;
+function setHudScore(v) {
+  const t = fmt(v); elScore.textContent = t;
+  if (t.length === hudScoreLen) return;
+  hudScoreLen = t.length; elScore.style.fontSize = '';
+  if (t.length > 5) { const cw = elScore.clientWidth, sw = elScore.scrollWidth; if (cw > 0 && sw > cw) elScore.style.fontSize = Math.max(13, Math.floor(parseFloat(getComputedStyle(elScore).fontSize) * cw / sw)) + 'px'; }
+}
 function updateUi(dt) {
   if (shownScore !== score) {
     if (shownScore > score) shownScore = score;
@@ -6365,7 +6393,7 @@ function clearBoard() {
 function reset() {
   clearBoard();
   roundClock0 = clock;
-  score = 0; shownScore = 0; setHudScore(0); bestAtStart = best; hsSaid = false; roundCoins = 0; roundGems = 0; maxTier = 0; tierMade.fill(0); announced.fill(0); cancelFruitSay();
+  score = 0; basePts = 0; shownScore = 0; setHudScore(0); bestAtStart = best; hsSaid = false; roundCoins = 0; roundGems = 0; maxTier = 0; tierMade.fill(0); announced.fill(0); cancelFruitSay();
   heldVisible = true; held.appear = 0; held.x = aimX = W / 2;
   countUp.on = false; goRecord.classList.remove('show');
   if (H !== prefH) { H = prefH; layout(); }
@@ -6399,6 +6427,9 @@ function goToMenu(quiet, keep) {
 function updateMenu() { $('bestStart').textContent = fmt(best); $('menuCoins').textContent = fmt(coins); $('menuGems').textContent = fmt(gems); if (achReady) updateAchBadge(); if (saveReady) Save.menu(); }
 var saveReady = false, prefsReady = false;  // Spielstand- und Konto-Module geladen
 var achReady = false;   // Erfolgs-Modul geladen (Menü wird schon vorher aktualisiert)
+/* Neuer Zug: Wurf oder tatsächlich eingesetztes Power-up (Wunsch 11.12.2026). Die Combo des vorigen Zugs ist damit vorbei;
+   eine noch offene Ansage kommt jetzt. */
+function newTurn() { comboCount = 0; if (comboTimer > 0) { comboTimer = 0; flushChainSay(); } }
 function tryDrop() {
   if (state !== 'playing' || targetMode || cooldown > 0 || !heldVisible || held.appear < 0.6) return;
   if (daily && (daily.done || daily.left === 0)) return;
@@ -6412,6 +6443,7 @@ function tryDrop() {
   if (CosFx.trail || CosFx.trailMod) b.tr = [];
   Sound.drop(); haptic(11, 'ui');
   heldVisible = false; cooldown = COOLDOWN * Mx.cool;
+  newTurn();
   if (daily) { daily.hold = 0; if (daily.left > 0) daily.left--; }
   current = next; next = randomTier();
   drawNext(true);
@@ -6474,7 +6506,7 @@ function showGameOver() {
   const isRecord = score > bestAtStart && score > 0;
   saveBest();
   // Rundenbonus: 1 Münze je 100 Punkte
-  const bonus = Math.floor(score / 100);
+  const bonus = Math.floor(basePts / 100);   // aus den Grundpunkten (ohne Combo-Potenz), sonst gäbe es Millionen Münzen
   if (bonus > 0) { Wallet.earn(Wallet.roundEarn('c', roundCoins, bonus), 0); roundCoins += bonus; }   // über das Runden-Buch: auch der Bonus wird nie doppelt gutgeschrieben
   goScore.textContent = '0'; goCoins.textContent = '+0'; goBest.textContent = fmt(best);
   $('goGems').textContent = '+' + fmt(roundGems); $('goGemRow').classList.toggle('none', roundGems === 0);
@@ -6491,7 +6523,7 @@ function showGameOver() {
 /* Rundenende: Statistik gebündelt in die Geldbörse, Erfolge prüfen, Popups nach kurzer Pause */
 function roundStats(isRecord) {
   Stats.add('games', 1); Stats.add('playtime', Math.max(0, Math.round(clock - roundClock0)));
-  if (!daily) { Stats.add('score_total', score); Stats.max('score_best', score); if (isRecord) Stats.add('records', 1); }
+  if (!daily) { Stats.add('score_total', basePts); Stats.max('score_best', basePts); if (isRecord) Stats.add('records', 1); }   // Punkte-Erfolge: Grundpunkte (die Zähler des Servers sind auf diese Größenordnung gedeckelt)
   Stats.flush();
   Save.end();   // Rundenende: Spielstand löschen (lokal und im Konto)
   setTimeout(() => Ach.flushPopups(), 1400);
@@ -6696,7 +6728,7 @@ const Rank = {
       this.ensureClaim().then(st => { if (st === 'ok' || st === 'norules') { this.sync(); Daily.sync(); } });
       return;
     }
-    const want = { n: this.name, s: best, t: parseInt(Store.get(KEY_BEST_T, '0'), 10) || 0 };
+    const want = { n: this.name, s: Math.min(best, scoreCap()), t: parseInt(Store.get(KEY_BEST_T, '0'), 10) || 0 };   // ältere Regeln nehmen höchstens 100 Mio. an
     const prof = Cosmetics.profile();                  // nur Nicht-Standard-Teile (für andere sichtbar)
     if (prof.nameStyle) want.ns = prof.nameStyle; if (prof.frame) want.fr = prof.frame; if (prof.title) want.ti = prof.title;
     const sent = readJson(KEY_SENT), pk = [want.ns, want.fr, want.ti].join('|');
@@ -6710,7 +6742,8 @@ const Rank = {
       .then(tok => fetch(FB_DB_URL + '/scores/' + encodeURIComponent(this.uid) + '.json?auth=' + encodeURIComponent(tok), {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(want)
       }))
-      .then(r => {
+      .then(async r => {
+        if (!r.ok && want.s > SCORE_MAX_OLD && await scoreDenied(r)) { setTimeout(() => this.sync(), 50); return; }   // Regeln mit der früheren Obergrenze: gekappt noch einmal
         if (r.status === 401) { this.idToken = ''; throw new Error('auth'); }
         if (!r.ok) throw new Error('put ' + r.status);
         this.fails = 0;
@@ -7498,15 +7531,16 @@ const Daily = {
     if (!mine || !(mine.s > 0) || mine.m !== modeForDay(mine.d).title) return;
     if (Date.now() > dayStart(mine.d + 1) + DAILY_GRACE - 60000) return;   // Tag vorbei
     const sent = readJson(KEY_DAILY_SENT);
-    if (sent && sent.d === mine.d && sent.s >= mine.s && sent.n === Rank.name && sent.uid === Rank.uid) return;
+    if (sent && sent.d === mine.d && sent.s >= Math.min(mine.s, scoreCap()) && sent.n === Rank.name && sent.uid === Rank.uid) return;
     const srv = mine.d === this.day && Rank.uid ? this.map[Rank.uid] : null, srvS = srv ? Number(srv.s) || 0 : 0;
-    const want = { n: Rank.name, s: Math.max(mine.s, srvS), t: { '.sv': 'timestamp' } };
+    const want = { n: Rank.name, s: Math.min(Math.max(mine.s, srvS), Math.max(scoreCap(), srvS)), t: { '.sv': 'timestamp' } };   // ältere Regeln: höchstens 100 Mio.
     this.sending = true;
     Rank.token()
       .then(tok => fetch(FB_DB_URL + '/daily/' + mine.d + '/' + encodeURIComponent(Rank.uid) + '.json?auth=' + encodeURIComponent(tok), {
         method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(want)
       }))
-      .then(r => {
+      .then(async r => {
+        if (!r.ok && want.s > SCORE_MAX_OLD && await scoreDenied(r)) { setTimeout(() => this.sync(), 50); return; }
         if (r.status === 401) { Rank.idToken = ''; throw new Error('auth'); }
         if (!r.ok) throw new Error('put ' + r.status);
         this.fails = 0;
@@ -9647,6 +9681,7 @@ function applyUpdate() {
 function openShop() { hideScreen(scrStart); setShopTab('power'); updateShop(); showScreen(scrShop); }
 function closeShop() { resetConfirm(); hideScreen(scrShop); updateMenu(); showScreen(scrStart); maybeShowUpdate(); Ach.flushPopups(); }
 function consume(id) {
+  newTurn();   // ein eingesetztes Power-up beginnt einen neuen Zug: Fusionen danach zählen wieder ab Combo 1
   if (Wallet.useItem(id) && Wallet.rl) { Wallet.rl.u[id]++; Wallet.save(); }
   updateBar(); Stats.add('pw_' + id, 1);
   Save.mark(true); Konto.soon();   // Power-up-Einsatz: sofort sichern
@@ -10424,12 +10459,12 @@ const Cursor = {
    Die Statistik einer Runde (Stats.buf) bleibt bis zum Rundenende im Spielstand und wird erst dann gutgeschrieben.
    ===================================================================== */
 const KEY_GAME = 'fruchtfusion.game';
-const SAVE_VER = 1, SAVE_MAX = 60000;      // Version des Formats, größte Länge von z (Regel in der Datenbank)
+const SAVE_VER = 2, SAVE_MAX = 60000;   // v2 (11.12.2026): + basePts; v1-Stände werden weiter gelesen (basePts = Punktestand, damals linear)      // Version des Formats, größte Länge von z (Regel in der Datenbank)
 const SAVE_EVERY = 1.0, SAVE_GAP = 0.25;   // lokal: spätestens jede Sekunde, nach Änderungen frühestens nach 0,25 s (Wurf, Power-up, Extra-Leben: sofort)
 const SAVE_F = ['ver', 'H', 'score', 'current', 'next', 'maxTier', 'cooldown', 'heldVisible', 'aimX', 'heldX', 'heldAppear', 'heldBlink',
   'comboCount', 'comboTimer', 'simT', 'warnLevel', 'overMax', 'warnBeep', 'grace', 'graceDelay', 'lineClearT', 'graceT', 'jarSafeT', 'aboveT', 'aboveGap',
   'revives', 'reviveT', 'calmT', 'slowT', 'acc', 'roundCoins', 'roundGems', 'bestAtStart', 'hsSaid', 'elapsed', 'WARN_Y', 'st', 'blastN',
-  'sayCombo', 'sayTier', 'rankSaid', 'bannerOn', 'bannerT', 'nb', 'nm'];
+  'sayCombo', 'sayTier', 'rankSaid', 'bannerOn', 'bannerT', 'nb', 'nm', 'basePts'];   // neue Felder nur hinten anhängen (v1 = ohne das letzte)
 const SAVE_D = ['t', 'left', 'merges', 'maxCombo', 'reachMs', 'hold', 'quakeT', 'settle', 'windNow', 'done', 'lastSec', 'quakes', 'twin', 'rand', 'best', 'lastTry'];
 const SAVE_BF = 22, SAVE_MF = 9;           // Zahlen je Frucht / je laufender Fusion
 /* Zufällige Kennung (Runde, Sitzung, Gerät). Nie aus Math.random: die Zufallsfolge der Spiellogik bleibt unberührt. */
@@ -10464,15 +10499,17 @@ const Save = {
   /* Stand prüfen und zerlegen; wirft bei allem, was nicht exakt passt (dann gilt der Stand als unbrauchbar) */
   parse(g) {
     const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
-    if (!g || typeof g !== 'object' || g.v !== SAVE_VER || typeof g.id !== 'string' || !/^[A-Za-z0-9]{6,24}$/.test(g.id) || typeof g.z !== 'string' || g.z.length > SAVE_MAX || !int(g.n, 0, 1e9)) throw new Error('save');
+    if (!g || typeof g !== 'object' || (g.v !== 1 && g.v !== SAVE_VER) || typeof g.id !== 'string' || !/^[A-Za-z0-9]{6,24}$/.test(g.id) || typeof g.z !== 'string' || g.z.length > SAVE_MAX || !int(g.n, 0, 1e9)) throw new Error('save');
     const o = JSON.parse(g.z), f = f64Unpack(String(o.f));
     for (let i = 0; i < f.length; i++) if (!Number.isFinite(f[i])) throw new Error('save');
-    const S = {}; SAVE_F.forEach((k, i) => { S[k] = f[i]; });
-    let p = SAVE_F.length;
-    if (f.length < p + 20 + SAVE_D.length || S.ver !== SAVE_VER || !int(S.nb, 0, MAX_BODIES) || !int(S.nm, 0, 64)) throw new Error('save');
+    const F = g.v === 1 ? SAVE_F.slice(0, SAVE_F.length - 1) : SAVE_F;
+    const S = {}; F.forEach((k, i) => { S[k] = f[i]; });
+    if (g.v === 1) S.basePts = S.score;
+    let p = F.length;
+    if (f.length < p + 20 + SAVE_D.length || S.ver !== g.v || !int(S.nb, 0, MAX_BODIES) || !int(S.nm, 0, 64)) throw new Error('save');
     if (f.length !== p + 20 + SAVE_D.length + S.nb * SAVE_BF + S.nm * SAVE_MF) throw new Error('save');
     if (!int(S.current, 0, 9) || !int(S.next, 0, 9) || !int(S.maxTier, 0, 9) || !int(S.grace, 0, 2) || !int(S.revives, 0, REVIVE_PRICES.length) || !int(S.st, 0, 2)) throw new Error('save');
-    if (!(S.H >= 300 && S.H <= 900) || !(S.score >= 0) || !(S.roundCoins >= 0) || !(S.roundGems >= 0) || !(S.elapsed >= 0)) throw new Error('save');
+    if (!(S.H >= 300 && S.H <= 900) || !(S.score >= 0) || !(S.roundCoins >= 0) || !(S.roundGems >= 0) || !(S.elapsed >= 0) || !(S.basePts >= 0)) throw new Error('save');
     const tm = p; p += 10; const an = p; p += 10;
     const D = {}; SAVE_D.forEach((k, i) => { D[k] = f[p + i]; }); p += SAVE_D.length;
     const b0 = p, m0 = p + S.nb * SAVE_BF;
@@ -10495,7 +10532,7 @@ const Save = {
       comboCount, comboTimer, simT, warnLevel, overMax, warnBeep, grace, graceDelay, lineClearT, graceT, jarSafeT, aboveT, aboveGap,
       revives, reviveT: state === 'revive' ? reviveT : rev ? this.afterT : 0, calmT, slowT, acc, roundCoins, roundGems, bestAtStart, hsSaid: hsSaid ? 1 : 0,
       elapsed: Math.max(0, clock - roundClock0), WARN_Y, st, blastN, sayCombo: chainSay.combo, sayTier: chainSay.tier,
-      rankSaid: rs === null || rs === undefined ? -1 : rs === Infinity ? 1e9 : rs, bannerOn: banner.on ? 1 : 0, bannerT: banner.t, nb: bodies.length, nm: merges.length };
+      rankSaid: rs === null || rs === undefined ? -1 : rs === Infinity ? 1e9 : rs, bannerOn: banner.on ? 1 : 0, bannerT: banner.t, nb: bodies.length, nm: merges.length, basePts };
     const f = SAVE_F.map(k => V[k]);
     for (let i = 0; i < 10; i++) f.push(tierMade[i]);
     for (let i = 0; i < 10; i++) f.push(announced[i]);
@@ -10633,7 +10670,7 @@ const Save = {
     daily = P.mode ? { day: g.d, mode: P.mode, goal: P.mode.goal, lastTry: !!P.D.lastTry } : null;
     applyMode(daily ? daily.mode.m : null);
     clearBoard(); hideToast(); Voice.clear(); cancelFruitSay(); Rank.roundStart();
-    score = S.score; shownScore = score; bestAtStart = S.bestAtStart; hsSaid = !!S.hsSaid; roundCoins = S.roundCoins; roundGems = S.roundGems; maxTier = S.maxTier;
+    score = S.score; basePts = S.basePts; shownScore = score; bestAtStart = S.bestAtStart; hsSaid = !!S.hsSaid; roundCoins = S.roundCoins; roundGems = S.roundGems; maxTier = S.maxTier;
     for (let i = 0; i < 10; i++) { tierMade[i] = f[P.tm + i]; announced[i] = f[P.an + i] ? 1 : 0; }
     chainSay.combo = S.sayCombo; chainSay.tier = S.sayTier;
     current = S.current; next = S.next; cooldown = S.cooldown; heldVisible = !!S.heldVisible; aimX = S.aimX; held.x = S.heldX; held.appear = S.heldAppear; held.blink = S.heldBlink;
@@ -10691,8 +10728,11 @@ const Save = {
   },
   /* Hauptmenü: Knopf „Fortsetzen“ mit Modus und Punktestand */
   info(g) {
-    if (!g.m) return 'Klassisch · ' + fmt(g.s) + (g.s === 1 ? ' Punkt' : ' Punkte');
     const mode = MODES[g.i], kind = mode ? mode.goal.kind : 'pts';
+    let sc = g.s;   // g.s ist für die Datenbank auf 1 Mrd. begrenzt: den echten Punktestand aus dem Stand lesen
+    if (!g.m || kind === 'pts') { try { sc = this.parse(g).S.score; } catch (e) { /* bleibt g.s */ } }
+    if (!g.m) return 'Klassisch · ' + fmt(sc) + (sc === 1 ? ' Punkt' : ' Punkte');
+    if (kind === 'pts') return 'Challenge · ' + fmt(sc) + (sc === 1 ? ' Punkt' : ' Punkte');
     return 'Challenge · ' + (kind === 'time' ? fmtMs(g.s) : kind === 'combo' ? 'Combo x' + fmt(g.s) : fmt(g.s) + (kind === 'merges' ? ' Fusionen' : g.s === 1 ? ' Punkt' : ' Punkte'));
   },
   menu() {

@@ -212,6 +212,11 @@ rules.rules.prefs = { $uid: {
   wd: { $d: { '.validate': "$d.matches(/^[A-Za-z0-9]{8,24}$/) && newData.hasChildren(['k', 't'])", k: idRule(6, 16), t: { '.validate': 'newData.val() === now' }, $other: { '.validate': false } } },
   $other: { '.validate': false }
 } };
+/* Bestenlisten (scores, daily): Obergrenze des Punktestands aus SCORE_MAX (Combo-Punkte als Potenz, 11.12.2026; vorher 100 Mio.) */
+const SCORE_MAX = +(html.match(/SCORE_MAX = (\d+)/) || [])[1];
+if (!(SCORE_MAX >= 100000000 && SCORE_MAX <= 9007199254740991)) throw new Error('SCORE_MAX nicht gefunden');
+const scoreRule = { '.validate': 'newData.isNumber() && newData.val() >= 0 && newData.val() <= ' + SCORE_MAX + ' && (!data.exists() || newData.val() >= data.val())' };
+rules.rules.scores.$uid.s = scoreRule; rules.rules.daily.$day.$uid.s = scoreRule;
 const prof = sl => ({ '.validate': "newData.isString() && root.child('catalog').child('items').child(newData.val()).child('s').val() === '" + sl + "' && root.child('wallets').child($uid).child('cosmetics').child('owned').child(newData.val()).val() === true" });
 Object.assign(rules.rules.scores.$uid, { ns: prof('nameStyle'), fr: prof('frame'), ti: prof('title') });
 fs.writeFileSync(rulesPath, JSON.stringify(rules, null, 2) + '\n');
