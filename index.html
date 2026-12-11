@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.11-91">
+<meta name="app-version" content="2026.12.11-92">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -513,6 +513,25 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .tab.on{background:linear-gradient(180deg,#ffd65c,#ff861c);color:#fff;border-color:var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 2px 0 var(--ink)}
 .dInfo{flex:none;min-height:18px;margin:4px 2px 0;font-size:13.5px;font-weight:600;color:#e6dcff;line-height:1.3;text-wrap:balance}
 .dInfo b{color:var(--gold);text-shadow:0 1.5px 0 var(--ink)}
+/* Challenge: Belohnungen je Platz (Münzen und Kisten) */
+.dInfo.rew{display:flex;flex-direction:column;gap:5px}
+.dRewLead{font-size:12.5px}
+.dRew{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.dRewCell{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;column-gap:6px;row-gap:1px;min-width:0;padding:4px 5px 5px;border-radius:min(12px,var(--uRad,999px));background:rgba(20,8,70,.38);box-shadow:inset 0 2px 0 rgba(0,0,0,.22);color:#fff;font-size:13px;font-weight:700;line-height:1.1}
+.dRewCell .medal{grid-row:1/3;width:20px;height:20px;font-size:11px;border-width:2px}
+.dRewV{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dRewV .ci{width:14px;height:14px;flex:none}.dRewK{width:15px;height:15px;flex:none;color:#ffcf7a}
+.dRewFew{font-size:11.5px;font-weight:600;opacity:.9}
+/* schmale oder niedrige Handys: kleiner, Überschrift und Hinweis entfallen (sonst rutscht „Spielen“ aus dem Fenster) */
+@media (max-width:350px),(max-height:560px){
+  html:not(.pc) .dRewLead,html:not(.pc) .dRewFew{display:none}
+  html:not(.pc) .dRewCell{column-gap:5px;padding:2px 3px 3px;font-size:11.5px}
+  html:not(.pc) .dRewCell .medal{width:17px;height:17px;font-size:10px}
+  html:not(.pc) .dRewV .ci{width:11px;height:11px}html:not(.pc) .dRewK{width:12px;height:12px}
+  html:not(.pc) .dInfo.rew{gap:3px}
+}
+/* PC: Medaille, Münzen und Kisten in einer Zeile */
+.pc .dRewCell{display:flex;justify-content:center;gap:3px 9px;font-size:15px;padding:6px 8px 7px}.pc .dRewCell .medal{width:22px;height:22px;font-size:12px}.pc .dRewV .ci,.pc .dRewK{width:17px;height:17px}.pc .dRewLead{font-size:14px}
 .dailyPanel .rankList{flex:1 20 auto;min-height:84px}
 .dBtns{flex:none;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:10px;margin-top:12px}
 .dBtns .cb{margin:0;padding:0 10px 3px}
@@ -752,6 +771,13 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .demoChip{display:inline-flex;flex-direction:column;align-items:center;padding:4px 12px 6px}
 .demoChip b{font-size:20px;text-shadow:var(--ts-s)}.demoChip small{font-size:11px;color:var(--gold)}
 .cosProfDemo{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;padding:8px 6px}
+/* Pack testen: Trail und Fusions-Effekt nebeneinander in kleineren Bühnen (die Module zeichnen in die Höhe ihres Rahmens) */
+.cosDuo{flex:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;width:100%}
+.cosDuo.one{grid-template-columns:minmax(0,1fr)}
+.cosDuoCell{position:relative;min-width:0}
+.cosDuo .trStage,.cosDuo .fxStage{height:170px;margin:0}
+.cosDuoLbl{position:absolute;right:8px;bottom:8px;padding:2px 9px 3px;border-radius:min(10px,var(--uRad,999px));background:rgba(20,8,70,.62);color:#fff;font-size:12px;font-weight:700;pointer-events:none}
+.pc .cosDuo .trStage,.pc .cosDuo .fxStage{height:220px}
 .cosProfCard{padding:12px 10px;border-radius:20px;background:linear-gradient(180deg,#3a1f8f,#1b1560);border:3px solid var(--ink);box-shadow:inset 0 2px 0 rgba(255,255,255,.18)}
 .rRow.dark{background:linear-gradient(180deg,#5a3fd0,#3a24a0);color:#fff;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 var(--ink)}
 .rRow.dark .nm small{color:#cdbfff}
@@ -773,6 +799,12 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
   #cosmList .cosNav .cosChip{padding:0 2px 2px;font-size:12.5px}#cosmList .cosNav .cosChip:not(.on){padding:0 4.5px 2px}.cosSort{padding:0 8px 1px 6px;font-size:12px}.cosSlotRow.tile .cosSlotTx small{font-size:10.5px;letter-spacing:.03em}.cosSlotRow.tile .cosSlotTx b{font-size:14px}}
 @media (max-width:374px){#cosmList .cosNav .cosChip{font-size:12px}#cosmList .cosNav .cosChip:not(.on){padding:0 4px 2px}#cosmList .cosNav .cosChip.on{padding:0 5.5px 2px}}
 @media (max-height:700px){.cosScene{height:170px}.cosTitleH{font-size:21px}}
+/* niedrige Fenster: Knöpfe der Vorschau kompakter, damit die Vorschau selbst sichtbar bleibt (bei 320 × 460 blieben ihr im Pack sonst 4 px) */
+@media (max-height:600px){
+  .cosActions{gap:6px}.cosActions .cb{min-height:44px;font-size:19px;white-space:nowrap}.cosActions .cb.small{min-height:36px;font-size:15px}
+  .cosActions .cb .price{font-size:16px;padding:1px 8px 2px 5px}.cosHint{font-size:12.5px;line-height:1.2}.cosPackCalc{font-size:13.5px;line-height:1.25}
+  .cosPanel{padding-bottom:12px}.cosStage{margin-bottom:8px}#cosSlotName{display:none}
+}
 
 /* ---------- Erfolge ---------- */
 .playRec{position:absolute;top:-14px;right:18px;z-index:2;display:flex;align-items:center;gap:5px;padding:3px 11px 4px 8px;border-radius:13px;background:linear-gradient(#4b2fa8,#2c1a6e);border:3px solid var(--ink);
@@ -1527,6 +1559,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .cosPanel{width:min(100%,620px)}
 .pc .cosScene{max-width:440px;height:280px}
 .pc .cosActions{width:min(100%,400px);align-self:center}
+@media (max-height:760px){   /* PC, niedriges Fenster: Knöpfe nebeneinander statt untereinander */
+  .pc .cosActions{flex-direction:row;flex-wrap:wrap;justify-content:center;width:100%}.pc .cosActions>p{flex:1 0 100%}.pc .cosActions .cb{flex:1 1 0;min-width:0;white-space:nowrap}
+}
 @media (hover:hover){.pc .cosCard:hover,.pc .cosPack:hover,.pc .cosSlotRow:hover{transform:translateY(-3px)}.pc .cosChip:hover,.pc .cosSubChip:hover,.pc .cosSort:hover,.pc .cosBack:hover{filter:brightness(1.12)}
   .pc #cosmList .cosNav .cosChip:not(.on):hover,.pc .cosSeg button:not(.on):hover{background:rgba(255,255,255,.1);color:#fff;filter:none}}
 
@@ -3692,7 +3727,7 @@ const COSMETIC_PACKS = [];
 })();
 
 /* --- COSMETICS WELLE 1 (Bauplan und Regeln: COSMETICS_WELLE1.md) ---
-   Themen mit Rarität; Item-ID = <slot>_<key>; Pack-Mitgliedschaft nur über packId der Items (PACK_SLOTS legt fest, welche Slots im Pack sind). */
+   Themen mit Rarität; Item-ID = <slot>_<key>; Pack-Mitgliedschaft nur über packId der Items (PACK_THEMES: Themen mit Pack; jedes Pack enthält alle Teile seines Themas). */
 const COSMETIC_THEMES = {
   zucker: { name: 'Zuckerwatte', rarity: 'common' }, retro: { name: 'Retro-Arcade', rarity: 'common' },
   eis: { name: 'Eiskristall', rarity: 'common' }, dschungel: { name: 'Dschungel', rarity: 'common' },
@@ -3702,15 +3737,10 @@ const COSMETIC_THEMES = {
   mythos: { name: 'Mythos', rarity: 'mythic' }
 };
 const THEME_KEYS = Object.keys(COSMETIC_THEMES);
-const PACK_SLOTS = {
-  zucker: ['fruitSkin', 'glass', 'background', 'fusionFx', 'ui', 'sfx', 'title'],
-  retro: ['fruitSkin', 'glass', 'fusionFx', 'ui', 'music', 'sfx', 'voice', 'nameStyle'],
-  tiefsee: ['fruitSkin', 'glass', 'background', 'trail', 'music', 'sfx', 'frame', 'title'],
-  sakura: ['fruitSkin', 'background', 'fusionFx', 'trail', 'music', 'voice', 'frame', 'title'],
-  neon: ['fruitSkin', 'glass', 'background', 'fusionFx', 'trail', 'ui', 'music', 'nameStyle', 'frame'],
-  vulkan: ['fruitSkin', 'glass', 'background', 'fusionFx', 'trail', 'voice', 'nameStyle'],
-  weltall: ['fruitSkin', 'glass', 'background', 'fusionFx', 'trail', 'music', 'voice', 'nameStyle', 'frame', 'title']
-};
+/* Themen mit Pack. Ein Pack enthält ALLE Teile seines Themas – jeden Slot, in dem es ein Item des Themas gibt (seit 11.12.2026, -92;
+   vorher nur eine Auswahl je Pack: dem Zuckerwatte-Pack fehlten z. B. Trail, Namensstil und Rahmen). Noch versteckte Audio-Teile
+   erscheinen von selbst im Pack, sobald sie fertig sind. */
+const PACK_THEMES = ['zucker', 'retro', 'tiefsee', 'sakura', 'neon', 'vulkan', 'weltall'];
 /* Objektnamen je Stufe (Zusatz 03): Standard = echte Früchte. Ein Frucht-Skin hat data.stageNames im selben Format;
    Skins mit gleichen Namen teilen sich die Ansagen (Namensset „default“), andere bekommen eigene Sätze. */
 const STAGE_NAMES_DEFAULT = [
@@ -3727,7 +3757,7 @@ const skinNameset = it => { const sn = it && it.data && it.data.stageNames; retu
 /* Mythos-Specials: Quelle je Slot (achievement = Extrem-Erfolg, crate = Kisten-Special-Pool) */
 const MYTHOS_OBTAIN = { fruitSkin: 'achievement', fusionFx: 'achievement', nameStyle: 'achievement', frame: 'achievement', title: 'achievement', voice: 'achievement',
   glass: 'crate', background: 'crate', trail: 'crate', music: 'crate', sfx: 'crate' };
-Object.keys(PACK_SLOTS).forEach(k => COSMETIC_PACKS.push({ id: 'pack_' + k, name: COSMETIC_THEMES[k].name + '-Pack', rarity: COSMETIC_THEMES[k].rarity, theme: k }));
+PACK_THEMES.forEach(k => COSMETIC_PACKS.push({ id: 'pack_' + k, name: COSMETIC_THEMES[k].name + '-Pack', rarity: COSMETIC_THEMES[k].rarity, theme: k }));
 /* Eine Kategorie anlegen: names = { themeKey: 'Name' }, data = { themeKey: {…} } (optional, z. B. stageNames).
    Renderer kommen aus cosmetics/<slot>.js (mod: true). Das Dev-Testitem des Slots entfällt. */
 function addWelle1(slot, names, data) {
@@ -3735,7 +3765,7 @@ function addWelle1(slot, names, data) {
   Object.keys(names).forEach(k => {
     const T = COSMETIC_THEMES[k], it = { id: slot + '_' + k, slot, name: names[k], rarity: T.rarity, theme: k, mod: true,
       obtain: k === 'mythos' ? MYTHOS_OBTAIN[slot] : 'shop', data: (data && data[k]) || {} };
-    if ((PACK_SLOTS[k] || []).includes(slot)) it.packId = 'pack_' + k;
+    if (PACK_THEMES.includes(k)) it.packId = 'pack_' + k;
     if (AUDIO_READY[slot] && !AUDIO_READY[slot].includes(k)) it.hidden = true;
     COSMETICS_CATALOG.push(it);
   });
@@ -3948,14 +3978,14 @@ const CRATE_LIMITS = {
   gems: { common: 1, rare: 3, epic: 9, legendary: 35, mythic: 180 },              // höchstens so viele Juwelen je Kiste
   hourMs: 3 * 3600000, hourStack: 3,                                               // Zeit-Kiste: alle 3 Stunden eine (Entscheidung 09.12.2026, vorher stündlich), höchstens 3 gestapelt
   grantCap: 10, grantRate: 1 / 600,                                                // nur noch für ältere Server-Regeln: 10 auf einmal, 1 je 10 Minuten
-  grantEpoch: 1793491200000, grantDay: 4, grantSlack: 30                           // Obergrenze je Konto insgesamt, siehe crateGrantCap (Epoch = 01.11.2026 UTC)
+  grantEpoch: 1793491200000, grantDay: 20, grantSlack: 30                          // Obergrenze je Konto insgesamt, siehe crateGrantCap (Epoch = 01.11.2026 UTC)
 };
 /* Grenzen vor der Erhöhung vom 10.12.2026 (ab Episch stärker steigend): Lehnt ein Server mit älteren Regeln eine Öffnung ab, deren Fund darüber
    liegt, wird der Fund einmal auf diese Grenze gekürzt (gleiche Endstufe, gleiche Art) statt verworfen – siehe Wallet.push. */
 const CRATE_LIMITS_PREV = { coins: { common: 120, rare: 300, epic: 750, legendary: 1900, mythic: 5000 }, gems: { common: 1, rare: 3, epic: 7, legendary: 16, mythic: 40 } };
 /* Kisten aus Challenge und Erfolgen kommen sofort in den Vorrat (Entscheidung 09.12.2026: kein Warten mehr, nur die Gratis-Kiste braucht ihre
    3 Stunden). Schutz der Regeln ist seitdem eine Obergrenze für das ganze Konto statt eines Zeit-Budgets: alle Erfolgs-Kisten zusammen
-   + grantDay je Tag seit grantEpoch (mehr als Platz 1 der Tages-Challenge gibt es nicht) + grantSlack. Ehrlich ist das nie zu erreichen. */
+   + grantDay je Tag seit grantEpoch (= Kisten für Platz 1 der Tages-Challenge, mehr gibt es am Tag nicht; seit 11.12.2026 sind das 20, vorher 4) + grantSlack. Ehrlich ist das nie zu erreichen. */
 function crateGrantBase() { return ACHIEVEMENTS.reduce((a, x) => a + ((ERFOLG_REWARDS[x.tier] || {}).crates || 0), 0) + CRATE_LIMITS.grantSlack; }
 function crateGrantCap(now) { return crateGrantBase() + Math.floor(Math.max(0, now - CRATE_LIMITS.grantEpoch) / 86400000) * CRATE_LIMITS.grantDay; }
 /* Inhalt je Endstufe: drops = genau ein Fund (Gewicht w relativ; Menge min..max; cosmetic: Rarität nach Gewicht, nur kaufbare,
@@ -4143,6 +4173,14 @@ const CosMods = {
 };
 window.CosMods = CosMods;   // Module (eigene Skripte) melden sich hier an
 /* Schnittstelle für Module: nur, was die Renderer brauchen (das Spiel selbst liegt in einem Block und ist sonst unsichtbar) */
+/* Skin für die Früchte in Vorschauen (Pack testen): Sprites des Skin-Moduls, einmal je Aufruf gebaut; null = ausgerüsteter Skin */
+let pvSprites = null;
+function setPreviewSkin(it) {
+  pvSprites = null;
+  const mod = it && it.mod && CosMods.get('fruitSkin');
+  if (!mod || !mod.engine) return;
+  try { const eng = mod.engine(it), k = 2, list = []; for (let t = 0; t < 10; t++) { const sc = eng.sprite(t, RADII_BASE[t], k); list.push({ cv: sc, half: sc.width / k / 2, size: sc.width / k }); } pvSprites = list; } catch (e) { pvSprites = null; }
+}
 function cosApi() {
   return {
     paintFruit, makeCanvas, FRUITS, RADII, RADII_BASE, TAU, rng, leaf, drawFace, CosFx, CosMods, VoiceSel, Cosmetics, COSMETICS_CATALOG, SLOT_BY_ID, RARITIES, hexA,
@@ -4151,7 +4189,11 @@ function cosApi() {
     reglass() { glassKey = ''; if (vw) layout(); },
     get H() { return H; }, W, CR, WARN_BASE, rrPath, makeCanvasFn: makeCanvas, THUMB: 96, REDUCED, Ease,
     /* aktuelle Frucht-Sprites (mit Skin) für Vorschauen: Frucht tier bei (x, y) mit Radius r */
-    drawFruitAt(c, tier, x, y, r) { const sp = sprites[tier]; if (!sp) return; const s = r / RADII[tier]; c.save(); c.translate(x, y); c.scale(s, s); c.drawImage(sp.cv, -sp.half, -sp.half, sp.size, sp.size); drawFace(c, RADII[tier], 0, tier); c.drawImage(shadeSp.cv, -RADII[tier], -RADII[tier], RADII[tier] * 2, RADII[tier] * 2); c.restore(); },
+    drawFruitAt(c, tier, x, y, r) {   // Frucht für Vorschauen: ausgerüsteter Skin – in der Pack-Vorschau der Skin des Packs (pvSprites)
+      const pv = pvSprites && pvSprites[tier], sp = pv || sprites[tier]; if (!sp) return;
+      const Rb = pv ? RADII_BASE[tier] : RADII[tier], s = r / Rb;
+      c.save(); c.translate(x, y); c.scale(s, s); c.drawImage(sp.cv, -sp.half, -sp.half, sp.size, sp.size); drawFace(c, Rb, 0, tier); c.drawImage(shadeSp.cv, -Rb, -Rb, Rb * 2, Rb * 2); c.restore();
+    },
     GLASS_LINE_DEFAULT, get FONT() { return FONT; },
     /* Bildschirm: Glas-Rechteck in CSS-Pixeln, Zustand */
     view() { return { vw, vh, dpr, scale, offX, offY, H, W, state }; },
@@ -6989,8 +7031,11 @@ const DAY_MS = 864e5;
 const DAILY_EPOCH = 20794;          // 07.12.2026: erster Tag der Rotation (Tage seit 1970)
 const DAILY_GRACE = 15 * 60000;     // Runden kurz vor Mitternacht zählen noch für den alten Tag
 const DAILY_FINAL = 20 * 60000;     // so lange nach Mitternacht gilt ein Tag als endgültig (Belohnung, Siege)
-const DAILY_REWARDS = [500, 250, 125];
-const DAILY_GEM_REWARDS = [4, 2, 1];   // Juwelen für Platz 1-3, bei weniger Teilnehmern wie bei den Münzen verschoben
+/* Belohnungen der Tages-Challenge für Platz 1–3 (bei weniger als drei Teilnehmern nach unten verschoben). Seit 11.12.2026 das Fünffache
+   (Wunsch des Nutzers; vorher 500 / 250 / 125 Münzen und 4 / 2 / 1 Kisten). Die Kisten je Tag müssen in CRATE_LIMITS.grantDay passen. */
+const DAILY_REWARDS = [2500, 1250, 625];
+const DAILY_CRATE_REWARDS = [20, 10, 5];
+const DAILY_GEM_REWARDS = [4, 2, 1];   // nur noch für Challenge-Tage vor DAILY_CRATE_DAY (damals Juwelen statt Kisten)
 const DAILY_REWARD_DAYS = 14;       // Belohnungen werden höchstens so viele Tage rückwirkend ausgezahlt
 const TIME_BASE = 1e7;              // Zeit-Modi: gespeichert wird TIME_BASE - Millisekunden (höher = schneller)
 const KEY_DAILY_MINE = 'fruchtfusion.dailyMine', KEY_DAILY_SENT = 'fruchtfusion.dailySent', KEY_DAILY_PAID = 'fruchtfusion.dailyPaid';
@@ -7352,7 +7397,8 @@ function validList(map, d) {
   return out.sort((a, b) => b.s - a.s || a.t - b.t);
 }
 const rewardFor = (place, n) => DAILY_REWARDS.slice(3 - Math.min(n, 3))[place - 1] || 0;
-const gemRewardFor = (place, n) => DAILY_GEM_REWARDS.slice(3 - Math.min(n, 3))[place - 1] || 0;   // ab DAILY_CRATE_DAY: so viele Kisten
+const gemRewardFor = (place, n) => DAILY_GEM_REWARDS.slice(3 - Math.min(n, 3))[place - 1] || 0;   // nur Tage vor DAILY_CRATE_DAY
+const crateRewardFor = (place, n) => DAILY_CRATE_REWARDS.slice(3 - Math.min(n, 3))[place - 1] || 0;
 const DAILY_CRATE_DAY = dayOf(Date.parse(CRATE_CONF.dailyFrom + 'T12:00:00Z'));
 const scrDaily = $('scrDaily'), scrReward = $('scrReward');
 const Daily = {
@@ -7566,8 +7612,8 @@ const Daily = {
       const i = L.findIndex(e => e.id === Rank.uid);
       if (i < 0) return;
       paid.push(d); changed = true;
-      const c = rewardFor(i + 1, L.length), g0 = gemRewardFor(i + 1, L.length), crate = d >= DAILY_CRATE_DAY;
-      const g = crate ? 0 : g0, kc = crate ? g0 : 0;   // gleiche Zählung, nur Kisten statt Juwelen
+      const c = rewardFor(i + 1, L.length), crate = d >= DAILY_CRATE_DAY;
+      const g = crate ? 0 : gemRewardFor(i + 1, L.length), kc = crate ? crateRewardFor(i + 1, L.length) : 0;
       if (kc > 0) grantCrate(kc, 'daily');
       if (c > 0 || g > 0 || kc > 0) { ec += c; eg += g; this.rewards.push({ d, place: i + 1, n: L.length, c, g, k: kc }); }
       if (i < 3) Stats.add('daily_top3', 1); if (i === 0) Stats.add('daily_wins', 1);
@@ -7643,11 +7689,22 @@ const Daily = {
   render() {
     if (!scrDaily.classList.contains('show')) return;
     const box = $('dList'), info = $('dInfo'), tab = this.tab;
-    box.textContent = ''; info.textContent = '';
+    box.textContent = ''; info.textContent = ''; info.classList.remove('rew');
     document.querySelectorAll('#scrDaily .tab').forEach(b => { const on = b.dataset.tab === tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     const offline = !Rank.on ? 'Ranglisten sind hier nicht verfügbar.' : null;
     if (tab === 'today') {
-      info.textContent = 'Die Besten des Tages bekommen nach Mitternacht eine Belohnung.';
+      // Belohnungen je Platz (volle Staffel ab drei Teilnehmern; darunter rücken die Stufen nach unten – dann steht der Hinweis dabei)
+      info.classList.add('rew');
+      const lead = document.createElement('span'); lead.className = 'dRewLead'; lead.textContent = 'Belohnung nach Mitternacht:'; info.appendChild(lead);
+      const strip = document.createElement('span'); strip.className = 'dRew'; strip.setAttribute('role', 'list');
+      for (let pl = 1; pl <= 3; pl++) {
+        const cell = document.createElement('span'); cell.className = 'dRewCell'; cell.setAttribute('role', 'listitem');
+        cell.setAttribute('aria-label', 'Platz ' + pl + ': ' + fmt(rewardFor(pl, 3)) + ' Münzen und ' + crateRewardFor(pl, 3) + ' Kisten');
+        cell.innerHTML = '<i class="medal m' + pl + '">' + pl + '</i><span class="dRewV"><svg class="ci" aria-hidden="true"><use href="#coin"/></svg>' + fmt(rewardFor(pl, 3)) + '</span><span class="dRewV"><svg class="dRewK" aria-hidden="true"><use href="#ic-crate"/></svg>' + crateRewardFor(pl, 3) + '</span>';
+        strip.appendChild(cell);
+      }
+      info.appendChild(strip);
+      if (this.loaded && this.list.length < 3) { const few = document.createElement('span'); few.className = 'dRewFew'; few.textContent = 'Bei weniger als 3 Teilnehmern rücken die Belohnungen nach unten (allein: die von Platz 3).'; info.appendChild(few); }
       if (offline) return this.empty(box, offline);
       if (!this.list.length) return this.empty(box, this.loaded ? 'Heute hat noch niemand gespielt – hol dir Platz 1!' : this.status === 'offline' ? 'Offline – Rangliste nicht erreichbar.' : 'Rangliste wird geladen …');
       const kind = this.mode.goal.kind;
@@ -8054,7 +8111,7 @@ const CosPreview = {
     const need = (it ? [it] : this.pack ? this.packItems() : []).filter(x => x.mod && !CosMods.get(x.slot));
     if (need.length) CosMods.ready(need).then(() => { if (scrCos.classList.contains('show') && this.item === it) this.render(); });   // Modul nachgeladen: neu zeichnen
   },
-  close() { this.stopSound(); CosScene.stop(); hideScreen(scrCos); this.item = this.pack = null; CosUi.refresh(); updateShop(); },
+  close() { this.stopSound(); CosScene.stop(); setPreviewSkin(null); hideScreen(scrCos); $('cosStage').textContent = ''; this.item = this.pack = null; CosUi.refresh(); updateShop(); },
   over() {
     if (this.pack && this.testAll) return this.packItems();
     return this.item ? [this.item] : [];
@@ -8076,9 +8133,36 @@ const CosPreview = {
     this.renderStage();
     this.renderActions();
   },
+  /* „Pack testen“: alle Teile des Packs so, wie sie im Spiel aussehen – Spielwelt (Hintergrund + Glas + Früchte im Skin des Packs) in einem Bild,
+     darunter Trail und Fusions-Effekt in Bewegung, das UI-Design als Beispiel, Profil-Zeilen und Hörproben. Jedes Teil zeichnet sein eigenes Modul
+     (vorher: Grundszene mit Standard-Glas und Standard-Hintergrund, das UI-Beispiel ohne das Design). false = Module fehlen noch (Grundvorschau) */
+  renderPackStage(st, over, set) {
+    const by = {}; over.forEach(x => { by[x.slot] = x; });
+    const mod = sl => { const it = by[sl], m = it && it.mod ? CosMods.get(sl) : null; return m && m.stage ? m : null; };
+    const stage = (sl, box) => { try { mod(sl).stage(box, by[sl], set); return true; } catch (e) { return false; } };
+    if (!mod('background') && !mod('glass')) return false;
+    setPreviewSkin(by.fruitSkin || null);
+    stage(mod('background') ? 'background' : 'glass', st);
+    const duo = document.createElement('div'); duo.className = 'cosDuo';
+    [['trail', 'Trail'], ['fusionFx', 'Effekt']].forEach(([sl, lbl]) => {
+      if (!mod(sl)) return;
+      const cell = document.createElement('div'); cell.className = 'cosDuoCell';
+      if (stage(sl, cell)) { const l = document.createElement('span'); l.className = 'cosDuoLbl'; l.textContent = lbl; cell.appendChild(l); duo.appendChild(cell); }
+    });
+    if (duo.children.length) { duo.classList.toggle('one', duo.children.length === 1); st.appendChild(duo); }
+    if (mod('ui')) stage('ui', st);
+    if (by.nameStyle || by.frame || by.title) cosProfileDemo(st, set);
+    over.filter(x => COSMETIC_RENDERERS[x.slot].kind === 'sound').forEach(x => {
+      const b = document.createElement('button'); b.className = 'cb small c-purple cosPlay'; b.dataset.play = x.id;
+      b.innerHTML = '<svg><use href="#ic-play"/></svg><span>' + escapeHtml(SLOT_BY_ID[x.slot].name) + ' anhören</span>';
+      st.appendChild(b);
+    });
+    return true;
+  },
   renderStage() {
-    const st = $('cosStage'); st.textContent = ''; CosScene.stop(); this.stopSound();
+    const st = $('cosStage'); st.textContent = ''; CosScene.stop(); this.stopSound(); setPreviewSkin(null);
     const over = this.over(), set = this.set(over);
+    if (this.pack && this.testAll && over.length > 1 && this.renderPackStage(st, over, set)) return;
     let own = false;   // eigene Vorschau des Moduls; 'replace' = ersetzt die Grundvorschau
     if (over.length === 1 && over[0].mod) { const m = CosMods.get(over[0].slot); if (m && m.stage) { try { own = m.stage(st, over[0], set) === 'replace'; } catch (e) { /* Grundvorschau reicht */ } } }
     if (own) return;
@@ -9361,7 +9445,7 @@ const CrateUi = {
     const ach = [3, 4, 5, 6].map(t => ACH_TIERS[t].name + ' ' + ERFOLG_REWARDS[t].crates).join(' · ');
     const src = (id, t, d) => '<div class="crSrcRow"><svg aria-hidden="true"><use href="#' + id + '"/></svg><span><b>' + t + '</b><small>' + d + '</small></span></div>';
     h += '<section class="crInfoSec crInfoFrom"><h3>Woher kommen Kisten?</h3>' + src('ic-clock', 'Gratis-Kiste', (CRATE_LIMITS.hourMs === 3600000 ? 'Jede Stunde' : 'Alle ' + crateEveryTxt()) + ' eine – höchstens ' + CRATE_LIMITS.hourStack + ' warten auf dich.')
-      + src('ic-cal', 'Tages-Challenge', 'Platz 1–3: ' + DAILY_GEM_REWARDS.join(' / ') + ' Kisten.') + src('ic-trophy', 'Erfolge', ach + ' Kisten.') + src('ic-bag', 'Kaufen', CRATE_SHOP.map(o => o.n + ' für ' + fmt(o.price)).join(' · ') + ' Münzen.')
+      + src('ic-cal', 'Tages-Challenge', 'Platz 1–3: ' + DAILY_CRATE_REWARDS.join(' / ') + ' Kisten.') + src('ic-trophy', 'Erfolge', ach + ' Kisten.') + src('ic-bag', 'Kaufen', CRATE_SHOP.map(o => o.n + ' für ' + fmt(o.price)).join(' · ') + ' Münzen.')
       + '</section>';
     $('crInfoBody').innerHTML = h;
     showScreen(scrCrInfo); $('crInfoBody').scrollTop = 0; crInfoFade();

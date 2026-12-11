@@ -1,7 +1,7 @@
 // Gemeinsame Hilfen für die Konto-Tests (Sperre, Spielstand, Einstellungen): Test-Server, Geräte, zweites Gerät mit demselben Konto
 const { chromium, devices } = require('playwright'); const fs = require('fs');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const MOCK = process.env.MOCK || 'http://localhost:8791', URL = 'http://localhost:8766/index.html';
+const MOCK = process.env.MOCK || 'http://localhost:8791', URL = process.env.PAGE || 'http://localhost:8766/index.html';
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const DEV = {
   iphone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, userAgent: UA },

@@ -30,5 +30,7 @@ Entwicklungs-Sitzung (`/tmp/claude-0/s/…/scratchpad`) und müssen in einer neu
 - `t_allstop.js` – „Alle öffnen“ abbrechen: mitten im Lauf und direkt nach dem Start, Zusammenfassung, Rest im Vorrat, Konto stimmt; 390 × 844, 320 × 460, PC 1000 × 600.
 - `t_combo.js` – Combo je Zug (kein Zeitfenster), Punkte = Grundwert hoch Combo, neuer Wurf und eingesetztes Power-up = neuer Zug, Grundpunkte für Rundenbonus und Punkte-Erfolge, Zahlformat, Spielstand im Format 1.
 - `t_scorecap.js` – Bestenliste mit großen Punkteständen: neue Regeln bis 9 Brd., ältere Regeln (8792) gekappt auf 100 Mio. ohne Dauerfeuer.
+- `t_packs.js` – Packs enthalten alle Teile ihres Themas; „Pack testen“ zeigt Spielwelt (Hintergrund, Glas, Skin des Packs), Trail, Effekt, UI-Design und Profil aus den echten Modulen; vier Bildschirmgrößen. Andere Testseite/anderer Test-Server über `PAGE=` bzw. `MOCK2=`.
+- `t_dailyrew.js` – Tages-Challenge: Belohnungen ×5, Anzeige je Platz auf vier Größen, Auszahlung (Kisten sofort, Münzen über das Budget), `MOCK2=` für einen eigenen Test-Server.
 
 Vor jedem Veröffentlichen zusätzlich: `grep -o '^function [A-Za-z_$0-9]*' index.html | sort | uniq -d` muss leer sein.

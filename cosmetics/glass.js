@@ -1132,6 +1132,13 @@ CosMods.def('glass', function (X) {
       return cv;
     },
     /* Vorschau: Mini-Glas mit Früchten und Überragungslinie (ruhig → Warnung → letzter Zug), heller/dunkler Hintergrund umschaltbar */
+    /* Gefäß für eine gemeinsame Vorschau (Pack testen, Hintergrund-Vorschau mit dem Glas des Packs): Ebenen hinter und vor den Früchten,
+       gezeichnet in Weltkoordinaten (Spielfläche 0…W × 0…H) mit der schon gesetzten Transformation */
+    compose(it, H, k) {
+      const d = D[it.theme], G = { W: X.W, H, CR: X.CR, WARN_Y: 72, k };
+      const bk = layer(G, k, c2 => paintBack(d, c2, G)), ft = layer(G, k, c2 => paintFront(d, c2, G));
+      return { back: c => put(c, bk), front: c => put(c, ft) };
+    },
     stage(box, it) {
       const wrap = document.createElement('div'); wrap.className = 'glStage';
       const cv = document.createElement('canvas'), tg = document.createElement('button'); tg.className = 'cosSubChip glToggle'; tg.textContent = 'Heller Hintergrund';

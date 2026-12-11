@@ -995,7 +995,7 @@ CosMods.def('background', function (X) {
       return c;
     },
     /* Vorschau: Spielfeld-Ausschnitt mit Glas und Früchten vor dem animierten Hintergrund */
-    stage(box, it) {
+    stage(box, it, set) {
       const wrap = document.createElement('div'); wrap.className = 'bgStage'; const c = document.createElement('canvas'); wrap.appendChild(c); box.appendChild(wrap);
       if (S[it.theme].pixel) c.style.imageRendering = 'pixelated';
       const sc = makeScene(it.theme, c, { unit: 560, glass: d => { const w = c.clientWidth * d, h = c.clientHeight * d, k = h * 0.8 / 420; return { x: w * 0.5 - 230 * k, y: h * 0.12 - 30 * k, w: 460 * k, h: 490 * k }; } });
@@ -1008,9 +1008,16 @@ CosMods.def('background', function (X) {
         if (over.width !== c.width) {   // Glas und Früchte (einmal)
           over.width = c.width; over.height = c.height; const o = over.getContext('2d'), w = c.width, h = c.height, k = h * 0.8 / 420;
           o.setTransform(k, 0, 0, k, w * 0.5 - 200 * k, h * 0.12);
-          o.fillStyle = 'rgba(255,255,255,.06)'; o.fillRect(0, 0, 400, 420);
-          o.strokeStyle = 'rgba(255,255,255,.55)'; o.lineWidth = 6; o.beginPath(); o.moveTo(0, 0); o.lineTo(0, 420); o.lineTo(400, 420); o.lineTo(400, 0); o.stroke();
+          // Glas: das Design aus dem gezeigten Set (Pack testen), sonst das schlichte Standard-Glas
+          const gi = set && set.glass && set.glass.mod ? set.glass : null, gm = gi && window.CosMods ? CosMods.get('glass') : null;
+          let comp = null; if (gm && gm.compose) { try { comp = gm.compose(gi, 420, k); } catch (e) { comp = null; } }
+          if (comp) comp.back(o);
+          else {
+            o.fillStyle = 'rgba(255,255,255,.06)'; o.fillRect(0, 0, 400, 420);
+            o.strokeStyle = 'rgba(255,255,255,.55)'; o.lineWidth = 6; o.beginPath(); o.moveTo(0, 0); o.lineTo(0, 420); o.lineTo(400, 420); o.lineTo(400, 0); o.stroke();
+          }
           [[9, 290, 362], [7, 110, 374], [5, 205, 386], [3, 40, 394], [6, 340, 270], [4, 160, 290], [8, 240, 230], [2, 70, 330]].forEach(([tt, x, y]) => X.drawFruitAt(o, tt, x, y, X.RADII_BASE[tt]));
+          if (comp) comp.front(o);
           o.setTransform(1, 0, 0, 1, 0, 0); o.font = '700 ' + Math.round(h * 0.06) + 'px ' + X.FONT; o.textAlign = 'left'; o.fillStyle = '#fff'; o.strokeStyle = '#1b0f4a'; o.lineWidth = Math.round(h * 0.02); o.lineJoin = 'round';
           o.strokeText('2.945', w * 0.04, h * 0.1); o.fillText('2.945', w * 0.04, h * 0.1);
         }

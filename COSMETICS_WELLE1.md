@@ -30,17 +30,14 @@ UI-Designs gibt es nur für: zucker, retro, neon, gold (4 Items).
 
 ## Pack-Zusammensetzung
 
-Nicht jedes Pack hat jede Kategorie. Nur diese Items bekommen die packId ihres Themas. Alle anderen Items der Themen sind Einzelitems im Shop. Mythos-Items sind in keinem Pack.
+**Seit 11.12.2026 (-92): Jedes Pack enthält alle Teile seines Themas** – jede Kategorie, in der es ein Item des Themas gibt (Wunsch des Nutzers: „in manchen Packs fehlen Sachen, die eigentlich reingehören“). Im Katalog legt `PACK_THEMES` nur noch fest, welche Themen ein Pack haben; alle Items dieser Themen bekommen die packId. Noch versteckte Audio-Teile (Musik, Soundeffekte, Stimme) erscheinen von selbst im Pack, sobald sie fertig sind. Mythos-Items sind in keinem Pack; Eiskristall, Dschungel, Geisterstunde und Gold haben weiterhin kein Pack.
 
 | Pack | Enthaltene Kategorien |
 |---|---|
-| Zuckerwatte-Pack | fruitSkin, glass, background, fusionFx, ui, sfx, title |
-| Retro-Arcade-Pack | fruitSkin, glass, fusionFx, ui, music, sfx, voice, nameStyle |
-| Tiefsee-Pack | fruitSkin, glass, background, trail, music, sfx, frame, title |
-| Sakura-Garten-Pack | fruitSkin, background, fusionFx, trail, music, voice, frame, title |
-| Neon-Nacht-Pack | fruitSkin, glass, background, fusionFx, trail, ui, music, nameStyle, frame |
-| Vulkanglut-Pack | fruitSkin, glass, background, fusionFx, trail, voice, nameStyle |
-| Weltall-Pack | fruitSkin, glass, background, fusionFx, trail, music, voice, nameStyle, frame, title |
+| Zuckerwatte-Pack, Retro-Arcade-Pack, Neon-Nacht-Pack | fruitSkin, glass, background, fusionFx, trail, ui, nameStyle, frame, title, music, sfx, voice |
+| Tiefsee-Pack, Sakura-Garten-Pack, Vulkanglut-Pack, Weltall-Pack | fruitSkin, glass, background, fusionFx, trail, nameStyle, frame, title, music, sfx, voice (kein UI-Design in diesen Themen) |
+
+Ursprüngliche Auswahl (bis -91), zur Nachvollziehbarkeit: Zuckerwatte fruitSkin, glass, background, fusionFx, ui, sfx, title · Retro fruitSkin, glass, fusionFx, ui, music, sfx, voice, nameStyle · Tiefsee fruitSkin, glass, background, trail, music, sfx, frame, title · Sakura fruitSkin, background, fusionFx, trail, music, voice, frame, title · Neon fruitSkin, glass, background, fusionFx, trail, ui, music, nameStyle, frame · Vulkan fruitSkin, glass, background, fusionFx, trail, voice, nameStyle · Weltall fruitSkin, glass, background, fusionFx, trail, music, voice, nameStyle, frame, title.
 
 ## Mythos-Specials (nicht kaufbar)
 

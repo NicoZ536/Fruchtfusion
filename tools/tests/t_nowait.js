@@ -40,10 +40,10 @@ async function open(b, name, redirect) {
     const attempt = async (name, add, want) => { const cur = await dbGet('wallets/' + uid); const x = JSON.parse(JSON.stringify(cur)); x.crates.k += add; x.crates.kg += add; x.t = { '.sv': 'timestamp' };
       const r = await fetch(MOCK + '/.json?auth=' + encodeURIComponent(tok), { method: 'PATCH', body: JSON.stringify({ ['wallets/' + uid]: x }) }); ok((r.status === 200) === want, 'Regel: ' + name + (want ? ' -> angenommen' : ' -> abgelehnt'), r.status); };
     const cap = await p.evaluate(() => window.__t.ev('crateGrantCap(Date.now())'));   // hängt vom Datum ab (4 je Tag)
-    await attempt('500 Kisten auf einmal gutschreiben', 500, false);
-    await attempt('über die Obergrenze des Kontos (' + (cap || '?') + ')', (cap || 334) - w.crates.kg + 6, false);
+    await attempt('5.000 Kisten auf einmal gutschreiben', 5000, false);
+    await attempt('über die Obergrenze des Kontos (' + (cap || '?') + ')', (cap || 334) - w.crates.kg + 25, false);   // die Regel rechnet den laufenden Tag anteilig (bis +20), darum deutlich darüber
     await attempt('bis knapp unter die Obergrenze', (cap || 334) - w.crates.kg - 2, true);
-    await attempt('danach noch 10 weitere', 10, false);
+    await attempt('danach noch 30 weitere', 30, false);   // über den anteiligen laufenden Tag hinaus
     ok(errs.length === 0, 'neue Regeln: keine Seitenfehler', errs.slice(0, 2));
     await c.close();
   }
