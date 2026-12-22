@@ -1,0 +1,10 @@
+const L = require('./t_konto_lib.js'); const { chromium, sleep, ev, reset, put, dbGet, until } = L; const OUT = (process.env.OUT || '/tmp') + '/polish2/'; require('fs').mkdirSync(OUT, { recursive: true });
+(async () => { await reset(); const b = await chromium.launch();
+  await Promise.all((process.argv[2] || 'iphone,klein,pcKlein').split(',').map(async dev => { const p = await L.open(b, { dev, name: 'C' + dev.slice(0, 3) + dev.length, wait: 2200 }); await until(p, 'Wallet.live && !Wallet.busy', 9000); const uid = await ev(p, 'Rank.uid'); const w = await dbGet('wallets/' + uid); w.g = 40; w.c = 900; await put('wallets/' + uid, w); await ev(p, 'Wallet.sync()'); await sleep(900);
+    let n = 0; const shot = async () => { await p.evaluate(() => { document.getElementById('toast').classList.remove('show'); }); n++; await p.screenshot({ path: OUT + dev + '_' + String(n).padStart(2, '0') + '.png', scale: 'css' }); };
+    await p.evaluate(() => document.getElementById('btnShop').click()); await ev(p, 'setShopTab("cosm"); CosUi.view = "packs"; CosUi.render(); 1'); await sleep(1800); await shot();
+    await p.evaluate(() => document.querySelector('#cosmList .cosPack').click()); await sleep(1800); await shot(); await ev(p, 'CosPreview.close(); closeShop(); 1'); await sleep(400);
+    await ev(p, 'Daily.rewards.push({ c: 2500, k: 20, d: dayOf(Date.now()) - 1, place: 1, n: 14 }, { c: 625, k: 5, d: dayOf(Date.now()) - 2, place: 3, n: 9 }); maybeShowReward(); 1'); await sleep(1500); await shot(); await ev(p, 'collectReward(); 1'); await sleep(400);
+    await ev(p, 'startClassic(); 1'); await sleep(300); for (let i = 0; i < 26; i++) await ev(p, `spawnBody(${[4, 5, 2, 6, 3, 1, 7, 4, 0, 5][i % 10]}, ${40 + (i * 83) % 320}, ${120 + (i % 5) * 40}, 0, 0); 1`); await sleep(2500); await shot();
+    await ev(p, 'openRevive(); 1'); await sleep(1100); await shot(); await ev(p, 'hideScreen(scrRevive); goToMenu(true, true); 1'); await sleep(900); await shot();
+    if (p.errs.length) console.log(dev, p.errs); await p.ctx.close(); })); await b.close(); })();

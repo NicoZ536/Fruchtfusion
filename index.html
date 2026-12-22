@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1f1058">
-<meta name="app-version" content="2026.12.11-97">
+<meta name="app-version" content="2026.12.21-98">
 <title>Fruchtfusion</title>
 <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -483,7 +483,7 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 .pauseRow .cb.sure{animation:surePulse .7s ease-in-out infinite}
 @keyframes surePulse{0%,100%{filter:none}50%{filter:brightness(1.18)}}
 @media (prefers-reduced-motion:reduce){.pauseRow .cb.sure{animation:none;filter:brightness(1.12)}}
-@media (max-width:350px){.leaveBtn{font-size:16.5px;gap:5px;padding-left:8px;padding-right:8px}.leaveBtn svg{width:20px;height:20px}.pauseRow .cb.small{font-size:15px}.pauseRow .cb.small svg{display:none}}
+@media (max-width:379px){.leaveBtn{font-size:16.5px;gap:5px;padding-left:8px;padding-right:8px}.leaveBtn svg{width:20px;height:20px}.pauseRow .cb.small{font-size:15px}.pauseRow .cb.small svg{display:none}}
 @media (max-height:520px){#scrPause .panel{padding-bottom:16px}#scrPause .psub{margin-bottom:12px;font-size:15px}#scrPause .cb{min-height:50px}#scrPause .cb+.cb{margin-top:10px}#scrPause .cb.small{min-height:44px;margin-top:10px}#scrPause .pauseRow{margin-top:10px}#scrPause .pauseRow .cb.small{margin-top:0}}
 /* Sitzungs-Sperre: Vollbild-Hinweis über allem (auch über dem Ton-Menü), Abgleich-Sperre beim Laden des Kontos */
 .lockScr{z-index:40;background:var(--scrim,rgba(14,6,44,.9))}
@@ -526,7 +526,7 @@ button.tileBtn:active,button.tileBtn.pressed{transform:translateY(5px);box-shado
 @media (max-width:350px),(max-height:560px){
   html:not(.pc) .dRewLead,html:not(.pc) .dRewFew{display:none}
   html:not(.pc) .dRewCell{column-gap:5px;padding:2px 3px 3px;font-size:11.5px}
-  html:not(.pc) .dRewCell .medal{width:17px;height:17px;font-size:10px}
+  html:not(.pc) .dRewCell .medal{width:18px;height:18px;font-size:11px}
   html:not(.pc) .dRewV .ci{width:11px;height:11px}html:not(.pc) .dRewK{width:12px;height:12px}
   html:not(.pc) .dInfo.rew{gap:3px}
 }
@@ -783,7 +783,7 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .rRow.dark .nm small{color:#cdbfff}
 .cosFr{position:relative}
 .rRow .nm small.hasTitle{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}
-.rRow .nm small.hasTitle .cosTitle{margin:0;flex:none;font-size:10px;line-height:12px;padding:0 6px;border-width:1.5px;vertical-align:0}
+.rRow .nm small.hasTitle .cosTitle{margin:0;flex:none;font-size:11px;line-height:12px;padding:0 6px;border-width:1.5px;vertical-align:0}
 .cosPlay{width:auto;min-width:220px}
 .cosPlay.on{--top:#ff92b6;--bot:#e6366a}
 .cosActions{display:flex;flex-direction:column;gap:10px}
@@ -796,7 +796,7 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .cosConfirm b,.cosPackCalc b{color:#7dffb0;text-shadow:0 1.5px 0 var(--ink)}
 .cosPackCalc span{display:inline-flex;align-items:center;gap:4px}
 @media (max-width:389px){.cosGrid{gap:9px}.cosName{font-size:14px}.cosChip{padding:0 10px 2px;font-size:13.5px}.cosSeg button{padding:0 6px 1px;font-size:12px}
-  #cosmList .cosNav .cosChip{padding:0 2px 2px;font-size:12.5px}#cosmList .cosNav .cosChip:not(.on){padding:0 4.5px 2px}.cosSort{padding:0 8px 1px 6px;font-size:12px}.cosSlotRow.tile .cosSlotTx small{font-size:10.5px;letter-spacing:.03em}.cosSlotRow.tile .cosSlotTx b{font-size:14px}}
+  #cosmList .cosNav .cosChip{padding:0 2px 2px;font-size:12.5px}#cosmList .cosNav .cosChip:not(.on){padding:0 4.5px 2px}.cosSort{padding:0 8px 1px 6px;font-size:12px}.cosSlotRow.tile .cosSlotTx small{font-size:11px;letter-spacing:.01em}.cosSlotRow.tile .cosSlotTx b{font-size:14px}}
 @media (max-width:374px){#cosmList .cosNav .cosChip{font-size:12px}#cosmList .cosNav .cosChip:not(.on){padding:0 4px 2px}#cosmList .cosNav .cosChip.on{padding:0 5.5px 2px}}
 @media (max-height:700px){.cosScene{height:170px}.cosTitleH{font-size:21px}}
 /* niedrige Fenster: Knöpfe der Vorschau kompakter, damit die Vorschau selbst sichtbar bleibt (bei 320 × 460 blieben ihr im Pack sonst 4 px) */
@@ -852,7 +852,7 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .achRow.claimed .achMedal::after{content:"";position:absolute;right:-7px;bottom:-6px;width:20px;height:20px;border-radius:min(50%,var(--uRad,999px));border:2.5px solid var(--ink);
   background:#2fb24c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.5 4.5 8.5-9.5'/%3E%3C/svg%3E") center/12px no-repeat}
 .achTx{display:flex;flex-direction:column;align-items:flex-start;min-width:0;gap:2px}
-.achTier{padding:1px 7px 2px;border-radius:min(7px,var(--uRad,999px));border:1.5px solid var(--ink);background:linear-gradient(180deg,var(--a1) 35%,var(--a2) 190%);font-size:10.5px;font-weight:700;letter-spacing:.08em;line-height:1.2;text-transform:uppercase;color:var(--ink)}
+.achTier{padding:1px 7px 2px;border-radius:min(7px,var(--uRad,999px));border:1.5px solid var(--ink);background:linear-gradient(180deg,var(--a1) 35%,var(--a2) 190%);font-size:11px;font-weight:700;letter-spacing:.06em;line-height:1.2;text-transform:uppercase;color:var(--ink)}
 .t6 .achTier{background:linear-gradient(100deg,#ffb3c6,#ffd9a0,#b9e6ff,#dcc0ff)}
 .achTx b{font-size:16.5px;line-height:1.15;margin-top:1px}
 .achTx small{font-size:12.5px;font-weight:600;line-height:1.25;color:#6b5a99}
@@ -1004,12 +1004,12 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .crInfoHead{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 8px;margin-bottom:4px;border-radius:12px 12px 0 0;background:linear-gradient(90deg,color-mix(in srgb,var(--c2) 55%,transparent),color-mix(in srgb,var(--c2) 10%,transparent))}
 .crInfoHead img{width:38px;height:38px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
 .crInfoHead div{display:flex;flex-direction:column;line-height:1.1}
-.crInfoHead small{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#e6dcff}
+.crInfoHead small{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#e6dcff}
 .crInfoHead div b{font-size:18px;color:#fff;text-shadow:0 2px 0 var(--ink)}
 .crInfoHead em{margin-left:auto;padding:2px 9px 3px;border-radius:10px;background:rgba(20,8,60,.55);border:2px solid var(--ink);font-style:normal;font-weight:700;font-size:13.5px;color:var(--gold);font-variant-numeric:tabular-nums}
 .crLoot{display:flex;flex-direction:column;padding:0 10px}
 .crLootRow{display:grid;grid-template-columns:minmax(0,1fr) auto 58px;align-items:center;gap:8px;min-height:27px;border-bottom:1px solid rgba(255,255,255,.08);font-size:13px;font-weight:700}
-.crLootRow.hd{min-height:18px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#bfb2f0;border-bottom-color:rgba(255,255,255,.14)}
+.crLootRow.hd{min-height:18px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#bfb2f0;border-bottom-color:rgba(255,255,255,.14)}
 .crLootRow.hd span:last-child,.crLootRow>b{text-align:right}
 .crLootRow>b{color:var(--gold);font-variant-numeric:tabular-nums}
 .crLootL{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap}
@@ -1145,7 +1145,7 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 .crBtns{position:absolute;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);width:min(92vw,420px);transform:translateX(-50%);display:flex;gap:10px}
 .crBtns .cb{min-height:58px;font-size:20px}
 @media (max-width:370px){.crShop{gap:6px}.crOffer{padding:8px 3px 7px}.crOfferN{font-size:14px}.crOfferEach{font-size:11px}.crOffer .buy{padding:0 2px 2px 1px;font-size:14px;gap:2px}.crOffer .buy .ci{width:16px;height:16px}.crOfferArt{transform:scale(.9);transform-origin:50% 100%}}
-@media (max-width:370px){.crPanel{padding-left:11px;padding-right:11px}.crActs .cb{font-size:15.5px;padding:0 5px 3px}.crUpTile span{font-size:10px;letter-spacing:-.02em}.crInfoSec{padding-left:7px;padding-right:7px}.crUpGrid{gap:4px}.crCard>b{font-size:46px}.crCard .crBig{width:96px;height:96px}.crHint{font-size:22px}}
+@media (max-width:370px){.crPanel{padding-left:11px;padding-right:11px}.crActs .cb{font-size:15.5px;padding:0 5px 3px}.crUpTile span{font-size:11px;letter-spacing:-.04em}.crInfoSec{padding-left:7px;padding-right:7px}.crUpGrid{gap:4px}.crCard>b{font-size:46px}.crCard .crBig{width:96px;height:96px}.crHint{font-size:22px}}
 @media (prefers-reduced-motion:reduce){.crHint.on,.crRays,.crGlow,.crHand.on,.crStockImg,.crStockArt::before,.crBanner.t-mythic,.crGridCell.sp{animation:none}.crCard.show{animation-duration:.01s}.crFlip .crCos,.crFlip .crBack{animation-duration:.01s;animation-delay:0s}.cosThumb::after{animation:none!important;display:none}.crLadder i.flash{animation:none}.crTierName.slam,.crCard.show .crBanner,.crCard.show .crBig{animation:none}}
 /* ---------- Geräte verbinden ---------- */
 #scrLink{z-index:23}
@@ -1297,6 +1297,114 @@ canvas.cthumb{width:96px;height:96px}   /* Vorschaubild: 96 px (cosApi().THUMB),
 #toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
 #scrShop.show ~ #toast,#scrRevive.show ~ #toast{top:auto;bottom:calc(env(safe-area-inset-bottom) + 110px)}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* ---------- Feinschliff (21.12.2026, -98) ---------- */
+/* Emojis in gestalteten Namen in ihren eigenen Farben (siehe wrapEmoji) */
+[class*="ns-"] .emo.emo{color:#fff;-webkit-text-fill-color:#fff;background:none}
+.psub,.info span,.achRow small,.rewIcon+*{text-wrap:pretty}
+.shopPanel .psub{text-wrap:balance}
+.achPop{flex-direction:row}   /* .t3 (Top-3-Spalte im Menü) setzt sonst bei Erfolgen der Stufe 3 die Spalten-Richtung */
+/* größere Tippflächen für kleine Knöpfe, ohne dass sie größer aussehen */
+.sndX::after,.cosSubChip::after,.cosFilt::after,.cosSeg button::after,.crInfoBtn::after{content:"";position:absolute;inset:-6px -2px}
+.sndX::after{inset:-7px}
+.crInfoBtn{position:relative}
+/* Standard-Vorschaubilder */
+.txtT.std b{padding:7px 14px 9px;border-radius:min(14px,var(--uRad,999px));background:#fff6e6;color:#1b0f4a;border:3px solid #1b0f4a;box-shadow:inset 0 -3px 0 rgba(140,90,40,.14),0 3px 0 #1b0f4a;text-shadow:none;font-size:22px;line-height:1.1}
+.cosMini .txtT.std b{padding:2px 5px;font-size:14px;border-width:2px;border-radius:8px;box-shadow:none}
+.bgT.std{background:radial-gradient(circle at 24% 30%,rgba(255,255,255,.75) 0 1px,transparent 1.8px),radial-gradient(circle at 72% 22%,rgba(255,255,255,.6) 0 1.2px,transparent 2px),radial-gradient(circle at 58% 66%,rgba(255,255,255,.5) 0 1px,transparent 1.8px),radial-gradient(circle at 34% 78%,rgba(255,255,255,.45) 0 1px,transparent 1.8px),
+  radial-gradient(70% 60% at 12% 8%,rgba(190,70,190,.55),transparent),radial-gradient(70% 60% at 92% 34%,rgba(60,120,230,.5),transparent),linear-gradient(180deg,#23125c,#3a1f8f 46%,#1b1560)!important}
+.pc .cosSlotRow:not(.tile) .cosSlotTx small{letter-spacing:0;font-size:11px}
+html:not(.pc) .mTop{gap:8px}
+html:not(.pc) .mTopR{flex:none}
+html:not(.pc) .mTop .wallet{flex:0 1 auto}
+html:not(.pc) .mTop .wallet[data-fit="1"] .coins{height:36px;font-size:18px;padding:0 11px 0 28px}
+html:not(.pc) .mTop .wallet[data-fit="2"] .coins{height:34px;font-size:16px;padding:0 9px 0 24px;margin-left:15px}
+html:not(.pc) .mTop .wallet[data-fit="2"] .coins>.ci{width:38px;height:38px;margin-top:-19px;left:-15px}
+html:not(.pc) .mTop .wallet[data-fit="3"]{gap:5px}
+html:not(.pc) .mTop .wallet:is([data-fit="3"],[data-fit="4"]) .coins{height:30px;font-size:14px;padding:0 7px 0 18px;margin-left:12px;border-width:2.5px}
+html:not(.pc) .mTop .wallet:is([data-fit="3"],[data-fit="4"]) .coins>.ci{width:30px;height:30px;margin-top:-15px;left:-13px}
+html:not(.pc) .mTop .wallet[data-fit="4"]{gap:3px}
+html:not(.pc) .mTop .wallet[data-fit="4"] .coins{font-size:12px;padding:0 5px 0 16px;letter-spacing:-.02em}
+/* Shop und Challenge: Fenster springt beim Reiterwechsel nicht mehr, „Zurück“ bleibt an seinem Platz */
+.shopPanel>.cb{margin-top:auto}
+.shopPanel .shopList{margin-bottom:12px}
+html:not(.pc) .shopPanel{min-height:min(100%,730px)}
+html:not(.pc) #btnDailyBack{gap:5px;padding:0 6px 3px;font-size:19.5px}
+html:not(.pc) .dailyPanel{height:min(100%,760px)}
+html:not(.pc) .dailyPanel .rankList{flex:1 20 auto}
+@media (max-width:409px){
+  html:not(.pc) .item[data-pack] .info .bonus .tag{font-size:11px;padding:4px 8px 5px 18px}
+  html:not(.pc) #gemList .buy{min-width:86px;padding:0 9px 2px 7px;font-size:16.5px}
+}
+@media (max-width:370px){
+  html:not(.pc) .item[data-id]{grid-template-columns:50px minmax(0,1fr) auto;gap:9px;padding:10px 9px 10px 10px}
+  html:not(.pc) .item[data-id] .info span{font-size:13px;line-height:1.22}
+  html:not(.pc) .item[data-id] .buy{padding:0 9px 2px 6px;font-size:16px}
+  html:not(.pc) .item .own{white-space:nowrap}
+}
+/* Titel und Uhrzeit: passt die Zeit nicht mehr daneben, rutscht sie in eine unsichtbare zweite Zeile statt mitten im Wort abzureißen */
+.rRow .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rewList .rvCrate{color:#d9720b}
+.rRow .nm small.hasTitle{flex-wrap:wrap;height:17px;row-gap:8px;align-content:flex-start}
+/* Band-Enden: Solange sich das Band bewegt, liegen sie technisch vor dem Fenster und danach dahinter – das sah aus wie ein Sprung.
+   Sie erscheinen darum erst, wenn das Band steht. */
+.ribbon::before,.ribbon::after{opacity:0;transition:opacity .01s}
+.screen.show .ribbon::before,.screen.show .ribbon::after,.cosUiDemo .ribbon::before,.cosUiDemo .ribbon::after{opacity:1}
+.screen.show .ribbon::before,.screen.show .ribbon::after{transition:opacity .18s ease .76s}
+.record{white-space:nowrap}
+.playRec.zero{visibility:hidden}
+@media (max-width:379px){
+  .record{font-size:15px;letter-spacing:.03em;padding-left:12px;padding-right:12px}
+  #scrOver.daily #btnAgain{font-size:20px;white-space:nowrap}
+}
+@media (max-width:350px){
+  .crUpTile span{font-size:10px;letter-spacing:-.03em}
+  #scrOver.daily .ribbon{font-size:19px;letter-spacing:0;padding-left:10px;padding-right:10px}
+  .record{font-size:14px}
+  .modeRow svg{display:none}.modeRow{font-size:12.5px}
+  .rRow .nm small{font-size:11.5px;letter-spacing:-.01em}
+  .achPop small{font-size:11px;letter-spacing:0}
+  .ribbon:not(.long){font-size:26px;padding-left:14px;padding-right:14px;letter-spacing:.03em}
+  .rankStatus{font-size:12.5px;white-space:nowrap}
+  .rewList .rRow .nm small{white-space:normal;line-height:1.15}.rewList .rRow .nm b{font-size:16px}
+  #btnRevive{font-size:18px;gap:7px;padding-left:10px;padding-right:10px}#btnRevive>svg{width:20px;height:20px}
+}
+/* sehr niedrige Fenster (kleine Handys mit Browser-Leisten): Menü, Ergebnis und Challenge passen ohne Abschneiden */
+@media (max-height:520px){
+  html:not(.pc) .mTiles.three .tileBtn{min-height:66px;font-size:15px}
+  html:not(.pc) .mTiles.three .tileBtn svg{width:26px;height:26px}
+  html:not(.pc) .mTiles.three .tileBtn small{display:none}
+  html:not(.pc) .mBottom{gap:12px}
+  html:not(.pc) #scrStart:not(.hasSave) .cb.big{min-height:58px;font-size:28px}
+  html:not(.pc) .logo{font-size:46px}
+  html:not(.pc) .mCenter{gap:8px}
+  html:not(.pc) #scrOver .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;padding-bottom:16px}
+  html:not(.pc) #scrOver .panel>*{grid-column:1/-1}
+  html:not(.pc) #scrOver .panel>#btnAgain{grid-column:1}html:not(.pc) #scrOver .panel>#btnHome2{grid-column:2}
+  html:not(.pc) #scrOver .panel>.cb{margin:0;font-size:15.5px;letter-spacing:0;min-height:52px;padding:0 6px 3px;gap:5px}
+  html:not(.pc) #scrOver .panel>.cb svg{display:none}
+  html:not(.pc) #scrOver .bigScore{font-size:52px}
+  html:not(.pc) #scrOver.daily .panel>#btnAgain{font-size:12.5px;padding:0 2px 3px}
+  html:not(.pc) .recordWrap{height:38px;margin-top:2px}
+  html:not(.pc) #scrOver .stats{margin:6px 0 10px}html:not(.pc) #scrOver .stat{padding:6px 6px 8px;gap:2px}
+  html:not(.pc) .gains{margin-bottom:12px}
+  html:not(.pc) .rewIcon{width:52px;height:52px;margin:-4px auto 6px;border-width:3px}html:not(.pc) .rewIcon svg{width:28px;height:28px}
+  html:not(.pc) #scrReward .panel{padding-bottom:14px}html:not(.pc) #scrReward .psub{margin-bottom:8px;font-size:14px}
+  html:not(.pc) .rewList{gap:6px;margin-bottom:8px;max-height:132px;overflow-y:auto;touch-action:pan-y}
+  html:not(.pc) #scrReward .gains{margin-bottom:10px;gap:6px}html:not(.pc) #scrReward .coinGain{font-size:16px;padding:3px 10px 4px 6px;gap:4px}
+  html:not(.pc) #scrReward .coinGain span{display:none}html:not(.pc) #scrReward .coinGain .ci{width:22px;height:22px}
+  html:not(.pc) .revTimer{width:84px;height:84px;margin:-2px auto 6px}html:not(.pc) .revHeart{inset:11px}
+  html:not(.pc) .revHeart b{font-size:24px}
+  html:not(.pc) .revPanel{padding-bottom:14px}html:not(.pc) .revPanel .psub{font-size:14px;margin-bottom:8px}
+  html:not(.pc) .revInfo{margin-bottom:10px}html:not(.pc) .revPanel .cb{min-height:54px}html:not(.pc) .revPanel .cb.small{min-height:44px;margin-top:10px}
+  html:not(.pc) .dHead,html:not(.pc) .dRules{display:none}
+  html:not(.pc) .dTimer{white-space:nowrap}
+  html:not(.pc) .dCard{flex:none;padding:7px 12px 8px}
+  html:not(.pc) .dailyPanel .rankList{min-height:56px}
+  html:not(.pc) .dBtns{margin-top:8px}html:not(.pc) .dBtns .cb.small{min-height:50px}
+}
+/* Challenge am PC: Frucht-Gruppe füllt die freie Fläche der Aufgabenkarte */
+.dArt{display:none}
+
 /* =====================================================================
    PC-VARIANTE (html.pc: Maus und Fenster ab 1000 × 600)
    Eigene Layouts statt hochskalierter Handy-Oberfläche. Glas und Früchte
@@ -1464,6 +1572,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .dGoal{font-size:18px}
 .pc .dRules{margin-top:10px;gap:6px}
 .pc .dRules li{font-size:15.5px;padding-left:18px}
+.pc .dArt{display:block;flex:1 1 0;min-height:0;width:100%;height:0;object-fit:contain;opacity:.95}
+@media (max-height:640px){.pc .dArt{max-height:125px}}
 .pc .dTimer{margin-top:auto;padding-top:12px;font-size:15px}
 .pc .dRules{margin-bottom:14px}
 .pc .dailyPanel .tabs{grid-column:2;grid-row:1;margin:0 0 4px}
@@ -1551,7 +1661,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .pc .cosGrid.mine>.cosSlotRow.tile{grid-column:auto/span 2}
 .pc .cosGrid.mine>.cosSlotRow{grid-column:auto/span 4}
 .pc .cosGrid.mine>.cosLook{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,400px);align-items:center;justify-content:start;gap:18px;padding:10px 14px 12px}
-.pc .cosSlotRow.tile .cosSlotTx small{font-size:10.5px;letter-spacing:.02em}
+.pc .cosSlotRow.tile .cosSlotTx small{font-size:11px;letter-spacing:0}
 @media (max-height:700px){.pc #cosmList .cosSub .cosSubChip.cosSubChip{height:33px}.pc #cosmList .cosSub{gap:4px;padding-top:4px}}
 .pc .cosGrid>.cosPack{grid-column:auto/span 2}
 .pc .cosGrid>.cosEmpty{justify-self:center;width:min(100%,460px)}
@@ -1800,7 +1910,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
     <div class="ribbon c-green" id="nameTitle">Willkommen!</div>
     <p class="psub" id="nameText">Wie heißt du? Dein Name erscheint in der Bestenliste.</p>
     <form id="nameForm" autocomplete="off" novalidate>
-      <div class="nameField"><input id="nameInput" type="text" inputmode="text" enterkeyhint="done" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Dein Name" aria-label="Dein Name, höchstens 8 Zeichen" aria-describedby="nameHint"><span class="cnt" id="nameCnt">0/7</span></div>
+      <div class="nameField"><input id="nameInput" type="text" inputmode="text" enterkeyhint="done" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="16" placeholder="Dein Name" aria-label="Dein Name, höchstens 8 Zeichen" aria-describedby="nameHint"><span class="cnt" id="nameCnt">0/8</span></div>
       <p class="nameHint" id="nameHint" aria-live="polite"></p>
       <button class="cb c-green" id="btnNameOk" type="submit" disabled><svg><use href="#ic-play"/></svg><span id="nameOkLabel">Los geht's</span></button>
     </form>
@@ -1940,6 +2050,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
       <h2 class="dTitle" id="dTitle">…</h2>
       <p class="dGoal" id="dGoal"></p>
       <ul class="dRules" id="dRules"></ul>
+      <canvas class="dArt" id="dArt" aria-hidden="true"></canvas>
       <div class="dTimer"><svg aria-hidden="true"><use href="#ic-clock"/></svg><span>Neue Challenge in <b id="dLeft">–</b></span>
         <span class="dTries" id="dTriesBox" role="status" aria-label="Versuche: 5 von 5 übrig"><svg aria-hidden="true"><use href="#ic-restart"/></svg><b id="dTries">5/5</b></span></div>
     </div>
@@ -4327,10 +4438,23 @@ const cosVisObs = 'IntersectionObserver' in window ? new IntersectionObserver(es
 function cosVisWatch(el) { if (cosVisObs) cosVisObs.observe(el); else el.classList.add('cosVis'); }
 /* Name, Rahmen, Titel an eine Zeile hängen: p = { nameStyle, frame, title } (Item-IDs). Unbekannte/ungültige IDs: Standard.
    Modul-Items laden ihr Modul nach (CSS greift dann automatisch). Namen nur als Text. */
+/* Emojis in gestalteten Namen: Die Füllung der Namensstile (background-clip:text) machte aus Emojis einfarbige Kleckse. Jedes Emoji
+   kommt darum in ein eigenes Element mit normaler Schriftfarbe (.emo), der übrige Text bleibt unverändert. */
+const EMO_RE = /(?:\p{Extended_Pictographic}|[\u{1F1E6}-\u{1F1FF}\u{1F3FB}-\u{1F3FF}\u200D\uFE0F\u20E3])+/gu;
+function wrapEmoji(el) {
+  Array.from(el.childNodes).forEach(n => {
+    if (n.nodeType !== 3) return;
+    const t = n.nodeValue, parts = []; let at = 0;
+    for (const m of t.matchAll(EMO_RE)) { if (m.index > at) parts.push(t.slice(at, m.index)); const s = document.createElement('span'); s.className = 'emo'; s.textContent = m[0]; parts.push(s); at = m.index + m[0].length; }
+    if (!at) return;
+    if (at < t.length) parts.push(t.slice(at));
+    n.replaceWith(...parts);
+  });
+}
 function decorateProfile(nameEl, rowEl, p) {
   if (!p) return;
   const ok = (id, slot) => { const it = id && COS_BY_ID[id]; if (!it || it.slot !== slot) return null; if (it.mod) CosMods.load(slot); return it; };
-  const ns = ok(p.nameStyle, 'nameStyle'); if (ns) { nameEl.classList.add('ns-' + ns.id); cosVisWatch(nameEl); }
+  const ns = ok(p.nameStyle, 'nameStyle'); if (ns) { nameEl.classList.add('ns-' + ns.id); wrapEmoji(nameEl); cosVisWatch(nameEl); }
   const fr = rowEl && ok(p.frame, 'frame'); if (fr) { rowEl.classList.add('cosFr', 'fr-' + fr.id); cosVisWatch(rowEl); }
   const t = rowEl && ok(p.title, 'title');
   if (t && t.data && t.data.text) {
@@ -4394,7 +4518,7 @@ const COSMETIC_RENDERERS = {
       else { r.removeProperty('--bg1'); r.removeProperty('--bg2'); r.removeProperty('--bg3'); }
     },
     thumb(it) {
-      const d = document.createElement('div'); d.className = 'cthumb bgT'; const x = it.data || {};
+      const d = document.createElement('div'); d.className = 'cthumb bgT' + (it.id === 'default' ? ' std' : ''); const x = it.data || {};
       d.style.background = 'linear-gradient(180deg,' + (x.c1 || '#23125c') + ',' + (x.c2 || '#3a1f8f') + ' 46%,' + (x.c3 || '#1b1560') + ')';
       return d;
     }
@@ -4402,12 +4526,12 @@ const COSMETIC_RENDERERS = {
   fusionFx: {
     kind: 'scene',
     apply(it) { CosFx.fx = it.data && it.data.color ? it.data : null; CosFx.fxMod = null; },
-    thumb(it) { const d = document.createElement('div'); d.className = 'cthumb fxT'; if (it.data && it.data.color) d.style.setProperty('--tc', it.data.color); return d; }
+    thumb(it) { if (it.id === 'default') { const c = document.createElement('canvas'); c.className = 'cthumb'; thumbMerge(c); return c; } const d = document.createElement('div'); d.className = 'cthumb fxT'; if (it.data && it.data.color) d.style.setProperty('--tc', it.data.color); return d; }
   },
   trail: {
     kind: 'scene',
     apply(it) { CosFx.trail = it.data && it.data.color ? it.data : null; CosFx.trailMod = null; },
-    thumb(it) { const d = document.createElement('div'); d.className = 'cthumb trT'; d.style.setProperty('--tc', (it.data && it.data.color) || 'rgba(255,255,255,.25)'); return d; }
+    thumb(it) { if (it.id === 'default') { const c = document.createElement('canvas'); c.className = 'cthumb'; thumbDrop(c); return c; } const d = document.createElement('div'); d.className = 'cthumb trT'; d.style.setProperty('--tc', (it.data && it.data.color) || 'rgba(255,255,255,.25)'); return d; }
   },
   ui: {
     kind: 'ui',
@@ -4439,7 +4563,7 @@ const COSMETIC_RENDERERS = {
   nameStyle: {
     kind: 'profile',
     apply() { Rank.renderTop3(); Rank.renderList(); },
-    thumb(it) { const d = document.createElement('div'); d.className = 'cthumb txtT'; const b = document.createElement('b'); b.textContent = 'Name'; if (it.id !== 'default') b.className = 'ns-' + it.id; d.appendChild(b); return d; }
+    thumb(it) { const d = document.createElement('div'); d.className = 'cthumb txtT' + (it.id === 'default' ? ' std' : ''); const b = document.createElement('b'); b.textContent = 'Name'; if (it.id !== 'default') b.className = 'ns-' + it.id; d.appendChild(b); return d; }
   },
   frame: {
     kind: 'profile',
@@ -6237,6 +6361,29 @@ function thumbGlass(canvas) {
   c.fillStyle = 'rgba(255,255,255,.9)'; rrPath(c, x0 - t - 1.5, y0 - 4, t + 3, 5, 2.5); c.fill(); rrPath(c, x1 - 1.5, y0 - 4, t + 3, 5, 2.5); c.fill();
   c.fillStyle = 'rgba(255,255,255,.55)'; rrPath(c, x0 + 3, y0 + 6, 3, 44, 1.5); c.fill();
 }
+/* Standard-Fusionseffekt: Druckwelle, Funken und Saft um eine frische Frucht */
+function thumbMerge(canvas) {
+  const c = thumbCanvas(canvas); let i;
+  const g = c.createRadialGradient(48, 48, 8, 48, 48, 44); g.addColorStop(0, 'rgba(255,214,92,.75)'); g.addColorStop(1, 'rgba(255,214,92,0)'); c.fillStyle = g; c.fillRect(0, 0, 96, 96);
+  c.strokeStyle = '#ffb020'; c.lineWidth = 4; c.beginPath(); c.arc(48, 48, 33, 0, TAU); c.stroke(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.5; c.beginPath(); c.arc(48, 48, 36, 0, TAU); c.stroke();
+  for (i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.2, r = i % 2 ? 42 : 38; c.fillStyle = i % 2 ? '#ff861c' : '#ffd23f'; c.beginPath(); c.arc(48 + Math.cos(a) * r, 48 + Math.sin(a) * r, i % 2 ? 2.6 : 3.6, 0, TAU); c.fill(); }
+  thumbFruit(c, 3, 48, 48, 21);
+}
+/* PC: Frucht-Gruppe auf der Aufgabenkarte der Challenge (größere Fassung von thumbFruits) */
+function paintDailyArt(canvas) {
+  if (!sprites.length) return;
+  const w = 330, h = 170, d = Math.min(2, dpr || 1); canvas.width = w * d; canvas.height = h * d;
+  const c = canvas.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0);
+  c.fillStyle = 'rgba(70,40,150,.13)'; c.beginPath(); c.ellipse(w / 2, 157, 138, 9, 0, 0, TAU); c.fill();
+  [[9, 165, 92, 62], [5, 88, 115, 40], [6, 243, 113, 42], [3, 48, 135, 21], [2, 128, 139, 17], [1, 203, 143, 13], [4, 292, 131, 25], [0, 20, 146, 9]].forEach(a => thumbFruit(c, a[0], a[1], a[2], a[3]));
+}
+/* Standard-Trail: nur die gestrichelte Zielhilfe und der Landekreis */
+function thumbDrop(canvas) {
+  const c = thumbCanvas(canvas);
+  c.strokeStyle = 'rgba(27,15,74,.45)'; c.lineWidth = 2.5; c.lineCap = 'round'; c.setLineDash([5, 6]); c.beginPath(); c.moveTo(48, 40); c.lineTo(48, 72); c.stroke();
+  c.lineWidth = 2; c.setLineDash([4, 4]); c.beginPath(); c.arc(48, 78, 11, 0, TAU); c.stroke(); c.setLineDash([]);
+  thumbFruit(c, 3, 48, 24, 17);
+}
 function drawPreview(canvas, tier, css, rad) {
   const px = Math.round(css * dpr);
   if (canvas.width !== px) { canvas.width = canvas.height = px; canvas.style.width = canvas.style.height = css + 'px'; }
@@ -6473,7 +6620,7 @@ function startGame() {
   applyMode(daily ? daily.mode.m : null);
   layout();
   reset(); hideToast(); Rank.roundStart();
-  state = 'playing';
+  state = 'playing'; Ach.interrupt();
   Voice.clear(); Voice.say(!daily ? 'start' : daily.lastTry ? 'daily_letzter_versuch' : 'daily_start', 3, 3);
   hudEl.classList.remove('off'); barEl.classList.toggle('off', !!daily);   // Challenge: ohne Power-ups
 }
@@ -6487,7 +6634,18 @@ function goToMenu(quiet, keep) {
   updateMenu(); showScreen(scrStart);
   if (!quiet) { maybeShowUpdate(); checkForUpdate(); }
 }
-function updateMenu() { $('bestStart').textContent = fmt(best); $('menuCoins').textContent = fmt(coins); $('menuGems').textContent = fmt(gems); if (achReady) updateAchBadge(); if (saveReady) Save.menu(); }
+function updateMenu() { $('bestStart').textContent = fmt(best); const pr = $('bestStart').closest('.playRec'); if (pr) pr.classList.toggle('zero', !(best > 0)); $('menuCoins').textContent = fmt(coins); $('menuGems').textContent = fmt(gems); fitMenuWallet(); if (achReady) updateAchBadge(); if (saveReady) Save.menu(); }
+/* Handy: Münzen und Juwelen im Menü so weit verkleinern, dass sie neben „Kisten“ und „Einstellungen“ passen (große Beträge, schmale Geräte) */
+let menuFitKey = '';
+function fitMenuWallet() {
+  const box = document.querySelector('#scrStart .mTop'), w = box && box.querySelector('.wallet'); if (!w) return;
+  const key = $('menuCoins').textContent.length + '|' + $('menuGems').textContent.length + '|' + innerWidth + '|' + isPc; if (key === menuFitKey) return;
+  const lim = box.querySelector('.mTopR').getBoundingClientRect().left; if (!lim) return;   // Menü noch nicht sichtbar
+  menuFitKey = key;
+  for (let n = 0; n < 5; n++) { w.dataset.fit = isPc ? 0 : n; if (isPc || w.lastElementChild.getBoundingClientRect().right <= lim - 9) break; }
+}
+window.addEventListener('resize', () => setTimeout(fitMenuWallet, 60));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { menuFitKey = ''; fitMenuWallet(); });
 var saveReady = false, prefsReady = false;  // Spielstand- und Konto-Module geladen
 var achReady = false;   // Erfolgs-Modul geladen (Menü wird schon vorher aktualisiert)
 /* Neuer Zug: Wurf oder tatsächlich eingesetztes Power-up (Wunsch 11.12.2026). Die Combo des vorigen Zugs ist damit vorbei;
@@ -6986,7 +7144,7 @@ function openNameScreen(edit) {
   $('nameTitle').classList.toggle('long', taken);
   $('nameText').textContent = taken ? '„' + Rank.name + '“ gibt es schon. Bitte wähle einen anderen Namen für die Bestenliste:'
     : edit ? 'Dein neuer Name für die Bestenliste:' : 'Wie heißt du? Dein Name erscheint in der Bestenliste.';
-  $('nameOkLabel').textContent = edit || taken ? 'Speichern' : "Los geht's";
+  $('nameOkLabel').textContent = edit || taken ? 'Speichern' : "Los geht's"; $('btnNameOk').querySelector('use').setAttribute('href', edit || taken ? '#ic-check' : '#ic-play');
   nameInput.value = edit || taken ? Rank.name : '';
   onNameInput();
   if (edit) hideScreen(scrRank);
@@ -7685,6 +7843,7 @@ const Daily = {
     $('dNo').textContent = '#' + (m.idx + 1);
     $('dTitle').textContent = m.title;
     $('dGoal').textContent = goalText(m.goal);
+    if (isPc) paintDailyArt($('dArt'));
     const ul = $('dRules'); ul.textContent = '';
     m.rules.concat(['Ohne Power-ups und Extra-Leben. ' + DAILY_TRIES + ' Versuche, danach alle 3 Stunden ' + DAILY_REFILL + ' neue – dein bester zählt.']).forEach((t, i, a) => {
       const li = document.createElement('li'); li.textContent = t;
@@ -8465,14 +8624,21 @@ const Ach = {
       .then(j => { this.adopt(j); }).catch(() => { /* offline */ });
   },
   /* ---- Freischalt-Popup: gebündelt nach der Runde, nie mitten im Spiel ---- */
+  /* Rundenstart: ein gerade offener Hinweis verdeckt sonst den Punktestand; war er kaum zu sehen, kommt er nach der Runde noch einmal */
+  interrupt() {
+    $('achPop').classList.remove('show');
+    if (this.showing && this.cur && performance.now() - this.curAt < 1200) this.queue.unshift(this.cur);
+    this.cur = null;
+  },
   flushPopups() {
     if (this.showing || !this.queue.length) return;
     if (state === 'playing' || state === 'ending' || state === 'revive' || state === 'paused') return;
     this.showing = true;
     const a = this.queue.shift(), el = $('achPop'), T = ACH_TIERS[a.tier];
+    this.cur = a; this.curAt = performance.now();
     el.className = 'achPop t' + a.tier;
     el.innerHTML = '<i class="achMedal"><svg aria-hidden="true"><use href="#ic-trophy"/></svg></i><span><small>Erfolg freigeschaltet · ' + T.name + '</small><b>' + escapeHtml(a.name) + '</b></span>';
-    requestAnimationFrame(() => el.classList.add('show'));
+    requestAnimationFrame(() => { if (this.cur === a) el.classList.add('show'); });
     Sound.achUnlock(a.tier); haptic(a.tier >= 6 ? [30, 40, 30, 40, 90] : a.tier >= 5 ? [20, 30, 40] : [14, 40, 20]);
     Voice.say(a.tier >= 6 ? 'achievement_unlocked_extreme' : a.tier >= 5 ? 'achievement_unlocked_hard' : 'achievement_unlocked', a.tier >= 5 ? 6 : 4, 4);
     setTimeout(() => { el.classList.remove('show'); setTimeout(() => { this.showing = false; this.flushPopups(); }, 380); }, a.tier >= 6 ? 3600 : 2400);
@@ -9930,7 +10096,19 @@ $('btnPause').addEventListener('click', () => (state === 'paused' ? resume() : p
 ['btnSound', 'btnSound2', 'btnSound3'].forEach(id => $(id).addEventListener('click', () => openSndPop($(id))));
 $('btnSndClose').addEventListener('click', closeSndPop);
 sndPop.addEventListener('pointerdown', e => { if (e.target === sndPop) { e.preventDefault(); closeSndPop(); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && sndOpen) closeSndPop(); });
+/* Esc: oberstes Fenster schließen (derselbe Knopf wie „Zurück“/„Schließen“), im Spiel Pause bzw. Weiter. Fenster mit Pflicht-Entscheidung
+   (Name, Extra-Leben, Ergebnis, Sperre, Kisten-Öffnung) bleiben offen. */
+const ESC_BACK = [['scrCrInfo', 'btnCrInfoClose'], ['scrLink', 'btnLkBack'], ['scrAsk', 'btnAskBack'], ['scrAch', 'btnAchBack'], ['scrCrates', 'btnCrBack'], ['scrRank', 'btnRankBack'], ['scrDaily', 'btnDailyBack'], ['scrShop', 'btnShopBack']];
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.repeat) return;
+  if (sndOpen) { closeSndPop(); return; }
+  const open = id => { const x = $(id); return !!x && x.classList.contains('show'); };
+  if (['scrLock', 'scrCrateFx', 'scrName', 'scrReward', 'scrUpdate', 'scrRevive'].some(open)) return;
+  if (open('scrCos')) { CosPreview.close(); return; }
+  if (targetMode) { cancelTarget(); return; }
+  for (const [scr, btn] of ESC_BACK) if (open(scr)) { const b = $(btn); if (b) b.click(); return; }
+  if (state === 'playing') pause(); else if (state === 'paused') resume();
+});
 $('tgMusic').addEventListener('click', () => {
   const p = Sound.pref, on = !(p.mOn && p.mVol > 0);
   Sound.setAudio('m', on, on && p.mVol <= 0 ? LEVEL_REF : undefined); updateSoundUi();

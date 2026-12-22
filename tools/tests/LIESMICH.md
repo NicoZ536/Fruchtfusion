@@ -35,3 +35,6 @@ Entwicklungs-Sitzung (`/tmp/claude-0/s/…/scratchpad`) und müssen in einer neu
 
 Vor jedem Veröffentlichen zusätzlich: `grep -o '^function [A-Za-z_$0-9]*' index.html | sort | uniq -d` muss leer sein.
 - `t_emoji.js` – Namen mit Emojis: Prüfung (7 Symbole, Hautton/Flagge zählen als eins, zu lang/ungültig), Eingabefeld, Reservierung und Bestenlisten-Eintrag gegen die echten Regeln.
+- `t_polish.js` – Feinschliff -98: Guthaben neben „Kisten“, Erfolgs-Hinweis beim Rundenstart, Esc (Pause und Fenster), dazu Bilder von Extra-Leben, Ergebnis, Challenge, Name, Verbinden, Update, Sperre und Kiste. `OUT=<ordner> node t_polish.js <name> [geräte]`
+- `t_audit.js` – alle Bildschirme auf fünf Größen (iphone, se, klein, pc, pcKlein) aufnehmen und automatisch prüfen: abgeschnittener Text, Schrift unter 11 px, kleine Tippziele, Knöpfe ohne Namen. `OUT=<ordner> node t_audit.js <name> [geräte]`
+- `t_polish2.js` – Bilder von Packs, Pack-Vorschau, Belohnung, vollem Glas, Extra-Leben (Geräte als Argument).
